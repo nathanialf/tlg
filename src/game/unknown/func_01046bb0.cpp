@@ -5,6 +5,8 @@
 #include "tlg_game_matrix010c25d0.h"
 #include "tlg_game_object00774560.h"
 #include "tlg_game_frames013fb310.h"
+#include "tlg_game_framevalues.h"
+#include "tlg_game_localframe.h"
 #include "tlg_game_pose013e58c0.h"
 #include "tlg_game_object016c0ed8.h"
 #include "tlg_game_object016d7a28.h"
@@ -377,11 +379,11 @@ void Foot016c0f58::FUN_01045f90()
  * the track's own (0x13f4a24 to 0x13f4d6e), the fourth frame taken under the third (0x13f4e00 to
  * 0x13f4ed9), the third moved toward the placed one by the product (0x13f4f17), the fourth placed
  * under it again and the second turned so that its x axis points at it (0x13f505f to 0x13f51a4) */
-// NONMATCHING: 2,094 bytes for 2,178, 348 instructions for 349. The calls, the two shares as two lanes of one vector, the
-// three placements, the fourth frame and the aim stand as the base's. Left: the order of the shares' instructions
-// (0x13f49a5 to 0x13f49f1, the same ones); the placements' offset shares the place of `end` in the frame (rsp + 0x60)
-// where the base has a place for it alone (rsp + 0xf0), which makes ours shorter; the rotation's address made in rcx and
-// moved (0x13f4bcd, 0x13f4bdc).
+// NONMATCHING: 2,175 bytes for 2,178, 348 instructions for 349 (round 2762B, in a mini). Every place in the frame is the
+// base's. Left: the side's minimum ahead of the shares' pair (0x13f49ad, 0x13f49b3); the mask's shuffle and shift behind
+// the zero (0x13f49e6, 0x13f49f9); r13 and r15 the other way round in the three placements (0x13f4a5c, 0x13f4a71); in the
+// second of them the rotation's address made in rcx and moved, the one instruction missing here (0x13f4bcd, 0x13f4bdc);
+// two addresses the other way round (0x13f4d98, 0x13f4da0).
 void Track016d5458::FUN_013f4950()
 {
     const float shareBeside = owner->shareBeside(unknown9c);
@@ -403,12 +405,9 @@ void Track016d5458::FUN_013f4950()
     place(placed, placed, kept(0, 0));
     place(placed, placed, kept(1, 0));
     place(rest, placed, kept(2, 0));
-    Frame016c1128 end(static_cast<const Float4Data &>(framesb0[3].unknown0),
-                      static_cast<const Float4Data &>(framesb0[3].unknown10.xyzw));
-    takeUnder(end, framesb0[2]);
-    framesb0[3] = end;
-    JointFrame013eb0a0 between;
-    FUN_00f861d0(between, framesb0[2], rest, amount);
+    framesb0[3] =
+        underRotation(offsetFrom(framesb0[3], framesb0[2].unknown0), framesb0[2].unknown10);
+    const JointFrame013eb0a0 &between = blend(framesb0[2], rest, amount);
     framesb0[2].unknown0 = between.position;
     framesb0[2].unknown10.xyzw = between.rotation;
     place(framesb0[3], framesb0[2], framesb0[3]);

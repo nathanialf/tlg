@@ -349,12 +349,13 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * their number is not the array's (0x72d53f to 0x72db48) */
     NameTable<ImpactBodyEntry0072d3d0, 32> impactBodies; /* derived name */
     /* +0xff8 to +0x106f: what FUN_0072c040 makes the table behind them of, an element of each for
-     * one volume (0x72c140 to 0x72c1b3) */
+     * one volume (0x72c140 to 0x72c1b3). The last two are registered as arrays of kind 7
+     * (leaf_006e1f00.cpp), which FUN_00e81fb0 makes as arrays of Float4A */
     Array01343a80<Name> MarkerVolumeNames;            /* registered name */
     Array01343a80<Name> MarkerVolumeAttachJointNames; /* registered name */
     Array01343a80<Name> MarkerVolumeFilters;          /* registered name */
-    Array01343a80<Vector4Loop> MarkerVolumeSizes;     /* registered name */
-    Array01343a80<Vector4Loop> MarkerVolumeOffsets;   /* registered name */
+    Array01343a80<Float4A> MarkerVolumeSizes;         /* registered name */
+    Array01343a80<Float4A> MarkerVolumeOffsets;       /* registered name */
     /* +0x1070: the volumes by name, made again where their number is not the arrays' (0x72c0ac) */
     NameTable<Entry01366fb0, 32> volumeSettings; /* derived name */
     /* +0x1190: walked whole for an object's own name by FUN_0072cf70 (`lea r15, [rdi+0x1190]`);

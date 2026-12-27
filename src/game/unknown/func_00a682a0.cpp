@@ -24,6 +24,7 @@
 #include "tlg_game_rigidbodyext.h"
 #include "tlg_game_debug_draw.h"
 #include "tlg_game_directionto.h"
+#include "tlg_game_point007560c0.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_section0020c570.h"
 #include "tlg_game_triangle0021e060.h"
@@ -114,7 +115,8 @@ static inline Float4A turnedBy(const Matrix01343ce0 &matrix, const Float4A &v) /
  * (0xa67d55 to 0xa67dfd). It reads this file's own copies of the vector constants (VECTOR_W at
  * 0xa67353, VECTOR_ONE at 0xa678cc, VECTOR_EPSILON at 0xa67959), so it stands here. The last two
  * arguments are not read: nothing takes r8 or r9 ahead of their first writes (0xa674dd, 0xa674b3) */
-// NONMATCHING: a first draft of the whole body
+// NONMATCHING: 3275 bytes for 3275, 644 of 656 instructions in the base's order: the contact's x is
+// kept in a register over the walk there (0xa67401, 0xa67686) and read back from the frame here
 void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *found,
                   const Array01343a80<Record00220c10> *triangles, const Record0020c3c0 *contact,
                   const void *, const void *) /* derived name */
@@ -175,13 +177,13 @@ void FUN_00a67170(Array01343a80<Record01344560> *contacts, Array01343a80<u32> *f
                     const Float4A lowOff = up * -lowHeight;
                     Float4A lowFoot(low);
                     setPoint(lowFoot, low.x + lowOff.x, low.y + lowOff.y, low.z + lowOff.z);
-                    /* both sizes ahead of the high one's foot (the mask at 0xa67612, ahead of
-                     * 0xa6761a), the high one's first: the low one stands first in the sum (0xa6763d) */
-                    const float highSize = fabsf(highHeight);
-                    const float lowSize = fabsf(lowHeight);
                     const Float4A highOff = up * -highHeight;
                     Float4A highFoot;
                     setPoint(highFoot, high.x + highOff.x, high.y + highOff.y, high.z + highOff.z);
+                    /* the low one's share of the two heights, the low size first (0xa67633, 0xa67638,
+                     * 0xa6763d) */
+                    const float lowSize = absolute(lowHeight);
+                    const float highSize = absolute(highHeight);
                     const float part = lowSize / (lowSize + highSize);
                     const Float4A place(lerpPoint(lowFoot, highFoot, part));
                     /* the answer first, stored behind the place (0xa676d5 to 0xa67710) */
@@ -960,7 +962,9 @@ void FUN_0020c570(Object016a77b0 *task) /* derived name */
  * not end (0xa6ad20). It stands in this file: the record's constructor was in line, its lanes still
  * apart, when the unit was compiled (the second box in three stores, four lanes and one, 0xa69a9c
  * to 0xa69ab6), and VECTOR_W is this file's copy (0xa69988) */
-// NONMATCHING: a first draft of the whole body
+// NONMATCHING: 5192 bytes for 5192, 909 of 959 instructions equal with their registers and 938 with them masked: the
+// slots of four arguments (0xa69906 to 0xa69932), two registers of the first walk (0xa6996a, 0xa69bca) and the lanes
+// taken with them (0xa69cd6 to 0xa69d9e), and a zero made again for each way (0xa6a320)
 void FUN_00a698e0(Array01343a80<Record01344560> *records, Array01343a80<int> *words,
                   Array01343a80<Record013398d0> *results, u32 number, void *unknown4,
                   const void *unknown5, int index, float distance, Float4A *place, float levelX,
@@ -1064,8 +1068,8 @@ void FUN_00a698e0(Array01343a80<Record01344560> *records, Array01343a80<int> *wo
                     }
                     /* the record is read once more behind its copy's making, in the block it stood
                      * in before that (0xa6a9fc, 0xa6aae0) */
-                    const int id = words->at(j);
                     const Record01344560 &one = records->at(j);
+                    const int id = words->at(j);
                     records->add(one);
                     words->push(id);
                     length += one.unknownb0;

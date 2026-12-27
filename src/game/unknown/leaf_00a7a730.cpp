@@ -11,10 +11,10 @@
  * between the way to the target and a direction; pushes the difference of
  * the two distances, the angle, and for each of two ranges (an angle and two
  * distances) whether the difference lies in it. Returns 4 */
-// NONMATCHING: 2215 bytes for 2227, 264 of 426 instructions in place: the nineteen reads and every place in the frame are
-// the base's; the base loads the five flags together ahead of the tests (0xa7acaa to 0xa7acc3), scales each lane of the way
-// to the target ahead of the product (0xa7ada0, 0xa7ada5), adds 0xaedbe6fe where this adds -1e-10f (0xa7acf5), and asks the
-// ranges the other way about (0xa7aee4 to 0xa7aef3)
+// NONMATCHING: 2224 bytes for 2227, 344 of 426 instructions in place, 412 of 425 in the base's order with registers and
+// frame masked: the nineteen reads and all from 0xa7aebc on are the base's. The base makes two of the three choices'
+// answers ahead of the first jump (0xa7ad29, 0xa7ad2e), scales each lane of the way to the target ahead of the product
+// (0xa7ada0, 0xa7ada5) and keeps the own distance's three choices behind the kind's jump (0xa7aded to 0xa7ae11)
 int FUN_00a7a730(lua_State *state)
 {
     Float4A position;
@@ -76,13 +76,19 @@ int FUN_00a7a730(lua_State *state)
     FUN_00c8d380(&secondMostReader, &secondMost);
 
     centre.y = target.y; /* 0xa7acca */
+    /* the five choices, taken together ahead of the first test (0xa7acaa to 0xa7acc3) */
+    const bool isTargetUsed = flag5 != 0;
+    const bool isTargetMeasured = flag6 != 0;
+    const bool isTargetDistanceGiven = flag8 != 0;
+    const bool isOwnDistanceGiven = flag10 != 0;
+    const bool isOwnMeasured = flag11 != 0;
     const float dx = target.x - centre.x;
     const float dz = target.z - centre.z;
     const float lengthSquared = dx * dx + dz * dz;
     const float scale = lengthSquared + -1e-10f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
 
     float away; /* the distance given, or measured (0xa7ad27 to 0xa7ad84) */
-    if (flag5 && !flag6 && flag8) {
+    if (isTargetUsed && !isTargetMeasured && isTargetDistanceGiven) {
         away = targetDistance;
     } else {
         const float x = centre.x - target.x;
@@ -92,7 +98,8 @@ int FUN_00a7a730(lua_State *state)
     const float ownX = centre.x - position.x;
     const float ownZ = centre.z - position.z;
     float own = sqrtf(ownX * ownX + ownZ * ownZ);
-    if (kind >= 3 && !flag11 && flag5 && flag10) /* 0xa7ada9, 0xa7adf3 to 0xa7ae0f */
+    if (kind >= 3 && !isOwnMeasured && isTargetUsed &&
+        isOwnDistanceGiven) /* 0xa7ada9, 0xa7adf3 to 0xa7ae0f */
         own = ownDistance;
 
     const float cosine = dx * scale * facing.x + dz * scale * facing.z;
@@ -110,18 +117,29 @@ int FUN_00a7a730(lua_State *state)
     bool isInFirst = false;
     if (angle <= firstAngle * 0.5f + 3.0f) {
         const float least = firstLeast - radius;
-        if (own > 0.0f && least < 0.0f)
-            isInFirst = gap >= least && gap <= own;
-        else
-            isInFirst = gap >= least && gap <= firstMost - radius;
+        /* out of the range below its least or above its most (0xa7aee0 to 0xa7aef3, 0xa7aefd,
+         * 0xa7af14), else in it */
+        if (own > 0.0f && least < 0.0f) {
+            if (!(least > gap || gap > own))
+                isInFirst = true;
+        } else {
+            if (!(least > gap || gap > firstMost - radius))
+                isInFirst = true;
+        }
     }
     bool isInSecond = false;
     if (angle <= secondAngle * 0.5f) {
         const float least = secondLeast - radius;
-        if (least < 0.0f && secondMost - own > 0.0f)
-            isInSecond = gap >= least && gap <= secondMost - own;
-        else
-            isInSecond = gap >= least && gap <= secondMost - radius;
+        /* the most is read ahead of both arms (0xa7af45), less the own distance for the one
+         * (0xa7af5b) and less the radius for the other (0xa7af76) */
+        const float mostPastOwn = secondMost - own;
+        if (least < 0.0f && mostPastOwn > 0.0f) {
+            if (!(least > gap || gap > mostPastOwn))
+                isInSecond = true;
+        } else {
+            if (!(least > gap || gap > secondMost - radius))
+                isInSecond = true;
+        }
     }
     pushNumber(state, gap);
     pushNumber(state, angle);

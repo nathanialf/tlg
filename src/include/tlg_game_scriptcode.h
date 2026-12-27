@@ -188,7 +188,6 @@ struct Slot016bb0c0 { /* derived name */
     u8 unknown4[4];
     HksStructurePrototype *structure; /* +0x8 */
     int unknown10;                    /* +0x10 */
-    u8 unknown14[4];
 
     Slot016bb0c0(int type, HksStructurePrototype *structure, int unknown10)
         : type(type), structure(structure), unknown10(unknown10)

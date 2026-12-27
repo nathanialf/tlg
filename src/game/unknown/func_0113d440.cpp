@@ -14,6 +14,7 @@
 #include "tlg_game_joint013eb0a0.h"
 #include "tlg_game_level0140b610.h"
 #include "tlg_game_frames013fb310.h"
+#include "tlg_game_framevalues.h"
 #include "tlg_game_name.h"
 #include "tlg_game_unit_x.h"
 #include "tlg_game_vector.h"
@@ -318,19 +319,6 @@ static inline void storeAsSegment(const JointFrame013eb0a0 &frame, Element016d5c
     segment.unknown70.data() = frame.rotation;
 }
 
-/* derived name: a frame between two, handed back by value. FUN_00f861d0 itself writes through its first parameter and hands
- * nothing back (rax is not set at its return, 0xf865b5). INFERRED from the slots: the two frames made so (0x1131643,
- * 0x11316f6) stand each in a slot that nothing else in followTarget() takes (-0x270, -0x3d0), as a call's value does and
- * a local, whose slot is taken again, does not (-0x250 at 0x1133061). The same is seen at 0x10d07d9, 0x10d0825, 0x10d0871
- * (FUN_010ce940) and 0x119d21b to 0x119d30b (FUN_0119aa00): blends one after another, each in a slot of its own */
-static inline JointFrame013eb0a0 blend(const Frame016c1128 &from, const Frame016c1128 &to,
-                                       float weight)
-{
-    JointFrame013eb0a0 frame;
-    FUN_00f861d0(frame, from, to, weight);
-    return frame;
-}
-
 /* derived names: a pair and a vector moved from one toward another by a weight, as lerp013d43c0() moves a number, the end
  * read ahead of the start. The pair's way is made whole, then scaled, then the start added (0x112c1a4 to 0x112c1ed); a
  * vector goes lane by lane, z's difference, product and sum behind the stores of x and y at each of the four
@@ -398,24 +386,6 @@ static inline void setTurn(Float4A &turn, const Float4 &axis, float degrees)
     const float cw = cosf(aw);
     /* one value: its lanes are made, then stored together (0x112e58e to 0x112e5be, 0x112e69f to 0x112e6cf) */
     turn = Float4A(axis.x * cx, axis.y * cy, axis.z * cz, cw);
-}
-
-/* derived name: a frame taken into its parent's space: the position less
- * the parent's, turned back by the parent's rotation, and the rotation
- * turned by the parent's conjugate (FUN_01430f20 and FUN_01451430, a
- * frame's copy changed in place: `vmovaps`, then x, y and z read from it,
- * 0x1430f74, 0x1451470; in line in FUN_0112bcd0 too, 0x1130732 to 0x11307f7) */
-inline Frame016c1128 toParentSpace(const Frame016c1128 &frame,
-                                   const Frame016c1128 &parent) /* derived name */
-{
-    Frame016c1128 local(frame);
-    local.unknown0 =
-        Float4A(local.unknown0.x - parent.unknown0.x, local.unknown0.y - parent.unknown0.y,
-                local.unknown0.z - parent.unknown0.z, local.unknown0.w);
-    FUN_0135b050(&parent.unknown10, &local.unknown0);
-    FUN_013cf1d0(&local.unknown10.xyzw, Float4A(-parent.unknown10.xyzw.x, -parent.unknown10.xyzw.y,
-                                                -parent.unknown10.xyzw.z, parent.unknown10.xyzw.w));
-    return local;
 }
 
 /* derived name: the neck's frames handed to the chain as its pose 6 (0x113065c to 0x11308f5): each in the space of the one before

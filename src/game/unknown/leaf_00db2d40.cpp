@@ -40,10 +40,6 @@ void defineStructure(lua_State *s, const HksStructurePrototype *definition);
  * hstructure, its end): when structures are on, the structure defined (an
  * empty one an error) is checked against one of its name already defined,
  * which it must equal (the messages are facts), else made a new type */
-// NONMATCHING: 223/278, 1157 bytes for 1161 (round 2782E), in a mini with leaf_00dba890.cpp and defineStructure() brought in
-// line at the link. Left: the loop over the slots: the base keeps one byte counter one ahead (0xdb3130) and makes the
-// index from it (0xdb3140), with the slot at +0x28 from the structure; this build keeps the index and the count apart
-// and the slots' address in a register; and the stack guard's address, in rdi in the base (0xdb2d57), here in r9
 void FUN_00db2d40(Object016bb0c0 *self) /* derived name */
 {
     if (!self->structures)

@@ -66,11 +66,6 @@ Object016b2740::~Object016b2740()
  * next one runs, one still running (1) stops the round, one that fails (2)
  * fails the sequence; any other state runs the same step again. FUN_00c1b520
  * ends the round. */
-// NONMATCHING: 68/138 single-unit, 466 bytes against 482 (round 1164C, 3 compiles): all to the second
-// loop's top is the base's; there the base reloads the step after the steps' block on the path that runs
-// the same step again (0xa84750: the block's pointer a phi of the reload after the call, the step loaded
-// from it), where this build keeps the step itself from that reload; the registers of the find and the
-// jump table follow. A nested loop for the rerun (`do ... while (state > 3)`) gave the same loads.
 void Object016b2740::slot5(Holder00c19e60 *holder)
 {
     Cache0138e140 *cache = holder->cache;
@@ -98,10 +93,10 @@ void Object016b2740::slot5(Holder00c19e60 *holder)
     int i = 0;
     for (;;) {
         step(i)->slot5(holder);
-        switch (cache->find(step(i)->name.index)->state) {
+        switch (cache->known(unknown48.at(i).get()->name.index)->state) {
         case 0:
         case 3:
-            if (Item0138e140 *child = cache->find(step(i)->name.index))
+            if (Item0138e140 *child = cache->find(unknown48.at(i).get()->name.index))
                 child->state = 0;
             if (++i != unknown48.size())
                 continue;

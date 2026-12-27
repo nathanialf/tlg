@@ -72,6 +72,14 @@ static inline void pushObject(lua_State *s, int type, void *object)
     s->top = top + 1;
 }
 
+/* derived name: a slot of a definition by a 32-bit index (0xdb3142, made
+ * again from the walk's byte counter; FUN_00dba3a0's walk cuts its 64-bit
+ * counter to 32 bits for the same) */
+static inline HksStructSlot &slotAt(HksStructurePrototype *structure, u32 index)
+{
+    return structure->slots[index];
+}
+
 /* derived name: the VM's side of a new structure type: its id the count
  * plus one, its prototype a userdata holding a copy of the definition, set
  * in the table of structure types under its name and kept in the array by
@@ -107,6 +115,6 @@ void defineStructure(lua_State *s, const HksStructurePrototype *definition)
     s->global->structuresById[s->global->structureCount] = structure;
     ++s->global->structureCount;
     for (u8 i = 0; i < structure->slotCount; ++i)
-        if (structure->slots[i].structure == 0x3ff)
-            structure->slots[i].structure = id;
+        if (slotAt(structure, i).structure == 0x3ff)
+            slotAt(structure, i).structure = id;
 }

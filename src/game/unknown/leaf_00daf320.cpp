@@ -68,6 +68,8 @@ template ChunkStack<Expression016bb0c0, 4>::BackIterator
     ChunkStack<Expression016bb0c0, 4>::previous(BackIterator);
 template ChunkStack<BlockScope016bb0c0, 16>::BackIterator
     ChunkStack<BlockScope016bb0c0, 16>::previous(BackIterator);
+template ChunkStack<Slot016bb0c0, 4>::BackIterator
+    ChunkStack<Slot016bb0c0, 4>::previous(BackIterator);
 
 void FUN_00daf320(Object016bb0c0 *self) /* derived name */
 {

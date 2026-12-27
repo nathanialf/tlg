@@ -16345,3 +16345,5 @@ FUN_0134b910 src/game/unknown/func_00315310.cpp _Z12FUN_0134b910P7Float4ARKS_
 FUN_007a86a0 src/game/unknown/leaf_007a86a0.cpp _ZN21RagdollNodeConstraint12FUN_007a86a0Ev
 FUN_007a4c40 src/game/unknown/leaf_007a4c40.cpp _Z12FUN_007a4c40P14Target013d02c0PK6Float4PKijPiS6_
 FUN_007a4fa0 src/game/unknown/leaf_007a4fa0.cpp _Z12FUN_007a4fa0P14Target013d02c0fffPKijPiS3_
+FUN_00a84650 src/game/unknown/leaf_00a84530.cpp _ZN14Object016b27405slot5EP14Holder00c19e60
+FUN_00db2d40 src/game/unknown/leaf_00db2d40.cpp _Z12FUN_00db2d40P14Object016bb0c0

@@ -144,3 +144,5 @@ _Z14findImpactListPK14Object016ac7c8PK22PhysicsAssociationData
 _Z21distanceBetweenPointsffffff
 # The structure's definition entered in the state's table, a function of leaf_00dba890.cpp, in line in FUN_00db2d40 (0xdb2f5d) and FUN_00d98d00 (0xd9ba89)
 _Z15defineStructureP9lua_StatePK21HksStructurePrototype
+# The slots' walk backwards, ChunkStack's previous() for a BackIterator, in line in FUN_00dad350 (p389e)
+_ZN10ChunkStackI12Slot016bb0c0Li4ELi2EE8previousENS1_12BackIteratorE

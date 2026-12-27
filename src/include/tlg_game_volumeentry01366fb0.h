@@ -5,6 +5,7 @@
 
 #include "tlg_game_name.h"
 #include "tlg_game_vector00fdab40.h"
+#include "tlg_math.h"
 #include "tlg_types.h"
 
 /* derived names: one volume's setting: its name (slot 26 of the volume is handed it, 0x72cdd8), the
@@ -15,8 +16,10 @@ struct VolumeSetting0072c040 /* derived name */
     VolumeSetting0072c040() {}
 
     VolumeSetting0072c040(const Name &name_, const Name &joint_, const Name &filter_,
-                          const Vector4Loop &scale_, const Vector4Loop &position_)
-        : name(name_), joint(joint_), filter(filter_), scale(scale_), position(position_)
+                          const Float4A &scale_, const Float4A &position_)
+        : name(name_), joint(joint_), filter(filter_),
+          scale(scale_[0], scale_[1], scale_[2], scale_[3]),
+          position(position_[0], position_[1], position_[2], position_[3])
     {
     }
 

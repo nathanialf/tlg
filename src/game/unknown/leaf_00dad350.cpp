@@ -6,52 +6,29 @@
  * of the function's typed locals (the stack at +0x1d68) has a declared type
  * (not -1), every typed local is copied into the record's second stack, the
  * last first, and the record's int at +0xa8 set to 1 */
-// NONMATCHING: 764 bytes for 792, 57/162 single-unit (round 965E, 1 compile): the record's push, both walks and
-// the copies are the base's. Residual, registers and layout: the base reads the stack's current chunk with the
-// record and the next free slot before it tests the slot (the null path keeps its `test r15, r15`: not
-// threaded), so the function's state is dead there and three registers do (rbx the record, r14 the chunk,
-// r15 the slot; `push rax`); this build threads the null slot to the end, sinks the chunk's read into the
-// test and keeps the state live (r12 pushed). The forward walk's step blocks sit before its test in the base.
+// NONMATCHING: 784 bytes for 792, 80/162 (round 2788E): the record's push, the forward walk and the slot's
+// copy (20 bytes, 0xdad594) are the base's. What remains is the backward walk's entry: the base makes the first
+// place whole (`xor r15d, r15d` ahead of the test of the next free element) and tests it once at 0xdad57e, the
+// null not threaded; this build threads the null to the end, so the chunk is read behind the test and a fourth
+// register (r12) is pushed. last() defined out of line gives the same code (round 2766E).
+// previous() in line in the unit and stepping the element ahead of its test gives the first test as the base
+// (round 2790E), not the loop's own steps, and changes FUN_00daca10 and FUN_00db1c80
 void FUN_00dad350(Object016bb0c0 *self) /* derived name */
 {
     ScriptFunction016bb0c0 *fs = self->functions.top;
     new (fs->pending.push()) Pending016bb0c0(self->state);
-    if (!fs->slots.top)
-        return;
-    ChunkStack<Slot016bb0c0, 4>::Chunk *chunk = fs->slots.first;
-    Slot016bb0c0 *slot = chunk->start;
-    while (slot) {
-        if (slot->type != -1)
+    ChunkStack<Slot016bb0c0, 4>::Iterator slot = fs->slots.begin();
+    while (slot.get()) {
+        if (slot.get()->type != -1)
             break;
-        if (slot == chunk->start + 3) {
-            chunk = chunk->next;
-            slot = chunk ? chunk->start : 0;
-        } else
-            ++slot;
-        if (slot == fs->slots.free) {
-            slot = 0;
-            chunk = 0;
-        }
+        if (slot.next() == slot.end())
+            slot.clear();
     }
-    if (!slot)
+    if (!slot.get())
         return;
     Pending016bb0c0 *pending = fs->pending.top;
-    chunk = fs->slots.current;
-    slot = 0;
-    if (Slot016bb0c0 *free = fs->slots.free) {
-        if (free == chunk->start) {
-            chunk = chunk->prev;
-            slot = chunk ? chunk->start + 3 : 0;
-        } else
-            slot = free - 1;
-    }
-    while (slot) {
-        pending->second.push(*slot);
-        if (slot == chunk->start) {
-            chunk = chunk->prev;
-            slot = chunk ? chunk->start + 3 : 0;
-        } else
-            --slot;
-    }
+    for (ChunkStack<Slot016bb0c0, 4>::BackIterator it = fs->slots.last(); it.get();
+         it = fs->slots.previous(it))
+        pending->second.push(*it.get());
     pending->unknowna8 = 1;
 }
