@@ -3507,12 +3507,12 @@ inline void Object016d5cb0::stepDrawnBack()
         /* the frame kept in the source's space walked to it: its place, then its x and y axes (0x112095f to 0x1120da2) */
         const Frame016c1128 &hung = *look1a0->source0->frame1c8; /* derived name */
         /* its place taken from the end's by lanes, its rotation copied whole (0x1120966 to 0x11209bd) */
-        drawnEnd = underParent(
-            Frame016c1128(Float4A(drawnEnd.unknown0.x - hung.unknown0.x,
-                                  drawnEnd.unknown0.y - hung.unknown0.y,
-                                  drawnEnd.unknown0.z - hung.unknown0.z, drawnEnd.unknown0.w),
-                          drawnEnd.unknown10.xyzw),
-            hung);
+        Frame016c1128 asked;
+        asked.unknown10.xyzw = drawnEnd.unknown10.xyzw;
+        asked.unknown0 =
+            Float4A(drawnEnd.unknown0.x - hung.unknown0.x, drawnEnd.unknown0.y - hung.unknown0.y,
+                    drawnEnd.unknown0.z - hung.unknown0.z, drawnEnd.unknown0.w);
+        drawnEnd = underParent(asked, hung);
         FUN_0113e290(&frames3b0[1].unknown0, drawnEnd.unknown0, 8.5f, source198->control->step);
         Vector4Loop askedFront(axisReaching(axisX(drawnEnd.unknown10.xyzw), 6.0f));
         Vector4Loop askedUp(axisReaching(axisY(drawnEnd.unknown10.xyzw), 6.0f));
@@ -4170,7 +4170,7 @@ static inline void carryOn(Frame016c1128 &placed, const Frame016c1128 &local)
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: 63,826 of 64,207 bytes, 10,607 of 10,687 instructions. Open: at 0x1116000 the base keeps the four stores of the turned lanes, ours has none; at
+// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: 63,826 of 64,207 bytes, 10,601 of 10,687 instructions. Open: at 0x1116000 the base keeps the four stores of the turned lanes, ours has none; at
 // 0x111ea9a four of the half axes' shuffles stand in the outer loop, ours are all ahead of it; at 0x1120513 the turned way is read in two 8-byte words, ours in four lanes; at 0x1120990 the copied rotation is stored ahead of the
 // place's differences, ours behind them; at 0x1122bed the twist's product by its frame's weight is the last, ours multiplies the choice by it first.
 void Object016c1640::FUN_01114f30()

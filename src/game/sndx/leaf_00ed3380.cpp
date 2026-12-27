@@ -1,5 +1,6 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_sndx_arena.h"
 
 /* derived names: a setting of a list read by FUN_00ec4540: linked at +0x0,
  * its key at +0x8, its value at +0x10 and how often it was read at +0x18 */
@@ -161,4 +162,24 @@ void FUN_00ed3380(Settings00ed3380 *settings, const char *key, const char *fallb
         copyName(name, setting->value);
     else
         copyName(name, fallback);
+}
+
+/* derived name: `bytes` of the arena, zeroed: null while it only measures */
+void *sndxArenaTake(SndxArena *arena, u64 bytes) /* derived name */
+{
+    void *block = 0;
+    if (arena) {
+        const u64 size = (arena->size + 7) & ~static_cast<u64>(7);
+        if (arena->cursor) {
+            const u64 at = (arena->cursor + 7) & ~static_cast<u64>(7);
+            arena->cursor = at + bytes;
+            block = reinterpret_cast<void *>(at);
+            if (bytes)
+                memset(block, 0, bytes);
+        }
+        arena->size = size + bytes;
+        if (arena->alignment < 8)
+            arena->alignment = 8;
+    }
+    return block;
 }

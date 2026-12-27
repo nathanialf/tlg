@@ -160,3 +160,7 @@ _Z7sndxExpf
 _Z8hasAnglePK20SpeakerPlace00f035f0jf
 # A frame taken into the space of the one it hangs from, in line in FUN_013f4950 and FUN_01485df0; its unit a derived placing (348b)
 _Z7localOfRK13Frame016c1128S1_
+# The arena's take, in line at the link in its callers (FUN_00ed4be0: 0xed4cf8, 0xed4ed7); its unit a derived placing (p406e_b)
+_Z13sndxArenaTakeP9SndxArenam
+# The entry of the speakers' sort (FUN_00ed4240 over first and last), in line in FUN_00f035f0 (0xf03949 to 0xf0395e); its unit a derived placing
+_Z12sortSpeakersP15Speaker00f0cdd0j

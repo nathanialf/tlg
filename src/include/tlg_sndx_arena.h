@@ -20,23 +20,7 @@ struct SndxArena { /* derived name */
 };
 
 /* derived name: `bytes` of the arena, zeroed: null while it only measures */
-inline void *sndxArenaTake(SndxArena *arena, u64 bytes) /* derived name */
-{
-    u64 at = 0;
-    if (arena) {
-        const u64 size = (arena->size + 7) & ~static_cast<u64>(7);
-        if (arena->cursor) {
-            at = (arena->cursor + 7) & ~static_cast<u64>(7);
-            arena->cursor = at + bytes;
-            if (bytes)
-                memset(reinterpret_cast<void *>(at), 0, bytes);
-        }
-        arena->size = size + bytes;
-        if (arena->alignment < 8)
-            arena->alignment = 8;
-    }
-    return reinterpret_cast<void *>(at);
-}
+void *sndxArenaTake(SndxArena *arena, u64 bytes); /* derived name */
 
 /* derived name: `bytes` of the arena at `align` as they are: null while it
  * only measures (sndxArenaTake without the zeroing) */

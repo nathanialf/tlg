@@ -129,12 +129,11 @@ void Object016acbe8::slot14(Pose0077bac0 *pose)
  * times what the easing gives (between the clip's start of the impulse and 1), in the frame the held
  * node's parent stands in or the pose's, is asked of the object at +0x110 at the node's point
  * (0x76db30 to 0x76e015), and the way is kept; with nothing asked it is put back to VECTOR_W's lanes.
- * NONMATCHING: 503 instructions for 496, 2576 bytes for 2544, 455 of them in the base's order (round
- * 2814F, in a mini). Left: the step back from 1 is added as -1 (0x76d914); the time's store, by one
- * address in the base (0x76d961); the places of the curve's constants (0x76d894, 0x76d9f1); the slot
- * of the product nobody reads (0x76de77), the request's here, and with it the frame, 0xe8 for 0xf8
- * (0x76d6dd). The count is ahead of the link: the thread variable at 0x76df9b and 0x76e061 is a
- * call there. */
+ * NONMATCHING: 503 instructions for 496, 2576 bytes for 2544, 478 of them in the base's order (round
+ * 2818F, in a mini). Left: the step back from 1 is added as -1 (0x76d914); the new start stands ahead
+ * of the way that goes on (0x76d92b to 0x76d935); the time's store, by one address in the base
+ * (0x76d961); the last sums of the second curve (0x76da2d to 0x76da3d). The count is ahead of the
+ * link: the thread variable at 0x76df9b and 0x76e061 is a call there. */
 void Object016acbe8::slot19(Pose0077bac0 *pose)
 {
     if (!slot22())
@@ -192,8 +191,14 @@ void Object016acbe8::slot19(Pose0077bac0 *pose)
             Float4A unit(direction);
             makeUnit(unit);
             const Object0020d4b0 turn(VECTOR_Z.floats(), unit);
-            if (unknown68->unknown57d4 & 1)
-                turnedPoint(Float4A(VECTOR_Z), turn.rotation.xyzw);
+            if (unknown68->unknown57d4 & 1) {
+                /* the flag is tested at 0x76de67; the product is made behind it (0x76de70 to 0x76deb3)
+                 * into a place of its own, [rbp - 0xf0], that no other instruction of the function
+                 * names. Bound by reference the frame is the base's 0xf8, 472 instructions in its order;
+                 * as a value it is 0xe8, 455 (round 2816F) */
+                const Float4A &shown = /* derived name */
+                    turnedPoint(Float4A(VECTOR_Z), turn.rotation.xyzw);
+            }
             Record0136a480 request = {0, Float4A(VECTOR_W), Float4A(VECTOR_W), Float4A(VECTOR_W), 0,
                                       0};
             request.unknown0 = held110.get();

@@ -31,11 +31,9 @@ static const u32 kInstanceWords = 16;    /* derived name */
  * and of buffers with their size; from the arena the block, the instances
  * (all on the free list), their crossfaders and the buffers. With no arena,
  * or one that only measures, nothing is filled; returns 0 */
-// NONMATCHING: 1646 bytes of 1657, 414 instructions of 412, 393 of them in line with the base's (round 2828E).
-// The base loads the block again behind the volume (0xed4d7e) and behind the readers (0xed4f52), goes from the
-// first taking straight behind the last without an arena (0xed4cf8), reads the count ahead of the crossfaders'
-// (0xed4ec2), adds the first index ahead of its store (0xed4f8b), sets only the new link's next (0xed5021) and
-// reads the buffers' count before their size (0xed509b)
+// NONMATCHING: 1646 bytes of 1657, 410 instructions of the base's 412, 394 of them in line with it: which of two
+// zeros is set first (0xed4ce3 with 0xed4cef, 0xed509f with 0xed50a2), the block's pointer loaded again (0xed4d59 to
+// 0xed4d7e, 0xed4f42 to 0xed4f5d), 0xed4f88 to 0xed4f95, a store of ours behind 0xed5021, and 0xed509b with 0xed50a7
 int FUN_00ed4be0(SndxArena *arena, void *config, Handles00ed4be0 *handles) /* derived name */
 {
     u32 count;
@@ -82,7 +80,7 @@ int FUN_00ed4be0(SndxArena *arena, void *config, Handles00ed4be0 *handles) /* de
         sndxArenaTake(arena, count * sizeof(SndxInstance05a8e008)));
     u64 *words = static_cast<u64 *>(sndxArenaTake(arena, count * (kInstanceWords * sizeof(u64))));
     Xfader00f0d330 *xfaders = static_cast<Xfader00f0d330 *>(
-        sndxArenaTake(arena, static_cast<u64>(xfaderCount) * count * sizeof(Xfader00f0d330)));
+        sndxArenaTake(arena, static_cast<u64>(count) * xfaderCount * sizeof(Xfader00f0d330)));
     if (instances) {
         D_5a8e008->readers = 0;
         Block05a8e008 *block = D_5a8e008;

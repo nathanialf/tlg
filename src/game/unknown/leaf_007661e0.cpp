@@ -12,7 +12,7 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* NONMATCHING: 2,702 of 2,731 bytes, 458 of 513 instructions in the base's order. The base's frame
+/* NONMATCHING: 2,704 of 2,731 bytes, 467 of 513 instructions in the base's order. The base's frame
  * is 0x118 bytes, ours 0x168: the base uses its first stack slots again (0x7667f2, 0x76685d). It
  * keeps the target's z as an integer from ahead of the turn (0x76652b, 0x766533) to the step
  * (0x7668cb), where it is read again here. */
@@ -51,13 +51,13 @@ void Object016acb20::slot7(Start00774760 *pose)
         const Float4A turn(Object0020d4b0(Float4A(0.0f, 0.0f, 1.0f, 0.0f), ahead).rotation.xyzw);
         unknown68->rotation.xyzw = slerp(Float4A(0.0f, 0.0f, 0.0f, 1.0f), turn, 0.5f);
         const Entry00c14000 *transforms = pose->transforms;
-        const Entry00c14000 &joint = transforms[pose->skeleton.jointIndex(namefc)];
+        const u32 joint = pose->skeleton.jointIndex(namefc);
         const Float4A whole = product(own, unknown68->rotation.xyzw);
-        const Vector0077bac0 body =
-            Vector0077bac0(pose->pointe0) + Vector0077bac0(unknown68->position);
-        const Float4A offset = turnedPoint(Float4A(joint.transform.position.unaligned()), whole);
-        const Vector0077bac0 reached = body + Vector0077bac0(offset);
-        const Vector0077bac0 step = 0.5f * (Vector0077bac0(target) - reached);
+        const Float4A body = pose->pointe0 + Vector0077bac0(unknown68->position);
+        const Float4A offset =
+            turnedPoint(Float4A(transforms[joint].transform.position.unaligned()), whole);
+        const Float4A place = body + Vector0077bac0(offset);
+        const Vector0077bac0 step = 0.5f * (Vector0077bac0(target) - Vector0077bac0(place));
         unknown68->move(Vector0077bac0(step.x, 0.0f, step.z));
         const Float4A point = offset + Vector0077bac0(pose->pointe0);
         unknown440 = point.unaligned();

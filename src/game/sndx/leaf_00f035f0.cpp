@@ -14,7 +14,6 @@ extern const s16 D_1523900[9];
 
 int FUN_00f03510(int code, int, int line, const char *format, ...); /* derived name */
 void FUN_00ed1a40(void *buffer, const void *data, u64 size);        /* derived name */
-void FUN_00ed4240(Speaker00f0cdd0 *entries, int first, int last);   /* derived name */
 
 /* derived name: `degrees` in a layout's units, 0x1000 a turn */
 static inline s32 layoutAngle(f32 degrees) /* derived name */
@@ -26,8 +25,8 @@ static inline s32 layoutAngle(f32 degrees) /* derived name */
  * speaker at its angle and, where no other place stands there, a turn on; then
  * sorted by angle, the last one repeated ahead of the first and the first one
  * behind the last */
-// NONMATCHING: the base works out made - 1 and tests made again behind the sort (0xf0396d, 0xf03998),
-// here both are kept from ahead of it
+// NONMATCHING: 1145 bytes of 1130, 249 instructions of the base's 247, 161 of them in line with it: the
+// base keeps made in the frame over the two searches (0xf03832, 0xf038ac), here a register holds it
 int FUN_00f035f0(u32 output, u32 side, const SpeakerPlace00f035f0 *places,
                  u32 count) /* derived name */
 {
@@ -79,8 +78,7 @@ int FUN_00f035f0(u32 output, u32 side, const SpeakerPlace00f035f0 *places,
         }
         layout->offsets[place.speaker] = position;
     }
-    if (made)
-        FUN_00ed4240(speakers, 0, made - 1);
+    sortSpeakers(speakers, made);
 
     layout->speakers[0] = speakers[made - 1];
     layout->speakers[0].angle -= 0x2000;

@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_fade013e7030.h"
+#include "tlg_game_decal.h"
 #include "tlg_types.h"
 
 /* derived names: a marker of the blink, shown while its byte at +0x2a is
@@ -48,26 +48,9 @@ struct Mover00b1a5b0 { /* derived name */
     Motion00b1a5b0 *motion; /* +0x30 */
 };
 
-/* derived names: the colour record (four bytes and a scale of 1.0, the
- * layout of func_00b1acf0.cpp's Record05832900), stored as one 8-byte word */
-struct Colour00b1a5b0 /* derived name */
-{
-    Colour00b1a5b0(u8 b0, u8 b1, u8 b2, u8 b3)
-    {
-        bytes[0] = b0;
-        bytes[1] = b1;
-        bytes[2] = b2;
-        bytes[3] = b3;
-        scale = 1.0f;
-    }
-
-    u8 bytes[4]; /* +0x0 */
-    float scale; /* +0x4 */
-};
-
 /* derived names: the effects at +0x248 of FUN_00875ee0's object: a blink
  * that moves the shown marker on every 0.6 (+0x51), a pulse of the colour
- * at +0xc0 between 0 and 1 (+0x52) and the movers' motions (+0x53) */
+ * at +0xc0 between two (+0x52) and the movers' motions (+0x53) */
 struct Effects00b1a5b0 { /* derived name */
     u8 unknown0[0x51];
     bool blinking;   /* +0x51 */
@@ -84,14 +67,10 @@ struct Effects00b1a5b0 { /* derived name */
     Mover00b1a5b0 **movers; /* +0x80 */
     unsigned moverCount;    /* +0x88 */
     u8 unknown8c[0x34];
-    Colour00b1a5b0 colour; /* +0xc0 */
+    Color00c8abb0 colour; /* +0xc0 */
 };
 
 /* derived name: the effects advanced by the step (FUN_00875ee0) */
-// NONMATCHING: 598 bytes of 598, 111 of 128 instructions in place (round 2792C, a mini): the
-// colour's record is made as one 8-byte word in the base (0xb1a60d, 0xb1a682 to 0xb1a690), chosen
-// by the test against 0 behind the shifts and stored whole (0xb1a69b); here the grey is chosen
-// ahead of them and the bytes and the scale are stored apart
 void FUN_00b1a5b0(Effects00b1a5b0 *self, float step) /* derived name */
 {
     if (self->blinking) {
@@ -113,9 +92,9 @@ void FUN_00b1a5b0(Effects00b1a5b0 *self, float step) /* derived name */
             self->pulse = pulse = 0.0f;
             self->pulseRate = 1.0f;
         }
-        const float level = pulse * 205.0f + 50.5f;
-        const u8 grey = u8(fade013e7030::clamp(level, 0.0f, 255.0f));
-        self->colour = Colour00b1a5b0(0, grey, grey, 255);
+        /* red and green from 50 to 255 (205 and 50.5 at 0xb1a65f and 0xb1a667) */
+        self->colour =
+            lerp(Color00c8abb0(50, 50, 0, 255, 1.0f), Color00c8abb0(255, 255, 0, 255, 1.0f), pulse);
     }
     if (self->moving) {
         Mover00b1a5b0 **const end = self->movers + self->moverCount;

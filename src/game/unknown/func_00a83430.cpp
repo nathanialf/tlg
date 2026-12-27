@@ -34,18 +34,16 @@ extern template void Array05943280<Ref00503fb0<Object016b9108>>::clear(unsigned)
  * rays, one a ray: each ray's angle, length, direction and ends, its distance (`distances`, no more than
  * the hit's), the average with three neighbours on either side; then the records whose end does not
  * stand on the mesh marked (+0xa0) */
-// NONMATCHING: in a module with this file and the callees' units, 3011 bytes for 3011, 24/644, before the remainder's
-// compare (0xa7c883) was given the base's form (round 2830D). Left: the count, kept in its slot in the base (0xa7c10d,
-// 0xa7c1db, 0xa7c2e3) and in a register here; the last length's registers (0xa7c642); the rotation's address, added to
-// behind the load in the base (0xa7c915), the constant made first here; the hit's clear, aligned in the base (0xa7cbab)
-// and not here, and its first read (0xa7cbc5)
+// NONMATCHING: in a module with this file and the callees' units, 2976 bytes for 3011, 10/644 (round 2836D). Left: the
+// list's address in r11 and its slot here, in r15 in the base (0xa7c105, 0xa7c920); the last length's registers
+// (0xa7c642); the hit's first read by the object's address in the base (0xa7cbc5)
 void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *distances,
                                   const Object016b2930 *holder)
 {
     if (!members)
         return;
-    unsigned count = unknown28;
-    if (record60.size() != count) {
+    unsigned count = record60.size();
+    if (count != unknown28) {
         record60.removeAll();
         count = unknown28;
         for (unsigned i = 0; i < count; ++i)
@@ -121,13 +119,12 @@ void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *di
     const Object016b2388 *approach = holder->approachData128.get();
     if (approach) {
         const float halfAngle = approach->centerAngle * 0.5f;
+        const Object016b85e0 *owner =
+            static_cast<const Links00aabe40 *>(holder->interestSystem.get())
+                ->unknown28.get()
+                ->node28.get();
         if (halfAngle < 180.0f) {
             const Float4A dir = approach->dir;
-            const Float4A &rotation = reinterpret_cast<const Float4A &>(
-                static_cast<const Links00aabe40 *>(holder->interestSystem.get())
-                    ->unknown28.get()
-                    ->node28.get()
-                    ->unknown140);
             for (int i = 0; i < (int)unknown28; ++i) {
                 Object016b23f8 *record = record60.at(i);
                 const float cosine = dir.x * record->direction.x + dir.y * record->direction.y +
@@ -139,17 +136,17 @@ void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *di
                         Float4A direction;
                         FUN_01343bb0(&direction,
                                      reinterpret_cast<const Float4A &>(approach->localDirs.at(j)),
-                                     rotation);
+                                     reinterpret_cast<const Float4A &>(owner->unknown140));
                         const float lengthSquared = direction.x * direction.x +
                                                     direction.y * direction.y +
                                                     direction.z * direction.z;
                         const float scale = lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f
                                                 ? 1.0f / sqrtf(lengthSquared)
                                                 : 0.0f;
-                        const float turned =
-                            (direction.x * record->direction.x + direction.y * record->direction.y +
-                             direction.z * record->direction.z) *
-                            scale;
+                        const Float4 products(direction.x * record->direction.x,
+                                              direction.y * record->direction.y,
+                                              direction.z * record->direction.z, direction.w);
+                        const float turned = (products.x + products.y + products.z) * scale;
                         if (acosf(turned < -1.0f ? -1.0f : (turned < 1.0f ? turned : 1.0f)) *
                                 57.29578f <=
                             halfAngle) {
@@ -171,9 +168,12 @@ void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *di
         Object016b23f8 *record = record60.at(i);
         if (record->unknowna0)
             continue;
-        const float x = record->direction.x * record->length + record->start.x;
-        const float y = record->direction.y * record->length + record->start.y;
-        const float z = record->direction.z * record->length + record->start.z;
+        const Float4 along(record->direction.x * record->length,
+                           record->direction.y * record->length,
+                           record->direction.z * record->length, record->direction.w);
+        const float x = along.x + record->start.x;
+        const float y = along.y + record->start.y;
+        const float z = along.z + record->start.z;
         memberf0.unknown10.set(x, y, z, record->start.w);
         memberf0.unknown20.set(0.05f, 6.0f, 0.05f, 1.0f);
         memberf0.unknown30 = 0;
@@ -182,7 +182,7 @@ void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *di
         memberf0.unknown40 = 1;
         memberf0.areaId = 0;
         memberf0.vectors.removeAll();
-        memberf0.hit = Float4(0.0f, 0.0f, 0.0f, 0.0f);
+        _mm_store_ps(&memberf0.hit.x, _mm_setzero_ps());
         memberf0.unknown60 = 0;
         FUN_00912740(mesh, &memberf0);
         if (memberf0.unknown44 != 1 ||
@@ -200,7 +200,7 @@ void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *di
  * half the divide count ahead of it and behind it (modulo the count at
  * +0x28), those past half a turn (or one step) dropped from both lists, and
  * their distances appended to `right` and `left`. 0 with no records, else 1. */
-// NONMATCHING: 29/579, 2009 bytes for 2543, in a module with this file and the callees' units (round 2826D). The
+// NONMATCHING: 29/579, 2009 bytes for 2543, in a module with this file and the callees' units (round 2834D). The
 // step is worked out ahead of the flat direction (+0x28 read at 0xa7cd6e, ahead of the first subtraction at 0xa7cd85;
 // converted at 0xa7ce6c, divided at 0xa7cfc8), and the dropping loop runs only where the first list holds something
 // (0xa7d03d, 0xa7d040: past the right list's loop; the way out at 0xa7d057 enters that loop without a test) and
@@ -230,8 +230,9 @@ int Object016b2430::FUN_00a7cc90(const Float4 *point, Array01343a80<float> *righ
             direction.x * direction.x + direction.y * direction.y + direction.z * direction.z;
         const float scale =
             lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
-        const float cosine =
-            (direction.x * toward.x + direction.y * toward.y + direction.z * toward.z) * scale;
+        const Float4 products(direction.x * toward.x, direction.y * toward.y,
+                              direction.z * toward.z, direction.w);
+        const float cosine = (products.x + products.y + products.z) * scale;
         const float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f));
         if (best > angle) {
             best = angle;

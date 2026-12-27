@@ -41,6 +41,7 @@ struct SpeakerPlace00f035f0 { /* derived name */
 
 /* whether one of `count` places stands at `angle` (src/game/sndx/leaf_00ed4240.cpp) */
 bool hasAngle(const SpeakerPlace00f035f0 *places, u32 count, f32 angle); /* derived name */
+void sortSpeakers(Speaker00f0cdd0 *entries, u32 count);                  /* derived name */
 
 /* the first quarter of a sine: 256 steps and its end */
 extern const float D_1522a70[];

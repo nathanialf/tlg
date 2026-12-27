@@ -42,3 +42,11 @@ void FUN_00ed4240(Speaker00f0cdd0 *entries, int first, int last) /* derived name
     if (i < last)
         FUN_00ed4240(entries, i, last);
 }
+
+/* derived name: the first `count` speakers sorted by angle (0xf03949 to
+ * 0xf0395e); no address of its own, the link inlines it */
+void sortSpeakers(Speaker00f0cdd0 *entries, u32 count) /* derived name */
+{
+    if (count)
+        FUN_00ed4240(entries, 0, count - 1);
+}

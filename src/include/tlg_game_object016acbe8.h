@@ -40,7 +40,7 @@ struct Follow016acbe8 { /* derived name */
         /* the cube stands ahead of the inner points' products (0x76d878, 0x76d8b0, 0x76d9d5,
          * 0x76da11) */
         const float t3 = t2 * t;
-        return 3.0f * left * (left * t * first + t2 * second) + t3;
+        return 3.0f * (left * t * first + t2 * second) * left + t3;
     }
 
     /* derived name: the value at the time reached */
