@@ -14,7 +14,7 @@
 // r12 and its count's address in r15, spills the dispatcher to [rbp-0x1058] and the sender's index
 // to [rbp-0x104c], frame 0x1038 for 0x1028). Posted as three local names (postMessage with the
 // event a local) the event is released last, after the message. 2 compiles (round 1475B).
-void Object016c7c78::update(int active, const Object016b9108 *owner) /* derived name */
+void Object016c7c78::FUN_00a2a410(int active, const Object016b9108 *owner)
 {
     const int target = (unknown28 & 1) ? active == 0 : active;
     if (state == target) {

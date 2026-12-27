@@ -53,7 +53,7 @@ inline void Object016b2930::setUp()
     isPS4Build = 1;
 }
 
-Object016b2930::Object016b2930(const Name &name) : SimpleAi2Ext(name), unknown444(0), unknown448(0)
+Object016b2930::Object016b2930(const Name &name) : SimpleAi2Ext(name), unknown448(0)
 {
     setUp();
 }

@@ -54,10 +54,9 @@ static inline bool isAgainst(const Float4A &normal, const Float4Data &direction,
  * meetings are sorted along the asked one and the nearest is kept that turns to the direction's side.
  * Among those at one place the one is kept that no turn kept knows, then the one of the least turn */
 // NONMATCHING: a first draft of the whole body
-void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, u32 number, void *answer,
-                  const Array01343a80<int> *leftOut, float along,
-                  const Array01343a80<Array01343a80<int>> *turns, const Float4A &direction,
-                  const Array01343a80<Record00220c10> *triangles,
+void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, float along, u32 number, void *answer,
+                  const Array01343a80<int> *leftOut, const Array01343a80<Array01343a80<int>> *turns,
+                  const Float4A &direction, const Array01343a80<Record00220c10> *triangles,
                   const Array01343a80<Record01344560> *path, const Record0020c3c0 *contact,
                   int groundMask, int unknown13, const void *unknown14,
                   const Owner05943280 *heap) /* derived name */
@@ -184,6 +183,7 @@ void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, u32 number, void *a
             const float lengths[2] = {distanceBetween(meeting.ownPlaces[1], other.ownEnds[0]),
                                       distanceBetween(meeting.ownPlaces[1], other.ownEnds[1])};
             int end = -1;
+            float length = 0.0f;
             for (int j = 0; j < 2; ++j) {
                 if (lengths[j] <= 0.0f)
                     continue;
@@ -200,7 +200,10 @@ void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, u32 number, void *a
                     (meeting.known ||
                      way.x * normal.x + way.y * normal.y + way.z * normal.z < 0.0f))
                     continue;
+                /* the end's length is taken with it (0xa70609 for the first one, kept in a register to
+                 * its store at 0xa70c40) */
                 end = j;
+                length = lengths[j];
                 break;
             }
             if (end < 0)
@@ -244,7 +247,7 @@ void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, u32 number, void *a
             best.places[0] = meeting.places[0];
             best.places[1] = meeting.places[1];
             best.side = end;
-            best.length = lengths[end];
+            best.length = length;
             best.joined = meeting.joined;
             nearest = meeting.along;
             nearestKnown = meeting.known;

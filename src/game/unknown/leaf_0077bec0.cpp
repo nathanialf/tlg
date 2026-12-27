@@ -7,9 +7,6 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* the quaternion of a 4x4 matrix's rotation (leaf_013435f0.cpp) */
-void FUN_013435f0(Quaternion *out, const Matrix01343890 *matrix); /* derived name */
-
 static const float EPSILON = 1e-5f; /* derived name */
 
 /* FUN_0077bec0: slot 6 of the vtable at 0x16ad3b8 (Object016ad3b8,
@@ -46,8 +43,7 @@ void Object016ad3b8::slot6(const Start00774760 *start)
     matrix.rows[1] = Float4A(0.0f, 1.0f, 0.0f, 0.0f);
     matrix.rows[2] = Float4A(direction);
     matrix.rows[3] = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
-    Quaternion facing;
-    FUN_013435f0(&facing, &matrix);
+    const Quaternion facing = rotationOf(matrix);
     Quaternion result, relative;
     const Quaternion inverse(-facing.xyzw.x, -facing.xyzw.y, -facing.xyzw.z, facing.xyzw.w);
     FUN_013439c0(&relative.xyzw, &inverse.xyzw, &start->rotationd0.xyzw);

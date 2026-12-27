@@ -315,3 +315,6 @@ D_16935e8 src/libs/unknown/func_000361c0.cpp
 D_16935f8 src/libs/unknown/func_000361c0.cpp
 D_1692fb0 src/libs/unknown/func_000361c0.cpp
 D_14b93e8 src/libs/unknown/func_000361c0.cpp
+D_16dc128 src/libs/unknown/func_00002330.cpp
+D_16dc5e0 src/libs/unknown/func_0002d770.cpp
+D_16dc5e4 src/libs/unknown/func_0002d770.cpp

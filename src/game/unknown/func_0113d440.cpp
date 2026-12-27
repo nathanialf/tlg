@@ -4124,18 +4124,24 @@ inline Frame016c1128 Object016c1640::aimGaze(Frame016c1128 upright)
     const Float4A ahead(axisX(swing));
     Float4A toward;
     FUN_0113e970(&toward, &way.unaligned(), &ahead.unaligned(), 0.4f);
-    const float off = degreesOf(toward.x * way.x + toward.y * way.y + toward.z * way.z);
+    /* derived names: the way in parts, held over the turn (0x1117507 to 0x1117561) and handed to its copy (0x11175c8,
+     * 0x11175e3, 0x11175f5) */
+    const float wayX = way.x;
+    const float wayY = way.y;
+    const float wayZ = way.z;
+    const float off = degreesOf(toward.x * wayX + toward.y * wayY + toward.z * wayZ);
     if (off > 6.4f) {
-        const float crossX = way.y * toward.z - way.z * toward.y;
-        const float crossY = way.z * toward.x - way.x * toward.z;
-        const float crossZ = way.x * toward.y - way.y * toward.x;
+        const float crossX = wayY * toward.z - wayZ * toward.y;
+        const float crossY = wayZ * toward.x - wayX * toward.z;
+        const float crossZ = wayX * toward.y - wayY * toward.x;
         const float scale = 1.0f / sqrtf(crossX * crossX + crossY * crossY + crossZ * crossZ);
         Float4A back;
         _mm_store_ps(&back.x, VECTOR_W.v);
         setTurn(back, Float4(scale * crossX, scale * crossY, scale * crossZ, 0.0f),
                 (off + 6.4f) * 0.5f);
-        Float4A held(way.x, way.y, way.z, way.w);
-        toward.unaligned() = FUN_0134b990(&back, &held)->unaligned();
+        Float4A held(wayX, wayY, wayZ, way.w);
+        _mm_store_ps(&toward.x,
+                     static_cast<const Float4Data &>(*FUN_0134b990(&back, &held)).vector());
     }
     Matrix010c25d0 gazeMatrix;
     if (FUN_00f52470(&gazeMatrix, &above.floats(), 0.0f, 0.0f, 0.0f, toward.x, toward.y, toward.z,

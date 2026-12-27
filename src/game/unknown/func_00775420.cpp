@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_characteranimationext.h"
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
 
@@ -284,7 +285,7 @@ void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* deri
 float FUN_0134bb20(const Float4A &rotation, Float4A &axis);              /* derived name */
 
 /* derived names: the angle of the object at +0x70 kept toward a member of
- * the pose's group named as +0xe4: set when the member is first found, from
+ * the animation's markers named as +0xe4: set when it is first found, from
  * the rotation between this file's VECTOR_Y and VECTOR_Y turned back by the
  * pose's rotation after the body's (the product's conjugate, w kept), then
  * lowered by the pose's step times +0xe8 to no less than zero (the product is
@@ -292,9 +293,9 @@ float FUN_0134bb20(const Float4A &rotation, Float4A &axis);              /* deri
 void Object00774560::trackMember(const Start00774760 *pose)
 {
     int found = 0;
-    if (const Group00790150 *group = pose->group) {
-        for (unsigned i = 0; i < group->members.size(); ++i) {
-            if (group->members.at(i)->name == namee4) {
+    if (const CharacterAnimationExt *animation = pose->animation) {
+        for (unsigned i = 0; i < animation->markers.size(); ++i) {
+            if (animation->markers.at(i).get()->marker == namee4) {
                 found = 1;
                 break;
             }

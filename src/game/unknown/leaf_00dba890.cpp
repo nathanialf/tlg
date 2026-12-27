@@ -1,5 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <stddef.h>
+
+#include "tlg_game_object013c8500.h"
+#include "tlg_game_scriptcode.h"
 #include "tlg_hks.h"
+#include "tlg_libc.h"
+#include "tlg_types.h"
 
 /* derived name: the VM's allocation of an object of a kind (0x1b for a
  * userdata; FUN_013bd0a0, its body not written) */
@@ -48,4 +54,59 @@ void *FUN_00dba890(lua_State *s, size_t size)
     if (global->collector.keptUserdata->next == userdata)
         global->collector.keptUserdata = userdata;
     return userdata + 1;
+}
+
+extern const char D_15b9fc2[29]; /* "Too many structures defined." */
+
+void *FUN_00dba890(lua_State *state, unsigned long size);
+void *FUN_013bd790(lua_State *s, size_t size, int kind); /* derived name */
+void FUN_00d9cfb0(lua_State *s, const char *format, ...);
+
+/* derived name: a collected object pushed with its tag, the tag stored
+ * first */
+static inline void pushObject(lua_State *s, int type, void *object)
+{
+    HksObject *top = s->top;
+    top->type = type;
+    top->value.pointer = object;
+    s->top = top + 1;
+}
+
+/* derived name: the VM's side of a new structure type: its id the count
+ * plus one, its prototype a userdata holding a copy of the definition, set
+ * in the table of structure types under its name and kept in the array by
+ * id (doubled when full); a slot holding the structure itself (0x3ff) given
+ * the new id. In line in FUN_00db2d40 (0xdb2f42) and, by its message, in
+ * FUN_00d98d00 (0xd9ba89) */
+void defineStructure(lua_State *s, const HksStructurePrototype *definition)
+{
+    const u16 id = s->global->structureCount + 1;
+    if (id >= 0x400)
+        FUN_00d9cfb0(s, D_15b9fc2);
+    if (s->top + 3 > s->last)
+        FUN_00dbb2e0(&s->callInfos, s, 3);
+    pushObject(s, 5, s->global->structureTypes);
+    pushObject(s, 4, definition->name);
+    const size_t size =
+        offsetof(HksStructurePrototype, slots) + definition->slotCount * sizeof(HksStructSlot);
+    HksStructurePrototype *structure = static_cast<HksStructurePrototype *>(FUN_00dba890(s, size));
+    memcpy(structure, definition, size);
+    FUN_00db84e0(s, s->top - 3, s->top - 2, s->top - 1);
+    s->top -= 3;
+    if (s->global->structureCapacity == s->global->structureCount) {
+        HksStructurePrototype **grown = static_cast<HksStructurePrototype **>(FUN_013bd790(
+            s, s->global->structureCapacity * 2 * sizeof(HksStructurePrototype *), 0x13));
+        memcpy(grown, s->global->structuresById,
+               s->global->structureCapacity * sizeof(HksStructurePrototype *));
+        externalFree(s, s->global->structuresById,
+                     s->global->structureCapacity * sizeof(HksStructurePrototype *), 0x13);
+        s->global->structureCapacity *= 2;
+        s->global->structuresById = grown;
+    }
+    structure->id = id;
+    s->global->structuresById[s->global->structureCount] = structure;
+    ++s->global->structureCount;
+    for (u8 i = 0; i < structure->slotCount; ++i)
+        if (structure->slots[i].structure == 0x3ff)
+            structure->slots[i].structure = id;
 }

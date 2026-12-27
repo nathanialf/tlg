@@ -8,9 +8,6 @@
  * index is not in `skipped`, no farther than the target's range: the
  * segment's index and which end (1 the first, 0 the second); 0 when
  * there is none, else 1 (FUN_013d02c0 passes the list and its count from a pair) */
-// NONMATCHING: 873 of 857 bytes, 124 of 217 instructions, 164 of 215 with registers masked (a mini, round
-// 2684S). Left: the index as in FUN_007a4fa0 (in ebp in the base, 0x7a4c9c), and the floats of the loop with
-// the list: the point in xmm10 to xmm12 there (0x7a4c59), in xmm11 to xmm13 here
 int FUN_007a4c40(Target013d02c0 *target, const Float4 *point, const int *skipped,
                  unsigned skippedCount, int *index, int *end) /* derived name */
 {
@@ -24,14 +21,7 @@ int FUN_007a4c40(Target013d02c0 *target, const Float4 *point, const int *skipped
     int foundEnd = 0;
     int found = -1;
     for (unsigned i = 0; i < count; ++i) {
-        bool skip = false;
-        for (unsigned k = 0; k < skippedCount; ++k) {
-            if (skipped[k] == i) {
-                skip = true;
-                break;
-            }
-        }
-        if (skip)
+        if (contains(skipped, skippedCount, i))
             continue;
         const Segment007a4c40 &segment = target->segments.at(i);
         /* both ends are copied ahead of both flags: the second's lanes stand there

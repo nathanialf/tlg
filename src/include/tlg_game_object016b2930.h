@@ -158,7 +158,7 @@ class Object016b2930 : public SimpleAi2Ext /* derived name */
      * still in rsi (0xa8fdb8) */
     virtual void beforeInterestTick(); /* derived name: slot 19, FUN_00a8e010 */
     virtual void slot20(float step);   /* derived name; FUN_00a8e280 */
-    virtual void slot21(float step);   /* derived name; FUN_00a8e580, not traced */
+    virtual void slot21(float step);   /* derived name; FUN_00a8e580 */
     virtual void slot22();             /* derived name; FUN_00a8fdd0, not traced */
     /* slot 23, named by its address (the overrides FUN_00403620 and
      * FUN_00312520 call it first, their four arguments untouched) */
@@ -244,7 +244,7 @@ class Object016b2930 : public SimpleAi2Ext /* derived name */
     int spaceCheckFilter;    /* +0x438: "spaceCheckFilter" */
     int partialSuspend;      /* +0x43c: "partialSuspend" */
     int unknown440;          /* +0x440: zeroed by the constructor's body */
-    int unknown444;          /* +0x444: zero from the constructor */
+    Lock059458a4 lock444;    /* +0x444: held by slot 21 while the behaviour runs (0xa8e5b6) */
     int unknown448;          /* +0x448: zero from the constructor */
     /* +0x44c: "debugSuspend": slot 11 does nothing while bit 0 is set;
      * slot 20 reads it whole and again after its script call (`mov eax,

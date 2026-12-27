@@ -83,7 +83,7 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
             Step00a710f0 &step = steps.at(last - added);
             if (indices->size() - added >= 2)
                 leftOut.push(indices->at(indices->size() - 2));
-            FUN_00a6f1b0(&found, step.index, step.side, number, answer, &leftOut, step.from, &turns,
+            FUN_00a6f1b0(&found, step.index, step.side, step.from, number, answer, &leftOut, &turns,
                          direction, triangles, path, contact, groundMask, unknown20, shown, heap);
             if (found.index >= 0) {
                 ended.ends[1] = found.places[0];

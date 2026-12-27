@@ -43,7 +43,7 @@ class Object016c7c78 : public Object016b9108 /* derived name */
      * +0x28 inverts it) and the state taken once the time reaches the
      * delay of its direction; with bit 2, "Condition.<name>.enter" or
      * ".leave" posted with the owner's name */
-    void update(int active, const Object016b9108 *owner); /* derived name */
+    void FUN_00a2a410(int active, const Object016b9108 *owner);
 
     /* derived names: what a group reads of each of its conditions behind the
      * condition's own slot 5 (0xa2b69f, 0xa2b6bb) */

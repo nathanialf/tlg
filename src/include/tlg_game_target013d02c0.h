@@ -35,4 +35,14 @@ int FUN_007a4c40(Target013d02c0 *target, const Float4 *point, const int *skipped
 int FUN_007a4fa0(Target013d02c0 *target, float x, float y, float z, const int *skipped,
                  unsigned skippedCount, int *index, int *end);
 
+/* derived name: whether a list of indices holds one, the value by reference as Array05943280's
+ * contains() takes it (0x7a4ff2 to 0x7a500c, FUN_007a4fa0; 0x7a4ca2 to 0x7a4cbc, FUN_007a4c40) */
+static inline bool contains(const int *values, unsigned count, const unsigned &value)
+{
+    for (unsigned i = 0; i < count; ++i)
+        if (values[i] == value)
+            return true;
+    return false;
+}
+
 #endif

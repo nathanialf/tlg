@@ -114,7 +114,7 @@ class Object016ad480 : public Object00774560 /* derived name */
   public:
     float unknown124; /* +0x124: the fraction FUN_00785910 turns by */
     u8 unknown128[0x8];
-    Float4 unknown130; /* +0x130: a rotation, read by FUN_00785910 */
+    Float4A unknown130; /* +0x130: a rotation, read by FUN_00785910 */
 
   private:
     Float4A unknown140; /* +0x140: (0, 0, 0, 1) from slot 6 */

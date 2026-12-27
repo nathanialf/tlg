@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_characteranimationext.h"
 #include "tlg_game_object016ad548.h"
 
 /* derived name: the constructor (tlg_game_object016ad548.h): its base
@@ -23,15 +24,15 @@ Object016ad548::~Object016ad548() {}
 
 /* derived name: slot 14: the body at +0x68 turned and moved by the pose
  * (Object00774560::follow), then the ints at +0x3c and +0x40 set to whether
- * a member of the pose's group has this object's name (the count read once,
+ * a marker of the pose's animation has this object's name (the count read once,
  * `test eax, eax; je` before the search; a member at a signed index) */
 void Object016ad548::slot14(Pose0077bac0 *pose)
 {
     follow(pose);
     int found = 0;
-    if (const Group00790150 *group = pose->group) {
-        for (unsigned i = 0; i < group->members.size(); ++i) {
-            if (group->members.at(i)->name == namee0) {
+    if (const CharacterAnimationExt *animation = pose->animation) {
+        for (unsigned i = 0; i < animation->markers.size(); ++i) {
+            if (animation->markers.at(i).get()->marker == namee0) {
                 found = 1;
                 break;
             }

@@ -372,6 +372,49 @@ void Foot016c0f58::FUN_01045f90()
     drawNormal(*this, debugColor(3));
 }
 
+/* derived name: a leg's end brought toward its rest: nothing where the product of the owner's two
+ * shares is none (0x13f4a10); else the first frames of three keys placed one under the other from
+ * the track's own (0x13f4a24 to 0x13f4d6e), the fourth frame taken under the third (0x13f4e00 to
+ * 0x13f4ed9), the third moved toward the placed one by the product (0x13f4f17), the fourth placed
+ * under it again and the second turned so that its x axis points at it (0x13f505f to 0x13f51a4) */
+// NONMATCHING: 2,094 bytes for 2,178, 348 instructions for 349. The calls, the two shares as two lanes of one vector, the
+// three placements, the fourth frame and the aim stand as the base's. Left: the order of the shares' instructions
+// (0x13f49a5 to 0x13f49f1, the same ones); the placements' offset shares the place of `end` in the frame (rsp + 0x60)
+// where the base has a place for it alone (rsp + 0xf0), which makes ours shorter; the rotation's address made in rcx and
+// moved (0x13f4bcd, 0x13f4bdc).
+void Track016d5458::FUN_013f4950()
+{
+    const float shareBeside = owner->shareBeside(unknown9c);
+    const float share = owner->share();
+    /* both held under their most whatever the tests against their least say (0x13f49a5, 0x13f49b3) */
+    const float shareMost = std::min(0.5f, share);
+    const float besideMost = std::min(0.6f, shareBeside) - 0.2f;
+    const float own = (share < 0.0f ? 0.0f : shareMost) * 1.5f;
+    const float beside = (shareBeside < 0.2f ? 0.0f : besideMost) * 2.5f;
+    const float amount = own * beside;
+    if (amount < 1e-10f)
+        return;
+    Frame016c1128 rest(frame60);
+    /* a frame of its own, begun from the rest (0x13f4a54, 0x13f4a5c, ahead of the first key's read at
+     * 0x13f4a64) and walked by the keys: nothing is stored into `rest` (rsp + 0x90) between its copy
+     * (0x13f4a4b) and the third key's result (0x13f4da8) */
+    Frame016c1128 placed(static_cast<const Float4Data &>(rest.unknown0),
+                         static_cast<const Float4Data &>(rest.unknown10.xyzw));
+    place(placed, placed, kept(0, 0));
+    place(placed, placed, kept(1, 0));
+    place(rest, placed, kept(2, 0));
+    Frame016c1128 end(static_cast<const Float4Data &>(framesb0[3].unknown0),
+                      static_cast<const Float4Data &>(framesb0[3].unknown10.xyzw));
+    takeUnder(end, framesb0[2]);
+    framesb0[3] = end;
+    JointFrame013eb0a0 between;
+    FUN_00f861d0(between, framesb0[2], rest, amount);
+    framesb0[2].unknown0 = between.position;
+    framesb0[2].unknown10.xyzw = between.rotation;
+    place(framesb0[3], framesb0[2], framesb0[3]);
+    aimAt(framesb0[1], framesb0[2].unknown0);
+}
+
 /* derived names: the two bones' turns about an axis for their lengths (a,
  * b) and the distance to reach (c) (func_00f509e0.cpp) */
 int FUN_00f53f00(float a, float b, float c, const Float4 &axis, Float4A &first, Float4A &second);

@@ -1014,9 +1014,9 @@ void FUN_00a698e0(Array01343a80<Record01344560> *records, Array01343a80<int> *wo
         found.index = -1;
         /* up or down, as below (0xa6a346 to 0xa6a3a8) */
         const Float4A direction(0.0f, i == 0 ? -1.0f : 1.0f, 0.0f, 1.0f);
-        FUN_00a6f1b0(&found, ids[i], sides[i], number, unknown4,
-                     static_cast<const Array01343a80<int> *>(unknown5), alongs[i], 0, direction,
-                     triangles, contacts, contact, groundMask, 0, 0, heap);
+        FUN_00a6f1b0(&found, ids[i], sides[i], alongs[i], number, unknown4,
+                     static_cast<const Array01343a80<int> *>(unknown5), 0, direction, triangles,
+                     contacts, contact, groundMask, 0, 0, heap);
         if (found.index < 0)
             continue;
         const Record01344560 &next = contacts->at(found.index);

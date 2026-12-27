@@ -7,9 +7,6 @@
  * and the group's own state is worked out of theirs: the first that settles
  * the answer ends the walk. Nothing is done while bit 1 of +0x28 is set, nor
  * for the input it had before, unless another owner asks. */
-// NONMATCHING: 628 of 628 bytes, 135 of 161 instructions: the object stands in r15 and the input in
-// r14, the other way round in the base (from 0xa2b51f on, 24 lines); the other two are the linker's
-// form of the thread-local address.
 void Object016b1d00::slot5(int active, const Object016b9108 *owner) /* derived name */
 {
     if (unknown28 & 2)
@@ -32,25 +29,25 @@ void Object016b1d00::slot5(int active, const Object016b9108 *owner) /* derived n
         switch (unknown68) {
         case 0:
             if (!on) {
-                update(0, owner);
+                FUN_00a2a410(0, owner);
                 return;
             }
             break;
         case 1:
             if (on) {
-                update(1, owner);
+                FUN_00a2a410(1, owner);
                 return;
             }
             break;
         case 2:
             if (on) {
-                update(0, owner);
+                FUN_00a2a410(0, owner);
                 return;
             }
             break;
         case 3:
             if (!on) {
-                update(1, owner);
+                FUN_00a2a410(1, owner);
                 return;
             }
             break;
@@ -58,16 +55,12 @@ void Object016b1d00::slot5(int active, const Object016b9108 *owner) /* derived n
     }
     switch (unknown68) {
     case 0:
-        update(1, owner);
+    case 2:
+        FUN_00a2a410(1, owner);
         break;
     case 1:
-        update(0, owner);
-        break;
-    case 2:
-        update(1, owner);
-        break;
     case 3:
-        update(0, owner);
+        FUN_00a2a410(0, owner);
         break;
     }
 }

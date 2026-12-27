@@ -38,7 +38,7 @@ void Object016ad480::slot6(const Start00774760 *start)
     unknown114 = -1.0f;
     unknown120 = unknown11c;
     unknown124 = 1.0f;
-    unknown130 = Float4(0.0f, 0.0f, 0.0f, 1.0f);
+    unknown130.set(0.0f, 0.0f, 0.0f, 1.0f);
     unknown140.set(0.0f, 0.0f, 0.0f, 1.0f);
     unknown714 = -1;
     unknown218 = 0;

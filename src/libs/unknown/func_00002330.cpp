@@ -3,7 +3,7 @@
 
 /* A value kept for every allocator of this kind (derived name): the one
  * write is slot 20's, under the lock. */
-extern int D_16dc128;
+int D_16dc128 = 2147094796;
 
 /* derived name: slot 20 of TwoBaseAllocator's vtable (0x168c640, at 0x168c6e0): the
  * value stored under the lock. It overrides slot 9 of the second base

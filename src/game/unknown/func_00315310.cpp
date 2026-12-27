@@ -41,22 +41,19 @@ Name D_57cd0d0(D_15646bf, false);
 /* derived name: FUN_0134b910, the z axis the rotation turns this file's
  * VECTOR_Z into: twice the rotation's terms added to VECTOR_Z's x, y and z
  * lane by lane, its w copied; out pointer first, nothing returned */
-// NONMATCHING: 123 bytes, size and operations equal, the products in the
-// base's order (round 1014S, three compiles: the results kept in locals
-// until the stores, as the base loads everything first); left the load
-// order (base x, z, w, y; here w, x, z, y) and with it every register and
-// each product's operand order (base w*x in xmm4*xmm0)
 /* D106, as the x and y axes (func_004cd040.cpp): the base calls it at all 223 sites, and nothing
  * else of the base reads this file's VECTOR_Z (0x57cd1a0) but the initializer and FUN_00315840 */
 NOINLINE void FUN_0134b910(Float4A *out, const Float4A &q) /* derived name */
 {
     const Vector4 &axis = VECTOR_Z;
-    const float wx = q.w * q.x;
-    const float zx = q.z * q.x;
-    const float xx = q.x * q.x;
-    const float yy = q.y * q.y;
-    const float wy = q.w * q.y;
-    const float zy = q.z * q.y;
+    const float qx = q.x;
+    const float qy = q.y;
+    const float zx = q.z * qx;
+    const float wx = q.w * qx;
+    const float xx = qx * qx;
+    const float yy = qy * qy;
+    const float wy = q.w * qy;
+    const float zy = q.z * qy;
     const float x = 2.0f * (wy + zx) + lane(axis.v, 0);
     const float y = 2.0f * (zy - wx) + lane(axis.v, 1);
     const float z = 2.0f * (-xx - yy) + lane(axis.v, 2);

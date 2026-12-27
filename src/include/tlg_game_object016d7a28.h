@@ -514,6 +514,13 @@ class Track016d54f8 : public Object016d54f8 /* derived name */
         return unknownd0;
     }
 
+    /* derived name: the share kept for the other of the track's two sides: the index is the test of
+     * the side against zero (0x13f497d to 0x13f499c) */
+    float shareBeside(int side) const
+    {
+        return unknownd4[side == 0];
+    }
+
     /* derived names: how quickly a foot is walked to its place: 10 on a track of one kind, else
      * between 8 and 10 by the share; and 10 whatever the track for a foot that is not limited. Two
      * sites, the same reads in the same order, the kind alone another: FUN_01045f90 (0x1046974 to
@@ -538,7 +545,7 @@ class Track016d54f8 : public Object016d54f8 /* derived name */
           unknown8c(1.0f), unknowna0(0.0f, 0.0f, 0.0f, 0.0f), unknownb0(0.0f, 0.0f, 0.0f, 0.0f),
           unknownc0(0.0f, 0.0f, 0.0f, 0.0f)
     {
-        unknownd4 = unknownd8 = 0.0f;
+        unknownd4[0] = unknownd4[1] = 0.0f;
         unknown84 = unknown88 = 0.0f;
         unknown90 = unknown94 = 0.0f;
         liste0.unknown10 = -1;
@@ -565,8 +572,7 @@ class Track016d54f8 : public Object016d54f8 /* derived name */
     Float4A unknownb0;      /* +0xb0 */
     Float4A unknownc0;      /* +0xc0 */
     float unknownd0;        /* +0xd0: not set by the constructor */
-    float unknownd4;        /* +0xd4: zero from the constructor */
-    float unknownd8;        /* +0xd8: zero from the constructor */
+    float unknownd4[2];     /* +0xd4: zero from the constructor; one a side */
     Object013f4200 liste0;  /* +0xe0: six records */
     Object013e8670 list530; /* +0x530: four records */
 };
@@ -764,8 +770,6 @@ class Object016d5458 : public Object016d5498 /* derived name */
         return longestReach;
     }
 
-    void FUN_013f4950(); /* derived name: 2,178 bytes; not written */
-
     explicit Object016d5458(unsigned count)
         : Object016d5498(count), unknown9c(0), unknowna0(0), unknowna4(0), reach130(0.0f),
           longestReach(0.0f)
@@ -813,7 +817,6 @@ class Object016d5458 : public Object016d5498 /* derived name */
                     previous.unknown0.z + axis.z * length, previous.unknown0.w);
     }
 
-  private:
     int unknown9c; /* +0x9c: in the base's tail padding; 0 from the constructor, set by slot 3 */
     int unknowna0; /* +0xa0: 0 from the constructor, set by slot 3 */
     int unknowna4; /* +0xa4: 0 from the constructor, set by slot 3 */
@@ -833,7 +836,11 @@ class Track016d5458 : public Object016d5458 /* derived name */
   public:
     Track016d5458() : Object016d5458(4), owner(0) {}
 
-    void *owner; /* +0x138: null from the constructor */
+    /* FUN_013f4950 (func_01046bb0.cpp; called twice by FUN_01035ba0): the end's frame brought toward
+     * the one the keys' first frames give, by the owner's two shares */
+    void FUN_013f4950(); /* derived name */
+
+    Track016d54f8 *owner; /* +0x138: null from the constructor */
 };
 
 /* derived names: the class over Object016d7a28 whose vtable is at 0x16d79e8

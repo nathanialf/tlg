@@ -69,12 +69,12 @@ struct Found00a6f1b0 { /* derived name */ /* field names derived */
  * (r8), the contacts to leave out (r9: ints compared, 0xa6f5bf to 0xa6f5ee), the place along (xmm0);
  * on the stack the turns kept, lists of ints (0xa6f601 to 0xa6f6b8), a direction, the triangles, the
  * contacts, the contact, the mask, whether contacts of one +0xb8 are passed over (0xa6f9c6 to
- * 0xa6f9e4), a word tested alone (0xa701b4) and the heap. Inferred: where the float stands among the
- * others and which pointer is to a constant */
-void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, u32 number, void *answer,
-                  const Array01343a80<int> *leftOut, float along,
-                  const Array01343a80<Array01343a80<int>> *turns, const Float4A &direction,
-                  const Array01343a80<Record00220c10> *triangles,
+ * 0xa6f9e4), a word tested alone (0xa701b4) and the heap. The float stands between the side and the
+ * count: the entry puts r9, the count, xmm0 and the side away in that order (0xa6f1d2 to 0xa6f1ee).
+ * Inferred: which pointer is to a constant */
+void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, float along, u32 number, void *answer,
+                  const Array01343a80<int> *leftOut, const Array01343a80<Array01343a80<int>> *turns,
+                  const Float4A &direction, const Array01343a80<Record00220c10> *triangles,
                   const Array01343a80<Record01344560> *path, const Record0020c3c0 *contact,
                   int groundMask, int unknown13, const void *unknown14,
                   const Owner05943280 *heap); /* derived name */

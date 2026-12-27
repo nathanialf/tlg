@@ -11,9 +11,10 @@
  * from there, the way asked for, until the reach is used up (no answer), an
  * edge's flags end the walk (2) or an edge has no neighbour at its far end
  * (1) */
-// NONMATCHING: 745 of 749 bytes, 8 of 189 instructions, 155 of 186 with registers masked (a mini, round
-// 2684S). Left: in both loops the edge has its address made ahead of the index compare in the base (0x7a5bcd,
-// 0x7a5c9d), not here; r12 is not used here; the point has its x in xmm1 at the entry there (0x7a5aab), in xmm0 here
+// NONMATCHING: 746 of 749 bytes, 25 of 189 instructions, 163 of 186 with registers masked (a mini, round
+// 2692S). Left: the edge's flags are in eax in the base (0x7a5bc0), in ebp here, and the address of the link's
+// flag in rbp there (0x7a5bf2), in rax here; r12 is not used here; the point has its x in xmm1 at the entry there
+// (0x7a5aab), in xmm0 here
 void FUN_007a5aa0(const PathPoint00b0bbf0 *edges, Request00759270 *request)
 {
     int index = request->index;
@@ -37,10 +38,15 @@ void FUN_007a5aa0(const PathPoint00b0bbf0 *edges, Request00759270 *request)
             edgeFlags = edge.flags;
             break;
         }
+        /* the far end: the edge's own place, its address made ahead of the index compare (0x7a5bcd,
+         * 0x7a5c9d), or its end where it is walked forward (0x7a5bdf, 0x7a5caf) */
+        const Float4A *farEnd = &edge.position;
         if (request->index != index)
             distance += edge.length;
-        place = forward ? edge.end : edge.position;
-        if (!(forward ? edge.hasPrevious : edge.hasNext)) {
+        if (forward)
+            farEnd = &edge.end;
+        place = *farEnd;
+        if (!(forward == 0 ? edge.hasNext : edge.hasPrevious)) {
             answered = 1;
             break;
         }

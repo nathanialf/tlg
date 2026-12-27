@@ -15,9 +15,6 @@ static inline void nextEvent(EventStack016bb578::CountingIterator &events)
         events.clear();
 }
 
-// NONMATCHING: 198 of 212, 858 of 858 bytes (round 2778E): seven pairs of instructions stand the other way
-// round, the base clearing the walk's element ahead of its chunk (0xdb48d7, 0xdb4905, 0xdb4971, 0xdb49f3,
-// 0xdb4a02, 0xdb4a88, 0xdb4a9b), this build the chunk first
 /* derived name: judges a log as its events come (FUN_00db5690): the state
  * 0 waits for six events and the fourth's name among the strings, 1 checks
  * the opening kinds (0x7f 0x81 0x76 0x4a 0x3a 0x4f), 2 waits for a closing

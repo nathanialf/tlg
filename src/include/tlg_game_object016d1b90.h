@@ -56,13 +56,27 @@ class Object016d1b90 : public ConstraintPivot /* derived name */
      * creators of the classes over it, 0x7a6b35): both differences taken
      * before the test (the mask of their magnitudes loaded once, 0x7a6b4c,
      * and the second's reads sunk after the first branch) */
-    void setPlaneAngleLimits(const float *limits)
+    void setPlaneAngleLimits(const float (&limits)[2])
     {
         const float change0 = magnitude(planeAngleLimits[0] - limits[0]);
         const float change1 = magnitude(planeAngleLimits[1] - limits[1]);
         if (change0 > 0.0001f || change1 > 0.0001f) {
             planeAngleLimits[0] = limits[0];
             planeAngleLimits[1] = limits[1];
+            flags |= 1;
+        }
+    }
+
+    /* derived name: the same for the twist angle limits (0x7a86c9 to 0x7a8790 and 0x7a872f to
+     * 0x7a8790). Both take the two floats by reference: the ragdoll's own first limit is read
+     * ahead of the given one's address, for both ways at once (0x7a86bb, 0x7a87a2) */
+    void setTwistAngleLimits(const float (&limits)[2])
+    {
+        const float change0 = magnitude(twistAngleLimits[0] - limits[0]);
+        const float change1 = magnitude(twistAngleLimits[1] - limits[1]);
+        if (change0 > 0.0001f || change1 > 0.0001f) {
+            twistAngleLimits[0] = limits[0];
+            twistAngleLimits[1] = limits[1];
             flags |= 1;
         }
     }

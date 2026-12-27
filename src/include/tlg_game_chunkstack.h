@@ -92,18 +92,65 @@ template <class T, int N, int Kept = 2> struct ChunkStack {
 
     /* derived name: a walk that counts the elements it has moved over: a step
      * that finds none leaves the count (0xda4e55 and 0xda4ea3 in FUN_00da47f0,
-     * 0xdb490f and 0xdb4963, 0xdb4a09 and 0xdb49e3 in FUN_00db47a0) */
-    struct CountingIterator : Iterator {
+     * 0xdb490f and 0xdb4963, 0xdb4a09 and 0xdb49e3 in FUN_00db47a0). A place
+     * of its own, the chunk ahead of the element: FUN_00db47a0 clears the
+     * two the other way round from the walks by Iterator (0xdb48d7) */
+    struct CountingIterator {
+        ChunkStack *stack;
+        Chunk *chunk;
+        void *element;
         u32 index;
 
-        explicit CountingIterator(ChunkStack *stack) : Iterator(stack), index(0) {}
+        explicit CountingIterator(ChunkStack *stack) : stack(stack), chunk(0), element(0), index(0)
+        {
+            if (stack->top) {
+                chunk = stack->first;
+                element = chunk->start;
+            }
+        }
+
+        T *get() const
+        {
+            return static_cast<T *>(element);
+        }
+
+        /* derived name: Iterator's step, the count left as it is */
+        T *step()
+        {
+            T *e = get();
+            if (e == chunk->start + (N - 1)) {
+                chunk = chunk->next;
+                if (!chunk) {
+                    element = 0;
+                    return 0;
+                }
+                e = chunk->start;
+                element = e;
+                return e;
+            }
+            ++e;
+            element = e;
+            return e;
+        }
 
         T *next()
         {
-            T *e = Iterator::next();
-            if (this->chunk)
+            T *e = step();
+            if (chunk)
                 ++index;
             return e;
+        }
+
+        /* derived name: the walk's end: the stack's next free element */
+        T *end() const
+        {
+            return stack->free;
+        }
+
+        void clear()
+        {
+            element = 0;
+            chunk = 0;
         }
     };
 

@@ -420,7 +420,10 @@ struct Body0077bac0 { /* derived name */
     Float4A unknown2110; /* +0x2110 */
     Float4A unknown2120; /* +0x2120: a point Object016ad868's slot 6 copies (FUN_00799ae0) */
     Float4A offset2130;  /* +0x2130: a point less the context's position */
-    u8 unknown2140[0x188];
+    u8 unknown2140[0x30];
+    Result013685a0
+        result2170; /* +0x2170: copied whole into the hit of the object at +0x70 when found (0x77c502 to 0x77c555) */
+    u8 unknown21e0[0xe8];
     /* +0x22c8: a total that starts from zero again when a step of the other
      * sign is added (FUN_0079a690, FUN_007790f0) */
     float total22c8;
@@ -445,7 +448,10 @@ struct Body0077bac0 { /* derived name */
     TrackerB0079c700 trackerB2; /* +0x51e0 */
     u8 unknown5240[0x53c0 - 0x5240];
     Object01367690 walker53c0; /* +0x53c0: walked by Object016ad548's slot 17 (FUN_00790260) */
-    u8 unknown56a0[0x60];
+    u8 unknown56a0[0x20];
+    Float4A
+        unknown56c0; /* +0x56c0: the point FUN_0077c1b0 puts the body by (0x77c295 to 0x77c2ab) */
+    u8 unknown56d0[0x30];
     /* +0x5700: a direction, four floats read whole without the vector's
      * alignment (`vmovdqu` at 0x77c001, FUN_0077bec0) */
     Float4 unknown5700;
@@ -499,22 +505,6 @@ struct Body0077bac0 { /* derived name */
     Name name6304; /* +0x6304: emptied by FUN_0076c070 */
 };
 
-/* derived names: a member of a pose's group: a Name at +0x34; the rest is
- * not traced */
-struct Member00790150 { /* derived name */
-    u8 unknown0[0x34];
-    Name name;     /* +0x34 */
-    Name eventArg; /* +0x38: the volume it names (FUN_0072c040, 0x72c9e4) */
-};
-
-/* derived names: a pose's group: its members, an array at +0x4dc0 (the
- * block, the count at +0x4dc8 read once before the search); the rest is not
- * traced */
-struct Group00790150 { /* derived name */
-    u8 unknown0[0x4dc0];
-    Array05943280<Member00790150 *> members; /* +0x4dc0 */
-};
-
 /* derived names: the object at +0x58 of a pose: points at +0xe0 (FUN_00761f10)
  * and +0x110 (Object016accb0's slot 19), four-byte aligned (`vmovups`); the
  * rest is not traced */
@@ -544,7 +534,8 @@ struct Held00773d80 { /* derived name */
 /* the character's step; its class is made of what this header declares, so it can only be named here
  * (tlg_game_object016ac7c8.h) */
 class Object016ac7c8;
-struct Start00774760;                                                             /* derived name */
+struct CharacterAnimationExt; /* tlg_game_characteranimationext.h */
+struct Start00774760;         /* derived name */
 void FUN_007755e0(Start00774760 *self, Object016ac7c8 *character, float elapsed); /* derived name */
 void FUN_0072bd40(Object016ac7c8 *self, CustomAnimationClip *clip);               /* derived name */
 
@@ -554,7 +545,7 @@ Object016b9108 *FUN_0072d250(Object016ac7c8 *self, const CustomAnimationClip *cl
                              const PhysicsAssociationData *association);
 
 /* derived names: a character's step as FUN_007755e0 sets it up (its last store is at +0x120): the
- * first part of what the dynamics' slots are handed. Its group at +0x38, the object at +0x58
+ * first part of what the dynamics' slots are handed. The animation at +0x38, the object at +0x58
  * (Object016accb0's slot 19), a rotation and a point at +0x80 and +0x90 (Object016accb0's slot 7), the
  * rotation and the point the character stands at at +0xd0 and +0xe0 (slot 7 of the class at 0x16ac8c8,
  * FUN_00761f10, reads them as slot 14 does); the rest is not traced. It ends at +0x128: the record
@@ -577,8 +568,9 @@ struct Start00774760 { /* derived name */
     /* +0x28: the node whose children the named bodies are looked for among (0x728875) */
     Object016b85e0 *node28;
     Object016b85e0
-        *node30;          /* +0x30: its part of D_5946a58's type read by Object016ad868's slot 17 */
-    Group00790150 *group; /* +0x38 */
+        *node30; /* +0x30: its part of D_5946a58's type read by Object016ad868's slot 17 */
+    /* +0x38: the character's, whose markers at +0x4dc0 are searched (FUN_0072c040, 0x72c0a5) */
+    CharacterAnimationExt *animation; /* derived name */
     u8 unknown40[0x8];
     /* +0x48: the joints' transforms, 0x40 bytes each, by joint index
      * (FUN_0077b4f0, FUN_007a01e0) */
