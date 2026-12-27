@@ -1,5 +1,6 @@
-/* src/game/unknown/triangle_normal.cpp: the plane of a triangle and the sum of its corners
- * (tlg_game_trianglenormal.h). derived names */
+/* src/game/unknown/triangle_normal.cpp: the plane of a triangle, the sum of its corners and a direction
+ * turned about (tlg_game_trianglenormal.h). derived names */
+#include "tlg_game_axes_data.h"
 #include "tlg_game_trianglenormal.h"
 
 Vector01063ac0 trianglePlane(Float4Data a, Float4Data b, Float4Data c) /* derived name */
@@ -26,4 +27,12 @@ Float4A &operator+=(Float4A &sum, const Vector01063ac0 &by)
     sum.y += by.y;
     sum.z += by.z;
     return sum;
+}
+
+Float4A towards(const Float4Data &direction, bool asItIs)
+{
+    /* x, y and z of the one chosen (0xa69cd6 to 0xa69cfc in FUN_00a698e0), w of the direction itself,
+     * read once behind them (0xa69d09) */
+    const Float4A way = asItIs ? Float4A(direction) : -direction;
+    return Float4A(way.x, way.y, way.z, direction.w);
 }

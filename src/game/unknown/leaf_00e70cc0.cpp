@@ -35,29 +35,27 @@ struct Object05938c40 { /* derived name */
 extern Object05938c40 *D_5938c40;
 
 /* derived name: appends a node twice, with an empty name and two zero
- * vectors, to the current list */
-static void append(Object016b85e0 *node)
+ * vectors, to a list */
+static void append(Gui00c67ff0 *list, Object016b85e0 *node)
 {
-    FUN_00c67c10(D_5938c40->lists[D_5938c40->current], Name(), node, node,
-                 Float4A(0.0f, 0.0f, 0.0f, 0.0f), Float4A(0.0f, 0.0f, 0.0f, 0.0f));
+    FUN_00c67c10(list, Name(), node, node, Float4A(0.0f, 0.0f, 0.0f, 0.0f),
+                 Float4A(0.0f, 0.0f, 0.0f, 0.0f));
 }
 
 /* derived name: a script function: appends the node its first argument
  * names when this thread may use it, else the default node; returns no
  * values */
-// NONMATCHING: the thread's flag: here its address is computed before the
-// node's flag 4 is tested and the byte tested in place (`test byte [rax],
-// 1; jne`); the base tests flag 4 first, then `mov al, [rax]; and al, 1;
-// je` to the default node, with the node's own call laid out first.
-// Round 2166E: threadMayUse() in a mini with func_00cbb000.cpp: 38/89, 337 bytes against 330.
 int FUN_00e70cc0(lua_State *state) /* derived name */
 {
     Name name = Name(HashedString(state, 1));
     Object016b85e0 *node = static_cast<Object016b85e0 *>(D_17ac870[name.index].record18);
-    if (node && ((node->flags16 & 4) || threadMayUse()))
-        append(node);
-    else
-        append(D_5938c40->unknown38->unknown30);
+    if (!node || !((node->flags16 & 4) || threadMayUse())) {
+        const unsigned current = D_5938c40->current;
+        const Member05938c40_38 *member = D_5938c40->unknown38;
+        append(D_5938c40->lists[current], member->unknown30);
+    } else {
+        append(D_5938c40->lists[D_5938c40->current], node);
+    }
     return 0;
 }
 

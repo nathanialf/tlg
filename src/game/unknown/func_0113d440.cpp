@@ -3054,7 +3054,7 @@ inline void Command016c1640::poseToAsked()
  * here, the plane and the second point by reference: the link passes their lanes in registers, as FUN_0113e1a0's. Never
  * inlined (D106): both its references in the base are calls (0x111e75f, 0x111fd66), no copy of the body in line in the
  * base; without the mark both are taken in line. */
-// NONMATCHING: 267 of 267 bytes, 56 of 56 instructions in the base's order; the registers differ from the entry on.
+// NONMATCHING: 267 of 267 bytes, 56 of 56 instructions in the base's order; the registers differ (25 bytes) but for from's x and y.
 static NOINLINE void FUN_01142390(Float4A *met, const Float4A *from, const Float4A &origin,
                                   const Float4A &normal, const Float4A &to) /* derived name */
 {
@@ -3065,15 +3065,18 @@ static NOINLINE void FUN_01142390(Float4A *met, const Float4A *from, const Float
     if (lengthSquared < 1e-30f)
         return;
     const float scale = 1.0f / sqrtf(lengthSquared);
+    const float y = scale * wayY; /* 0x11423f9, ahead of x's 0x11423fe */
     const float x = scale * wayX;
-    const float y = scale * wayY;
     const float z = scale * wayZ;
     const float slope = x * normal.x + y * normal.y + z * normal.z;
     if (fabsf(slope) > 1e-10f) {
         const float d = -(from->x * normal.x + from->y * normal.y + from->z * normal.z);
         const float height = origin.y * normal.y + origin.x * normal.x + origin.z * normal.z;
         const float along = (height + d) / slope;
-        *met = Float4A(along * x + from->x, along * y + from->y, along * z + from->z, from->w);
+        const float stepX = along * x;
+        const float stepY = along * y;
+        const float stepZ = along * z;
+        *met = Float4A(stepX + from->x, stepY + from->y, stepZ + from->z, from->w);
     }
 }
 
@@ -3868,6 +3871,23 @@ inline void Track016d5d38::placeLink()
     link.vector.floats() = Float4A(sum.x * 0.25f, sum.y * 0.25f, sum.z * 0.25f, sum.w);
 }
 
+/* derived name: the mean of keys 2 to 6's points 5 along their y axes: two sites (0x1115c71 to 0x1115ef3; FUN_01152ef0's five calls,
+ * 0x1153c89 to 0x1153e79). INFERRED as a function of the track's: it reads its members alone */
+inline Float4A Track016d5d38::meanAbove() const
+{
+    float x = 0.0f;
+    float y = 0.0f;
+    float z = 0.0f;
+    for (int i = 2; i < 7; ++i) {
+        const Frame016c1128 &next = frames40.at(i);
+        const AxisValue01353470 up = axisY(next.unknown10.xyzw);
+        x = x + up.x * 5.0f + next.unknown0.x;
+        y = y + up.y * 5.0f + next.unknown0.y;
+        z = z + up.z * 5.0f + next.unknown0.z;
+    }
+    return Float4A(x * 0.2f, y * 0.2f, z * 0.2f, 0.0f);
+}
+
 /* derived name: the frame on the way from key 2 to key 6 and how far the keys between lie off it (its matrix from 0x1115bd6, its spreads to 0x1116304). INFERRED as a function of the
  * track's: it reads its members alone. */
 inline void Track016d5d38::placeWay()
@@ -3881,17 +3901,8 @@ inline void Track016d5d38::placeWay()
     const float wayZ = end.z - key.unknown0.z;
     const Float4A point(key.unknown0.x + wayX * 0.35f, key.unknown0.y + wayY * 0.35f,
                         key.unknown0.z + wayZ * 0.35f, key.unknown0.w);
-    float x = 0.0f;
-    float y = 0.0f;
-    float z = 0.0f;
-    for (int i = 2; i < 7; ++i) {
-        const Frame016c1128 &next = frames40.at(i);
-        const AxisValue01353470 up = axisY(next.unknown10.xyzw);
-        x = x + up.x * 5.0f + next.unknown0.x;
-        y = y + up.y * 5.0f + next.unknown0.y;
-        z = z + up.z * 5.0f + next.unknown0.z;
-    }
-    const Float4A up(x * 0.2f - point.x, y * 0.2f - point.y, z * 0.2f - point.z, 0.0f);
+    const Float4A mean(meanAbove());
+    const Float4A up(mean.x - point.x, mean.y - point.y, mean.z - point.z, 0.0f);
     Vector4Loop rotation;
     look(rotation, up, Float4(wayX, wayY, wayZ, 0.0f), 1);
     frame140.unknown0 = point;
@@ -4151,10 +4162,9 @@ static inline void carryOn(Frame016c1128 &placed, const Frame016c1128 &local)
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: round 2714Q, 63,997 bytes of 64,207, 10,705 instructions of
-// 10,687. Open: at 0x1115c3d the base adds the link's point up ahead of the first axis' call, ours behind the last one; at
-// 0x1116000 it keeps the four stores of the turned lanes, ours has none; at 0x111ea9a four of the half axes' shuffles stand
-// in the outer loop, ours are all ahead of it.
+// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: round 2720Q, 63,917 bytes of 64,207, 10,696 instructions of
+// 10,687. Open: at 0x1116000 the base keeps the four stores of the turned lanes, ours has none; at 0x111ea9a four of the half
+// axes' shuffles stand in the outer loop, ours are all ahead of it.
 void Object016c1640::FUN_01114f30()
 {
     Object016d5e30 &fade = member470;

@@ -87,13 +87,6 @@ extern const Type00503fb0 *D_5946a58; /* derived name */
  * D_5948b00's type with a child of D_59473c8's type found by FUN_00c57870,
  * and that child's child named as the part, looked up under the world's
  * read lock */
-// NONMATCHING: 205/216, 933 bytes for 933, in a mini with func_00503fb0.cpp and func_00cbb000.cpp
-// (round 1423C: the part's name read once before the child loop, the children walked by pointer,
-// the parts counted by a size_t from the histories' sizeof; the base's `shl 0x20; sar 0x1d` is
-// at(int) over a 64-bit counter; round 1566D, 1 compile: 210/216, the children's pointer and `end`
-// taken before the part's name, the base's load order). Left: registers only, the node in r14 (the
-// part's register) for the base's r13 (the counter's register). Next: what gives the node and the
-// counter one register
 void Tracker00a92230::FUN_00a92230(unsigned name)
 {
     Slot00a92230 *slot = slotOf(name);

@@ -56,7 +56,6 @@ extern Type00503fb0 *D_5939080; /* derived name: the scene node's type */
 /* derived name: finds the volumes that hold the node; not traced */
 void FUN_00a50350(Object016b85e0 *node, int mode);
 
-// NONMATCHING: (module probe) the lock's wait loop copies the exchange's flags in the base (`pushfq; pop rax; push rax; popfq`, docs/DECISIONS.md D88's open class); around it the name's index is kept in a frame slot and ecx by the base, in r15 by the build. The table's body is the base's.
 int FUN_00a44fa0(lua_State *state) /* derived name */
 {
     int count = argumentCount(state);

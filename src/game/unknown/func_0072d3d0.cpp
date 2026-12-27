@@ -52,7 +52,7 @@ static inline Float4A turnedBy(const Float4A &point, const Quaternion &rotation)
  * place in the animation at the step's end, and the mass, the inertia and the capsule of its
  * parameters: those of its name in `byName`, else in the clip's list, else in the character's own.
  * Its caller is FUN_00719c40 (0x71e5f3). */
-// NONMATCHING: 4964 bytes for 4932 in a mini of 431 units, 985 instructions for 985, 830 of them
+// NONMATCHING: 4925 bytes for 4932 in a mini of 431 units, 986 instructions for 985, 850 of them
 // aligned; written whole. Left: the frame is 0x1e8 for 0x1d8.
 void FUN_0072d3d0(Object016ac7c8 *self, Start00774760 *step,
                   NameTable<BodyParams00726d00, 16> *byName)
@@ -108,8 +108,11 @@ void FUN_0072d3d0(Object016ac7c8 *self, Start00774760 *step,
             static_cast<const Joint0148a5e0 *>(entry->value.objects.second.get());
         const Transform00c14000 &posed = transforms[entry->value.index].transform;
 
+        /* the address formed ahead of the first turn (0x72dc5f), kept for the product and for the
+         * capsule's middle (0x72dc9f, 0x72de12) */
+        const Quaternion &restRotation = joint->rootRotation; /* derived name */
         const Float4A place = turnedBy(joint->rootPosition, step->rotationd0) + step->pointe0;
-        const Quaternion rotation = product(step->rotationd0, joint->rootRotation);
+        const Quaternion rotation = product(step->rotationd0, restRotation);
         const Quaternion nextRotation = product(turn, posed.rotation);
         node->setPosition(place);
         node->setRotation(rotation.xyzw);
@@ -128,7 +131,7 @@ void FUN_0072d3d0(Object016ac7c8 *self, Start00774760 *step,
         PhysicsShapeCapsule *capsule = static_cast<PhysicsShapeCapsule *>(body->PhysicsShape.get());
         const Float4Data &lanes = capsule->translation;
         const Float4A middle(lanes);
-        const Float4A atRest = turnedBy(middle, joint->rootRotation) + joint->rootPosition;
+        const Float4A atRest = turnedBy(middle, restRotation) + joint->rootPosition;
         const Float4A atPose = turnedBy(middle, posed.rotation) + posed.position;
         /* what the capsule's middle is to move: the way from the step's place to its end, with the turn
          * about the character's own place taken out and the next one put in (the place read behind the

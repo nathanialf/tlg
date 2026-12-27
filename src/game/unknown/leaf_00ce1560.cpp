@@ -59,10 +59,12 @@ void FUN_00ce5e60(Argument00ce9460 *argument,
  * slot 7, its address taken again) */
 inline void CommandQueue05938c40::passLists(Pass00ce9460 *pass)
 {
+    List00ce9460<Element00ce9460> *first = &list270;
+    List00ce9460<Element00ce9460> *second = &list288;
     Argument00ce9460 argument;
     argument.value = pass;
-    FUN_00ce5af0(&argument, &list270);
-    FUN_00ce5af0(&argument, &list288);
+    FUN_00ce5af0(&argument, first);
+    FUN_00ce5af0(&argument, second);
 }
 
 /* derived name: both lists given slot 7 with the member and a copy of the
@@ -80,11 +82,6 @@ inline void CommandQueue05938c40::passListsWithMember(const Pass00ce9460 &pass)
  * when there is something at +0x268: the two lists at +0x270 and +0x288
  * given slot 6 with four ints (0, 0, 1, 0), then slot 7 with the member and
  * a copy of them */
-// NONMATCHING: 67/87 single-unit, 388 bytes as the base: the stores' widths, the frame and the argument's
-// address taken again now the base's; only the second list's address (`lea r12, [rbx + 0x288]`)
-// is computed before the first call in the base, after it here (the lock then spilled before the
-// first call, r13/r12 swapped). Lead: the passes as a walk of the two lists (FUN_00ce11b0 has
-// the same two pairs of calls).
 void FUN_00ce1fd0(CommandQueue05938c40 *member) /* derived name */
 {
     ThreadHeapScope05943280 heap(member->heap);

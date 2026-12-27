@@ -264,20 +264,19 @@ void Object016bb0c0::breakStatement()
  * else opcode 0x0e with the count of hidden variables in C, A the base
  * register) at the line kept at +0x4, then the numeric loop's instruction or
  * a jump patched to the instruction after the preparation */
-// NONMATCHING: registers: the base keeps the loop in r13 and self in r15 (five saved registers) and ties
-// the or of the generic loop's instruction to the count's part (`or ebx, eax`), this build to the base
-// register's; the shape (the word load hoisted, each code with its own line call) is the base's
 void FUN_00daf910(Object016bb0c0 *self) /* derived name */
 {
     Loop016bb0c0 *loop = self->functions.top->loops.top;
     FUN_00dae7e0(self);
     patchToHere(self, loop->start);
+    const int base = loop->unknownc;
     int end;
-    if (loop->unknown10)
-        end = FUN_00db1aa0(self, 0x7efffe00 | (loop->unknownc & 0xff), self->lexer->line());
-    else
-        FUN_00db1aa0(self, 0x1c000000 | ((loop->hidden << 8) & 0x1ff00) | (loop->unknownc & 0xff),
-                     self->lexer->line());
+    if (loop->unknown10) {
+        end = code(self, SCRIPT_ABX(63, base, 0xfffe));
+    } else {
+        const int hidden = loop->hidden;
+        end = code(self, SCRIPT_ABC(14, base, 0, hidden));
+    }
     *self->functions.top->lines.top = loop->unknown4;
     patchList(self, loop->unknown10 ? end : codeJump(self), loop->start + 1);
 }
@@ -369,10 +368,11 @@ void FUN_00db1710(Object016bb0c0 *self, int list, int target, int reg, int defau
  * test coded (opcode, A the condition, B and C the operands) and a jump
  * after it; the first expression made the jump (kind 11) of a boolean
  * (type 1). Called by FUN_00da56c0 */
-// NONMATCHING: registers (single file): the base keeps the opcode in r15d and the condition in r12d
-// across both operands' calls and spills the first operand's register (`mov [rbp-0x38], eax`); this
-// build spills the condition too and keeps the second operand in ebx; the selects (`and cl, al`, the
-// three cmovs on it) and the word's or chain are the base's
+// NONMATCHING: 30/104, 366 bytes as the base: the base keeps the opcode in r15d and the condition in
+// r12d across both operands' calls and spills the first operand's register (`mov [rbp-0x38], eax`);
+// this build keeps the first operand in ebx and spills the condition. The base chooses B, then A, then
+// C behind a test of its own (0xdb113f, 0xdb1143, 0xdb1148); here C comes ahead of B. The operands
+// chosen by selects in the instruction give that order but spill both (16/104)
 void FUN_00db1090(Object016bb0c0 *self, int op, int condition, Expression016bb0c0 *left,
                   Expression016bb0c0 *right) /* derived name */
 {
@@ -381,11 +381,13 @@ void FUN_00db1090(Object016bb0c0 *self, int op, int condition, Expression016bb0c
     freeExpression(self, right);
     freeExpression(self, left);
     const bool swap = condition == 0 && (op & ~1) != 4;
-    FUN_00db1aa0(self,
-                 ((u32)op << 25) | ((u32)(swap ? 1 : condition) & 0xff) |
-                     (((u32)(swap ? o2 : o1) << 17) & 0x3fe0000) |
-                     (((u32)(swap ? o1 : o2) << 8) & 0x1ff00),
-                 self->lexer->line());
+    if (swap) {
+        const int first = o1;
+        o1 = o2;
+        o2 = first;
+        condition = 1;
+    }
+    code(self, SCRIPT_ABC(op, condition, o1, o2));
     left->info = codeJump(self);
     left->kind = 11;
     left->type = 1;

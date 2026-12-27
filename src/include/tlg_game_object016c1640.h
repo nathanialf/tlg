@@ -607,6 +607,7 @@ class Track016d5d38 : public Object016d5d38 /* derived name */
 
     /* derived names (func_0113d440.cpp): the track's own steps, in line in FUN_01114f30 (0x11158c5, 0x1115bd6, 0x11181cd on) */
     void placeLink();
+    Float4A meanAbove() const;
     void placeWay();
     void turnHead();
 

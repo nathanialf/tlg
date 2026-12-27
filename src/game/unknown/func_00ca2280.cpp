@@ -18,8 +18,10 @@ Owner05943280 *heapAt(unsigned index) /* derived name */
     return D_5943280[index].get();
 }
 
+/* a null block has a null header (0xa6dfa8 to 0xa6dfba, FUN_00a6de40; FUN_00ca2510 forms it so) */
 Owner05943280 *ownerOfBlock(const void *block) /* derived name */
 {
-    const BlockHeader05943280 *header = static_cast<const BlockHeader05943280 *>(block) - 1;
+    const BlockHeader05943280 *header =
+        block ? static_cast<const BlockHeader05943280 *>(block) - 1 : 0;
     return header->tag == 10 ? D_5943280[header->owner].get() : 0;
 }

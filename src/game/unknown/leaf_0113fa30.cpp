@@ -42,21 +42,24 @@ NOINLINE float FUN_0113fa30(float ax, float ay, float az, float bx, float by,
 void reachesAlong(const HalfAxes0111e0ed &inner, const HalfAxes0111e0ed &outer, const Float4A &way,
                   float &near, float &far)
 {
+    /* both are read ahead of the tests (0x111ee09 and 0x111ee13, 0x111f0af and 0x111f0b9) */
+    const float y = way.y;
+    const float x = way.x;
     float farY, nearY, farX, nearX;
-    if (way.y < 0.0f) {
+    if (y < 0.0f) {
         farY = outer.down;
         nearY = inner.down;
     } else {
         farY = outer.up;
         nearY = inner.up;
     }
-    if (way.x < 0.0f) {
+    if (x < 0.0f) {
         farX = outer.left;
         nearX = inner.left;
     } else {
         farX = outer.right;
         nearX = inner.right;
     }
-    far = FUN_0113fa30(farX, farY, outer.depth, way.x, way.y, way.z);
-    near = FUN_0113fa30(nearX, nearY, inner.depth, way.x, way.y, way.z);
+    far = FUN_0113fa30(farX, farY, outer.depth, x, y, way.z);
+    near = FUN_0113fa30(nearX, nearY, inner.depth, x, y, way.z);
 }

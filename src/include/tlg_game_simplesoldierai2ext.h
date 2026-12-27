@@ -276,6 +276,14 @@ struct Handle00acd950 { /* derived name */
         return state84 == -1 || state84 == 0 || state84 == 10;
     }
 
+    /* those and the kind 13, whose test stands behind the mask's (FUN_00467000 at 0x467144, where the
+     * switch behind it holds the 13; FUN_00469f90 at 0x46a1c9, FUN_00482b90 at 0x4831a0 and
+     * 0x4843ca) */
+    bool passedOver() const /* derived name */
+    {
+        return resting() || state84 == 13;
+    }
+
     SimpleSoldierAi2Ext *owner; /* +0x0 */
     u8 unknown8[0x18];
     void *unknown20; /* +0x20 */

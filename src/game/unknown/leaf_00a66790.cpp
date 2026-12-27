@@ -91,10 +91,6 @@ static inline Float4A moved(const Float4A &point, const Float4A &offset) /* deri
  * its ends taken into the box's space, 0 when a face has both of them behind
  * it, then cut by each face in turn; 0 when an end is still outside the
  * bounds, else 1, the ends taken back and written */
-// NONMATCHING: 1,185 bytes against 1,177, 176 of 262 alike (round 2718C): the frame, the first loop, the bounds and
-// the way back are the base's but for registers. Left: the second loop (0xa66cb0 to 0xa66dc4): the build carries the
-// start's three lanes through copies at the loop's end, which the base does not make, and loads the plane's z ahead of
-// its w; the registers of both loops follow from it
 int Object00a66790::clip(Float4A *a, Float4A *b) const
 {
     Float4A start;
@@ -102,11 +98,28 @@ int Object00a66790::clip(Float4A *a, Float4A *b) const
     Float4A end;
     FUN_01343bb0(&end, *b - position, -rotation);
     for (unsigned i = 0; i < planes.size(); ++i) {
-        if (areBehind(planes.at(i), start, end))
+        const Float4A &plane = planes.at(i);
+        if (along(plane, start) - plane.w < 0.0f && beyond(plane, end, plane.w) < 0.0f)
             return 0;
     }
-    for (unsigned i = 0; i < planes.size(); ++i)
-        cutByPlane(planes.at(i), &start, &end);
+    for (unsigned i = 0; i < planes.size(); ++i) {
+        const Float4A &plane = planes.at(i);
+        const float alongStart = along(plane, start);
+        const float startDistance = alongStart - plane.w;
+        if (beyond(plane, end, plane.w) * startDistance > 0.0f)
+            continue;
+        const float denominator = beyond(plane, end, alongStart);
+        if (fabsf(denominator) > 1e-5f) {
+            const float ratio = -startDistance / denominator;
+            const float t = ratio < 0.0f ? 0.0f : (ratio < 1.0f ? ratio : 1.0f);
+            const Float4A point(start.x + t * (end.x - start.x), start.y + t * (end.y - start.y),
+                                start.z + t * (end.z - start.z), start.w);
+            if (startDistance >= 0.0f)
+                end = point;
+            else
+                start = point;
+        }
+    }
     const bool isStartInside = isInside(start);
     const bool isEndInside = isInside(end);
     if (!isStartInside || !isEndInside)

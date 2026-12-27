@@ -114,14 +114,16 @@ NOINLINE void FUN_01353470(Float4A *axis, const Float4A &rotation) /* derived na
                     lane(VECTOR_X.v, 2) + 2.0f * (xz - wy), lane(VECTOR_X.v, 3));
 }
 
-// NONMATCHING: 19/26: as FUN_01353470 (the base's `y * x`, `y * z` take y first)
+// NONMATCHING: 123 of 123 bytes, the base's 26 instructions in its order with its operands (x and z, the
+// lanes of the squares, read ahead of y and w); the registers differ (55 bytes): the base has x in xmm0,
+// y in xmm1, x * y in xmm2, z in xmm3, w in xmm4
 /* OPEN (FINISHING rule 6): its callers declare it under another signature; with one signature
  * the link inlines it into 6 rowed callers where the base calls it (round 513D: cause not found;
  * not its address range, its callers' count, its cost or its unit: a single block, cost 80 under
  * the link's threshold of 262 with its bonuses, and with it outside the module every row holds) */
 NOINLINE void FUN_013533f0(Float4A *axis, const Float4A &rotation) /* derived name */
 {
-    const float x = rotation.x, y = rotation.y, w = rotation.w, z = rotation.z;
+    const float x = rotation.x, z = rotation.z, y = rotation.y, w = rotation.w;
     const float xy = x * y, wx = w * x, xx = x * x;
     const float yz = y * z, zz = z * z, wz = w * z;
     *axis = Float4A(lane(VECTOR_Y.v, 0) + 2.0f * (xy - wz), lane(VECTOR_Y.v, 1) + 2.0f * (-xx - zz),

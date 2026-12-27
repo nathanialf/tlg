@@ -1,7 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_array01368c90.h"
+#include "tlg_game_axes_data.h"
 #include "tlg_game_contactnearest0020c570.h"
+#include "tlg_game_trianglenormal.h"
 #include "tlg_game_curve00517a50.h"
 #include "tlg_game_record0020c3c0.h"
 #include "tlg_game_record01344560.h"
@@ -9,14 +11,16 @@
 
 /* derived name: where the asked contact meets another, 0x60 bytes (0xa6fe5b to 0xa6ff16), sorted by `along`
  * (FUN_00a710d0) */
-struct Meeting00a6f1b0 {  /* field names derived */
-    int index;            /* +0x0: the other contact */
-    int known;            /* +0x4: whether a turn kept goes from the asked one to it */
-    float along;          /* +0x8: along the asked one, towards its far end */
-    int joined;           /* +0xc: whether an end of one is an end of the other */
-    float ratios[2];      /* +0x10: along the asked one and along the other, -0.5 to 0.5 */
-    Float4A ownPlaces[2]; /* +0x20: on each, in the contact's frame */
-    Float4A places[2];    /* +0x40: on each, in the world */
+struct Meeting00a6f1b0 { /* field names derived */
+    int index;           /* +0x0: the other contact */
+    int known;           /* +0x4: whether a turn kept goes from the asked one to it */
+    float along;         /* +0x8: along the asked one, towards its far end */
+    int joined;          /* +0xc: whether an end of one is an end of the other */
+    float ratios[2];     /* +0x10: along the asked one and along the other, -0.5 to 0.5 */
+    /* on each, in the contact's frame (+0x20) and in the world (+0x40): copied one point at a time
+     * (0xa70146 to 0xa70192) */
+    Vector013685a0 ownPlaces[2];
+    Vector013685a0 places[2];
 };
 
 /* derived name: a meeting passed over: behind the place the way comes from, or beyond the nearest one
@@ -27,16 +31,23 @@ struct Passed00a6f1b0 { /* field names derived */
     int index;
 };
 
-/* derived name: the angle a way makes with the way back, from 0 to a whole turn, the second half where it
- * is against `normal` (0xa70966 to 0xa709cf with 0xa70b3a to 0xa70bd5, and 0xa709f4 to 0xa70a7e with
- * 0xa70b89 to 0xa70bdf) */
-static inline float turnOf(const Float4A &from, const Float4A &normal,
-                           const Float4A &way) /* derived name */
+/* derived name: the angle a direction, as it is or turned about, makes with the way back (0xa70743 to
+ * 0xa709cf, and 0xa709e0 to 0xa70a7e) */
+static inline float angleFrom(const Float4A &from, const Float4Data &direction,
+                              bool asItIs) /* derived name */
 {
+    const Float4A way = towards(direction, asItIs);
     const float cosine = -from.x * way.x - from.y * way.y - from.z * way.z;
-    const float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f));
-    return way.x * normal.x + way.y * normal.y + way.z * normal.z < 0.0f ? 6.2831853f - angle
-                                                                         : angle;
+    return acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f));
+}
+
+/* derived name: whether a direction, as it is or turned about, is against `normal` (0xa70a89 with
+ * 0xa70b3a, and 0xa70b89) */
+static inline bool isAgainst(const Float4A &normal, const Float4Data &direction,
+                             bool asItIs) /* derived name */
+{
+    const Float4A way = towards(direction, asItIs);
+    return way.x * normal.x + way.y * normal.y + way.z * normal.z < 0.0f;
 }
 
 /* The contact that another one meets first from a place along it on, and which of its two ends the way
@@ -147,7 +158,9 @@ void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, u32 number, void *a
         float nearest = 1e9f;
         int nearestKnown = 0;
         for (u32 i = 0; i < meetings.size(); ++i) {
-            const Meeting00a6f1b0 meeting = meetings.at(i);
+            /* moved whole, a point at a time (0xa70146 to 0xa70192) */
+            Meeting00a6f1b0 meeting;
+            meeting = meetings.at(i);
             if (meeting.along < along || meeting.along > nearest) {
                 Passed00a6f1b0 one;
                 one.behind = meeting.along <= along;
@@ -173,7 +186,9 @@ void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, u32 number, void *a
             for (int j = 0; j < 2; ++j) {
                 if (lengths[j] <= 0.0f)
                     continue;
-                const Float4A way = towards(other.unknown80, j != 0);
+                /* made here: the direction asked for is read once ahead of the walk (0xa70374 to
+                 * 0xa70381), which no call in it could write to */
+                const Float4A way = j != 0 ? Float4A(other.unknown80) : -other.unknown80;
                 const Float4A &up = other.unknown70;
                 if ((direction.y * way.z - direction.z * way.y) * up.x +
                         (direction.z * way.x - direction.x * way.z) * up.y +
@@ -191,23 +206,31 @@ void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, u32 number, void *a
                 continue;
 
             if (meeting.along == nearest) {
-                if (meeting.known && !nearestKnown)
-                    continue;
-                if ((meeting.known != 0) == (nearestKnown != 0)) {
-                    const Float4A bestWay = towards(path->at(best.index).unknown80, best.side != 0);
-                    const Float4A way = towards(other.unknown80, end != 0);
-                    if (turnOf(asked.unknown80, normal, bestWay) <=
-                        turnOf(asked.unknown80, normal, way))
-                        continue;
+                /* known where the nearest one is not (0xa706cc to 0xa706e2, asked again at 0xa708c0);
+                 * where that does not settle it, by the turns (0xa706e8 to 0xa706ed) */
+                bool isWorse = meeting.known && !nearestKnown;
+                if (!isWorse && (meeting.known || !nearestKnown)) {
+                    /* the two angles (0xa709cf, 0xa70a7e), then each put in its half of the whole
+                     * turn (0xa70a89 to 0xa70be1) */
+                    const Float4A &bestWay = path->at(best.index).unknown80;
+                    float bestTurn = angleFrom(asked.unknown80, bestWay, best.side != 0);
+                    float turn = angleFrom(asked.unknown80, other.unknown80, end != 0);
+                    if (isAgainst(normal, bestWay, best.side != 0))
+                        bestTurn = 6.2831853f - bestTurn;
+                    if (isAgainst(normal, other.unknown80, end != 0))
+                        turn = 6.2831853f - turn;
+                    isWorse = bestTurn <= turn;
                 }
+                if (isWorse)
+                    continue;
             }
             best.index = meeting.index;
             best.ratio = meeting.ratios[0];
             best.along = meeting.ratios[1];
-            best.ownEnd = meeting.ownPlaces[0];
-            best.ownPlace = meeting.ownPlaces[1];
-            best.end = meeting.places[0];
-            best.place = meeting.places[1];
+            best.ownPlaces[0] = meeting.ownPlaces[0];
+            best.ownPlaces[1] = meeting.ownPlaces[1];
+            best.places[0] = meeting.places[0];
+            best.places[1] = meeting.places[1];
             best.side = end;
             best.length = lengths[end];
             best.joined = meeting.joined;

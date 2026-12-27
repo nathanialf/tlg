@@ -23,4 +23,10 @@ Vector01063ac0 trianglePlane(Float4Data a, Float4Data b, Float4Data c);
  * the first to the second. Which file is not known: it stands beside the triangle's plane */
 Float4A &operator+=(Float4A &sum, const Vector01063ac0 &by);
 
+/* derived name: a record's direction as it is, or turned about, its w kept (0xa69cc6 to 0xa69cfc, 0xa69d2b to
+ * 0xa69d71, 0xa6a4b3 to 0xa6a4e6 and 0xa6a517 to 0xa6a53b in FUN_00a698e0; 0xa71914 to 0xa7195b and 0xa7196c to
+ * 0xa719b8 in FUN_00a710f0). That it is a function of another file than FUN_00a698e0, taken in line at the link, is
+ * inferred: its lanes are joined as integers. Which file is not known: it stands beside the sum above */
+Float4A towards(const Float4Data &direction, bool asItIs);
+
 #endif

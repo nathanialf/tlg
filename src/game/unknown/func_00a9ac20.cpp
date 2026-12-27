@@ -47,10 +47,6 @@ extern const Type00503fb0 *D_57d49c0; /* derived name: SimpleAi2Ext's type (leaf
  * locator's own turn (+0x260), the position the node's point (+0x120) moved
  * by the locator's offset (+0x250) turned by that rotation, w the node's;
  * each arm with temporaries of its own (-0x40 / -0x50 and -0x60 / -0x70) */
-// NONMATCHING: 141/144, 615 bytes as the base (round 2038S, mini with src/game/joints.cpp and func_00503fb0.cpp;
-// 2 compiles): the bucket's index in the link-inlined jointIndex is made in edx here (`mov edx, ecx; and edx,
-// 0x3f`), in eax in the base (0xa9a305), the rest the base's. c1 with the two arms as one inline helper: one merged
-// tail (the inliner's lifetime markers colour the temporaries together), 515 bytes
 void FUN_00a9a240(Object016b2c50 *locator, Object016b85e0 *target, Float4A *position,
                   Float4A *rotation)
 {

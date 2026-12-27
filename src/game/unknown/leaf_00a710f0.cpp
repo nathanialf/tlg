@@ -3,6 +3,7 @@
 #include "tlg_game_array01368c90.h"
 #include "tlg_game_color0134a530.h"
 #include "tlg_game_contactnearest0020c570.h"
+#include "tlg_game_trianglenormal.h"
 #include "tlg_game_curve00517a50.h"
 #include "tlg_game_record0020c3c0.h"
 #include "tlg_game_record01344560.h"
@@ -85,8 +86,8 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
             FUN_00a6f1b0(&found, step.index, step.side, number, answer, &leftOut, step.from, &turns,
                          direction, triangles, path, contact, groundMask, unknown20, shown, heap);
             if (found.index >= 0) {
-                ended.unknown10 = found.end;
-                ended.unknown60 = found.ownEnd;
+                ended.unknown10 = found.places[0];
+                ended.unknown60 = found.ownPlaces[0];
                 endMoved(ended, length);
                 step.to = found.ratio;
             }
@@ -100,9 +101,9 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
 
         const Record01344560 &next = path->at(found.index);
         Record01344560 made;
-        made.unknown0 = found.end;
+        made.unknown0 = found.places[0];
         made.unknown10 = (&next.unknown0)[found.side];
-        made.unknown50 = found.ownEnd;
+        made.unknown50 = found.ownPlaces[0];
         made.unknown60 = (&next.unknown50)[found.side];
         made.unknown70 = next.unknown70;
         made.unknown20 = next.unknown20;

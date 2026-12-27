@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_plane_clip.h"
+#include "tlg_libc.h"
 #include "tlg_types.h"
 
 /* derived names: a class whose destructor does nothing, the vtable at
@@ -23,13 +24,29 @@ Object00a66610::~Object00a66610() {}
 
 /* derived name: 0 when both ends of the segment lie behind the plane, else
  * 1, the segment cut by it */
-// NONMATCHING: 347 bytes against 328, 42 of 76 (round 2718C). The base's join (0xa666ba) takes b's first product and
-// that less the plane's distance from both of its paths; the build makes both again behind it: one register more, so
-// a's y is spilled
 int Object00a66610::clip(Float4A *a, Float4A *b) const
 {
-    if (areBehind(plane, *a, *b))
+    const float alongA = along(plane, *a);
+    const float da = alongA - plane.w;
+    /* read behind the first end and ahead of the test (0xa66648), y and z behind it (0xa66678,
+     * 0xa666a8) */
+    const float toX = b->x;
+    if (da < 0.0f && plane.x * toX + plane.y * b->y + plane.z * b->z - plane.w < 0.0f)
         return 0;
-    cutByPlane(plane, a, b);
+    if (beyond(plane, *b, plane.w) * da > 0.0f)
+        return 1;
+    const float denominator = beyond(plane, *b, alongA);
+    if (fabsf(denominator) > 1e-5f) {
+        Float4A point = *a; /* its w kept (0xa66711) */
+        const float ratio = -da / denominator;
+        const float t = ratio < 0.0f ? 0.0f : (ratio < 1.0f ? ratio : 1.0f);
+        point.x += t * (toX - point.x);
+        point.y += t * (b->y - point.y);
+        point.z += t * (b->z - point.z);
+        if (da >= 0.0f)
+            *b = point;
+        else
+            *a = point;
+    }
     return 1;
 }

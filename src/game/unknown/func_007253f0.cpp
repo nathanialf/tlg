@@ -295,11 +295,13 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
         return;
     Object016b85e0 *holder = node;
     Object016d2178 *child = 0; /* derived name: the node's ragdoll */
-    CharacterAnimationExt *animation = 0;
+    /* the three cleared in the base's order: the pose (0x719ee1), +0x98 (0x719eeb), the component
+     * (0x719ef5) */
     Object016b7e70 *pose = 0; /* derived name: the animation's pose */
     /* what the animation holds at +0x98, null where the node has none: kept beside the component
      * (the base's [rsp + 0x80]) and tested at 0x71b27b */
     const Transforms00beee10 *unknown98 = 0;
+    CharacterAnimationExt *animation = 0;
     Model0148a5e0 *model = 0;
     Object016b8c98 *character = 0; /* derived name: the node as its model's class */
     /* two answers tested together at 0x71b26a: that the node is of the model's type (the base's

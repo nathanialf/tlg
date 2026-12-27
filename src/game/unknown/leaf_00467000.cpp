@@ -21,16 +21,11 @@ extern Type00503fb0 *D_581fe00; /* derived name: the navigation mesh's type (lea
  * kind 7 the one at +0x10, and the average is held within the smaller of
  * the mesh's extent's x and z (times 0.25 with a soldier of kind 3 or 6,
  * else 0.375) of it; with none of them the average itself. Returns 0 */
-// NONMATCHING: 922 bytes for 961 in a mini with func_00503fb0.cpp (round 1860C, 5 compiles; every
-// block and call the base's but these). The clamps of the offset are the base's branches now
-// (statements `if (d < -reach) d = -reach; else if (d > reach) d = reach;`, one join for both arms
-// as 0x467273..0x46729b). Left: (a) the switch after resting() is ONE table over 3..13 here; the base
-// has it twice with the same targets (0x15582e0: 3..13, 13 the loop's next soldier, reached where
-// the state plus one is above 11; 0x155830c: 3..7, reached where resting()'s bit test failed), so on
-// the in-range path the range is known and the switch is a copy of its own; not a second source
-// switch (both copies hold the same three actions); what makes the copy is not found; (b) the
-// registers that follow from it (the base's two table bases in r12 and r14, the soldiers' cursor in
-// rbx and the guard's address made again after the loop, 0x4671a9).
+// NONMATCHING: 977 bytes for 961 in a mini (round 2732B). The two switches, the chosen soldier's
+// position and the point made of it stand as in the base. Left: the soldiers' holder is kept in the
+// frame over the loop here and in r15 in the base (0x46709d), which has the cursor in rbx and reads
+// the guard's address again behind the loop (0x4671a9, 0x4671c6); the sums' registers are the other
+// way round (0x467186); the test of the kinds 3 and 6 is turned over there (0x467245).
 int FUN_00467000(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;
@@ -60,7 +55,7 @@ int FUN_00467000(lua_State *state) /* derived name */
             if (!soldier)
                 continue;
             const Handle00acd950 *record = soldier->modes;
-            if (record->resting())
+            if (record->passedOver())
                 continue;
             switch (record->state84) {
             case 3:
@@ -73,8 +68,6 @@ int FUN_00467000(lua_State *state) /* derived name */
             case 7:
                 follow = true;
                 break;
-            case 13:
-                continue;
             default:
                 break;
             }
@@ -99,12 +92,12 @@ int FUN_00467000(lua_State *state) /* derived name */
                 const float z = sumZ * scale;
                 Float4A &target = navmesh->unknownf0;
                 if (chosen) {
-                    const Float4A &position = chosen->pos;
+                    Float4A point(chosen->pos);
                     const float extent = navmesh->extent.z < navmesh->extent.x ? navmesh->extent.z
                                                                                : navmesh->extent.x;
                     const float reach = extent * (close ? 0.25f : 0.375f);
-                    float dx = x - position.x;
-                    float dz = z - position.z;
+                    float dx = x - point.x;
+                    float dz = z - point.z;
                     if (dx < -reach)
                         dx = -reach;
                     else if (dx > reach)
@@ -113,7 +106,8 @@ int FUN_00467000(lua_State *state) /* derived name */
                         dz = -reach;
                     else if (dz > reach)
                         dz = reach;
-                    const Float4A point(dx + position.x, position.y, dz + position.z, position.w);
+                    point.x += dx;
+                    point.z += dz;
                     if (point.x == target.x && point.y == target.y && point.z == target.z)
                         return 0;
                     target = point;

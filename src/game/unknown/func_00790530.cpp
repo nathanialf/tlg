@@ -352,9 +352,9 @@ void Object016ad548::slot6(const Start00774760 *start)
  * (0x78ffbc to 0x78fff3) is put behind the step's (0x78fff8 to 0x79003e), as trackMember
  * (func_00775420.cpp) makes its own, and the sides are handed on with it, the step's point and the
  * body, read again (0x790043 to 0x790059). */
-// NONMATCHING: every stretch of the base has its statements; 4,495 bytes of its 4,479, 825 of its 828
+// NONMATCHING: every stretch of the base has its statements; 4,495 bytes of its 4,479, 827 of its 828
 // instructions alike with registers masked; not equal: the edges' register (0x78f334, 0x78f44d to
-// 0x78f4bb) and the stride's home (0x78f897 to 0x78f932)
+// 0x78f4bb)
 void Object016ad548::slot9(const Start00774760 *step)
 {
     unknown68->rotation.xyzw = Float4A(VECTOR_W);
@@ -408,8 +408,9 @@ void Object016ad548::slot9(const Start00774760 *step)
         const float along = alongSide(reference, edge.side);
         const float side = step->unknown74;
         FUN_01343890(&matrix, stepRotation, stepPoint);
-        /* the step's float is tested a second time in the arm of its own sign (0x78f246), and the
-         * product there by the complement of the other arm's test (0x78f250, 0x78f265) */
+        /* both tests are of the side below nothing: the first compares nothing with the side
+         * (0x78f235, jbe), the second, in the arm of its own sign, the side with nothing (0x78f246,
+         * jae); the product there by the complement of the other arm's test (0x78f250, 0x78f265) */
         int against = 0;
         if (!(side < 0.0f))
             against = along >= 0.0f;
@@ -434,7 +435,8 @@ void Object016ad548::slot9(const Start00774760 *step)
         WayEnds01367690 ends;
         ends.from = (rising ? found.position : found.end).unaligned();
         ends.to = (rising ? found.end : found.position).unaligned();
-        Float4 way(found.side);
+        /* the side's three lanes alone are read (0x78f35d, 0x78f36c, 0x78f37b) */
+        Vector0077bac0 way(found.side.x, found.side.y, found.side.z);
         if (!rising) {
             way.x = -way.x;
             way.y = -way.y;
@@ -452,17 +454,15 @@ void Object016ad548::slot9(const Start00774760 *step)
         /* read ahead of the joint's search (0x78f4c6), used behind it (0x78f5aa) */
         const Entry00c14000 *transforms = step->transforms;
         const s16 joint = step->skeleton.jointIndex(namefc);
-        /* read whole once (0x78f5aa) and kept (0x78f5b0) for its height, which is read behind the
-         * products (0x78f5f7, 0x78f608); the point is a copy of it (0x78f5b8) */
-        const Float4A jointPlace(transforms[joint].transform.position.unaligned());
-        Float4A foot;
-        foot = jointPlace;
+        /* read whole once (0x78f5aa) into the point (0x78f5b8), whose height is the value read there,
+         * kept over the products (0x78f5b0, 0x78f5f7, 0x78f608) */
+        Float4A foot(transforms[joint].transform.position.unaligned());
         const Float4A left = FUN_0136b280();
         /* the operand is made in the call of the result: its slot stands behind the result's
          * (0x78f5c5 and 0x78f5e5; so at 0x78f61f and 0x78f648, 0x78fa45 and 0x78fa4c) */
         const Float4A facing = product(product(rotation, left), own);
         const float stride = walker.step;
-        const float height = fmodf(jointPlace.y, stride);
+        const float height = fmodf(foot.y, stride);
         foot.y = height;
         Float4A offset;
         FUN_01343bb0(&offset, foot, product(rotation, own));
@@ -476,7 +476,10 @@ void Object016ad548::slot9(const Start00774760 *step)
         shareOfWay(&share, found.side, plane.w, step->pointe0, ends);
         const float gone = clampBetween(found.length * share + step->unknown74, 0.0f, found.length);
         const float rest = fmodf(gone, stride);
-        if (!IsTransitioning && (foundIndex != index || fabsf(height) < 0.1f)) {
+        /* how far the joint stands from a step, either way (0x78f8b6): the steps are counted again on
+         * another edge (0x78f8a9) or with the joint near a step (0x78f8be) */
+        const float off = fabsf(height); /* derived name */
+        if (!IsTransitioning && (foundIndex != index || off < 0.1f)) {
             /* the rest's share of a step is made first (0x78f8e0), the way gone's behind it
              * (0x78f8e4), its cast last (0x78f903) */
             const float over = clampBetween(rest / stride, 0.0f, 1.0f);
@@ -486,7 +489,7 @@ void Object016ad548::slot9(const Start00774760 *step)
             unknown130 = steps;
         }
         const float moved = static_cast<float>(unknown130) * stride;
-        const Float4A place(ends.from + moved * Vector0077bac0(way.x, way.y, way.z));
+        const Float4A place(ends.from + moved * way);
         if (IsTransitEnter) {
             /* the joint's offset is read whole (0x78f97a to 0x78f98a), the place taken off it and the
              * start's point added, its w kept (0x78f992 to 0x78f9b7), lane by lane: y is finished

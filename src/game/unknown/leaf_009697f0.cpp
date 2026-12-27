@@ -4,10 +4,6 @@
 /* derived names: the record's settings turned into its target's word at
  * +0x164 (the flag at +0x168 set and +0x20 cleared after it) and its mode
  * (7 with +0x44 set, else 4). A leaf; the bits' meanings are not traced. */
-// NONMATCHING: 406 bytes against 409, two places (6 compiles). The level at +0x60: the base tests it
-// apart (`test cl, 7` before `mov esi, ecx; and esi, 7`, 0x96988e), the build takes the flags of the
-// shift's `and`; the last three parts (+0x74) are or'ed (bits 28-29 | bits 30-31) | bit 18 in the base
-// (`or ecx, edx; or ecx, esi`, 0x96994e), another association in the build
 void FUN_009697f0(Record009597e0 *record)
 {
     Target009697f0 *target = record->target;
@@ -35,10 +31,7 @@ void FUN_009697f0(Record009597e0 *record)
     const unsigned level = record->unknown60;
     if (level & 7)
         bits |= 2;
-    if (level & 8)
-        bits |= 0x380002;
-    else
-        bits |= (level & 7) << 19;
+    bits |= level & 8 ? 0x380002 : level << 19 & 0x380000;
     if (record->unknown70)
         bits |= 0x8000000;
     switch (record->unknown1c) {
@@ -73,7 +66,14 @@ void FUN_009697f0(Record009597e0 *record)
     if (!record->unknown6c)
         bits |= 0x1000000;
     const unsigned value = record->unknown74;
-    bits |= (value & 8) << 15 | (value & ~3u) << 29 | (value & 3) << 28;
+    if (value & 1)
+        bits |= 0x10000000;
+    if (value & 2)
+        bits |= 0x20000000;
+    if (value & 4)
+        bits |= 0x80000000;
+    if (value & 8)
+        bits |= 0x40000;
     if (record->unknown78 && (bits & 0x4000))
         bits |= 0x40000000;
     target = record->target;

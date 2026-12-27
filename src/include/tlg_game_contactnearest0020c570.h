@@ -55,13 +55,14 @@ struct Found00a6f1b0 { /* derived name */ /* field names derived */
     float ratio; /* +0x4: where the asked one ends, along it (0xa715b1, 0xa7171b) */
     float along; /* +0x8: the place along that contact (0xa6a662) */
     u8 padc[4];
-    Float4A ownEnd;   /* +0x10: the asked one's end in the contact's frame (0xa715d0) */
-    Float4A ownPlace; /* +0x20: in the contact's frame (0xa6a474) */
-    Float4A end;      /* +0x30: the asked one's end in the world (0xa715b5) */
-    Float4A place;    /* +0x40: in the world (0xa6a41a) */
-    int side;         /* +0x50: which of its two ends the way goes to (0xa6a408 to 0xa6a464) */
-    float length;     /* +0x54: from the place to that end (0xa6a446, 0xa6a578) */
-    int joined;       /* +0x58: whether an end of one is an end of the other (0xa70d87) */
+    /* on the asked one and on that contact, in the contact's frame (+0x10: 0xa715d0; +0x20: 0xa6a474)
+     * and in the world (+0x30: 0xa715b5; +0x40: 0xa6a41a): each copied as one 16-byte move (0xa70d41
+     * to 0xa70d73) */
+    Vector013685a0 ownPlaces[2];
+    Vector013685a0 places[2];
+    int side;     /* +0x50: which of its two ends the way goes to (0xa6a408 to 0xa6a464) */
+    float length; /* +0x54: from the place to that end (0xa6a446, 0xa6a578) */
+    int joined;   /* +0x58: whether an end of one is an end of the other (0xa70d87) */
 };
 
 /* leaf_00a6f1b0.cpp. Its calls in FUN_00a698e0 (0xa6a3ef) and FUN_00a710f0 (0xa71581), sixteen
@@ -81,13 +82,12 @@ void FUN_00a6f1b0(Found00a6f1b0 *found, int index, int side, u32 number, void *a
 
 int FUN_00a710d0(const void *a, const void *b); /* derived name: leaf_00a710d0.cpp */
 
-/* derived name: a record's direction as it is, or turned about, its w kept (0xa69cc6 to 0xa69cfc,
- * 0xa69d2b to 0xa69d71, 0xa6a4b3 to 0xa6a4e6 and 0xa6a517 to 0xa6a53b in FUN_00a698e0; 0xa71914 to
- * 0xa7195b and 0xa7196c to 0xa719b8 in FUN_00a710f0) */
-Float4A towards(const Float4Data &direction, bool asItIs); /* derived name: func_00a682a0.cpp */
-
 /* func_00a682a0.cpp. Where no place was met: the ratios of every record near that the segment misses,
- * printed (0xa697bc to 0xa69834 in FUN_00a69120, in line there) */
+ * printed (0xa697bc to 0xa69834 in FUN_00a69120, in line there). That it is a function of another file
+ * than FUN_00a69120, taken in line at the link, is INFERRED, no second site known. Its witness is the
+ * flag's form there (0xa69647, 0xa696b8, 0xa697ae, 0xa697bc, 0xa697c0), which comes only where this
+ * body was a call to the unit. Measured without it and refuted: a local flag given constants, an inline
+ * function that answers it, the two arrays declared ahead, FUN_0046a360's form of the question */
 void reportMisses00a69120(const void *log, bool isNoneMet, const Array01343a80<int> &near,
                           const Array01343a80<Record01344560> *contacts, const Float4A &first,
                           const Float4A &second); /* derived name */
@@ -148,7 +148,7 @@ void FUN_00a69120(int *index, float *distance, Float4A *place, const Float4A &fi
                   int groundMask, const void *unknown14,
                   const Owner05943280 *heap); /* derived name */
 
-/* leaf_00a698e0.cpp. Its first call in nearestToContact() (0x20a11d), twenty-three arguments. In registers:
+/* func_00a682a0.cpp. Its first call in nearestToContact() (0x20a11d), twenty-three arguments. In registers:
  * the addresses of the job's three arrays (rdi, rsi, rdx: [rsp+0x258], [rsp+0x240], [rsp+0x228]:
  * the records, the words and the results, by their first writers at 0x2097da, 0x209898 and
  * 0x209949), the count (ecx, 0x20a112), FUN_00a68d00's answer (r8, 0x20a0bf) and 0 (r9d,
