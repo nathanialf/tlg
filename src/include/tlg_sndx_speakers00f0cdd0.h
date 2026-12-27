@@ -31,6 +31,17 @@ struct Speakers00f0cdd0 {         /* derived name */
 /* 0xb8 bytes: an output holds two at +0x0 and +0xb8 (tlg_sndx_record05a8e170.h) */
 static_assert(sizeof(Speakers00f0cdd0) == 0xb8, "a layout is 0xb8 bytes");
 
+/* derived names: a speaker as the caller places it, 16 bytes */
+struct SpeakerPlace00f035f0 { /* derived name */
+    s32 speaker;              /* the layout's offset it sets: 0 to 8 without 3 */
+    s32 channel;              /* +0x4: its place in a row of levels, -1 for none */
+    f32 angle;                /* +0x8: in degrees, -360 to 360 */
+    f32 level;                /* +0xc: -1 to 1 */
+};
+
+/* whether one of `count` places stands at `angle` (src/game/sndx/leaf_00ed4240.cpp) */
+bool hasAngle(const SpeakerPlace00f035f0 *places, u32 count, f32 angle); /* derived name */
+
 /* the first quarter of a sine: 256 steps and its end */
 extern const float D_1522a70[];
 

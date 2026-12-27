@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_front0042da30.h"
+#include "tlg_game_heading.h"
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_object016adac0.h"
 #include "tlg_game_pointrotation.h"
@@ -8,9 +9,9 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* NONMATCHING: 2,093 of 2,058 bytes, 294 of 383 instructions in the base's order. The base uses the
- * first part's stack slots again behind it (0x79ea25, 0x79ea49, 0x79ea4d) and pairs the front's
- * lanes x with z (0x79e53e). */
+/* NONMATCHING: 2,077 of 2,058 bytes, 322 of 383 instructions in the base's order. The base uses the
+ * first part's stack slots again behind it (0x79ea25, 0x79ea49, 0x79ea4d) and loads the direction's
+ * y ahead of the front (0x79e4df). */
 /* FUN_0079e430, slot 7 of Object016adac0: the body at +0x68 starts from no turn and no offset; it
  * is turned from where the pose looks toward the opposite of the direction at +0x400 seen from the
  * node at +0x3c0, laid flat, where that direction is not steep, by a small part of the way while
@@ -38,7 +39,7 @@ void Object016adac0::slot7(Start00774760 *pose)
             const Float4A flat(away.x, 0.0f, away.z, 1.0f);
             const float scale = 1.0f / sqrtf(flat.x * flat.x + flat.y * flat.y + flat.z * flat.z);
             const Float4A facing(-(flat.x * scale), -(flat.y * scale), -(flat.z * scale), flat.w);
-            const float along = front.x * facing.x + front.y * facing.y + front.z * facing.z;
+            const float along = dotProductXYZ(front, facing);
             part = 0.05f - (along > 0.0f ? along : 0.0f) * 0.05f;
             front = facing;
         }

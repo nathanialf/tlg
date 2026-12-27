@@ -156,3 +156,7 @@ _Z26sceSndxResourceSetUserDatajPv
 _Z15transformVectorP14Vector0136b1d0RK14Matrix01343890RKS_
 # The exponential series of FUN_00ed3a00, three times in line in it; its unit a derived placing (p401e_c)
 _Z7sndxExpf
+# The search of a speaker place by its angle, twice in line in FUN_00f035f0 (0xf03850, 0xf03890); its unit a derived placing (p403e_b)
+_Z8hasAnglePK20SpeakerPlace00f035f0jf
+# A frame taken into the space of the one it hangs from, in line in FUN_013f4950 and FUN_01485df0; its unit a derived placing (348b)
+_Z7localOfRK13Frame016c1128S1_

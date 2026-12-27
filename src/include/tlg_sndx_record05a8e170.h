@@ -71,15 +71,22 @@ struct Ring05a8e170 { /* derived name */
  * ring by their indices, slot 0 the head (FUN_00f05610) */
 struct Generator05a8e170 { /* derived name */
     u16 prev;
-    u16 next; /* +0x2 */
-    u8 unknown4[0x1c];
+    u16 next;    /* +0x2 */
+    u32 key;     /* +0x4: whose choices it makes, with the part: 0 for a free slot (FUN_00f03000) */
+    u32 part;    /* +0x8 */
+    u8 mode;     /* +0xc: 1 each choice once a round, 2 never the last one again, 3 in turn */
+    u8 left;     /* +0xd: the choices left of mode 1's round */
+    u16 last;    /* +0xe */
+    u8 used[14]; /* +0x10: a bit for each choice made in the round */
+    u8 unknown1e[0x2];
 };
 
 /* derived names: an output of the record: its two speaker layouts, the one
  * a pan at its front takes and the one at its back (FUN_00f0c470) */
-struct Output05a8e170 {     /* derived name */
-    Speakers00f0cdd0 front; /* +0x0 */
-    Speakers00f0cdd0 back;  /* +0xb8 */
+struct Output05a8e170 { /* derived name */
+    /* +0x0, +0xb8: the front one and the back one, indexed by FUN_00f035f0's
+     * second argument (0xf036c7) */
+    Speakers00f0cdd0 layouts[2];
 };
 
 /* derived name: a function the update calls before (0) and after (1)
@@ -126,7 +133,7 @@ struct Record05a8e170 { /* derived name */
     volatile s32 unknown17d0;
     u32 unknown17d4;
     s32 unknown17d8;          /* +0x17d8: only the setup's zero store (0xf05739) touches it */
-    volatile u32 unknown17dc; /* +0x17dc: volatile: a lock (`lock cmpxchg` at 0xefee64) */
+    volatile s32 unknown17dc; /* +0x17dc: volatile: a lock (`lock cmpxchg` at 0xefee64) */
     u8 unknown17e0[0x20];
     Generator05a8e170 *generators; /* +0x1800 */
     u32 generatorCount;            /* +0x1808: the setting "maxRandomGenerators" */

@@ -9,25 +9,33 @@
 #include "tlg_sndx_player.h"
 #include "tlg_types.h"
 
+struct SndxInstance05a8e008;
+
+/* derived names: a place in the block's chain of instances: the instance at
+ * +0x10 (the block's first at its +0x10, each instance's next at its +0x18) */
+struct InstanceLink05a8e008 { /* derived name */
+    InstanceLink05a8e008 *next;
+    InstanceLink05a8e008 *prev;     /* +0x8 */
+    SndxInstance05a8e008 *instance; /* +0x10 */
+};
+
 /* derived names: an instance of the table at +0x38 of the block, 0x568 bytes
  * each (FUN_00ed88e0's `imul 0x568`; "instance" from its message
  * "sceSndxInstance%s() unknown handle (%d)" at 0x15c2dc6, in
  * sndx_instance.c by the file name at 0x15c2def) */
-struct InstanceLink05a8e008; /* derived name; below */
-
 struct SndxInstance05a8e008 { /* derived name */
     /* +0x0: the handle it is found by. volatile: the lookup walks the table
      * while the runtime's other threads take and free its places (0xed8979:
      * `mov eax, [r8]; cmp eax, r9d`, never folded into the compare) */
     volatile u32 handle;
-    u8 unknown4[0x8];
+    s32 unknown4;
+    u32 index; /* +0x8: its place in the block's instances (0xed4feb) */
     /* +0xc: its users, the top bit set when it is let go (FUN_00ed88e0 takes
      * a place while the count is not negative; sndxInstanceRelease gives it
      * back) */
     s32 users;
-    u8 unknown10[0x8];
-    InstanceLink05a8e008 *next; /* +0x18: the block's next instance (FUN_00ed8280) */
-    u8 unknown20[0xc];
+    InstanceLink05a8e008 link; /* +0x10: its place in the block's chain, or in its free list */
+    u8 unknown28[0x4];
     /* +0x2c: 3 where FUN_00ed6610 hands its value down; set to 5 by
      * FUN_00ed6740 under the instance's lock. volatile: the runtime's threads
      * change it, and both readers read it without the lock, each read a load
@@ -47,9 +55,8 @@ struct SndxInstance05a8e008 { /* derived name */
      * `test byte ptr [r15+0xd1], 0x80`: a byte's bit 7 would be a sign test);
      * bit 12 set from bit 3 of the setting's flags (FUN_00ed8a80) */
     u32 unknownD0;
-    u8 unknownD4[0xc];
-    List00ede520 *nodes; /* +0xe0: the nodes FUN_00ed6610 hands its value down */
-    u8 unknownE8[0x8];
+    u8 unknownD4[0x4];
+    List00ede520 nodes; /* +0xd8: the nodes FUN_00ed6610 hands its value down */
     /* +0xf0: bit 8 set and bit 2 cleared, bit 9 set, under the lock at
      * +0x10c (FUN_00ed6740) */
     u16 unknownF0;
@@ -91,7 +98,9 @@ struct SndxInstance05a8e008 { /* derived name */
     f32 unknown454;
     u8 unknown458[0x10];
     u32 resources[4]; /* +0x468: resources whose objects FUN_00ed7b50 tries in turn */
-    u8 unknown478[0x50];
+    u8 unknown478[0x20];
+    u64 *unknown498; /* +0x498: sixteen of its own (0xed5057) */
+    u8 unknown4a0[0x28];
     s32 unknown4c8;
     s32 unknown4cc;
     u8 unknown4d0[0x20];
@@ -113,7 +122,7 @@ static_assert(offsetof(SndxInstance05a8e008, parameters) == 0x110, "parameters")
 static_assert(offsetof(SndxInstance05a8e008, xfaderMask) == 0x530, "after the scope");
 static_assert(offsetof(SndxInstance05a8e008, unknown2bc) == 0x2bc, "after the parameters");
 static_assert(sizeof(SndxInstance05a8e008) == 0x568, "imul 0x568");
-static_assert(offsetof(SndxInstance05a8e008, next) == 0x18, "the next instance");
+static_assert(offsetof(SndxInstance05a8e008, link) == 0x10, "its place in the chain");
 static_assert(offsetof(SndxInstance05a8e008, unknown40) == 0x40, "the name");
 static_assert(offsetof(SndxInstance05a8e008, unknownD0) == 0xd0, "the filter's bit 15");
 static_assert(offsetof(SndxInstance05a8e008, unknownF3) == 0xf3, "the filter's +0x14");
@@ -135,32 +144,33 @@ inline void sndxInstanceUnlock(SndxInstance05a8e008 *instance)
     sndxSpinUnlock(&instance->lock10c);
 }
 
-/* derived names: a place in the block's chain of instances: the instance at
- * +0x10 (the block's first at its +0x10, each instance's next at its +0x18) */
-struct InstanceLink05a8e008 { /* derived name */
-    u8 unknown0[0x10];
-    SndxInstance05a8e008 *instance; /* +0x10 */
-};
-
 /* derived names: a category's fade, 20 bytes: the value it is at, at +0x8 */
 struct SndxFade05a8e008 { /* derived name */
-    u8 unknown0[0x8];
+    f32 unknown0;
+    f32 unknown4;
     f32 current; /* +0x8 */
-    u8 unknownc[0x8];
+    f32 unknownc;
+    s32 unknown10;
+};
+
+/* derived names: which of a count of buffers are taken, a bit each (0xed51df) */
+struct Buffers00ed4be0 { /* derived name */
+    u32 *taken;
+    u32 count; /* +0x8 */
+    u32 unknownc;
 };
 
 struct Block05a8e008 { /* derived name */
     s32 readers;       /* +0x0: sndxReadLock's around the chain of instances (FUN_00ed8280) */
-    u8 unknown4[0xc];
-    InstanceLink05a8e008 *first; /* +0x10 */
-    u8 unknown18[0x20];
+    InstanceLink05a8e008 used; /* +0x8: the chain of instances in use, the newest at its next */
+    InstanceLink05a8e008 free; /* +0x20: the instances not in use */
     SndxInstance05a8e008 *instances; /* +0x38 */
     u32 instanceCount; /* +0x40: derived name; FUN_00ed52a0 sizes its list of instances by it */
     u32 firstIndex;    /* +0x44: the index of instances[0] */
     u32 lastIndex;     /* +0x48 */
     u32 indexMask;     /* +0x4c: a handle's bits that are its index */
-    u8 unknown50[0x4];
-    s32 volume; /* +0x54: every instance's, 1.0 as 16384 (FUN_00ed8520) */
+    u32 handleShift;   /* +0x50: a handle's bits above its index (0xed4fa6) */
+    s32 volume;        /* +0x54: every instance's, 1.0 as 16384 (FUN_00ed8520) */
     /* +0x58: the categories' volumes, 1.0 as 16384 (FUN_00ebdeb0 exchanges one) */
     s32 categoryVolumes[32]; /* derived name */
     /* +0xd8: the categories' levels, 1.0 as 16384; bit 16 set: the low 16
@@ -168,15 +178,20 @@ struct Block05a8e008 { /* derived name */
      * word again for its value after testing the bit (0xed8687, 0xed86b1) */
     volatile s32 categoryLevels[32]; /* derived name */
     u32 unknown158; /* +0x158: an instance's handle; -1 for none, else only it is heard */
-    u8 unknown15c[0x84];
+    u8 unknown15c[0x4];
+    u16 unknown160[32];
+    u16 unknown1a0[32]; /* +0x1a0: the instances but one, for each category (0xed4dc1) */
     /* +0x1e0: read and dropped before a category's volume is taken
      * (0xebe14f). volatile: the read stays with no use of its value */
     volatile s32 unknown1e0;
     s32 lock1e4; /* +0x1e4: derived name; sndxSpinLock's (0xebe176) */
-    u8 unknown1e8[0x4];
+    s32 unknown1e8;
     SndxFade05a8e008 categoryFades[32]; /* +0x1ec: derived name (FUN_00ed5340 runs them) */
     s32 unknown46c;                     /* +0x46c */
-    u8 unknown470[0x18];
+    Buffers00ed4be0 *buffers;           /* +0x470: which of the buffers are taken */
+    u8 *bufferMemory;                   /* +0x478: derived name; bufferCount of bufferSize bytes */
+    u32 bufferSize;                     /* +0x480 */
+    u32 bufferCount;                    /* +0x484 */
 };
 
 static_assert(offsetof(Block05a8e008, categoryLevels) == 0xd8, "the categories' levels");

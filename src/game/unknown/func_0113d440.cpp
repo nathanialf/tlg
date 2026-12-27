@@ -3482,14 +3482,16 @@ inline void Object016d5cb0::stepDrawnBack()
                          local.y * (1.0f - missing);
             Float4A raised(local.x, height, local.z, local.w);
             FUN_0134b990(&root.unknown10.xyzw, &raised);
-            drawnEnd.unknown0 = Float4A(root.unknown0.x + raised.x, root.unknown0.y + raised.y,
-                                        root.unknown0.z + raised.z, raised.w);
+            /* moved by the root in its own place (0x112067b, 0x1120696, 0x112069f), then its four lanes copied
+             * (0x1120684 to 0x11206c9) */
+            add(raised, root.unknown0);
+            drawnEnd.unknown0 = static_cast<const Float4Data &>(raised);
             const float turn = missing * (-30.0f * 0.017453292f);
             FUN_00fbd3b0(&drawnEnd.unknown10.xyzw, sinf(turn), cosf(turn), 2);
         }
 
         /* and never nearer than a softened share of it (0x112072d to 0x1120956) */
-        const float nearest = restTotal * unknown118[1];
+        const float nearest = unknown118[1] * restTotal;
         if (far < nearest) {
             const float kept =
                 (soften01401530(far - nearest, (unknown118[1] - unknown118[0]) * restTotal) +
@@ -4168,8 +4170,9 @@ static inline void carryOn(Frame016c1128 &placed, const Frame016c1128 &local)
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal. Open: at 0x1116000 the base keeps the four stores of the turned lanes, ours has none; at 0x111ea9a four of the half
-// axes' shuffles stand in the outer loop, ours are all ahead of it; at 0x1122bed the twist's product by its frame's weight is the last, ours multiplies the choice by it first.
+// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: 63,826 of 64,207 bytes, 10,607 of 10,687 instructions. Open: at 0x1116000 the base keeps the four stores of the turned lanes, ours has none; at
+// 0x111ea9a four of the half axes' shuffles stand in the outer loop, ours are all ahead of it; at 0x1120513 the turned way is read in two 8-byte words, ours in four lanes; at 0x1120990 the copied rotation is stored ahead of the
+// place's differences, ours behind them; at 0x1122bed the twist's product by its frame's weight is the last, ours multiplies the choice by it first.
 void Object016c1640::FUN_01114f30()
 {
     Object016d5e30 &fade = member470;

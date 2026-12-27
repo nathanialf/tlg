@@ -22,13 +22,6 @@ extern const PlayerOps00edd500 *const D_16bec10[] = {
 static const u32 kPlayerKinds = sizeof(D_16bec10) / sizeof(D_16bec10[0]); /* derived name */
 static const u32 kMaxRamps = 0x400;                                       /* derived name */
 
-/* derived name: a link alone in its list (0xedbd53, 0xedbda1, 0xedbe47, 0xedbedb) */
-template <class Link> static inline void linkInit(Link *link) /* derived name */
-{
-    link->next = link;
-    link->prev = link;
-}
-
 /* derived names: "PLYR"'s initialize (leaf_00f05a70.cpp): the runtime's state
  * from the arena, a pool for each kind of player filled by that kind's own
  * initialize, every player of it put on the pool's free list, then the ramps

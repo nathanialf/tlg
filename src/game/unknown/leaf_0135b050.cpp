@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_localframe.h"
 #include "tlg_types.h"
 #include "tlg_math.h"
 
@@ -24,4 +25,14 @@ NOINLINE Float4A *FUN_0135b050(const Quaternion *rotation, Float4A *point) /* de
                  point->x, point->y, point->z);
     *point = turned;
     return point;
+}
+
+/* its file a derived placing: the base holds no copy of its own */
+Frame016c1128 localOf(const Frame016c1128 &frame, const Frame016c1128 &parent) /* derived name */
+{
+    Frame016c1128 local = offsetFrom(frame, parent.unknown0);
+    FUN_0135b050(&parent.unknown10, &local.unknown0);
+    FUN_013cf1d0(&local.unknown10.xyzw, Float4A(-parent.unknown10.xyzw.x, -parent.unknown10.xyzw.y,
+                                                -parent.unknown10.xyzw.z, parent.unknown10.xyzw.w));
+    return local;
 }

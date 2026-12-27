@@ -111,6 +111,19 @@ void FUN_00b09d20(Object00b09d20 *self, Reference00b0a9f0 *step) /* derived name
     self->angle *= 0.9f;
 }
 
+/* derived name: what is up for a rotation, its y axis, the rotation read where its squares are made: z
+ * and w take xmm5 and xmm7 at 0xb0a533 and 0xb0a53b, as in FUN_00755ac0 (0x755b80, 0x755b88), where
+ * upOf()'s copy (tlg_game_rotationaxis.h) has them behind x and y */
+static inline Float4A upAxisOf(const Float4A &turn) /* derived name */
+{
+    const float inverse =
+        1.0f / (turn.x * turn.x + turn.y * turn.y + turn.z * turn.z + turn.w * turn.w);
+    return Float4A(2.0f * (turn.x * turn.y - turn.z * turn.w) * inverse,
+                   (turn.y * turn.y - turn.x * turn.x - turn.z * turn.z + turn.w * turn.w) *
+                       inverse,
+                   2.0f * (turn.y * turn.z + turn.x * turn.w) * inverse, 1.0f);
+}
+
 /* derived names: the object that turns a character on a slope */
 struct Object00b09fe0 { /* derived name */
     u8 unknown0[0xc];
@@ -123,7 +136,7 @@ struct Object00b09fe0 { /* derived name */
  * the arc from z to it, as an axis and an angle, is held to the owner's rate over the step. With
  * bit 0x20 of the owner's flags the node's rotation, the direction and z are turned by the outcome
  * and the products not used, as in FUN_00b09d20 (0xb0a404 to 0xb0a45b). */
-// NONMATCHING: 1182 bytes against 1186, 174 of 244 instructions in place (round 2784C, a mini)
+// NONMATCHING: 1180 bytes against 1186, 189 of 244 instructions in place (round 2792C, a mini)
 void FUN_00b09fe0(Object00b09fe0 *self, Reference00b0a9f0 *reference) /* derived name */
 {
     const Owner00b0a9f0 *owner = reference->owner;
@@ -131,7 +144,7 @@ void FUN_00b09fe0(Object00b09fe0 *self, Reference00b0a9f0 *reference) /* derived
     const float elapsed = reference->step;
     Float4A normal;
     if (limits->slideByRotation)
-        normal = upOf(owner->rotation14e0);
+        normal = upAxisOf(owner->rotation14e0);
     else if (owner->hasNormal)
         normal = owner->normal;
     else
@@ -191,7 +204,6 @@ struct Object00b0a4f0 { /* derived name */
  * owner's own, or the limits' where that is negative, by the slope's steepness; where the limits
  * ask for it, a sensor's float at +0x1b4 no greater than the limits' at +0x48 has the last step's
  * speed slowed in its place. */
-// NONMATCHING: 808 bytes against 808, 155 of 179 instructions in place (round 2778C, a mini)
 void FUN_00b0a4f0(Object00b0a4f0 *self, Reference00b0a9f0 *reference) /* derived name */
 {
     const Owner00b0a9f0 *owner = reference->owner;
@@ -199,7 +211,7 @@ void FUN_00b0a4f0(Object00b0a4f0 *self, Reference00b0a9f0 *reference) /* derived
     const float elapsed = reference->step;
     Float4A normal;
     if (limits->slideByRotation)
-        normal = upOf(owner->rotation14e0);
+        normal = upAxisOf(owner->rotation14e0);
     else if (owner->hasNormal)
         normal = owner->normal;
     else
@@ -231,8 +243,10 @@ void FUN_00b0a4f0(Object00b0a4f0 *self, Reference00b0a9f0 *reference) /* derived
     const float square = across.x * across.x + across.y * across.y + across.z * across.z;
     const float scale = square - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(square) : 0.0f;
     const Float4A axis(scale * across.x, scale * across.y, scale * across.z, 0.0f);
-    const Float4A down(axis.y * normal.z - axis.z * normal.y, axis.z * normal.x - axis.x * normal.z,
-                       axis.x * normal.y - axis.y * normal.x, 0.0f);
+    const Float4A slope(axis.z * normal.y - axis.y * normal.z,
+                        axis.x * normal.z - axis.z * normal.x,
+                        axis.y * normal.x - axis.x * normal.y, 0.0f);
+    const Float4A down(-slope.x, -slope.y, -slope.z, 0.0f);
     const float distance = speed * elapsed;
     reference->position = reference->position +
                           Float4A(down.x * distance, down.y * distance, down.z * distance, 0.0f);
@@ -294,7 +308,7 @@ struct Object00b0b6c0 { /* derived name */
  * the lengths of the two, never past it. The outcome, by the limits' four floats and the step's
  * time, is turned back and added to the step's place. Where the sensor's float at +0x1b4 is no
  * greater than the limits' (0.2 without limits) the velocity kept is none (VECTOR_W). */
-// NONMATCHING: 1254 bytes against 1254, 200 of 268 instructions in place (round 2786C, a mini)
+// NONMATCHING: 1254 bytes against 1254, 199 of 268 instructions in place (round 2784C, a mini)
 void FUN_00b0b6c0(Object00b0b6c0 *self, Reference00b0a9f0 *reference) /* derived name */
 {
     Object016b85e0 *node = reference->owner->body;

@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include <float.h>
 #include "tlg_game_lanedistance.h"
+#include "tlg_game_matrix010c25d0.h"
 #include "tlg_game_object00774560.h"
 #include "tlg_game_path00b0bbf0.h"
 #include "tlg_game_request00759270.h"
@@ -11,19 +12,18 @@
  * from there, the way asked for, until the reach is used up (no answer), an
  * edge's flags end the walk (2) or an edge has no neighbour at its far end
  * (1) */
-// NONMATCHING: 746 of 749 bytes, 25 of 189 instructions, 163 of 186 with registers masked (a mini, round
-// 2692S). Left: the edge's flags are in eax in the base (0x7a5bc0), in ebp here, and the address of the link's
-// flag in rbp there (0x7a5bf2), in rax here; r12 is not used here; the point has its x in xmm1 at the entry there
-// (0x7a5aab), in xmm0 here
+// NONMATCHING: 746 of 749 bytes, 24 of 189 instructions, 178 of 186 with registers masked (a mini, round
+// 2734S). Left: the address of the edge's end is made behind the test of the way in the base (0x7a5bdf, 0x7a5caf),
+// ahead of it here; the edge's flags are in eax there (0x7a5bc0), in ebp here, and the address of the link's flag
+// in rbp there (0x7a5bf2), in rax here; r12 is not used here
 void FUN_007a5aa0(const PathPoint00b0bbf0 *edges, Request00759270 *request)
 {
     int index = request->index;
     int forward = request->upward;
     const PathPoint00b0bbf0 &first = edges[index];
-    const float offsetX = request->point.x - first.position.x;
-    const float offsetY = request->point.y - first.position.y;
-    const float offsetZ = request->point.z - first.position.z;
-    const float along = first.side.x * offsetX + first.side.y * offsetY + first.side.z * offsetZ;
+    const Float4A offset =
+        relativeTo(request->point, first.position.x, first.position.y, first.position.z);
+    const float along = first.side.x * offset.x + first.side.y * offset.y + first.side.z * offset.z;
     Float4A place(first.position +
                   Vector0077bac0(along * first.side.x, along * first.side.y, along * first.side.z));
     const Float4A &end = forward ? first.end : first.position;

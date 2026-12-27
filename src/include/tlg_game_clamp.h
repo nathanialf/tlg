@@ -19,4 +19,13 @@ template <class T> inline const T &clampTo(const T &value, const T &low, const T
  * (the product at 0x759201). */
 float clampBetween(float value, float low, float high);
 
+/* derived name: how far a value is from low to high, 0 to 1: the least of the value and high, less
+ * low, scaled by 1 / (high - low), 0 below low (0x44744e, 0x4a557e, 0x100f214, 0x1457090; in
+ * FUN_011e4080, FUN_01045f90, FUN_013f4950 and FUN_01485df0). The value is taken once, so that the
+ * choice is one of values */
+inline float partBetween(float value, float low, float high)
+{
+    return (clampTo(value, low, high) - low) / (high - low);
+}
+
 #endif

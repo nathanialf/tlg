@@ -4,6 +4,17 @@
 
 void FUN_00ed1a40(void *buffer, const void *data, u64 size); /* derived name */
 
+/* derived name: whether a place stands at `angle` (0xf03850 and 0xf03890);
+ * no address of its own, the link inlines it */
+bool hasAngle(const SpeakerPlace00f035f0 *places, u32 count, f32 angle) /* derived name */
+{
+    for (u32 i = 0; i < count; i++) {
+        if (places[i].angle == angle)
+            return true;
+    }
+    return false;
+}
+
 /* derived name: the speakers first to last (inclusive) sorted by angle, in
  * place (FUN_00f035f0 sorts a local array of them from 0) */
 void FUN_00ed4240(Speaker00f0cdd0 *entries, int first, int last) /* derived name */

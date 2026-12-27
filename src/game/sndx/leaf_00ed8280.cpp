@@ -54,8 +54,8 @@ u32 FUN_00ed8280(SndxInstance05a8e008 **instances, u32 capacity, Filter00ed8280 
     sndxReadLock(&D_5a8e008->readers);
     u32 count = 0;
     if (filter && !(filter->flags & 1)) {
-        for (SndxInstance05a8e008 *instance = D_5a8e008->first->instance; instance;
-             instance = instance->next->instance) {
+        for (SndxInstance05a8e008 *instance = D_5a8e008->used.prev->instance; instance;
+             instance = instance->link.prev->instance) {
             if (skipHeld && (instance->parameters.unknown28 & 0x40))
                 continue;
             if (!passes(instance, filter))
@@ -65,8 +65,8 @@ u32 FUN_00ed8280(SndxInstance05a8e008 **instances, u32 capacity, Filter00ed8280 
             ++count;
         }
     } else {
-        for (SndxInstance05a8e008 *instance = D_5a8e008->first->instance; instance;
-             instance = instance->next->instance) {
+        for (SndxInstance05a8e008 *instance = D_5a8e008->used.prev->instance; instance;
+             instance = instance->link.prev->instance) {
             if (skipHeld && (instance->parameters.unknown28 & 0x40))
                 continue;
             if (count < capacity)

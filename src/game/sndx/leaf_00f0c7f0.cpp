@@ -92,14 +92,14 @@ static inline Output05a8e170 *panOutput(const Pan00f0c7f0 *pan) /* derived name 
 void FUN_00f0c470(Pan00f0c7f0 *pan, u32 index, float *levels) /* derived name */
 {
     if (pan->front == 1.0f) {
-        FUN_00f0c7f0(pan, index, &panOutput(pan)->front, levels);
+        FUN_00f0c7f0(pan, index, &panOutput(pan)->layouts[0], levels);
     } else if (pan->front == 0.0f) {
-        FUN_00f0c7f0(pan, index, &panOutput(pan)->back, levels);
+        FUN_00f0c7f0(pan, index, &panOutput(pan)->layouts[1], levels);
     } else {
         float back[kSpeakerCount];
         Record05a8e170 *const record = D_5a8e170;
-        FUN_00f0c7f0(pan, index, &record->outputs[outputIndex(pan, record)].front, levels);
-        FUN_00f0c7f0(pan, index, &record->outputs[outputIndex(pan, record)].back, back);
+        FUN_00f0c7f0(pan, index, &record->outputs[outputIndex(pan, record)].layouts[0], levels);
+        FUN_00f0c7f0(pan, index, &record->outputs[outputIndex(pan, record)].layouts[1], back);
         const float front = pan->front;
         for (u32 i = 0; i < kSpeakerCount; ++i)
             levels[i] = front * levels[i] + (1.0f - front) * back[i];

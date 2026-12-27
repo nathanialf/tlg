@@ -53,6 +53,12 @@ class Object016d7a28 /* derived name */
      * cleared (the file's own VECTOR_W) */
     explicit Object016d7a28(unsigned count);
 
+    /* derived name: the frames kept for a key (FUN_01485df0) */
+    Frame016c1128 &kept(int key, int index)
+    {
+        return sets28.at(key).frames.at(index);
+    }
+
     /* slot 0 (FUN_013e7660's body, leaf_013e7660.cpp): the frame kept at +0x60 */
     virtual void FUN_013e7660(const Frame016c1128 &frame);
     /* slot 1, FUN_01486d60 (leaf_01486d60.cpp): Object016d4d28's toLocal, the
@@ -194,12 +200,24 @@ class Object016d7a88 : public FadeTrack013e8390 /* derived name */
 class Track016d7a88 : public Object016d7a88 /* derived name */
 {
   public:
+    /* derived names: Track016d54f8's two shares: its own (0x1485e34) and the one kept for the
+     * other of the track's two sides (0x1485e1d to 0x1485e3c) */
+    float share() const
+    {
+        return unknownd0;
+    }
+
+    float shareBeside(int side) const
+    {
+        return unknownd4[side == 0];
+    }
+
     Track016d7a88()
         : unknown70(0), unknown74(-1), unknown78(-1), unknown7c(0), unknown80(0.0f),
           unknown8c(1.0f), unknowna0(0.0f, 0.0f, 0.0f, 0.0f), unknownb0(0.0f, 0.0f, 0.0f, 0.0f),
           unknownc0(0.0f, 0.0f, 0.0f, 0.0f)
     {
-        unknownd4 = unknownd8 = 0.0f;
+        unknownd4[0] = unknownd4[1] = 0.0f;
         unknown84 = unknown88 = 0.0f;
         unknown90 = unknown94 = 0.0f;
         liste0.unknown10 = -1;
@@ -226,8 +244,7 @@ class Track016d7a88 : public Object016d7a88 /* derived name */
     Float4A unknownb0;      /* +0xb0 */
     Float4A unknownc0;      /* +0xc0 */
     float unknownd0;        /* +0xd0: not set by the constructor */
-    float unknownd4;        /* +0xd4: zero from the constructor */
-    float unknownd8;        /* +0xd8: zero from the constructor */
+    float unknownd4[2];     /* +0xd4: zero from the constructor; one a side */
     Object013f4200 liste0;  /* +0xe0: six records */
     Object013e8670 list530; /* +0x530: four records */
 };
@@ -894,7 +911,6 @@ class Object016d79e8 : public Object016d7a28 /* derived name */
                     previous.unknown0.z + axis.z * length, previous.unknown0.w);
     }
 
-  private:
     int unknown9c; /* +0x9c: in the base's tail padding; 0 from the constructor, set by slot 3 */
     int unknowna0; /* +0xa0: 0 from the constructor, set by slot 3 */
     int unknowna4; /* +0xa4: 0 from the constructor, set by slot 3 */
@@ -914,7 +930,11 @@ class Track016d79e8 : public Object016d79e8 /* derived name */
   public:
     Track016d79e8() : Object016d79e8(4), owner(0) {}
 
-    void *owner; /* +0x138: null from the constructor */
+    /* FUN_01485df0 (func_0128dc30.cpp; called twice by FUN_01282210): Track016d5458's
+     * FUN_013f4950, the same bytes */
+    void FUN_01485df0(); /* derived name */
+
+    Track016d7a88 *owner; /* +0x138: null from the constructor */
 };
 
 /* derived names: the member FUN_01280e30 builds at +0xa90 and FUN_01034670 at

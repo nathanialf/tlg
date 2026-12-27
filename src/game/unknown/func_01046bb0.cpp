@@ -274,14 +274,6 @@ static inline void turnedBy(Vector4Loop &result, const Float4A &turn, const Vect
     result.set(moved.x, moved.y, moved.z, moved.w);
 }
 
-/* derived name: how far a value is from low to high, 0 to 1 (leaf_011e4080.cpp's; two sites:
- * 0x10468ef to 0x1046919, and in FUN_01039fe0 0x1041145 to 0x1041172): the value taken once, so
- * that the choice is one of values */
-static inline float partBetween(float value, float low, float high)
-{
-    return (clampTo(value, low, high) - low) / (high - low);
-}
-
 /* derived names (tlg_game_object016c0ed8.h): both vectors are taken by value: their six lanes are
  * read ahead of the first product, the normal's first (0x1046512 to 0x1046530; in FUN_0128d040
  * 0x128d5fd to 0x128d61b) */
@@ -379,8 +371,6 @@ void Foot016c0f58::FUN_01045f90()
  * the track's own (0x13f4a24 to 0x13f4d6e), the fourth frame taken under the third (0x13f4e00 to
  * 0x13f4ed9), the third moved toward the placed one by the product (0x13f4f17), the fourth placed
  * under it again and the second turned so that its x axis points at it (0x13f505f to 0x13f51a4) */
-// NONMATCHING: 2,178 bytes for 2,178, 349 instructions for 349, 347 equal with their registers (round 2770B, in a mini).
-// Left, inferred from the runs before it: two addresses the other way round (0x13f4d98, 0x13f4da0).
 void Track016d5458::FUN_013f4950()
 {
     /* the side's part is a division by its span: 0x154cdd4 holds 0x401fffff, 1 / (0.6f - 0.2f), not 2.5; the leg's 1.5 is
@@ -400,8 +390,7 @@ void Track016d5458::FUN_013f4950()
         place(placed, placed, kept(i, 0));
     rest = Frame016c1128(static_cast<const Float4Data &>(placed.unknown0),
                          static_cast<const Float4Data &>(placed.unknown10.xyzw));
-    framesb0[3] =
-        underRotation(offsetFrom(framesb0[3], framesb0[2].unknown0), framesb0[2].unknown10);
+    framesb0[3] = localOf(framesb0[3], framesb0[2]);
     const JointFrame013eb0a0 &between = blend(framesb0[2], rest, amount);
     framesb0[2].unknown0 = between.position;
     framesb0[2].unknown10.xyzw = between.rotation;

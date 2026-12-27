@@ -33,4 +33,10 @@ inline Frame016c1128 underRotation(Frame016c1128 frame, const Quaternion &parent
     return frame;
 }
 
+/* derived name: a frame taken into the space of the one it hangs from: its
+ * position less the parent's and turned back by the parent's rotation, its
+ * rotation behind that one's conjugate (0x13f4d83 to 0x13f4ed9; again
+ * 0x1486223 in FUN_01485df0 and 0x144bde9 in FUN_0144bdb0) */
+Frame016c1128 localOf(const Frame016c1128 &frame, const Frame016c1128 &parent); /* derived name */
+
 #endif

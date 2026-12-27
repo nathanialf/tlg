@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_fade013e7030.h"
 #include "tlg_types.h"
 
 /* derived names: a marker of the blink, shown while its byte at +0x2a is
@@ -8,10 +9,18 @@ struct Marker00b1a5b0 { /* derived name */
     bool shown; /* +0x2a */
 };
 
-/* derived names: a point of the motions, copied as one 8-byte word */
+/* derived names: a point of the motions, assigned a coordinate at a time (two dword moves,
+ * 0xb1a788 and 0xb1a78c) */
 struct Point00b1a5b0 { /* derived name */
     float x;
     float y;
+
+    Point00b1a5b0 &operator=(const Point00b1a5b0 &other)
+    {
+        x = other.x;
+        y = other.y;
+        return *this;
+    }
 };
 
 /* derived names: a move from one point to another: it waits out its
@@ -79,12 +88,10 @@ struct Effects00b1a5b0 { /* derived name */
 };
 
 /* derived name: the effects advanced by the step (FUN_00875ee0) */
-// NONMATCHING: 31/128, 571 bytes for 598 (round 1187D, two compiles): the base works the grey out
-// before the test against 0 and selects the whole 8-byte record (`cmovb` against the constant
-// 0x3f800000ff000000, one `mov qword`), this build branches and stores the bytes and the scale
-// apart; the motions' positions are carried as integers in the base (`mov r8d`/`mov edi`, the
-// lerp's lanes `vmovd` out, two dword stores), here as a two-float vector (`vmovq`, `vmulps`,
-// `vextractps`)
+// NONMATCHING: 598 bytes of 598, 111 of 128 instructions in place (round 2792C, a mini): the
+// colour's record is made as one 8-byte word in the base (0xb1a60d, 0xb1a682 to 0xb1a690), chosen
+// by the test against 0 behind the shifts and stored whole (0xb1a69b); here the grey is chosen
+// ahead of them and the bytes and the scale are stored apart
 void FUN_00b1a5b0(Effects00b1a5b0 *self, float step) /* derived name */
 {
     if (self->blinking) {
@@ -107,9 +114,8 @@ void FUN_00b1a5b0(Effects00b1a5b0 *self, float step) /* derived name */
             self->pulseRate = 1.0f;
         }
         const float level = pulse * 205.0f + 50.5f;
-        const u8 grey = u8(level < 255.0f ? level : 255.0f);
-        self->colour =
-            level < 0.0f ? Colour00b1a5b0(0, 0, 0, 255) : Colour00b1a5b0(0, grey, grey, 255);
+        const u8 grey = u8(fade013e7030::clamp(level, 0.0f, 255.0f));
+        self->colour = Colour00b1a5b0(0, grey, grey, 255);
     }
     if (self->moving) {
         Mover00b1a5b0 **const end = self->movers + self->moverCount;
@@ -140,10 +146,8 @@ void FUN_00b1a5b0(Effects00b1a5b0 *self, float step) /* derived name */
                     motion->state = 2;
                     motion->time = 0.0f;
                 } else {
-                    const Point00b1a5b0 from = motion->from;
-                    const Point00b1a5b0 to = motion->to;
-                    position.x = (1.0f - e) * from.x + e * to.x;
-                    position.y = (1.0f - e) * from.y + e * to.y;
+                    position.x = (1.0f - e) * motion->from.x + e * motion->to.x;
+                    position.y = (1.0f - e) * motion->from.y + e * motion->to.y;
                     if (!motion->running) {
                         motion->state = 2;
                         motion->time = 0.0f;

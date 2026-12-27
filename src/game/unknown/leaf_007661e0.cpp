@@ -12,9 +12,10 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* NONMATCHING: 2,702 of 2,731 bytes, 412 of 513 instructions in the base's order. The base's frame
+/* NONMATCHING: 2,702 of 2,731 bytes, 458 of 513 instructions in the base's order. The base's frame
  * is 0x118 bytes, ours 0x168: the base uses its first stack slots again (0x7667f2, 0x76685d). It
- * turns the side to the front by three choices on one comparison (0x766443 to 0x766469). */
+ * keeps the target's z as an integer from ahead of the turn (0x76652b, 0x766533) to the step
+ * (0x7668cb), where it is read again here. */
 /* FUN_007661e0, slot 7 of Object016acb20: the body at +0x68 starts from no turn and no offset; it
  * is turned half of the way from where the pose looks toward the side of the line between the
  * points at +0x3e0 and +0x3f0 of the node at +0x3c0, laid flat, where the node's direction at
@@ -42,7 +43,8 @@ void Object016acb20::slot7(Start00774760 *pose)
                                               Float4A(end.x, 0.0f, end.z, 1.0f));
             Float4A side(along.z, 0.0f, -along.x, 0.0f);
             if (side.x * front.x + side.y * front.y + side.z * front.z < 0.0f)
-                side = Float4A(-side.x, -side.y, -side.z, side.w);
+                side = select(Float4A(-side.x, -side.y, -side.z, -side.w), VECTOR_ZERO.floats(),
+                              VECTOR_MASK_W);
             front = side;
         }
         const Float4A ahead = turnedPoint(front, Float4A(-own.x, -own.y, -own.z, own.w));
@@ -54,8 +56,8 @@ void Object016acb20::slot7(Start00774760 *pose)
         const Vector0077bac0 body =
             Vector0077bac0(pose->pointe0) + Vector0077bac0(unknown68->position);
         const Float4A offset = turnedPoint(Float4A(joint.transform.position.unaligned()), whole);
-        const Vector0077bac0 step =
-            0.5f * (Vector0077bac0(target) - (body + Vector0077bac0(offset)));
+        const Vector0077bac0 reached = body + Vector0077bac0(offset);
+        const Vector0077bac0 step = 0.5f * (Vector0077bac0(target) - reached);
         unknown68->move(Vector0077bac0(step.x, 0.0f, step.z));
         const Float4A point = offset + Vector0077bac0(pose->pointe0);
         unknown440 = point.unaligned();

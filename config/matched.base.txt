@@ -16361,3 +16361,8 @@ FUN_00b21c00 src/game/unknown/leaf_00b21c00.cpp _Z12FUN_00b21c00PP14Object01392d
 FUN_00a13970 src/game/unknown/leaf_00a13970.cpp _Z12FUN_00a13970P18ForceField00a12cb0P9lua_Stateb
 FUN_00ed3a00 src/game/sndx/leaf_00ed3730.cpp _Z12FUN_00ed3a00ff
 FUN_0076c940 src/game/unknown/func_0076e0c0.cpp _ZN14Object016acbe86slot14EP12Pose0077bac0
+FUN_00785910 src/game/unknown/leaf_00785910.cpp _Z12FUN_00785910P6Float4PK14Object016ad480
+FUN_00b0a4f0 src/game/unknown/func_00b0bd60.cpp _Z12FUN_00b0a4f0P14Object00b0a4f0P17Reference00b0a9f0
+FUN_013f4950 src/game/unknown/func_01046bb0.cpp _ZN13Track016d545812FUN_013f4950Ev
+FUN_01485df0 src/game/unknown/func_0128dc30.cpp _ZN13Track016d79e812FUN_01485df0Ev
+FUN_00767650 src/game/unknown/leaf_00767650.cpp _ZN14Object016acb206slot19EP12Pose0077bac0

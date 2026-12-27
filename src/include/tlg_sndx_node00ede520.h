@@ -21,7 +21,8 @@ struct Link00ede520 { /* derived name */
 };
 
 struct List00ede520 { /* derived name */
-    u8 unknown0[0x10];
+    List00ede520 *next;
+    List00ede520 *prev; /* +0x8 */
     Node00ede520 *first;
 };
 

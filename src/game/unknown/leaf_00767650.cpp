@@ -13,10 +13,7 @@
  * (0x767718 to 0x76778c); then one to the state held at +0x3c8 (0x7678c7 to 0x76795d): the
  * character's rotation, turned with the step from its own up to the up at +0x430 where the body's
  * flag says so (0x7677e6 to 0x7678bf), at the point of the second hit, or of the first without it.
- * The step is added up in the body at +0x2390.
- * NONMATCHING: 166 instructions for 164, 912 bytes for 899, 163 of them in the base's order (round
- * 2806F, in a mini). Left: the first value of the second request's +0x30 is stored (behind 0x7678e8,
- * where the base stores +0x10 to +0x2f alone), its constant loaded again for it */
+ * The step is added up in the body at +0x2390. */
 void Object016acb20::slot19(Pose0077bac0 *pose)
 {
     if (!slot22())

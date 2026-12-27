@@ -19,11 +19,9 @@ void FUN_00c89db0(lua_State *s, const char *k); /* derived name: lua_setfield(s,
 static void setNumbers(lua_State *state, const char *name, const Array01343a80<float> &numbers)
 {
     FUN_00d91880(state, 0, 0);
-    const unsigned count = numbers.size();
-    const float *values = numbers.begin();
-    for (int i = 0; i < count; i++) {
+    for (unsigned i = 0; i < numbers.size(); ++i) {
         pushInteger(state, i + 1);
-        pushNumber(state, values[i]);
+        pushNumber(state, numbers.at(i));
         setTable(state);
     }
     FUN_00c89db0(state, name);
@@ -34,16 +32,12 @@ static void setNumbers(lua_State *state, const char *name, const Array01343a80<f
  * position of the joint D_57ce080 names; pushes a table of four tables of
  * numbers ("UpperRight" and "UpperLeft" from the second area, "CenterRight"
  * and "CenterLeft" from the first) and returns 1, else 0 */
-// NONMATCHING: 1580 bytes for 1653, 26/396 (round 1868E, 4 compiles, in a mini with func_00503fb0.cpp,
-// src/game/joints.cpp, leaf_0139e0d0.cpp and leaf_00ebf3f0.cpp): every block and call is the base's in
-// its order (the four arrays' count cleared alone: removeAll, as the base's `mov dword [rbp-0x68], 0`
-// with no capacity test). Left: the base's loops keep i 32-bit (`lea r14d, [rbx+1]; movsxd rax, ebx`,
-// the count tested `test r12d; je`) and the block hoisted and spilled to [rbp-0xd8] (frame 0xb8 for
-// this build's 0xa8, the canary in r15 for r12); here i is widened to 64 bits. Lead: the base reads
-// the block and the count once because FUN_00a7cc90 (func_00a83430.cpp) is in its module and leaves the
-// arrays uncaptured; with its body the plain loop (`for (unsigned i = 0; i < numbers.size(); ++i)`,
-// numbers.at(i), the key i + 1: unsigned i stays 32-bit, at(int) gives the movsxd) is the form to
-// measure against this text's local count and block.
+// NONMATCHING: 1648 bytes for 1653, 28/396, in a module with FUN_00a7cc90's draft (func_00a83430.cpp) and the
+// callees' units (round 2828D). The loops are the base's but for the registers and the order of two loads: the base
+// reads the array's block (0x336b29) ahead of the state's top (0x336b2d). Left: the end. The base keeps a flag in a
+// byte (0x336a62, 0x336d64) and asks it behind the last array's release (0x336e6d), sharing `xor eax, eax`
+// (0x336e72) with the early returns; here the result is made ahead of the releases. The arrays in a block of their own
+// with the flag asked behind it gave the same bytes as this text.
 int FUN_00336820(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;

@@ -6,17 +6,6 @@
 
 static const float D_14e2f80 = 0.5f;
 
-/* derived name: how far a value is from low to high, 0 to 1. The same run
- * (the least of the value and high, less low, scaled by 1 / (high - low), 0
- * below low) stands at 0x44744e, 0x4a557e, 0x100f214 and 0x1457090. A helper
- * here: written out in the function, the unit stage multiplies `1 - part` out
- * (1386 bytes); the base keeps it, made once and used twice (0x11e4408,
- * 0x11e4593) */
-static inline float partBetween(float value, float low, float high) /* derived name */
-{
-    return (clampTo(value, low, high) - low) / (high - low);
-}
-
 /* derived name: tlg_game_placeframe.h's place, the placed frame returned: the
  * first frame placed is made by it, neither by its default constructor (this
  * file holds no VECTOR_W) nor from a copy (frame60 is read as one 32-byte

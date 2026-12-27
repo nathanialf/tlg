@@ -20,7 +20,7 @@ void FUN_00ed6610(float value) /* derived name */
         if (instance->state == 3) {
             instance->unknownF8 = 0;
             instance->unknown4cc = 0;
-            Node00ede520 *node = instance->nodes->first;
+            Node00ede520 *node = instance->nodes.prev->first;
             while (node != 0) {
                 Node00ede520 *next = node->link->next;
                 const bool counted = instance->unknown2bc != 0;

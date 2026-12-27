@@ -34,10 +34,11 @@ extern template void Array05943280<Ref00503fb0<Object016b9108>>::clear(unsigned)
  * rays, one a ray: each ray's angle, length, direction and ends, its distance (`distances`, no more than
  * the hit's), the average with three neighbours on either side; then the records whose end does not
  * stand on the mesh marked (+0xa0) */
-// NONMATCHING: 2,975 bytes for 3,011, 565 of 627 instructions with registers masked (round 2826D, r373). Left, by address:
-// `this` in r13 throughout (0xa7c0db; ours in r15), the count of the neighbour behind (0xa7c78f: the kept value
-// tested against 0, then one taken), the remainder asked above 4 (0xa7c883), the approach data's three lanes read
-// once ahead of the loop (0xa7c8e2 to 0xa7c90d), and the hit first in the x and z ranges (0xa7cbd3, 0xa7cbf7)
+// NONMATCHING: in a module with this file and the callees' units, 3011 bytes for 3011, 24/644, before the remainder's
+// compare (0xa7c883) was given the base's form (round 2830D). Left: the count, kept in its slot in the base (0xa7c10d,
+// 0xa7c1db, 0xa7c2e3) and in a register here; the last length's registers (0xa7c642); the rotation's address, added to
+// behind the load in the base (0xa7c915), the constant made first here; the hit's clear, aligned in the base (0xa7cbab)
+// and not here, and its first read (0xa7cbc5)
 void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *distances,
                                   const Object016b2930 *holder)
 {
@@ -57,28 +58,28 @@ void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *di
     for (unsigned i = 0; i < unknown28; ++i) {
         const Member013455b0 &member = members[i];
         const Float4A &from = member.rotation0;
-        const Float4A &to = member.rotation10;
         const float &fraction = member.record20.unknown10;
         float distance = distances[i];
         if (!(fraction < 0.0f) && !(fraction > 1.0f)) {
             const Holder0134af20 *held =
                 static_cast<const Holder0134af20 *>(member.record20.unknown78.get());
             if (held && held->unknown30 != 0) {
-                const float x = (to.x - from.x) * fraction;
-                const float y = (to.y - from.y) * fraction;
-                const float z = (to.z - from.z) * fraction;
+                const float x = (member.rotation10.x - from.x) * fraction;
+                const float y = (member.rotation10.y - from.y) * fraction;
+                const float z = (member.rotation10.z - from.z) * fraction;
                 const float hitLength = sqrtf(x * x + y * y + z * z);
                 distance = distance < hitLength ? distance : hitLength;
             }
         }
         Object016b23f8 *record = record60.at(i);
         record->angle = i * step;
-        const float x = to.x - from.x;
-        const float y = to.y - from.y;
-        const float z = to.z - from.z;
+        const float x = member.rotation10.x - from.x;
+        const float y = member.rotation10.y - from.y;
+        const float z = member.rotation10.z - from.z;
         record->range = sqrtf(x * x + y * y + z * z);
         record->distance = distance;
-        const Float4 along(to.x - from.x, to.y - from.y, to.z - from.z, to.w);
+        const Float4 along(member.rotation10.x - from.x, member.rotation10.y - from.y,
+                           member.rotation10.z - from.z, member.rotation10.w);
         const float lengthSquared = along.x * along.x + along.y * along.y + along.z * along.z;
         const float scale =
             lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
@@ -87,16 +88,12 @@ void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *di
         record->start = from;
         record->end.set(direction.x * distance + from.x, direction.y * distance + from.y,
                         direction.z * distance + from.z, from.w);
-        int isHit = 0;
-        if (!(fraction < 0.0f) && !(fraction > 1.0f)) {
-            const Holder0134af20 *held =
-                static_cast<const Holder0134af20 *>(member.record20.unknown78.get());
-            isHit = held && held->unknown30 != 0;
-        }
-        record->isHit = isHit;
-        const float hitX = (to.x - from.x) * fraction;
-        const float hitY = (to.y - from.y) * fraction;
-        const float hitZ = (to.z - from.z) * fraction;
+        record->isHit =
+            !(fraction < 0.0f) && !(fraction > 1.0f) && member.record20.unknown78.get() &&
+            static_cast<const Holder0134af20 *>(member.record20.unknown78.get())->unknown30 != 0;
+        const float hitX = (member.rotation10.x - from.x) * fraction;
+        const float hitY = (member.rotation10.y - from.y) * fraction;
+        const float hitZ = (member.rotation10.z - from.z) * fraction;
         record->unknown94 = sqrtf(hitX * hitX + hitY * hitY + hitZ * hitZ);
         record->isHitNaviMesh = distance < unknown24;
         record->naviMeshRayLength = distances[i];
@@ -110,7 +107,7 @@ void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *di
         int previous = i;
         for (int k = 0; k < 3; ++k) {
             next = (next + 1) % unknown28;
-            previous = (previous > 0 ? previous : (int)unknown28) - 1;
+            previous = (previous > 0 ? previous : unknown28) - 1;
             sum += record60.at(next)->distance;
             sum += record60.at(previous)->distance;
             record->unknown84 += record60.at(next)->isHit == 1;
@@ -119,12 +116,13 @@ void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *di
         record->average = sum / 7.0f;
         record->length = std::min(record->average, record->distance);
         const int hundredths = (int)(record->length * 100.0f);
-        record->intLength = hundredths % 10 < 5 ? hundredths / 10 * 10 : hundredths / 10 * 10 + 10;
+        record->intLength = hundredths % 10 >= 5 ? hundredths / 10 * 10 + 10 : hundredths / 10 * 10;
     }
     const Object016b2388 *approach = holder->approachData128.get();
     if (approach) {
         const float halfAngle = approach->centerAngle * 0.5f;
         if (halfAngle < 180.0f) {
+            const Float4A dir = approach->dir;
             const Float4A &rotation = reinterpret_cast<const Float4A &>(
                 static_cast<const Links00aabe40 *>(holder->interestSystem.get())
                     ->unknown28.get()
@@ -132,13 +130,12 @@ void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *di
                     ->unknown140);
             for (int i = 0; i < (int)unknown28; ++i) {
                 Object016b23f8 *record = record60.at(i);
-                const float cosine = approach->dir.x * record->direction.x +
-                                     approach->dir.y * record->direction.y +
-                                     approach->dir.z * record->direction.z;
+                const float cosine = dir.x * record->direction.x + dir.y * record->direction.y +
+                                     dir.z * record->direction.z;
                 if (acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f >
                     halfAngle) {
                     bool isOutside = true;
-                    for (int j = 0; j < approach->localDirs.size(); ++j) {
+                    for (unsigned j = 0; j < approach->localDirs.size(); ++j) {
                         Float4A direction;
                         FUN_01343bb0(&direction,
                                      reinterpret_cast<const Float4A &>(approach->localDirs.at(j)),
@@ -189,9 +186,9 @@ void Object016b2430::FUN_00a7c0c0(const Member013455b0 *members, const float *di
         memberf0.unknown60 = 0;
         FUN_00912740(mesh, &memberf0);
         if (memberf0.unknown44 != 1 ||
-            std::max(memberf0.hit.x, x) - std::min(memberf0.hit.x, x) > 0.01f ||
-            std::max(memberf0.hit.z, z) - std::min(memberf0.hit.z, z) > 0.01f ||
-            std::max(height, memberf0.hit.y) - std::min(height, memberf0.hit.y) >= 4.0f)
+            std::max(x, memberf0.hit.x) - std::min(x, memberf0.hit.x) > 0.01f ||
+            std::max(z, memberf0.hit.z) - std::min(z, memberf0.hit.z) > 0.01f ||
+            std::max(memberf0.hit.y, height) - std::min(memberf0.hit.y, height) >= 4.0f)
             record->unknowna0 = 1;
     }
 }

@@ -164,6 +164,14 @@ struct PlayerLink00edc860 {   /* derived name */
     Player00edd500 *player;   /* +0x10 */
 };
 
+/* derived name: a link alone in its list (0xedbd53, 0xedbda1, 0xedbe47, 0xedbedb,
+ * 0xed4f61) */
+template <class Link> static inline void linkInit(Link *link) /* derived name */
+{
+    link->next = link;
+    link->prev = link;
+}
+
 /* derived name: the link taken out of its list, left linked to itself */
 template <class Link> static inline void linkRemove(Link *link) /* derived name */
 {

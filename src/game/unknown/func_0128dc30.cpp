@@ -2,9 +2,12 @@
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
+#include "tlg_game_clamp.h"
 #include "tlg_game_matrix010c25d0.h"
 #include "tlg_game_object00774560.h"
 #include "tlg_game_frames013fb310.h"
+#include "tlg_game_framevalues.h"
+#include "tlg_game_localframe.h"
 #include "tlg_game_pose013e58c0.h"
 #include "tlg_game_object016c2e58.h"
 #include "tlg_game_object016d7a28.h"
@@ -114,6 +117,35 @@ void FUN_0128e690(Vector4Loop *out, const Float4A *target, const Float4A *vector
         const Float4A w(VECTOR_W);
         out->set(w.x, w.y, w.z, w.w);
     }
+}
+
+/* derived name: FUN_013f4950 (func_01046bb0.cpp), the same bytes but for the addresses: a leg's end
+ * brought toward its rest: nothing where the product of the owner's two shares is none (0x1485eb0);
+ * else the first frames of three keys placed one under the other from the track's own, the fourth
+ * frame taken under the third (0x1486223), the third moved toward the placed one by the product, the
+ * fourth placed under it again and the second turned so that its x axis points at it */
+void Track016d79e8::FUN_01485df0()
+{
+    /* the leg's 1.5 is its own part's 2 with the 0.75 */
+    const float part = partBetween(owner->share(), 0.0f, 0.5f);
+    const float partBeside = partBetween(owner->shareBeside(unknown9c), 0.2f, 0.6f);
+    const float amount = part * partBeside * 0.75f;
+    if (amount < 1e-10f)
+        return;
+    Frame016c1128 rest(frame60);
+    /* a frame of its own, begun from the rest and walked by the keys */
+    Frame016c1128 placed(static_cast<const Float4Data &>(rest.unknown0),
+                         static_cast<const Float4Data &>(rest.unknown10.xyzw));
+    for (int i = 0; i < 3; ++i)
+        place(placed, placed, kept(i, 0));
+    rest = Frame016c1128(static_cast<const Float4Data &>(placed.unknown0),
+                         static_cast<const Float4Data &>(placed.unknown10.xyzw));
+    framesb0[3] = localOf(framesb0[3], framesb0[2]);
+    const JointFrame013eb0a0 &between = blend(framesb0[2], rest, amount);
+    framesb0[2].unknown0 = between.position;
+    framesb0[2].unknown10.xyzw = between.rotation;
+    place(framesb0[3], framesb0[2], framesb0[3]);
+    aimAt(framesb0[1], framesb0[2].unknown0);
 }
 
 /* derived names: the two bones' turns about an axis for their lengths (a,

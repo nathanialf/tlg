@@ -33,6 +33,18 @@ static inline void setSegment(Object016cb318 *drawer, const Float4A &from, const
     FUN_0135ead0(drawer, from, to, Float4(VECTOR_W), kind, owner, 0, unknown2);
 }
 
+/* derived name: the detector's shape sent from one point to another without being turned: the rotation
+ * is made here, behind the filter (0xb08d39, then 0xb08d4b), and its slot lies above the caller's own
+ * (0xb08d3f: -0x40 over -0x50 to -0xa0). FUN_00b07b90 asks the same detector so at 0xb0825f, 0xb08673 and
+ * 0xb0892c, its three rotations in one slot, -0xf0 */
+static inline void detectUnturned(Object016cb318 *detector, const Float4A &from, const Float4A &to,
+                                  int filter, void *owner, int mask,
+                                  int immediate) /* derived name */
+{
+    FUN_0135ead0(detector, from, to, Float4A(0.0f, 0.0f, 0.0f, 1.0f), filter, owner, mask,
+                 immediate);
+}
+
 /* derived names: the detector's question (tlg_game_object0135e680.h). NOT written: the way without
  * `immediate`, where the sphere's instance leaves a command for the scene (0x135edb2 to 0x135f046) */
 template <class Shape>

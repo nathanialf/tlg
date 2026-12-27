@@ -24,23 +24,6 @@ const char *FUN_00ed47f0(const char *text, char *token, size_t size,
 
 static const int kErrorSyntax = -8; /* derived name */
 
-/* derived name: `bytes` of the arena at `align` as they are: null while it
- * only measures (sndxArenaTake without the zeroing) */
-static inline void *takeBytes(SndxArena *arena, u64 bytes, u64 align) /* derived name */
-{
-    u64 at = 0;
-    if (arena) {
-        if (arena->cursor) {
-            at = (arena->cursor + align - 1) & ~(align - 1);
-            arena->cursor = at + bytes;
-        }
-        arena->size = ((arena->size + align - 1) & ~(align - 1)) + bytes;
-        if (arena->alignment < align)
-            arena->alignment = align;
-    }
-    return reinterpret_cast<void *>(at);
-}
-
 /* derived name: at most size - 1 characters of `from`, the copy ended by a
  * terminator (the last byte one in any case) */
 static inline void copyString(char *to, const char *from, size_t size) /* derived name */
@@ -81,6 +64,8 @@ static inline char *arenaString(SndxArena *arena, const char *text) /* derived n
 // instead). The base's strings: the length loop guarded by the first character (`mov al, [rbx]; test al,
 // al`), the copy a pointer walk with a count from 1 - length; here one index serves both. Next: the CFG
 // of the list's take (the null arena joining the null list) that gives the PRE its one missing predecessor
+// Round 2828E, with the arena header's takeBytes: 792 bytes of 870, 221 instructions of 255, 69 of them
+// in line with the base's
 int FUN_00ed43a0(SndxArena *arena, Settings00ed3380 **settings) /* derived name */
 {
     Settings00ed3380 *list =

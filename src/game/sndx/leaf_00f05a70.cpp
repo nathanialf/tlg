@@ -32,24 +32,6 @@ extern const char D_1522552[];   /* "SNDF" */
 
 void FUN_00ed1a40(void *buffer, const void *data, u64 size); /* derived name (leaf_00f170d0.cpp) */
 
-/* derived name: `bytes` of the arena at `align` as they are: null while it
- * only measures (sndxArenaTake without the zeroing) */
-static inline void *takeBytes(SndxArena *arena, u64 bytes, u64 align) /* derived name */
-{
-    u64 at = 0;
-    if (arena) {
-        const u64 size = (arena->size + align - 1) & ~(align - 1);
-        if (arena->cursor) {
-            at = (arena->cursor + align - 1) & ~(align - 1);
-            arena->cursor = at + bytes;
-        }
-        arena->size = size + bytes;
-        if (arena->alignment < align)
-            arena->alignment = align;
-    }
-    return reinterpret_cast<void *>(at);
-}
-
 /* derived name: `bytes` of the arena at `align`, zeroed (sndxArenaTake at
  * any alignment) */
 static inline void *takeZeroed(SndxArena *arena, u64 bytes, u64 align) /* derived name */
@@ -82,6 +64,8 @@ static inline void *takeZeroed(SndxArena *arena, u64 bytes, u64 align) /* derive
 // build keeps the loaded pointer; the shutdown loop counts up to the last part's index (kept at
 // rbp-0x30 through the loop, i - 1), this build counts i down. Next: what makes the table
 // escape in the base's module and the loop too large to unswitch.
+// Round 2828E, with the arena header's takeBytes: 621 bytes of 596, 157 instructions of 156, 81 of them
+// in line with the base's
 int FUN_00f05a70(SndxArena *arena, void *unknown1, void *unknown2) /* derived name */
 {
     void *head = takeBytes(arena, 8, 8);
