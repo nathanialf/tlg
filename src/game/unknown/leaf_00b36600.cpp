@@ -38,7 +38,7 @@ void Object016b56c0::queryPoint(Mesh00912740 *mesh, const Float4Data &point)
     FUN_00912740(mesh, &query);
     if (query.unknown44Value()) {
         Float4 at;
-        at = query.hit;
+        at = query.hit.floats().unaligned();
         FUN_00205720(at, TextStyle00205810(0xaaffffff, 1.0f), 0, "");
         /* the polygon found, copied for a drawing that is empty in this build, as
          * "Ai2DrawPolygon"'s command copies its own (FUN_003e3e60): the base keeps the count's

@@ -17,7 +17,7 @@ void Object0134a810::startAgain()
     unknown3c = 0.0f;
     unknown40 = 1;
     unknown44 = 0;
-    _mm_store_ps(&hit.x, _mm_setzero_ps()); /* one aligned store (0xa7bf63) */
+    hit = Vector4Loop(_mm_setzero_ps()); /* one aligned store (0xa7bf63) */
     areaId = 0;
     vectors.removeAll();
     unknown60 = 0;

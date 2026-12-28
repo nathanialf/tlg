@@ -27,7 +27,7 @@ int FUN_00339780(lua_State *state) /* derived name */
     const unsigned count = condor->bodyBoneNames.size();
     for (unsigned i = 0; i < count;) {
         Joint0148a5e0 *joint =
-            skeleton.model->joints.at(skeleton.jointIndex(condor->bodyBoneNames.at(i)));
+            skeleton.model->joints.at(skeleton.jointIndex(condor->bodyBoneNames.at(i))).get();
         Float4A point = joint->position();
         point.y = node->unknown120.y;
         i++;

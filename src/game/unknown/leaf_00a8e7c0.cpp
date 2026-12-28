@@ -18,7 +18,7 @@ static inline void jointFrame(const Skeleton0148a5e0 &skeleton, const Name &name
 {
     const s16 index = skeleton.jointIndex(name);
     if (index < skeleton.model->joints.size()) {
-        const Joint0148a5e0 *joint = skeleton.model->joints.at(index);
+        const Joint0148a5e0 *joint = skeleton.model->joints.at(index).get();
         position = joint->unknown120;
         const float x = joint->unknown140.xyzw.x;
         const float y = joint->unknown140.xyzw.y;

@@ -20,6 +20,7 @@ class Object016ad228 : public Object00774560 /* derived name */
   public:
     Object016ad228(const Name &name); /* 0x7795c0, its row named after it (D15) */
     virtual ~Object016ad228();
+    virtual void slot7(Start00774760 *pose); /* FUN_00779e30 */
 
   private:
     Name namefc;                            /* +0xfc */

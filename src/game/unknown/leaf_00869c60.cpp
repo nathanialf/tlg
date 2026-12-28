@@ -45,7 +45,7 @@ Object016b9108 *FUN_00869c60(Object016b85e0 *node, const Name &name, int up)
         if (index < 0)
             found = named ? named : scope;
         else
-            found = skeleton.model->joints.at(index);
+            found = skeleton.model->joints.at(index).get();
     } else {
         found = named ? named : node;
         for (unsigned i = 0; i < scope->children.size(); ++i) {

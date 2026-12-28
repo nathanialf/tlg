@@ -7,6 +7,7 @@
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_request00912740.h"
+#include "tlg_game_vector00fdab40.h"
 #include "tlg_math.h"
 #include "tlg_simd.h"
 
@@ -67,8 +68,10 @@ class Object0134a810 : public Request00912740 /* derived name */
     u8 unknown48[0x8]; /* +0x48: not traced */
     /* +0x50: the point found, read whole by FUN_00b36600 when +0x44 is set
      * (`vmovaps xmm0, [rbp-0x100]` at 0xb36993); zero from the constructor,
-     * one 16-byte store with the array's (0x134b551) */
-    Float4 hit;
+     * one 16-byte store with the array's (0x134b551). Its lanes
+     * set one by one there carry a float's alignment; made ready again it is assigned whole, one
+     * aligned store (0xa7bf63, 0xa7cbab) */
+    Vector4Loop hit;
 
     int unknown60; /* +0x60: zero again before a second search (0xa7bf6b) */
     /* +0x68: its block released by the destructor. Inferred: Float4A, as the

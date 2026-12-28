@@ -18,7 +18,7 @@ Object016b85e0 *FUN_0045bad0(SimpleSoldierAi2Ext *soldier) /* derived name */
     if (soldier->skeleton.model) {
         const s16 index = soldier->skeleton.jointIndex(D_57d5368);
         if (index >= 0) {
-            if (const Joint0148a5e0 *joint = soldier->skeleton.model->joints.at(index)) {
+            if (const Joint0148a5e0 *joint = soldier->skeleton.model->joints.at(index).get()) {
                 for (ChildIterator0045b950<Joint0148a5e0> child(joint); !child.done();
                      child.next()) {
                     Object016b85e0 *node = child.get();

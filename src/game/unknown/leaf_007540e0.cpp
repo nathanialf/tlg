@@ -2,6 +2,7 @@
 #include "tlg_game_axisangle.h"
 #include "tlg_game_matrix01343890.h"
 #include "tlg_game_mover0059d4e0.h"
+#include "tlg_game_object007540e0.h"
 #include "tlg_game_path00b0bbf0.h"
 #include "tlg_game_request00759270.h"
 #include "tlg_game_transform00c587f0.h"
@@ -9,56 +10,6 @@
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
-
-/* derived names: what two walks from an edge answered, one each way: whether
- * each was answered, where, and the number FUN_007a5aa0 sets beside it */
-struct Answers007540e0 { /* derived name */
-    int hasFound[2];     /* +0x0 */
-    float found[2];      /* +0x8 */
-    int unknown10[2];    /* +0x10 */
-};
-
-/* derived names: what the two functions below fill: FUN_00753b90 writes +0x0
- * to +0x67 (0x753e8d to 0x7540ac), a point as it stands to an edge and to a
- * second point; FUN_007540e0 the two groups behind */
-struct Target007540e0 {           /* derived name */
-    Float4A point;                /* +0x0 */
-    Float4A nearEnd;              /* +0x10: the edge's end nearer to the point */
-    Float4A farEnd;               /* +0x20 */
-    int isSet;                    /* +0x30: 1 (0x753ede) */
-    float distance;               /* +0x34: to the second point */
-    float wayAlong;               /* +0x38: the next, below 0 against the edge's direction */
-    float distanceXZ;             /* +0x3c: the same on the ground */
-    float height;                 /* +0x40: the point's y over the position's */
-    u32 flags;                    /* +0x44: the edge's */
-    int index;                    /* +0x48: the edge's */
-    const Object016b9108 *object; /* +0x50: the edge's support, not counted (0x753eee) */
-    float weight;                 /* +0x58: 0 at the nearer end, 1 from the reach on */
-    float edgeAngle;              /* +0x5c: FUN_0075cee0's, of the edge's direction */
-    float edgeLength;             /* +0x60 */
-    float angle;                  /* +0x64: from ahead to the second point, 0 beside it */
-    u8 unknown68[0x14];
-    Answers007540e0 answers;      /* +0x7c: the walks with the first flags */
-    Answers007540e0 otherAnswers; /* +0x94: the walks with the other flags */
-};
-
-/* derived names: the owner of the edges walked */
-struct Object007540e0 { /* derived name */
-
-    void FUN_00753b90(Target007540e0 *target, int index, const PathPoint00b0bbf0 *edge,
-                      const Float4A &point, const Float4A &turn, const Float4A &position,
-                      const Float4A &d); /* derived name */
-    void FUN_007540e0(Target007540e0 *target, int index, const PathPoint00b0bbf0 *edge,
-                      const Float4A &point, const Float4A &turn, const Float4A &position,
-                      const Float4A &d, int flags, int otherFlags); /* derived name */
-
-    u8 unknown0[0x8];
-    int flags; /* +0x8: used where the caller gives none */
-    u8 unknownc[0x20];
-    float reach; /* +0x2c: how far from an edge's end the weight grows (0x753d82) */
-    u8 unknown30[0x70];
-    const PathPoint00b0bbf0 *edges; /* +0xa0 */
-};
 
 /* derived name: the angle from ahead to a direction seen from a rotation
  * (func_007606f0.cpp); given the path point's own where it stands (0x753e6b) */
@@ -199,7 +150,7 @@ void Object007540e0::FUN_007540e0(Target007540e0 *target, int index, const PathP
         request.upward = upward;
         request.point = point;
         request.flags = flags;
-        FUN_007a5aa0(edges, &request);
+        FUN_007a5aa0(&path.at(0), &request);
         target->answers.hasFound[0] = request.answered != 0;
         if (target->answers.hasFound[0]) {
             target->answers.found[0] = request.found;
@@ -212,7 +163,7 @@ void Object007540e0::FUN_007540e0(Target007540e0 *target, int index, const PathP
         request.upward = !upward;
         request.point = point;
         request.flags = flags;
-        FUN_007a5aa0(edges, &request);
+        FUN_007a5aa0(&path.at(0), &request);
         target->answers.hasFound[1] = request.answered != 0;
         if (target->answers.hasFound[1]) {
             target->answers.found[1] = request.found;
@@ -227,7 +178,7 @@ void Object007540e0::FUN_007540e0(Target007540e0 *target, int index, const PathP
         request.point = point;
         request.flags = otherFlags;
         request.unknown8 = isWithout;
-        FUN_007a5aa0(edges, &request);
+        FUN_007a5aa0(&path.at(0), &request);
         target->otherAnswers.hasFound[0] = request.answered != 0;
         if (target->otherAnswers.hasFound[0]) {
             target->otherAnswers.found[0] = request.found;
@@ -241,7 +192,7 @@ void Object007540e0::FUN_007540e0(Target007540e0 *target, int index, const PathP
         request.point = point;
         request.flags = otherFlags;
         request.unknown8 = isWithout;
-        FUN_007a5aa0(edges, &request);
+        FUN_007a5aa0(&path.at(0), &request);
         target->otherAnswers.hasFound[1] = request.answered != 0;
         if (target->otherAnswers.hasFound[1]) {
             target->otherAnswers.found[1] = request.found;

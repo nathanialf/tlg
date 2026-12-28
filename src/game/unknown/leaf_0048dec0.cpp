@@ -28,7 +28,7 @@ void FUN_0048dec0(SimpleSoldierAi2Ext *self, int state) /* derived name */
         Model0148a5e0 *model = self->skeleton.model;
         const int jointCount = model->joints.size();
         for (int j = 0; j < jointCount; ++j) {
-            Joint0148a5e0 *joint = model->joints.at(j);
+            Joint0148a5e0 *joint = model->joints.at(j).get();
             const unsigned childCount = joint->children.size();
             for (unsigned k = 0; k < childCount; ++k) {
                 Object016b85e0 *child = joint->child(k);

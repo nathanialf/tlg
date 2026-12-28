@@ -962,9 +962,6 @@ void FUN_0020c570(Object016a77b0 *task) /* derived name */
  * not end (0xa6ad20). It stands in this file: the record's constructor was in line, its lanes still
  * apart, when the unit was compiled (the second box in three stores, four lanes and one, 0xa69a9c
  * to 0xa69ab6), and VECTOR_W is this file's copy (0xa69988) */
-// NONMATCHING: 5192 bytes for 5192, 922 of 959 instructions equal with their registers and 949 with them masked: the
-// place of the sixth argument's store (0xa69932), two registers of the first walk (0xa6996a, 0xa69bca) and the lanes
-// taken with them (0xa69cd6 to 0xa69d9e)
 void FUN_00a698e0(Array01343a80<Record01344560> *records, Array01343a80<int> *words,
                   Array01343a80<Record013398d0> *results, u32 number, void *unknown4,
                   const Array01343a80<int> *unknown5, int index, float distance, Float4A *place,
@@ -992,8 +989,8 @@ void FUN_00a698e0(Array01343a80<Record01344560> *records, Array01343a80<int> *wo
         one.ownEnds[1] = ownEnds[i];
         one.unknown70 = from.unknown70;
         one.unknown20 = from.unknown20;
-        one.unknown80 = i != 0 ? Float4A(from.unknown80) : -from.unknown80;
-        one.unknown30 = i != 0 ? Float4A(from.unknown30) : -from.unknown30;
+        one.unknown80 = i == 0 ? -from.unknown80 : Float4A(from.unknown80);
+        one.unknown30 = i == 0 ? -from.unknown30 : Float4A(from.unknown30);
         one.unknownb0 = distanceBetween(one.ownEnds[0], one.ownEnds[1]);
         boxSecondSegment(one);
         one.unknownb4 = from.unknownb4;

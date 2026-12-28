@@ -44,10 +44,10 @@ int FUN_00338b10(lua_State *state) /* derived name */
         float nearest = FLT_MAX;
         for (int i = 0; i < condor->bodyBoneNames.size() - 1;) {
             Joint0148a5e0 *from =
-                skeleton.model->joints.at(skeleton.jointIndex(condor->bodyBoneNames.at(i)));
+                skeleton.model->joints.at(skeleton.jointIndex(condor->bodyBoneNames.at(i))).get();
             ++i;
             Joint0148a5e0 *to =
-                skeleton.model->joints.at(skeleton.jointIndex(condor->bodyBoneNames.at(i)));
+                skeleton.model->joints.at(skeleton.jointIndex(condor->bodyBoneNames.at(i))).get();
             Float4A hit;
             const float distance = FUN_002a4840(point, from->unknown120, to->unknown120, &hit);
             if (distance < nearest) {
@@ -102,7 +102,7 @@ int FUN_00338eb0(lua_State *state) /* derived name */
     Joint0148a5e0 *found = 0;
     for (unsigned i = 0; i != condor->bodyBoneNames.size(); ++i) {
         Joint0148a5e0 *joint =
-            skeleton.model->joints.at(skeleton.jointIndex(condor->bodyBoneNames.at(i)));
+            skeleton.model->joints.at(skeleton.jointIndex(condor->bodyBoneNames.at(i))).get();
         const float dx = joint->unknown120.x - point.x;
         const float dy = joint->unknown120.y - point.y;
         const float dz = joint->unknown120.z - point.z;

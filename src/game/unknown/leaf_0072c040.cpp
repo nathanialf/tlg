@@ -66,7 +66,7 @@ void Object016ac7c8::FUN_0072c040(Start00774760 *step) /* derived name */
         const s16 index = step->skeleton.jointIndex(setting->value.joint);
         if (index < 0)
             continue;
-        Joint0148a5e0 *joint = step->skeleton.model->joints.at(index);
+        Joint0148a5e0 *joint = step->skeleton.model->joints.at(index).get();
         const AtomicRef0045c470<Object016aed28> volume(
             static_cast<Object016aed28 *>(FUN_00cbc5a0(D_5945a38, D_581cb60, Name(), 0)));
         volume->slot35(volume->slot34() | 4);

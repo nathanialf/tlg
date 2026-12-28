@@ -1420,10 +1420,10 @@ bool FUN_004417e0(SimpleSoldierAi2Ext *self, const Float4A &from,
         const int count = path.points().size();
         if (count > 0) {
             const Vec4 &last = path.points().at(count - 1);
-            if (fabsf(lane(last, 1) - found.hit.y) > 2.0f)
+            if (fabsf(lane(last, 1) - found.hit[1]) > 2.0f)
                 return false;
-            const float x = found.hit.x - lane(last, 0);
-            const float z = found.hit.z - lane(last, 2);
+            const float x = found.hit[0] - lane(last, 0);
+            const float z = found.hit[2] - lane(last, 2);
             return sqrtf(x * x + z * z) <= 0.5f;
         }
     }

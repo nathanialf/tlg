@@ -18,7 +18,7 @@ Joint0148a5e0 *FUN_00613440(Object059453d8 *object, const Name *name) /* derived
     const s16 index = skeleton.jointIndex(*name);
     if (index == -1)
         return 0;
-    return skeleton.model->joints.at(index);
+    return skeleton.model->joints.at(index).get();
 }
 
 /* derived names: the same for the object in the slot given, when it is of

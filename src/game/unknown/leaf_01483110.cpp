@@ -44,7 +44,7 @@ void Object016d75d0::FUN_01481080(Object016d3ef8 *fade, const Link013eb270 *link
     Model0148a5e0 *model = FUN_00ca2f80(object);
     if (!model)
         return;
-    Joint0148a5e0 *joint = model->joints.at(link->rig->jointIndices[link->index]);
+    Joint0148a5e0 *joint = model->joints.at(link->rig->jointIndices[link->index]).get();
     if (!joint || parent != joint)
         return;
     FadeTargetEntry013d2490 &entry = fadeEntry(fade, link->index);

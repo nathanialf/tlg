@@ -189,7 +189,7 @@ void Object016aa4d0::slot27()
             const s16 index = skeleton.jointIndex(D_57d8f00);
             const int count = model->joints.size();
             if (index >= 0 && index < count) {
-                Joint0148a5e0 *joint = model->joints.at(index);
+                Joint0148a5e0 *joint = model->joints.at(index).get();
                 if (joint) {
                     Object016aed28 *volume = static_cast<Object016aed28 *>(
                         FUN_00cbc5a0(D_5945a38, D_581cb60, Name(), 1));

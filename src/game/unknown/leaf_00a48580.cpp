@@ -22,7 +22,7 @@ Object016b85e0 *FUN_00a48580(Object016b85e0 *node, const Name *name) /* derived 
         if (skeleton.model) {
             const s16 index = skeleton.jointIndex(*name);
             if (index >= 0)
-                found = skeleton.model->joints.at(index);
+                found = skeleton.model->joints.at(index).get();
         }
     } else {
         for (unsigned i = 0; i < node->children.size(); ++i) {

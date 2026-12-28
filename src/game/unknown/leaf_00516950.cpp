@@ -45,11 +45,11 @@ int FUN_00516950(Object016ab1d8 *path, const Float4A *points, unsigned count, un
                 FUN_00912740(static_cast<Mesh00912740 *>(path->Navmesh.get()), &first);
                 FUN_00912740(static_cast<Mesh00912740 *>(path->Navmesh.get()), &second);
                 if (first.unknown44Value())
-                    from.unaligned() = first.hit;
+                    from = first.hit.floats();
                 else
                     failed = 1;
                 if (second.unknown44Value())
-                    to.unaligned() = second.hit;
+                    to = second.hit.floats();
                 else
                     failed = 1;
             }

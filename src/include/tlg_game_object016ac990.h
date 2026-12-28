@@ -5,6 +5,7 @@
 
 #include "tlg_game_node.h"
 #include "tlg_game_object00774560.h"
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016b85e0.h"
 
 /* derived names: the class whose vtable is at 0x16ac990
@@ -15,16 +16,6 @@
  * tears them down. The destructor is the class's key function
  * (leaf_007631b0.cpp), so that unit emits the vtable and the
  * destructors. */
-/* derived names: the object held at +0x120: a rotation at +0xb90 and a
- * point at +0xba0, where the body keeps its own; the rest is not traced */
-class Held00764ff0 : public Object016b9108 /* derived name */
-{
-  public:
-    u8 unknown24[0xb6c];
-    Quaternion rotation; /* +0xb90 */
-    Float4A position;    /* +0xba0 */
-};
-
 class Object016ac990 : public Object00774560 /* derived name */
 {
   public:
@@ -58,7 +49,7 @@ class Object016ac990 : public Object00774560 /* derived name */
     AtomicRef0045c470<Object016b85e0> held118;
     /* +0x120: a counted reference, empty from the constructor, released by
      * the destructor; slot 14 turns and moves the body by it */
-    Ref00503fb0<Held00764ff0> held120;
+    Ref00503fb0<Object016ac7c8> held120;
     u8 unknown128[0x8];
     /* +0x130, +0x140: a rotation and an offset slot 14 takes off the held
      * object's (FUN_00764ff0); not traced */

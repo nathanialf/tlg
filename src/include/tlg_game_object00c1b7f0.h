@@ -203,7 +203,7 @@ class Object013cd320 : public Skeleton0148a5e0 /* derived name */
 
     const Joint0148a5e0 *bone(int index) const /* derived name */
     {
-        return model->joints.at(index);
+        return model->joints.at(index).get();
     }
 
     /* the position and rotation of a pose of `poses` with its parents'

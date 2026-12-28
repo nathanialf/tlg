@@ -77,7 +77,7 @@ void FUN_0072d3d0(Object016ac7c8 *self, Start00774760 *step,
         self->impactBodies.clear();
         for (unsigned i = 0; i < count; ++i) {
             const s16 index = skeleton.jointIndex(self->MultiImpactRigidBodyJointNames.at(i));
-            Joint0148a5e0 *joint = skeleton.model->joints.at(index);
+            Joint0148a5e0 *joint = skeleton.model->joints.at(index).get();
             const ImpactBody0072d3d0 body = {
                 {AtomicRef0045c470<RigidBodyExt>(static_cast<RigidBodyExt *>(
                      self->entitiesec0.at(i).get()->componentInLine(D_5946a58))),

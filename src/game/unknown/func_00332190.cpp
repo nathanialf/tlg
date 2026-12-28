@@ -214,7 +214,7 @@ void Object016a8650::placeAhead(const Object003319f0 *holder)
     const int count = model->joints.size();
     if (index < 0 || index >= count)
         return;
-    const Joint0148a5e0 *joint = model->joints.at(index);
+    const Joint0148a5e0 *joint = model->joints.at(index).get();
     if (!joint)
         return;
     float reach;

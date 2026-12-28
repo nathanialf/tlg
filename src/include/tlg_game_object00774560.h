@@ -21,6 +21,7 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_simd.h"
 #include "tlg_game_object01367690.h"
+#include "tlg_game_object007540e0.h"
 #include "tlg_game_object0136b4f0.h"
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_path00b0bbf0.h"
@@ -443,11 +444,9 @@ struct Body0077bac0 { /* derived name */
     Name name269c; /* +0x269c: the held node's attribute is found by it (0x79f611) */
     u8 unknown26a0[0x1288];
     int unknown3928; /* +0x3928: flags Object016ad480's slot 6 copies (FUN_00785d40) */
-    u8 unknown392c[0xda4];
-    Array05943280<PathPoint00b0bbf0> path; /* +0x46d0 */
-    u8 unknown46e8[0xc];
-    float reach; /* +0x46f4: handed to FUN_007a5d90 with the path */
-    u8 unknown46f8[0x868];
+    u8 unknown392c[0xd04];
+    Object007540e0 edges4630; /* +0x4630: its path at +0x46d0 */
+    u8 unknown4ae0[0x480];
     Float4A unknown4f60; /* +0x4f60: the up of the hit FUN_0077b4f0 makes of a point */
     u8 unknown4f70[0x10];
     Part00799560 part4f80; /* +0x4f80 */
@@ -531,7 +530,10 @@ struct Held00773d80 { /* derived name */
     u8 unknown0[0x58];
     float
         level; /* +0x58: what FUN_00b09040 eases toward where no marker names another (derived name) */
-    u8 unknown5c[0x70];
+    u8 unknown5c[0x34];
+    int unknown90; /* +0x90: the flags an edge is walked with (0x793eae) */
+    int unknown94; /* +0x94: the other flags (0x793eb4) */
+    u8 unknown98[0x34];
     float convergeTime; /* +0xcc: stands for DynamicsAerial's own unless below zero (0x76267d) */
     u8 unknownd0[0x10];
     Float4 unknowne0; /* +0xe0: stands for DynamicsAerial's FallMaxVelocityOs (0x762646) */

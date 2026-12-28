@@ -301,8 +301,13 @@ def gate_result_key() -> str:
         import game_module as gm
         game = gm.module_object(VERSION).parent
         h.update(f"symbols {file_digest(game / 'symbols.txt')}\n".encode())
+        # every unit's .ll by its size and time, not its content: the key
+        # only lets a progress run on the SAME tree reuse this gate's answer,
+        # and reading 1.3 GB of IR again behind a passed gate cost eight
+        # minutes on the build host's disk (2026-12-27, landing 2532)
         for ll in sorted((game / "ir").rglob("*.ll")):
-            h.update(f"{ll.relative_to(game).as_posix()} {file_digest(ll)}\n".encode())
+            st = ll.stat()
+            h.update(f"{ll.relative_to(game).as_posix()} {st.st_size} {st.st_mtime_ns}\n".encode())
     return h.hexdigest()
 
 

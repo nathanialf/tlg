@@ -24,6 +24,7 @@ class Object016ad610 : public Object00774560 /* derived name */
   public:
     Object016ad610(const Name &name); /* 0x790a00, its row named after it (D15) */
     virtual ~Object016ad610();
+    virtual void slot17(Pose0077bac0 *pose); /* FUN_00793cf0 */
 
   private:
     Name bindBoneName; /* +0xfc: registered "BindBoneName" */

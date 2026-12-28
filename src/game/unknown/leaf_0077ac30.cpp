@@ -34,11 +34,11 @@ Object016ad2f0::~Object016ad2f0() {}
 void Object016ad2f0::slot7(Start00774760 *pose)
 {
     const Body0077bac0 *body = unknown68;
-    const int index = indexOfPoint(body->path, held100.unknown0, held100.held.get());
+    const int index = indexOfPoint(body->edges4630.path, held100.unknown0, held100.held.get());
     if (index == -1)
         return;
     const Float4A &by = pose->rotation60;
-    const PathPoint00b0bbf0 &point = body->path.at(index);
+    const PathPoint00b0bbf0 &point = body->edges4630.path.at(index);
     const float distance = held100.unknown10;
     const Vector0077bac0 aside(distance * point.side.x, distance * point.side.y,
                                distance * point.side.z);
@@ -46,7 +46,8 @@ void Object016ad2f0::slot7(Start00774760 *pose)
                         point.position.z + aside.z, point.position.w);
     const s16 joint = pose->skeleton.jointIndex(namefc);
     Float4A direction;
-    FUN_007a5d90(&direction.x, &body->path.at(0), index, 1, 0, body->reach, distance);
+    FUN_007a5d90(&direction.x, &body->edges4630.path.at(0), index, 1, 0, body->edges4630.edgeReach,
+                 distance);
     Float4A facing;
     FUN_00755ac0(&facing, point, direction);
     const Entry00c14000 *transforms = pose->transforms;

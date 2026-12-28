@@ -43,7 +43,7 @@ static inline void addWithin(Array00760920 *out, Counted00760920 *object, const 
         if (skeleton.model)
             index = skeleton.jointIndex(D_5817360);
     }
-    const Object016b85e0 *from = index < 0 ? object->node : skeleton.model->joints.at(index);
+    const Object016b85e0 *from = index < 0 ? object->node : skeleton.model->joints.at(index).get();
     const float x = position.x - from->unknown120.x;
     const float y = position.y - from->unknown120.y;
     const float z = position.z - from->unknown120.z;

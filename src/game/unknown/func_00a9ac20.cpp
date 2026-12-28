@@ -58,7 +58,7 @@ void FUN_00a9a240(Object016b2c50 *locator, Object016b85e0 *target, Float4A *posi
                 locator->parentBoneIndex = index =
                     skeleton.jointIndex(locator->parentBoneAssetName);
             if (index >= 0 && index < int(skeleton.model->joints.size())) {
-                const Object016b85e0 *joint = skeleton.model->joints.at(index);
+                const Object016b85e0 *joint = skeleton.model->joints.at(index).get();
                 *rotation = product(joint->unknown140.xyzw, locator->offsetRot);
                 *position =
                     joint->unknown120 + Vector0077bac0(turnedPoint(locator->offsetPos, *rotation));

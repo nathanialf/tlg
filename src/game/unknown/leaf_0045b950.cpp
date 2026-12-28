@@ -24,7 +24,7 @@ Object016b85e0 *FUN_0045b950(const Component0045b950 *component) /* derived name
     if (component->skeleton.model) {
         const s16 index = component->skeleton.jointIndex(D_57d548c);
         if (index >= 0) {
-            if (const Joint0148a5e0 *joint = component->skeleton.model->joints.at(index)) {
+            if (const Joint0148a5e0 *joint = component->skeleton.model->joints.at(index).get()) {
                 for (ChildIterator0045b950<Joint0148a5e0> child(joint); !child.done();
                      child.next()) {
                     Object016b85e0 *node = child.get();

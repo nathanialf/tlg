@@ -32,7 +32,7 @@ int FUN_00468890(lua_State *state) /* derived name */
             Name name = nameArgument(state, 2);
             const s16 index = skeleton.jointIndex(name);
             if (index >= 0) {
-                FUN_00c89360(state, skeleton.model->joints.at(index));
+                FUN_00c89360(state, skeleton.model->joints.at(index).get());
                 return 1;
             }
         }

@@ -106,7 +106,7 @@ void Object016aa7d8::slot27()
     const int count = model->joints.size();
     if (index < 0 || index >= count)
         return;
-    Joint0148a5e0 *joint = model->joints.at(index);
+    Joint0148a5e0 *joint = model->joints.at(index).get();
     if (!joint)
         return;
     {

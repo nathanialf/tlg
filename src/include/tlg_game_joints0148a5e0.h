@@ -92,7 +92,9 @@ class Model0148a5e0 : public Object016b85e0 /* derived name */
      * the hash's arm at 0x4ff4bc) */
     s16 jointCount() const; /* derived name */
 
-    Array05943280<Joint0148a5e0 *> joints; /* +0x238 */
+    /* +0x238: counted references: the type's destructor lets each go (0xd492a0 to 0xd4930e: the slot
+     * cleared, the released mark tested, `lock xadd` with -1, slot 2 or FUN_00c14bc0) */
+    Array05943280<AtomicRef0045c470<Joint0148a5e0>> joints;
     /* +0x250: its transforms, one per joint (FUN_00be8770 hands them out) */
     Transforms00beee10 *transforms; /* derived name */
     float charaScale;               /* +0x258 */
@@ -124,7 +126,7 @@ struct Skeleton0148a5e0 { /* derived name */
     Joint0148a5e0 *joint(const Name &name) const /* derived name */
     {
         const s16 index = jointIndex(name);
-        return index < 0 ? 0 : model->joints.at(index);
+        return index < 0 ? 0 : model->joints.at(index).get();
     }
 
     /* FUN_013cde10 (leaf_013cde10.cpp): the joints' indices of a list of

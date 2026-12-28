@@ -102,8 +102,16 @@ say "tree and compilers identical on $HOST ($(sha256sum < "$TMP/local.txt" | cut
 # about 11 GB, and six still ran it out during the layout step while the workers' builds ran
 # (2026-12-24, twice: its kernel ended processes for lack of memory).
 # The three figures are read here, so a landing can run a lighter gate when the host is busy.
-printf 'cd "$1" || exit 1\nTLG_JOBS=%s TLG_LOAD=%s TLG_GATE_WORKERS=%s tools/build.sh gate-all\necho "TLG_GATE_EXIT=$?"\n' \
-    "${TLG_GATE_JOBS:-20}" "${TLG_GATE_LOAD:-40}" "${TLG_GATE_WORKERS:-4}" |
+# The game module's unit IR (29,000 small files, 1.3 GB) may stand in memory on the host:
+# build/<slug>/game/ir a link to a tmpfs folder, kept across a restart of the host's
+# distro by the archive ir.tar beside it. Read cold from the host's hard disk the module
+# link took 60 to 75 minutes (2026-12-27, landings 2532 and 2534). Where the link's folder
+# is empty the archive is unpacked first; after the gate the archive is written again.
+# A host without the link is untouched.
+IRMEM='for g in build/*/game; do [ -L "$g/ir" ] || continue; t="$(readlink "$g/ir")"; [ -d "$t" ] || mkdir -p "$t" || exit 1; if [ -z "$(ls -A "$t" 2>/dev/null)" ] && [ -f "$g/ir.tar" ]; then tar -xf "$g/ir.tar" -C "$t" || exit 1; fi; done'
+IRKEEP='for g in build/*/game; do [ -L "$g/ir" ] || continue; tar --format=posix -cf "$g/ir.tar.new" -C "$(readlink "$g/ir")" . && mv "$g/ir.tar.new" "$g/ir.tar"; done'
+printf 'cd "$1" || exit 1\n%s\nTLG_JOBS=%s TLG_LOAD=%s TLG_GATE_WORKERS=%s tools/build.sh gate-all\nrc=$?\n%s\necho "TLG_GATE_EXIT=$rc"\n' "$IRMEM" \
+    "${TLG_GATE_JOBS:-20}" "${TLG_GATE_LOAD:-40}" "${TLG_GATE_WORKERS:-4}" "$IRKEEP" |
     remote bash -s "$ROOT" 2>&1 | tee "$TMP/gate.log"
 RESULT="$(grep -a '^TLG_GATE_EXIT=' "$TMP/gate.log" | tail -n 1 | tr -d '\r')"
 case "$RESULT" in
@@ -126,7 +134,7 @@ if ! cmp -s "$TMP/local.txt" "$TMP/local2.txt"; then
 fi
 
 # The progress files come from the gate's build, which is there.
-if printf 'cd "$1" || exit 1\nTLG_JOBS=${TLG_GATE_JOBS:-20} TLG_LOAD=${TLG_GATE_LOAD:-40} tools/build.sh progress-all >/dev/null 2>&1 || exit 1\ntar -cf - README.md docs/*/PROGRESS.md docs/*/progress.json\n' |
+if printf 'cd "$1" || exit 1\nTLG_JOBS=${TLG_GATE_JOBS:-20} TLG_LOAD=${TLG_GATE_LOAD:-40} timeout -k 5 ${TLG_PROGRESS_BOUND:-240} tools/build.sh progress-all >/dev/null 2>&1 || exit 1\ntar -cf - README.md docs/*/PROGRESS.md docs/*/progress.json\n' |
     remote bash -s "$ROOT" > "$TMP/progress.tar" 2>/dev/null && [ -s "$TMP/progress.tar" ]; then
     tar -xf "$TMP/progress.tar" -C "$ROOT" && say "progress files fetched from $HOST"
 else

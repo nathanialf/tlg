@@ -30,10 +30,10 @@ bool FUN_00459b30(SimpleSoldierAi2Ext *self, Vec4 *end, const Float4A &to,
             *end = last;
             if (!reached)
                 return false;
-            if (fabsf(lane(last, 1) - found.hit.y) > 2.0f)
+            if (fabsf(lane(last, 1) - found.hit[1]) > 2.0f)
                 return false;
-            const float x = found.hit.x - lane(last, 0);
-            const float z = found.hit.z - lane(last, 2);
+            const float x = found.hit[0] - lane(last, 0);
+            const float z = found.hit[2] - lane(last, 2);
             return sqrtf(x * x + z * z) <= 0.5f;
         }
     }

@@ -166,12 +166,12 @@ void Object016b2430::weighRays(const Object016b2930 *holder, float *weights,
         down.unknown3c = 0.0f;
         down.unknown40 = 1;
         down.unknown44 = 0;
-        reinterpret_cast<Float4A &>(down.hit) = FLOAT4_ZERO; /* one aligned store (0xa7bf63) */
+        down.hit = Vector4Loop(_mm_setzero_ps()); /* one aligned store (0xa7bf63) */
         down.areaId = 0;
         down.vectors.removeAll();
         down.unknown60 = 0;
         FUN_00912740(mesh, &down);
-        if (down.unknown44 == 1 && down.hit.x == unknown50.x && down.hit.z == unknown50.z)
+        if (down.unknown44 == 1 && down.hit[0] == unknown50.x && down.hit[2] == unknown50.z)
             unknowne0 = 1;
     }
     for (unsigned i = 0; i < unknown28; ++i) {

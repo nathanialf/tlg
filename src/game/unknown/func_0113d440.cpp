@@ -3411,7 +3411,7 @@ inline void Object016d5cb0::stepDrawnBack()
         const float heldFar = fromRoot(frames3b0[0].unknown0);
         const Object0112cbb2 &pulls = *source198->owner->unknown460;
         const float pushedShare = clamp0113f6f0(
-            pulls.unknown3b94 * pulls.unknown3bac * unknown3a0 / (0.5f * unknown3a8), 0.0f, 1.0f);
+            pulls.unknown3bac * pulls.unknown3b94 * unknown3a0 / (0.5f * unknown3a8), 0.0f, 1.0f);
         Float4A back(lane(unknown420, 0), lane(unknown420, 1), lane(unknown420, 2),
                      lane(unknown420, 3));
         /* each copied whole, the height halved between (0x111fb58 to 0x111fb86), the two turned in one place */
@@ -3653,6 +3653,8 @@ inline void Object016d5cb0::bendToHeld()
          * made with the others (0x112186d, 0x1121872, 0x112189e, 0x11218ab) */
         const Float4A second(lane(bent.unknown20, 0), lane(bent.unknown20, 1),
                              lane(bent.unknown20, 2), lane(bent.unknown20, 3));
+        /* the last point, written behind the turn (0x1121877, 0x1121933) */
+        Float4A &last = reinterpret_cast<Float4A &>(bent.unknown30); /* derived name */
         const Frame016c1128 from(kept);
         const Frame016c1128 held(frames3b0[0]);
         Float4A toFrom(from.unknown0.x - lane(unknown230, 0), from.unknown0.y - lane(unknown230, 1),
@@ -3681,7 +3683,7 @@ inline void Object016d5cb0::bendToHeld()
             toHeld.z = z;
         }
         FUN_01401f60(&turn, &toFrom, toHeld.unaligned());
-        reinterpret_cast<Float4A &>(bent.unknown30) = held.unknown0;
+        last = held.unknown0;
         inner = Float4A(lane(bent.unknown20, 0) - from.unknown0.x,
                         lane(bent.unknown20, 1) - from.unknown0.y,
                         lane(bent.unknown20, 2) - from.unknown0.z, lane(bent.unknown20, 3));
@@ -3757,9 +3759,12 @@ inline void Object016d5cb0::bendToHeld()
 inline void Object016d5cb0::drawToPose5()
 {
     const Object0112cbb2 &asked = *source198->owner->unknown460;
-    const float share =
-        std::max(asked.unknown3b94 * asked.unknown3bac * minimum(unknown3a0 * 20.0f, 1.0f),
-                 asked.unknown3ba4 * asked.unknown3be0 * minimum(unknown410[0] * 4.0f, 1.0f));
+    const float stepped = asked.unknown3bac * asked.unknown3b94 *
+                          minimum(unknown3a0 * 20.0f, 1.0f); /* derived name */
+    const float drawn = asked.unknown3be0 * asked.unknown3ba4 *
+                        minimum(unknown410[0] * 4.0f, 1.0f); /* derived name */
+    /* the first kept only where it is the larger (0x1121ea4) */
+    const float share = stepped > drawn ? stepped : drawn;
     if (share >= 1e-10f) {
         if (share > 1.0f) {
             copyFrames(1, 5);
@@ -3871,20 +3876,21 @@ inline void Track016d5d38::placeLink()
     /* the mean of the link's two ends and of a point along the x axis of each */
     const int linked = current; /* derived name */
     Link01078df0 &link = links.at(linked);
-    Float4A sum(link.first.unknown0.x + link.second.unknown0.x,
-                link.first.unknown0.y + link.second.unknown0.y,
-                link.first.unknown0.z + link.second.unknown0.z, link.first.unknown0.w);
-    Float4A before(-1.3913406f, 0.0f, 0.0f, 1.0f);
-    FUN_0134b990(&link.first.unknown10.xyzw, &before);
-    sum.x = sum.x + before.x + link.first.unknown0.x;
-    sum.y = sum.y + before.y + link.first.unknown0.y;
-    sum.z = sum.z + before.z + link.first.unknown0.z;
+    const Float4A far(link.second.unknown0); /* derived name */
+    Float4A sum(link.first.unknown0);
+    add(sum, far);
+    /* derived name: one local, written twice (0x1115a9a, 0x1115b3e) */
+    Float4A offset(-1.3913406f, 0.0f, 0.0f, 1.0f);
+    FUN_0134b990(&link.first.unknown10.xyzw, &offset);
+    sum.x = sum.x + offset.x + link.first.unknown0.x;
+    sum.y = sum.y + offset.y + link.first.unknown0.y;
+    sum.z = sum.z + offset.z + link.first.unknown0.z;
     const Frame016c1128 &second = links.at(linked).second;
-    Float4A behind(1.3913406f, 0.0f, 0.0f, 1.0f);
-    FUN_0134b990(&second.unknown10.xyzw, &behind);
-    sum.x = sum.x + behind.x + second.unknown0.x;
-    sum.y = sum.y + behind.y + second.unknown0.y;
-    sum.z = sum.z + behind.z + second.unknown0.z;
+    offset = Float4A(1.3913406f, 0.0f, 0.0f, 1.0f);
+    FUN_0134b990(&second.unknown10.xyzw, &offset);
+    sum.x = sum.x + offset.x + second.unknown0.x;
+    sum.y = sum.y + offset.y + second.unknown0.y;
+    sum.z = sum.z + offset.z + second.unknown0.z;
     link.vector.floats() = Float4A(sum.x * 0.25f, sum.y * 0.25f, sum.z * 0.25f, sum.w);
 }
 
@@ -3916,8 +3922,8 @@ inline void Track016d5d38::placeWay()
     const float wayX = end.x - key.unknown0.x;
     const float wayY = end.y - key.unknown0.y;
     const float wayZ = end.z - key.unknown0.z;
-    const Float4A point(key.unknown0.x + wayX * 0.35f, key.unknown0.y + wayY * 0.35f,
-                        key.unknown0.z + wayZ * 0.35f, key.unknown0.w);
+    const Float4A point(key.unknown0.x + wayX * 0.5f, key.unknown0.y + wayY * 0.5f,
+                        key.unknown0.z + wayZ * 0.5f, key.unknown0.w);
     const Float4A mean(meanAbove());
     const Float4A up(mean.x - point.x, mean.y - point.y, mean.z - point.z, 0.0f);
     Vector4Loop rotation;
@@ -3945,9 +3951,10 @@ inline void Track016d5d38::placeWay()
             const float acrossZ = fabsf(localZ);
             const float acrossY = fabsf(localY);
             static const float D_5ad35b8 = sqrtf(2.0f);
+            /* the side asked ahead of the two (0x11162ad, 0x11162b5) */
+            const int sideZ = localZ >= 0.0f ? 3 : 2;
             const float farZ = D_5ad35b8 * acrossZ;
             const float farY = D_5ad35b8 * acrossY;
-            const int sideZ = localZ >= 0.0f ? 3 : 2;
             if (farZ > spread1a8[sideZ])
                 spread1a8[sideZ] = farZ;
             const int sideY = localY >= 0.0f ? 0 : 1;
@@ -4185,7 +4192,7 @@ static inline void carryOn(Frame016c1128 &placed, const Frame016c1128 &local)
 /* derived name: the step of the bird's gaze: nothing while its control is at rest; the keys of the
  * neck and of the track behind it from the model's pose, the four tracks after them the same way, then
  * the neck's elements and seven frames from the parameters at +0x460 */
-// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: 63,826 of 64,207 bytes, 10,614 of 10,687 instructions. Open: at
+// NONMATCHING: written whole (0x1114f30 to 0x11249ff) and not equal: 63,890 of 64,207 bytes, 10,621 of 10,687 instructions. Open: at
 // 0x111ea9a four of the half axes' shuffles stand in the outer loop, ours are all ahead of it; at 0x1121868 the base copies four lanes, ours has no
 // such copy; at 0x1122bed the twist's product by its frame's weight is the last, ours multiplies the choice by it first.
 void Object016c1640::FUN_01114f30()

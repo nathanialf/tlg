@@ -365,7 +365,7 @@ static inline void equip(Object016ae1c0 *demo, Cue00804df0 *cue)
         if (skeleton.model) {
             const s16 index = skeleton.jointIndex(*joint);
             if (index != -1)
-                FUN_00c55dd0(item, skeleton.model->joints.at(index), 0);
+                FUN_00c55dd0(item, skeleton.model->joints.at(index).get(), 0);
         }
         chara->entities88.add(Ref00503fb0<Object016b9108>(item));
     }

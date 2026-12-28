@@ -38,6 +38,6 @@ Joint0148a5e0 *FUN_00332910(Holder00332910 *holder) /* derived name */
     Joint0148a5e0 *joint; /* derived name; not set for an index past the joints: the base writes no
                            * result on that way (0x3329f4 to 0x3329fe) */
     if (index < (int)skeleton.model->joints.size())
-        joint = skeleton.model->joints.at(index);
+        joint = skeleton.model->joints.at(index).get();
     return joint;
 }

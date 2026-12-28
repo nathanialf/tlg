@@ -8,6 +8,10 @@
 #include "tlg_game_record0020c3c0.h"
 #include "tlg_game_record01344560.h"
 
+/* the ints' append is compiled once, in its own unit (leaf_0136ae70.cpp), and called here
+ * (0xa71400) */
+extern template void Array05943280<int>::append(const Array05943280<int> &);
+
 /* derived name: one contact on the way: 0x18 bytes (0xa71ca4 to 0xa71cc2) */
 struct Step00a710f0 { /* derived name */ /* field names derived */
     int record;                          /* +0x0: its record among those made */
@@ -41,8 +45,9 @@ static inline void endMoved(Record01344560 &record, float *length) /* derived na
  * closed, if it is back on its first record and is not of a place's size, else it is cut back to the
  * crossing and that turn kept, so that it is not taken again; the same turn twice, or twenty of them,
  * ends it, as the length, two hundred records and nothing met do */
-// NONMATCHING: a first draft of the whole body. Open: the append of the contacts left out, a call in the
-// base (0xa71400) and in line here
+// NONMATCHING: a draft of the whole body, 5879 bytes for 5943, 979 of 1240 with registers masked (round 2866D). Open:
+// whether this turn is shown, worked out at the loop's end ahead of the flag's test in the base (0xa726a9 to 0xa726c2),
+// at its head here; the frame, 0x278 in the base (0xa710fd), 0x268 here
 void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *indices,
                   float *length, int *closed, u32 number, void *answer, float along,
                   const Array01343a80<int> *unknown7, int added, int index, int side,
@@ -80,9 +85,10 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
         {
             /* not back to the contact before, nor to those left out (0xa713f1 to 0xa714f1) */
             Array01343a80<int> leftOut(heap);
+            const int latest = last - added;
             if (unknown7)
                 leftOut.append(*unknown7);
-            Step00a710f0 &step = steps.at(last - added);
+            Step00a710f0 &step = steps.at(latest);
             if (indices->size() - added >= 2)
                 leftOut.push(indices->at(indices->size() - 2));
             FUN_00a6f1b0(&found, step.index, step.side, step.from, number, answer, &leftOut, &turns,

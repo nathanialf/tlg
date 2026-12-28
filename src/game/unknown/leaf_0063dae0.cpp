@@ -26,7 +26,7 @@ int FUN_0063dae0(GameCamera *camera, Object016b9108 *object)
         if (Name(volume->skeletonName) == root->baseName) {
             const s16 index = skeleton.jointIndex(Name(volume->boneAssetName));
             if (index != -1)
-                FUN_00c55dd0(volume, model->joints.at(index), 0);
+                FUN_00c55dd0(volume, model->joints.at(index).get(), 0);
         }
     }
     return 1;
@@ -62,7 +62,7 @@ void FUN_0063d780(GameCamera *camera, Object0135f9e0 *volumes)
                 const Skeleton0148a5e0 skeleton = {model};
                 const s16 index = skeleton.jointIndex(Name(volume->boneAssetName));
                 if (index != -1)
-                    FUN_00c55dd0(volume, model->joints.at(index), 0);
+                    FUN_00c55dd0(volume, model->joints.at(index).get(), 0);
                 break;
             }
         }

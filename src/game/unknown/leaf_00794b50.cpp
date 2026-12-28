@@ -19,7 +19,7 @@ void Object016ad6d8::slot7(Start00774760 *pose)
     bool elsewhere = false;
     if (held100.get()) {
         joint = pose->skeleton.jointIndex(namefc);
-        const Joint0148a5e0 *named = pose->skeleton.model->joints.at(joint);
+        const Joint0148a5e0 *named = pose->skeleton.model->joints.at(joint).get();
         elsewhere = held100.get()->parent != named;
     }
     if (elsewhere) {

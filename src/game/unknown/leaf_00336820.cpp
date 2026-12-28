@@ -46,7 +46,7 @@ int FUN_00336820(lua_State *state) /* derived name */
     if (condor->isAreaInfoEnable == 1 && condor->Ai2AreaInformation.get() &&
         (skeleton.model = condor->model()) != 0 &&
         (index = skeleton.jointIndex(D_57ce080)) < skeleton.model->joints.size()) {
-        Joint0148a5e0 *joint = skeleton.model->joints.at(index);
+        Joint0148a5e0 *joint = skeleton.model->joints.at(index).get();
         Array01343a80<float> upperRight;
         Array01343a80<float> upperLeft;
         Array01343a80<float> centerRight;

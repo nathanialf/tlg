@@ -97,7 +97,7 @@ void FUN_00d4a7a0(Model0148a5e0 *model, const Object016d2178 *ragdoll, Lists013b
     boneParents.resize(model->joints.size());
     boneNames.setSize(model->joints.size());
     for (unsigned i = 0; i < model->joints.size(); ++i) {
-        const Joint0148a5e0 *joint = model->joints.at(i);
+        const Joint0148a5e0 *joint = model->joints.at(i).get();
         const Object016b85e0 *parent = joint->parent;
         int index = -1;
         if (parent && parent->isKindOf(D_5948eb8))

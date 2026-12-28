@@ -782,8 +782,11 @@ struct Follow0112db81 {
         const float moved = value - last;
         float move = ((target - value - moved) / time * (time * time * amp) + moved) * fric;
         last = value;
-        if (maxVel >= 0.0f)
-            move = copySign00fdae80(std::min(fabsf(move), maxVel * time), move);
+        if (maxVel >= 0.0f) {
+            /* the size ahead of the limit (0x112dc12, 0x112dc1a; 0x112dce0, 0x112dce8; 0x111d3d6, 0x111d3de) */
+            const float size = fabsf(move); /* derived name */
+            move = copySign00fdae80(std::min(maxVel * time, size), move);
+        }
         value += move;
     }
 

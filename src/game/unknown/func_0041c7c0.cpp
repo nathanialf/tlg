@@ -37,7 +37,7 @@ struct Condor0041c7c0 : Object016b9108 { /* derived name */
         const int count = model->joints.size();
         if (index < 0 || index >= count)
             return 0;
-        return model->joints.at(index);
+        return model->joints.at(index).get();
     }
 
     /* where the condor looks from: its joint's place, its own without the joint.

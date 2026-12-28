@@ -1252,7 +1252,7 @@ static inline Joint0148a5e0 *jointNamed(const Skeleton0148a5e0 &skeleton,
     const s16 index = skeleton.jointIndex(name);
     if (index < 0)
         return 0;
-    return skeleton.model->joints.at(index);
+    return skeleton.model->joints.at(index).get();
 }
 
 /* a component in a down capture volume whose part is of the name at
