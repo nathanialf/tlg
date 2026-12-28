@@ -12,26 +12,6 @@
 #include "tlg_game_nametable.h"
 #include "tlg_game_object016c7fb0.h"
 
-/* derived names: an array with a word of its own after it (stored 0 by the
- * constructor, in the array's tail) */
-struct List00be3040 : Array05943280<void *> { /* derived name */
-
-    List00be3040() : unknown14(0) {}
-
-    unsigned unknown14; /* +0x14 */
-};
-
-/* derived names: the record made for a key: a word and two lists, 0x38
- * bytes */
-struct Record00be3040 { /* derived name */
-
-    Record00be3040() : unknown0(0) {}
-
-    int unknown0;        /* +0x0 */
-    List00be3040 list8;  /* +0x8 */
-    List00be3040 list20; /* +0x20 */
-};
-
 /* derived names: an entry of the map: the key's name index as its hash,
  * the key's name held, the record and the next entry of the bucket */
 struct Entry00be3040 {     /* derived name */
@@ -44,6 +24,9 @@ struct Entry00be3040 {     /* derived name */
 typedef NameTable<Entry00be3040, 512> Map00be3040; /* derived name */
 
 /* derived name: a key's record made once (leaf_00be3040.cpp) */
-void FUN_00be3040(Object016c7fb0 *key, Map00be3040 *map, void *argument);
+void FUN_00be3040(Object016c7fb0 *key, Map00be3040 *map, Object016b9108 *object);
+
+/* derived name: the record made for the key and an object; whether it was (leaf_00be2bd0.cpp) */
+int FUN_00be2e80(Object016c7fb0 *key, Record00be3040 *record, Object016b9108 *object);
 
 #endif

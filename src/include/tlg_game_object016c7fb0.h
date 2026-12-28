@@ -93,6 +93,19 @@ struct ClipChannels013f9e20 { /* derived name */
     unsigned stride;   /* +0x14: a row's size */
 };
 
+/* derived names: what is worked out of the animation for a model: a word and two locked arrays, 0x38
+ * bytes; one stands in the data bind (+0x50), one is made for each key of a table
+ * (tlg_game_map00be3040.h). The first array's lock (+0x1c) is taken for the whole record
+ * (FUN_00be20b0, 0xbe2118; FUN_00be2590, 0xbe2653) */
+struct Record00be3040 { /* derived name */
+
+    Record00be3040() : unknown0(0) {}
+
+    int unknown0;                 /* +0x0 */
+    Array01343a80<void *> list8;  /* +0x8 */
+    Array01343a80<void *> list20; /* +0x20 */
+};
+
 /* derived names: the class whose vtable is at 0x16c7fb0
  * (config/vtables.derived.base.txt, stored by FUN_00be1980 FUN_00be4000 FUN_00be4a80), derived from
  * Object016b9108: its slots 2 to 4 are the base's. Its own fields
@@ -111,12 +124,19 @@ class Object016c7fb0 : public Object016b9108 /* derived name */
      * arrays at +0xa8 and +0xc0, each array with its owner index from the
      * thread's heap and its state */
     Object016c7fb0(const Name &name)
-        : Object016b9108(name), unknown40(0), unknown44(0), unknown50(0), unknown88(0),
-          unknown8c(0), unknown90(0), frames(0), timing(0), channels(0)
+        : Object016b9108(name), unknown40(0), unknown44(0), unknown88(0), unknown8c(0),
+          unknown90(0), frames(0), timing(0), channels(0)
     {
     }
 
     virtual ~Object016c7fb0();
+    /* slots 5 to 7, pure here (the vtable's three words are the import's): 0xbe4a60, 0xbe4a70 and
+     * 0xbe4a10 in RawAnimationDataBind, 0xbe5650, 0xbe5680 and 0xbe5610 in Object016b7a40; the
+     * parameters are not traced */
+    virtual void slot5() = 0; /* derived name */
+    virtual void slot6() = 0; /* derived name */
+    /* whether the frames were read (FUN_00be2bd0 makes its record again then) */
+    virtual int slot7() = 0; /* derived name */
 
     /* derived name: the channel a group's name has in the animation, or
      * negative (leaf_00be1980.cpp) */
@@ -135,19 +155,19 @@ class Object016c7fb0 : public Object016b9108 /* derived name */
   private:
     int unknown40; /* +0x40: zero from the constructor; not traced */
     int unknown44; /* +0x44: zero from the constructor; not traced */
-    /* +0x48: taken while a channel is looked for (0xbe3e5d to 0xbe3fd3) */
-    Lock059458a4 lock;
-    u8 unknown4c[0x4];
-    int unknown50; /* +0x50: zero from the constructor; not traced */
-    u8 unknown54[0x4];
-    /* +0x58 and +0x70: arrays whose elements need no destructor: the
-     * destructor only releases their blocks (`mov rax, [rbx+0x58]; ... cmp
-     * ecx, 0xa`) */
-    Array01343a80<u32> array58;
-    Array01343a80<u32> array70;
-    int unknown88; /* +0x88: zero from the constructor; not traced */
 
   public:
+    /* +0x48: taken while a channel is looked for (0xbe3e5d to 0xbe3fd3) and while a record is made
+     * (0xbe2ee0) */
+    Lock059458a4 lock;
+    u8 unknown4c[0x4];
+    /* +0x50: the data bind's own record; its arrays' elements need no destructor: the
+     * destructor only releases their blocks (`mov rax, [rbx+0x58]; ... cmp ecx, 0xa`) */
+    Record00be3040 record50;
+    /* +0x88: zero from the constructor; the model's number of joints when the record was last made
+     * (FUN_00be2bd0) */
+    unsigned unknown88;
+
     /* +0x8c: zero from the constructor; above zero, AnimationClip's slot 9
      * leaves the object it holds alone (FUN_00be0c40) */
     int unknown8c;

@@ -129,7 +129,7 @@ class CharacterSensorExt : public Object016c78d0, public Member01362e30
     virtual ~CharacterSensorExt();
 
     virtual void slot9();            /* derived name; 0x6d5f00 */
-    virtual void slot10();           /* derived name; 0x6d62b0: not traced */
+    virtual void slot10(float rate); /* derived name; 0x6d62b0: not traced */
     virtual void slot11(float rate); /* derived name; 0x6d9db0: not traced */
 
   private:

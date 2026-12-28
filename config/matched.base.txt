@@ -11052,7 +11052,7 @@ FUN_0135e0d0 src/game/unknown/leaf_0135e0d0.cpp _ZN13Lists0135e0d05clearEv
 FUN_01373de0 src/game/unknown/leaf_01373de0.cpp _ZN14Record01373de0D1Ev
 FUN_0135e4a0 src/game/unknown/leaf_0135e4a0.cpp _ZN13Lists0135e4a0D1Ev
 FUN_0135e8c0 src/game/unknown/leaf_0135e8c0.cpp _ZN14Record0135e8c0D1Ev
-FUN_00429690 src/game/unknown/leaf_00429690.cpp _ZN13Names0134f7603setERKS_
+FUN_00429690 src/game/unknown/leaf_00429690.cpp _ZN13Names0134f760aSERKS_
 FUN_013eb0a0 src/game/unknown/func_01000ba0.cpp _Z12FUN_013eb0a0PvPK13Joint013eb0a0
 _ZN14Object016b8d40D1Ev src/game/unknown/leaf_00ca38f0.cpp
 FUN_00ca39b0 src/game/unknown/leaf_00ca38f0.cpp _ZN14Object016b8d40D0Ev
@@ -13636,7 +13636,7 @@ FUN_00b828e0 src/game/unknown/leaf_00b828e0.cpp _Z12FUN_00b828e0PvRK4Name
 FUN_00b853e0 src/game/unknown/leaf_00b853e0.cpp _Z12FUN_00b853e0PvRK4Name
 FUN_00b85c60 src/game/unknown/leaf_00b85c60.cpp _Z12FUN_00b85c60PvRK4Name
 FUN_00b87da0 src/game/unknown/leaf_00b87da0.cpp _Z12FUN_00b87da0PvRK4Name
-FUN_00be2bd0 src/game/unknown/leaf_00be2bd0.cpp _Z12FUN_00be2bd0P14Object00be20b0P16Argument00be20b0
+FUN_00be2bd0 src/game/unknown/leaf_00be2bd0.cpp _Z12FUN_00be2bd0P14Object016c7fb0P13Model0148a5e0
 FUN_00be4a80 src/game/unknown/leaf_00be4a80.cpp _Z12FUN_00be4a80PvRK4Name
 FUN_00bedb40 src/game/unknown/leaf_00bedb40.cpp _Z12FUN_00bedb40PvRK4Name
 FUN_00bef8c0 src/game/unknown/leaf_00bef8c0.cpp _Z12FUN_00bef8c0PvRK4Name
@@ -16438,3 +16438,6 @@ FUN_0050b280 src/game/unknown/leaf_0050b280.cpp _Z12FUN_0050b280P14Object0042dbe
 FUN_00c1ac70 src/game/unknown/leaf_00c1ac70.cpp _Z12FUN_00c1ac70P12Type00503fb0
 FUN_00c1be50 src/game/unknown/leaf_00c1be50.cpp _ZN13Cache0138e14012FUN_00c1be50EP12Item0138e140
 FUN_0090cfa0 src/game/unknown/leaf_0090ced0.cpp _Z12FUN_0090cfa0P14Object016b0be0
+FUN_00953720 src/game/unknown/leaf_00953730.cpp _ZThn40_N14Object016c7ae812FUN_009531c0EP14Target01395de0
+FUN_00427fb0 src/game/unknown/leaf_00427fb0.cpp _ZN14Object016a98a86slot10Ef
+FUN_00be2e80 src/game/unknown/leaf_00be2bd0.cpp _Z12FUN_00be2e80P14Object016c7fb0P14Record00be3040P14Object016b9108

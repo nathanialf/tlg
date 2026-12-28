@@ -34,7 +34,7 @@ class Object016c78d0 : public Object01343880 /* derived name */
     virtual ~Object016c78d0();
 
     virtual void slot9() = 0;            /* derived name */
-    virtual void slot10() = 0;           /* derived name */
+    virtual void slot10(float rate) = 0; /* derived name */
     virtual void slot11(float rate) = 0; /* derived name */
 
     Name sensorName; /* +0x34: "sensorName" */

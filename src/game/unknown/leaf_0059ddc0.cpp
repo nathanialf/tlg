@@ -34,7 +34,7 @@ int FUN_0059ddc0(FrameOwner583950 *self, Node583950 *node) /* derived name */
     switch (*state) {
     case 0: {
         *state = 1;
-        Object016b9108 *owner = static_cast<Object016b9108 *>(self->unknown28);
+        Object016b9108 *owner = self->unknown28;
         Object016b9108 *found = owner ? kindOf(owner, D_59453d8) : 0;
         void *source = found ? FUN_00ca2f80(found) : 0;
         FUN_00c13820(&value->first, self->unknown18, source, 0, 0, 1);

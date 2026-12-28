@@ -8,6 +8,7 @@
 #include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_names0134f760.h"
+#include "tlg_game_object016ab1d8.h"
 #include "tlg_game_object016c7810.h"
 #include "tlg_game_value004af700.h"
 #include "tlg_math.h"
@@ -63,25 +64,29 @@ struct Record00427cc0 { /* derived name */
 
     Record00427cc0() : names() {}
 
-    Names0134f760 names;        /* +0x0: cleared whole (`vmovups ymm` x4 from +0x0) */
-    Value00427cc0_78 unknown78; /* +0x78 */
-    Value00427cc0_a4 unknowna4; /* +0xa4 */
-    Name namec0;                /* +0xc0 */
-    float unknownc4;            /* +0xc4 */
-    Name namec8;                /* +0xc8 */
-    u8 unknowncc[0x4];
-    Float4 unknownd0; /* +0xd0: VECTOR_W (func_004294d0.cpp's, 0x57d4500) from the
-                              * class's constructor and slot 9 */
-    float unknowne0;  /* +0xe0 */
-    float unknowne4;  /* +0xe4 */
-    float unknowne8;  /* +0xe8 */
-    float unknownec;  /* +0xec */
-    float unknownf0;  /* +0xf0 */
-    float unknownf4;  /* +0xf4 */
-    Name namef8;      /* +0xf8 */
-    int unknownfc;    /* +0xfc */
-    int unknown100;   /* +0x100 */
-    u8 unknown104[0xc];
+    /* the members from +0xc0: the names the second record's are registered
+     * under (FUN_00423720, +0x220 to +0x260 of PlayerAi2SensorExt) */
+
+    Names0134f760 names;            /* +0x0: cleared whole (`vmovups ymm` x4 from +0x0) */
+    Value00427cc0_78 unknown78;     /* +0x78 */
+    Value00427cc0_a4 unknowna4;     /* +0xa4 */
+    Name approachDummyTargetName;   /* +0xc0 */
+    float possibleApproachDistance; /* +0xc4 */
+    Name possibleApproachSubType;   /* +0xc8 */
+    /* +0xd0: a vector with an assignment of its own, as a path's point
+     * (slot 10 copies it apart from the values around it, `vmovaps` at
+     * 0x4281c6). VECTOR_W (func_004294d0.cpp's, 0x57d4500) from the class's
+     * constructor and slot 9 */
+    PathVector0051e210 approachOrAttachingDirection;
+    float approachOrAttachingHeight;             /* +0xe0 */
+    float approachOrAttachingDistance;           /* +0xe4 */
+    float approachOrAttachingHeightByLiftPa;     /* +0xe8 */
+    float approachOrAttachingBaseHeightByLiftPa; /* +0xec */
+    float approachOrAttachingAngle;              /* +0xf0 */
+    float approachOrAttachingAngleToHit;         /* +0xf4 */
+    Name approachOrAttachingSubType;             /* +0xf8 */
+    int approachOrAttachingRigidBodyType;        /* +0xfc */
+    int approachOrAttachingActiveConstraint; /* +0x100: the last one slot 10 copies (0x42825d) */
 };
 
 /* derived names: the class whose vtable is at 0x16a98a8
@@ -110,8 +115,10 @@ class Object016a98a8 : public Object016c78d0, public Record00427cc0 /* derived n
     /* slot 9 (0x427e80, func_004294d0.cpp): the first record's members
      * from +0xc0 put back as the constructor leaves them, its names
      * released */
-    virtual void slot9();            /* derived name */
-    virtual void slot10();           /* derived name; 0x427fb0: not traced */
+    virtual void slot9(); /* derived name */
+    /* slot 10 (0x427fb0, leaf_00427fb0.cpp): the first record copied to the
+     * second unless the rate is none */
+    virtual void slot10(float rate); /* derived name */
     virtual void slot11(float rate); /* derived name; 0x4282a0: not traced */
     /* slot 12 (0x429090): waits until no thread holds the lock */
     virtual void slot12(); /* derived name */

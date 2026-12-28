@@ -25,6 +25,9 @@ class RawAnimationDataBind : public Object016c7fb0
     RawAnimationDataBind(const Name &name) : Object016c7fb0(name) {}
 
     virtual ~RawAnimationDataBind();
+    virtual void slot5(); /* derived name; 0xbe4a60 */
+    virtual void slot6(); /* derived name; 0xbe4a70 */
+    virtual int slot7();  /* derived name; 0xbe4a10 */
 
   private:
     FileData00d44b30 data; /* +0xd8: "data" */

@@ -99,10 +99,6 @@ static const Vector4 D_57ce060(0.01f, 3.5f, 0.01f, 1.0f);
 /* the type "AnimationClip" registers (FUN_00bde850, 0xbdfcc1) */
 extern Type00503fb0 *D_58b62f8;
 
-/* derived name: the record's lists filled for the key (0xbe2e80, not
- * written; leaf_00be3040.cpp) */
-void FUN_00be2e80(Object016c7fb0 *key, Record00be3040 *record, void *argument);
-
 /* derived names: a script C function: on a condor (the first argument) and
  * an animation clip (the second), the clip's key gets a record made for the
  * condor's scene node (when that is a SceneRoot) and its root joint is

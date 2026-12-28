@@ -386,7 +386,7 @@ struct Owner583950 {
     /* an owner of the given codes over a list, with its handlers (the
      * 'XFIT' owners of FUN_00588200 and FUN_005890d0). derived name */
     Owner583950(unsigned code_, unsigned parentCode_, NodeList583950 *list, void *unknown18_,
-                Handler583950 *table, void *unknown28_)
+                Handler583950 *table, Object016b9108 *unknown28_)
         : code(code_), parentCode(parentCode_), unknown8(-1), timeStep(0), unknown10(0),
           unknown18(unknown18_), unknown28(unknown28_), unknown30(0), cursor(list), handlers(table),
           unknownd8(0)
@@ -508,7 +508,9 @@ struct Owner583950 {
     void *unknown10; /* +0x10: 0 when built */
     void *unknown18; /* +0x18: the builder's */
     u8 unknown20[8];
-    void *unknown28;         /* +0x28: the builder's */
+    /* +0x28: the builder's; what FUN_00be3040 is told of with a clip's key
+     * (0x5868db) and a clip's slot 9 is called with (0x586892) */
+    Object016b9108 *unknown28;
     void *unknown30;         /* +0x30: 0 when built */
     NodeCursor583950 cursor; /* +0x38: the current index, the list at +0x40 */
     Handler583950 *handlers; /* +0x48, indexed by a node's kind */
@@ -544,7 +546,7 @@ struct DeviceOwner583950 : Owner583950 {
     /* an owner of the given codes over a list, with its handlers and the
      * device (the 'XAER' owner FUN_00c06790 builds). derived name */
     DeviceOwner583950(unsigned code_, unsigned parentCode_, NodeList583950 *list, void *unknown18_,
-                      Handler583950 *table, void *unknown28_, Device583950 *device_)
+                      Handler583950 *table, Object016b9108 *unknown28_, Device583950 *device_)
         : Owner583950(code_, parentCode_, list, unknown18_, table, unknown28_), device(device_)
     {
     }
@@ -920,7 +922,7 @@ struct FrameOwnerBase583950 : Owner583950 {
      * as they lie (FUN_005938b0: the stores at 0x59394e to 0x593990).
      * derived name */
     FrameOwnerBase583950(unsigned code_, unsigned parentCode_, NodeList583950 *list,
-                         void *unknown18_, Handler583950 *table, void *unknown28_)
+                         void *unknown18_, Handler583950 *table, Object016b9108 *unknown28_)
         : Owner583950(code_, parentCode_, list, unknown18_, table, unknown28_), unknownf0(-1.0f),
           unknownf4(-1.0f), unknownf8(-1), unknown100(0), unknown108(0), table118(0), unknown120(0),
           unknown128(0), unknown130(0), unknown138(0), unknown140(0), unknown148(0), unknown150(0),

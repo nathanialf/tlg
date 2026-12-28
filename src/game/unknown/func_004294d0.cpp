@@ -21,16 +21,16 @@ Name D_57d4654(D_15cb5e6, false);
 
 inline Object016a98a8::Object016a98a8(const Name &name) : Object016c78d0(name)
 {
-    unknownc4 = FLT_MAX;
-    unknownd0 = VECTOR_W;
-    unknowne0 = FLT_MAX;
-    unknowne4 = FLT_MAX;
-    unknowne8 = FLT_MAX;
-    unknownec = FLT_MAX;
-    unknownf0 = 0.0f;
-    unknownf4 = 0.0f;
-    unknownfc = -1;
-    unknown100 = 0;
+    possibleApproachDistance = FLT_MAX;
+    static_cast<Float4A &>(approachOrAttachingDirection) = VECTOR_W;
+    approachOrAttachingHeight = FLT_MAX;
+    approachOrAttachingDistance = FLT_MAX;
+    approachOrAttachingHeightByLiftPa = FLT_MAX;
+    approachOrAttachingBaseHeightByLiftPa = FLT_MAX;
+    approachOrAttachingAngle = 0.0f;
+    approachOrAttachingAngleToHit = 0.0f;
+    approachOrAttachingRigidBodyType = -1;
+    approachOrAttachingActiveConstraint = 0;
 }
 
 /* the record of the class's type, "PlayerAi2SensorExt" (FUN_00423720
@@ -57,17 +57,17 @@ Object016b9108 *FUN_004233f0(void *, const Name &name)
 
 void Object016a98a8::slot9()
 {
-    namec0.release();
-    unknownc4 = FLT_MAX;
-    namec8.release();
-    unknowne0 = FLT_MAX;
-    unknowne4 = FLT_MAX;
-    unknownd0 = VECTOR_W;
-    unknowne8 = FLT_MAX;
-    unknownec = FLT_MAX;
-    unknownf0 = 0.0f;
-    unknownf4 = 0.0f;
-    namef8.release();
-    unknownfc = -1;
-    unknown100 = 0;
+    approachDummyTargetName.release();
+    possibleApproachDistance = FLT_MAX;
+    possibleApproachSubType.release();
+    approachOrAttachingHeight = FLT_MAX;
+    approachOrAttachingDistance = FLT_MAX;
+    static_cast<Float4A &>(approachOrAttachingDirection) = VECTOR_W;
+    approachOrAttachingHeightByLiftPa = FLT_MAX;
+    approachOrAttachingBaseHeightByLiftPa = FLT_MAX;
+    approachOrAttachingAngle = 0.0f;
+    approachOrAttachingAngleToHit = 0.0f;
+    approachOrAttachingSubType.release();
+    approachOrAttachingRigidBodyType = -1;
+    approachOrAttachingActiveConstraint = 0;
 }

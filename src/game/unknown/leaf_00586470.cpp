@@ -6,6 +6,7 @@
 #include "tlg_game_bhvnode.h"
 #include "tlg_game_entry00588100.h"
 #include "tlg_game_machine005888f0.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_play00587130.h"
 #include "tlg_game_readlock.h"
 

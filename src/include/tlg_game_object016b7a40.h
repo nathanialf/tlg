@@ -22,6 +22,9 @@ class Object016b7a40 : public Object016c7fb0 /* derived name */
     Object016b7a40(const Name &name) : Object016c7fb0(name) {}
 
     virtual ~Object016b7a40();
+    virtual void slot5(); /* derived name; 0xbe5650 */
+    virtual void slot6(); /* derived name; 0xbe5680 */
+    virtual int slot7();  /* derived name; 0xbe5610 */
 
   private:
     /* +0xd8: a counted reference, empty from the constructor, released by
