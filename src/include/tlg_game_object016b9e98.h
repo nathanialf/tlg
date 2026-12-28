@@ -47,6 +47,14 @@ class Object016b9e98 : public Object016b85e0 /* derived name */
 
     virtual ~Object016b9e98();
 
+    /* the two depths the view is cut at, set together (0xc82733, 0x607eb7 in
+     * FUN_006071a0 and 0xd8bd04 in FUN_00d8ba30) */
+    void setDepths(float nearest, float farthest) /* derived name */
+    {
+        minz = nearest;
+        maxz = farthest;
+    }
+
     u8 unknown238[0x8];
     Matrix01343890 matrix240;  /* +0x240 */
     Matrix01343890 matrix280;  /* +0x280 */

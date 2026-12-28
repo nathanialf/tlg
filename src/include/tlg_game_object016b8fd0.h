@@ -102,6 +102,9 @@ class Object016b8fd0 : public Object016b8d40 /* derived name */
     AtomicRef0045c470<Object016b9108> unknownb8;
 };
 
+#include "tlg_game_object016ba2a0.h"
+
+class Object016b8208; /* the camera: tlg_game_object016b8208.h */
 class Object016b8828;
 struct Registry0593a938;
 
@@ -137,19 +140,19 @@ struct Registry0593a938 { /* derived name */
      * and the object at 0x593a938 cleared; then the members, last first */
     ~Registry0593a938();
 
-    /* the mutex, the object at +0x20 and its set-up (0xc82620, not
-     * written); called on the registry FUN_00d37b20 has just made */
+    /* the mutex, the camera and the view made with it (leaf_00c82620.cpp);
+     * called on the registry FUN_00d37b20 has just made */
     void FUN_00c82620(); /* derived name */
 
     /* +0x0 and +0x8: counted references, released last by the destructor */
-    Ref00503fb0<Object016b9108> held0;
+    Ref00503fb0<Object016ba2a0> held0; /* the probe's view, made by FUN_00c82620 */
     Ref00503fb0<Object016b9108> held8;
     int unknown10; /* +0x10: cleared again by FUN_00c82620 (0xc82985) */
     int unknown14; /* +0x14 */
     int unknown18; /* +0x18: -1 from the constructor */
     u8 unknown1c[0x4];
-    Object016b9108 *unknown20; /* +0x20: made by FUN_00c82620 (0xc826d9) */
-    Mutex013847e0 mutex;       /* +0x28 */
+    Object016b8208 *camera; /* +0x20: "_lprobe_cam", made by FUN_00c82620 (0xc826d9) */
+    Mutex013847e0 mutex;    /* +0x28 */
     /* +0x40: with a lock of its own, made free by the constructor
      * (0xd37d2d) */
     Array01343a80<Object016b8828 *> objects;

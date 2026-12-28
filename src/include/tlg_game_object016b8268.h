@@ -5,6 +5,7 @@
 
 #include "tlg_game_node.h"
 #include "tlg_game_object01343880.h"
+#include "tlg_math.h"
 
 /* derived names: the class whose vtable is at 0x16b8268
  * (config/vtables.derived.base.txt, stored by FUN_00c1df90 FUN_013a2440
@@ -23,8 +24,8 @@ class Object016b8268 : public Object01343880 /* derived name */
      * memset), the four floats at +0x4c from the constants at 0x15437e0 (1, 0,
      * 0, 1) in one store, `mov dword [r15+0x5c], 0` */
     Object016b8268(const Name &name)
-        : Object01343880(name), unknown34(0), unknown40(0), unknown44(0.0f), unknown48(0.0f),
-          unknown4c(1.0f), unknown50(0.0f), unknown54(0.0f), unknown58(1.0f), unknown5c(0)
+        : Object01343880(name), type34(0), lookAtOffset(0.0f, 0.0f, 0.0f, 1.0f),
+          baseOffset(0.0f, 0.0f, 1.0f, 0.0f)
     {
     }
 
@@ -32,20 +33,16 @@ class Object016b8268 : public Object01343880 /* derived name */
     /* slot 5, FUN_00c1efc0: named as the base's slot is (an override
      * carries the base's name); not traced */
     virtual int FUN_000058a0(Object016b85e0 *node);
-    virtual void slot9(); /* derived name; FUN_00c1f060, not traced */
+    /* slot 9, FUN_00c1f060 (leaf_00c1f060.cpp): the camera that holds it
+     * placed at the base and turned to what it looks at */
+    virtual void slot9(); /* derived name */
 
   private:
-    int unknown34;   /* +0x34: zero from the constructor; not traced */
-    Name name38;     /* +0x38: empty from the constructor, released by the destructor */
-    Name name3c;     /* +0x3c: empty from the constructor, released by the destructor */
-    int unknown40;   /* +0x40: zero from the constructor; not traced */
-    float unknown44; /* +0x44: zero from the constructor; not traced */
-    float unknown48; /* +0x48: zero from the constructor; not traced */
-    float unknown4c; /* +0x4c: 1.0 from the constructor; not traced */
-    float unknown50; /* +0x50: zero from the constructor; not traced */
-    float unknown54; /* +0x54: zero from the constructor; not traced */
-    float unknown58; /* +0x58: 1.0 from the constructor; not traced */
-    int unknown5c;   /* +0x5c: zero from the constructor; not traced */
+    int type34;          /* +0x34: registered "type": 0 "FreeCamera", 1 "FollowCamera" */
+    Name lookAtNode;     /* +0x38: the node looked at, none for the world's origin; derived name */
+    Name baseNode;       /* +0x3c: the node the camera stands by, likewise; derived name */
+    Float4 lookAtOffset; /* +0x40: registered; from the node looked at */
+    Float4 baseOffset;   /* +0x50: registered; from the base */
 };
 
 /* derived name: the complete destructor FUN_013a2440: the body is empty; the
