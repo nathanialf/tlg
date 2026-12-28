@@ -1241,19 +1241,7 @@ void FUN_00ad1cc0(MarkerEvent00ad3090 *event) /* derived name */
 void FUN_00c59ef0(Object016b85e0 *node); /* derived name */
 /* derived name: a point of the component (three floats of it summed with
  * the vector at 0x57d5240; not traced further) */
-void FUN_004553c0(Float4A *point, Component057d4a68 *component, int unknown);
-
-/* the model's joint of the name, null without the model or the joint */
-static inline Joint0148a5e0 *jointNamed(const Skeleton0148a5e0 &skeleton,
-                                        const Name &name) /* derived name */
-{
-    if (!skeleton.model)
-        return 0;
-    const s16 index = skeleton.jointIndex(name);
-    if (index < 0)
-        return 0;
-    return skeleton.model->joints.at(index).get();
-}
+Float4A FUN_004553c0(Component057d4a68 *component, int unknown);
 
 /* a component in a down capture volume whose part is of the name at
  * 0x582c7b8: its right hand's and lower arm's joints are updated under the
@@ -1263,15 +1251,6 @@ static inline Joint0148a5e0 *jointNamed(const Skeleton0148a5e0 &skeleton,
  * part's float at +0xd4 is above 1.5, the event at 0x582c770 is handed on
  * with the name at 0x582c7bc and the component leaves the down volume. The
  * record's byte at +0x41 stops all of it. */
-// NONMATCHING: FUN_00ad2770: 1087 bytes against 1099 (mini with func_00503fb0.cpp, leaf_00c831d0.cpp and
-// joints.cpp; round 908E, 1 compile), the frame, the locks, the calls and the tail the base's. Two residuals:
-// (1) after the first joint's lookup the base tests the model again on the
-// paths that went through a search loop (`test r8, r8` at 0xad2963; the empty bucket and the zero count jump past
-// it to 0xad296c) and reads the model's +0x478 again, where this build keeps +0x478 in r8d over both lookups and
-// has no second test: at the link the two lookups' loads were not merged before the last JumpThreading in the
-// base (lead: what stands between them at the unit stage, a helper of another shape or a member's own lookup);
-// (2) the two vector locals are the other way round in the frame (the point at -0x50, the nearest at -0x40;
-// not read again since round 1706E made them Float4A for FUN_002a4840's one declaration: 1087 bytes as before).
 // The record's byte is tested ahead of the event in the text (round 1990X): the base reads it into al and tests
 // al below the event's own test (0xad27ae), which the other order folds into one compare
 void FUN_00ad2770(MarkerEvent00ad3090 *event) /* derived name */
@@ -1281,8 +1260,8 @@ void FUN_00ad2770(MarkerEvent00ad3090 *event) /* derived name */
         if (Object01343880 *found = markerComponentOf(name)) {
             Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
             if ((component->captureVolumes & 4) && component->part340->unknown24 == D_582c7b8) {
-                Joint0148a5e0 *hand = jointNamed(component->skeleton, D_582c7ac);
-                Joint0148a5e0 *arm = jointNamed(component->skeleton, D_582c7b0);
+                Joint0148a5e0 *hand = component->skeleton.jointNamed(D_582c7ac);
+                Joint0148a5e0 *arm = component->skeleton.jointNamed(D_582c7b0);
                 if (hand && arm) {
                     D_5938c40->world->lockRead();
                     FUN_00c59ef0(hand);
@@ -1292,11 +1271,9 @@ void FUN_00ad2770(MarkerEvent00ad3090 *event) /* derived name */
                     D_5938c40->world->unlockRead();
                     if (Object004ba970 *holder =
                             D_57c9390->unknown38->unknown900->unknown50->unknown18) {
-                        Float4A point;
-                        FUN_004553c0(&point, component, 1);
                         Float4A nearest;
-                        if (FUN_002a4840(point, hand->unknown120, arm->unknown120, &nearest) <=
-                                0.2f &&
+                        if (FUN_002a4840(FUN_004553c0(component, 1), hand->unknown120,
+                                         arm->unknown120, &nearest) <= 0.2f &&
                             !FUN_004ba970(holder) && component->unknown494 &&
                             !D_57c9390->unknown38->unknown900->unknown175 &&
                             !D_57c9390->unknown38->unknown900->unknown1e6 &&
@@ -1431,9 +1408,11 @@ static inline bool canGrab(const Component057d4a68 *component,
  * between them (at the point's height, kept to theirs, in a capture volume)
  * the event is handed on with "S_attach_hand_boy_MK". The record's byte at
  * +0x41 stops all of it. */
-// NONMATCHING: FUN_00ad2030: 1698 bytes for 1856, 0.53 of the instructions in order (round 2164E, 1 compile,
-// a mini without the joint lookup's unit, so its two calls stand here); left open: the names' tests are a
-// chain of branches in the base (0xad21d5 to 0xad21ff), and FUN_00ad2770's residual (1)
+// NONMATCHING: FUN_00ad2030: 1901 bytes for 1856, 407 of 426 instructions in order (round 2810S, linked
+// with joints.cpp, whose jointNamed() gave the base's two lookups at 0xad22b3 and 0xad2436). Left: the
+// chain of branches at 0xad21d5 to 0xad21ff (flags joined by `or` here), the global read again at 0xad225e,
+// the byte's inversion at 0xad23d3 to 0xad23de, and the two joints' points copied whole at 0xad25e3 (lane by
+// lane here)
 void FUN_00ad2030(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (!D_57c9390->unknown38->unknown900->unknown41 && event) {
@@ -1489,8 +1468,8 @@ void FUN_00ad2030(MarkerEvent00ad3090 *event) /* derived name */
                 }
                 return;
             }
-            Joint0148a5e0 *hand = jointNamed(component->skeleton, D_582c7ac);
-            Joint0148a5e0 *arm = jointNamed(component->skeleton, D_582c7b0);
+            Joint0148a5e0 *hand = component->skeleton.jointNamed(D_582c7ac);
+            Joint0148a5e0 *arm = component->skeleton.jointNamed(D_582c7b0);
             if (hand && arm) {
                 D_5938c40->world->lockRead();
                 FUN_00c59ef0(hand);

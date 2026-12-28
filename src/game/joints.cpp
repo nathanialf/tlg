@@ -28,6 +28,16 @@ s16 Skeleton0148a5e0::jointIndex(const Name &name) const
     return entry ? entry->value : -1;
 }
 
+Joint0148a5e0 *Skeleton0148a5e0::jointNamed(const Name &name) const
+{
+    if (!model)
+        return 0;
+    const s16 index = jointIndex(name);
+    if (index < 0)
+        return 0;
+    return model->joints.at(index).get();
+}
+
 s16 Model0148a5e0::jointCount() const
 {
     return joints.size();

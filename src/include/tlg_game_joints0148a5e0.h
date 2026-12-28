@@ -128,6 +128,12 @@ struct Skeleton0148a5e0 { /* derived name */
      * epilogue; TailCallElim runs in the unit's pipeline only). */
     s16 jointIndex(const Name &name) const; /* derived name */
 
+    /* the joint of the name, null without the model or the joint, out of line
+     * (src/game/joints.cpp): the link inlines it in FUN_00ad2770 and in
+     * FUN_00ad2030, twice in each, and the model is tested again at the second
+     * (0xad2963, 0xad2436) and its +0x478 read again (0xad296c, 0xad243f) */
+    Joint0148a5e0 *jointNamed(const Name &name) const; /* derived name */
+
     /* the joint with the name, null without one (FUN_0043c190: the index
      * tested for a negative one, `test cx, cx; js`) */
     Joint0148a5e0 *joint(const Name &name) const /* derived name */
