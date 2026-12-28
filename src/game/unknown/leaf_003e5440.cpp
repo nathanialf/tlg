@@ -1,7 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_curve00517a50.h"
+#include "tlg_game_float4a_sums.h"
+#include "tlg_game_object00774560.h"
 #include "tlg_game_object0134a810.h"
 #include "tlg_game_object016b2930.h"
-#include "tlg_game_point_between.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
 #include "tlg_lua_bindings.h"
@@ -19,8 +21,6 @@ extern const char D_1568556[10];
  * both +0x70 and +0x90 are set), "hitTime", "hitPos" (the point at that time
  * along the segment, the start when nothing was found) and "hitNormal".
  * Returns 1, or 0 without an Ai2Ext. */
-// NONMATCHING: 1093 bytes of 1093, 215 of 218 instructions alike. Left: the order of the two operands in the three sums of
-// the point (0x3e5783, 0x3e578b, 0x3e578f): the start first in the base, the product first here, as in FUN_00a78120
 int FUN_003e5440(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;
@@ -46,7 +46,9 @@ int FUN_003e5440(lua_State *state) /* derived name */
     FUN_013aacc0(state, D_15a595a, 7);
     pushNumber(state, request.hitTime);
     setTable(state);
-    const Float4A position = request.found ? pointBetween(from, to, request.hitTime) : from;
+    /* the statement stands here and not in a helper: the start is first in the three sums (0x3e5783,
+     * 0x3e578b, 0x3e578f) */
+    const Float4A position = request.found ? from + request.hitTime * (to - from) : from;
     FUN_013aacc0(state, D_15a58ee, 6);
     FUN_00c8aa70(state, &position);
     setTable(state);

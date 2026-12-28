@@ -1,7 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_curve00517a50.h"
+#include "tlg_game_float4a_sums.h"
+#include "tlg_game_object00774560.h"
 #include "tlg_game_object0134a810.h"
 #include "tlg_game_object016b2930.h"
-#include "tlg_game_point_between.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
 #include "tlg_lua_bindings.h"
@@ -18,8 +20,6 @@ extern const char D_15a58ee[7];
  * along the segment, zero when nothing was found); while debugDisp's bit 1
  * is set the segment's end, the answer and the point are kept for the
  * display. Returns 1, or 0 without an Ai2Ext or a mesh. */
-// NONMATCHING: 1310 bytes of 1310, 262 of 264 instructions alike. Left: the order of the two operands in the sums of
-// the point (0xa78404, 0xa7841f): the start first in the base, the product first here
 int FUN_00a78120(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;
@@ -43,8 +43,10 @@ int FUN_00a78120(lua_State *state) /* derived name */
     pushNumber(state,
                request.found || request.unknown70 == 0 || request.unknown90 == 0 ? 1.0f : 0.0f);
     setTable(state);
+    /* the statement stands here and not in a helper: the start is first in the sums (0xa78404,
+     * 0xa7841f) */
     const Float4A position =
-        request.found ? pointBetween(from, to, request.hitTime) : Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+        request.found ? from + request.hitTime * (to - from) : Float4A(0.0f, 0.0f, 0.0f, 0.0f);
     FUN_013aacc0(state, D_15a58ee, 6);
     FUN_00c8aa70(state, &position);
     setTable(state);

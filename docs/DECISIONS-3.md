@@ -758,3 +758,55 @@ withdrawal test to F16.
 
 **Tested (2026-12-26, on origin/main 52dc9ed55's files outside the work tree).** The check passes on the 57
 patches; a byte added to a patch, a line removed from the manifest and an unknown decision each fail it by name.
+
+## D184. A block scope stands where the base's frame shows its named values' slots used again and no other source of that sign fits: first use, FUN_00779e30 (2026-12-28)
+
+**The rule it reads.** D183 allows a block scope only where its end runs a destructor the base shows, and bans a block
+whose end runs nothing. That ban is the crutch test: a line that emits no bytes of its own and exists to steer the
+compiler. This decision adds one case in which a scope's end does leave a mark in the base's bytes: the frame.
+
+**The compiler's part, read in the public 3.7.1 source.** A stack slot is shared only between objects whose lifetime
+markers do not overlap (`lib/CodeGen/StackColoring.cpp` 705 to 760). clang emits markers in three places and no other:
+for every named local at -O1 and up, ended at its scope's end (`tools/clang/lib/CodeGen/CGDecl.cpp` 856 to 873, 974 to
+978); for the unnamed result of a call that returns a record whose value is not used (`CGCall.cpp` 3144 to 3150, ended
+at 3490 and 3524); and for a callee's own locals when it is taken in line, whose slots the inliner lays ahead of the
+caller's (`lib/Transforms/Utils/InlineFunction.cpp` 1057). A function's outermost locals all end together and cannot
+share a slot.
+
+**The ruling.** A block scope whose end runs nothing is written only when all of these hold, and its comment cites the
+addresses.
+
+1. D183's first step comes first: where a branch of the base goes past the scope's end, that statement's body is the
+   scope.
+2. The base uses a slot of the frame again for a second named value (the same `rbp` offset handed to two pieces of
+   work), by address.
+3. The other two sources are excluded in that function by measurement: the piece of work as an in-line callee puts its
+   slots ahead of the caller's and off the base's; the values are read later, so they are not unused results.
+4. The scope holds exactly the statements of one piece of work, its named values declared inside it. Nothing is moved
+   in or out of it to suit a slot, and nothing is invented to stand for it (`if (true)`, `do {} while (0)`, a loop of
+   one pass).
+5. With the scope every slot of the frame the function takes by address stands at the base's offset and the frame's
+   size is the base's. A scope that leaves a slot elsewhere is not written.
+
+**First use (rounds 2778S to 2792S, tree s; the worker's measurements in its minis on the build host, checked here on
+the base's bytes).** FUN_00779e30, `src/game/unknown/leaf_00779e30.cpp`, Object016ad228's slot 7 (the vtable word at
+0x16ad270).
+
+- The base hands `rbp - 0xa0` to the blend at 0x779e8c, to the whole turn at 0x77a08d and to the hit's copy at
+  0x77a1b1; `rbp - 0xe0` at 0x779f32 and 0x77a0ae; `rbp - 0x100` at 0x779f75 and 0x77a0a7. The first product's slot
+  (`rbp - 0xf0`, 0x779f19), an unnamed value's, is not used again. No branch of the base passes over either piece of
+  work.
+- Flat, the frame is 0x178 against the base's 0x138 (215 of 217 instructions). With one scope it is 0x158. With two
+  (the body's turn, 0x779f14 to 0x779fc1; the body's place, 0x77a085 to 0x77a191) it is 0x138 and every such slot is
+  the base's.
+- The turn as an in-line member (run z282d) and the place as one (z288c) each reach the base's frame size and put the
+  slots elsewhere (0x779f19: base 0xf0, ours 0xc0 and 0x100; 0x779f75: base 0x100, ours 0xd0 and 0xc0). A second tree
+  measured the same without being asked (2880F, run d973). The six call results (0x779f14, 0x779f2d, 0x779f46,
+  0x779fb0, 0x77a09e, 0x77a0ca) are all read later.
+- With the two scopes and the point's sums written into the vector `between()` fills, the function is equal to the
+  base, 1,151 bytes, 220 of 220 by the gate's compare, its 14 relocated fields right; the landing's gate decides for
+  main.
+
+**What it does not allow.** A scope tried because a count rises; a scope in a function whose frame is not the base's
+with it; a scope around a value without a second user of its slot in the base. FUN_007661e0's two scopes (frame 0x108
+against 0x118) do not stand under this decision.

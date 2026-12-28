@@ -190,6 +190,24 @@ from tlg_version import build_dir, detect_version  # noqa: E402
 
 MODULE_PREFIX = "src/game/"
 
+# Where the time goes: every child process by its program's name; the rest is this script's own.
+_CHILD_SECONDS: dict[str, float] = {}
+_subprocess_run = subprocess.run
+
+
+def _timed_run(cmd, *args, **kwargs):
+    import time
+
+    t = time.monotonic()
+    try:
+        return _subprocess_run(cmd, *args, **kwargs)
+    finally:
+        name = Path(str(cmd[0])).name
+        _CHILD_SECONDS[name] = _CHILD_SECONDS.get(name, 0.0) + time.monotonic() - t
+
+
+subprocess.run = _timed_run
+
 
 
 def _line_version() -> str:
@@ -1055,6 +1073,9 @@ def main(argv=None) -> int:
         else:
             lls.append(Path(i))
     lls = [p if p.is_absolute() else REPO_ROOT / p for p in lls]
+    import time
+
+    started = time.monotonic()
     try:
         log = build(lls, REPO_ROOT / a.out, ver, single=a.single)
     except Refusal as e:
@@ -1062,6 +1083,9 @@ def main(argv=None) -> int:
         return 1
     n = sum(1 for x in log if x.startswith("DEF "))
     print(f"game_module: {len(lls)} unit(s), {n} stand-in(s) -> {a.out}")
+    total = time.monotonic() - started
+    parts = ", ".join(f"{k} {v:.0f} s" for k, v in sorted(_CHILD_SECONDS.items(), key=lambda kv: -kv[1]))
+    print(f"game_module: {total:.0f} s: own {total - sum(_CHILD_SECONDS.values()):.0f} s, {parts}")
     return 0
 
 

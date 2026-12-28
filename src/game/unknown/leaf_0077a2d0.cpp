@@ -7,11 +7,9 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* NONMATCHING: 1,397 of 1,397 bytes, 244 of 259 instructions in the base's order. The base's frame
- * is 0xe8 bytes, ours 0x108: it uses the turn's first two slots again for the whole turn and the
- * turned point (0x77a739, 0x77a762), ours gives them slots of their own. The way's x and z stand in
- * each other's registers (0x77a399 to 0x77a409), and the base makes the goal's three sums ahead of
- * their stores (0x77a620 to 0x77a648), ours one by one. */
+/* NONMATCHING: 1,397 of 1,397 bytes, 250 of 259 instructions in the base's order, the frame 0xe8 as
+ * the base has it. The base makes the goal's three sums ahead of their stores (0x77a620 to 0x77a660),
+ * ours stores each behind its sum. */
 /* FUN_0077a2d0, slot 14 of Object016ad228: the turn and the way the collection made in this step,
  * the way's length over the step's time kept at +0x3e0; where the body's int at +0x1330 is set the
  * body's own turn and way are taken instead. The frame, the pose's own without a collection, is
@@ -53,20 +51,30 @@ void Object016ad228::slot14(Pose0077bac0 *pose)
         /* derived name */
         const Float4A stands(unknown120.unknown8 ? unknown120.frame10.position : ownPoint);
         const Quaternion looks = normalized(Quaternion(product(rotation, turn)));
-        const Float4A goal = stands + way; /* derived name */
+        /* derived name: the point moved, its lanes stored in turn, w last (0x77a638 to 0x77a668) */
+        Float4A goal;
+        goal.x = stands.x + way.x;
+        goal.y = stands.y + way.y;
+        goal.z = stands.z + way.z;
+        goal.w = stands.w;
         unknown120.FUN_00215b90(looks.xyzw, goal);
-        const Float4A blend =
-            FUN_0136b280(); /* derived name; its slot is ahead of the look's (0x77a673) */
-        const Float4A look = product(product(looks.xyzw, blend), unknownb0); /* derived name */
-        const Float4A turnBack =
-            product(Float4A(-own.x, -own.y, -own.z, own.w), look); /* derived name */
-        unknown68->rotation.xyzw = turnBack; /* the body read behind the product (0x77a726) */
+        { /* the body's turn: its slots are used again behind it (0x77a739, 0x77a762) */
+            const Float4A blend =
+                FUN_0136b280(); /* derived name; its slot is ahead of the look's (0x77a673) */
+            const Float4A look = product(product(looks.xyzw, blend), unknownb0); /* derived name */
+            const Float4A turnBack =
+                product(Float4A(-own.x, -own.y, -own.z, own.w), look); /* derived name */
+            unknown68->rotation.xyzw = turnBack; /* the body read behind the product (0x77a726) */
+        }
         const Float4A whole = product(own, unknown68->rotation.xyzw);
         const Float4A turned = turnedPoint(unknown100, whole);
-        Float4 rest; /* derived name: what is left of the offset (0x77a771 to 0x77a7c3) */
-        between(&rest, unknownd0, Float4(0.0f, 0.0f, 0.0f, 0.0f), unknown84);
-        unknown68->position = Float4A(rest.x + goal.x - turned.x - pose->pointe0.x,
-                                      rest.y + goal.y - turned.y - pose->pointe0.y,
-                                      rest.z + goal.z - turned.z - pose->pointe0.z, goal.w);
+        Float4 place; /* derived name: what is left of the offset (0x77a771 to 0x77a7c3) */
+        between(&place, unknownd0, Float4(0.0f, 0.0f, 0.0f, 0.0f), unknown84);
+        place.x += goal.x; /* off the frame (0x77a7a7, 0x77a7c7, 0x77a7cf) */
+        place.y += goal.y;
+        place.z += goal.z;
+        unknown68->position =
+            Float4A(place.x - turned.x - pose->pointe0.x, place.y - turned.y - pose->pointe0.y,
+                    place.z - turned.z - pose->pointe0.z, goal.w);
     }
 }
