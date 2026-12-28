@@ -135,6 +135,14 @@ struct Matrix01343ce0 { /* derived name */
 
     Matrix01343ce0() {}
 
+    /* a copy of the 64 bytes, as the one below: a record's two matrices are each moved on their own
+     * and its last sixteen bytes behind them (0x207ec8 to 0x207f24 in FUN_00207e70) */
+    Matrix01343ce0 &operator=(const Matrix01343ce0 &o)
+    {
+        memcpy(rows, o.rows, sizeof(rows));
+        return *this;
+    }
+
     /* the matrix FUN_01343890 writes, taken whole: ONE copy of its 64 bytes (0x1343d3e to
      * 0x1343d55, the one site read: two 32-byte loads, then the two stores). INFERRED a copy
      * of the bytes: the rows' own assignment moves lane by lane */

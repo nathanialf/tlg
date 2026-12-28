@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_device_thunk.h"
+#include "tlg_game_object005f2150.h"
 #include "tlg_game_object016b9108.h"
 
 /* derived names: the types of the nodes whose values the search goes
@@ -45,4 +46,15 @@ int FUN_0057f430(Found0057f430 *found, NodeList583950 *list, void *node) /* deri
         }
     }
     return 0;
+}
+
+/* The callers test the object and the node here again behind their own
+ * tests: in line in FUN_005f2150 (0x5f2322 to 0x5f2367), and the same at
+ * 0x60f107 to 0x60f143, 0x6124e5 to 0x61251b and 0x7ffe8f to 0x7ffec0. */
+void nodeState(Found0057f430 *found, Object005f2150 *owner, void *node) /* derived name */
+{
+    found->value = 0;
+    found->state = 0;
+    if (owner && node && owner->unknown60 && owner->unknown68)
+        FUN_0057f430(found, owner->nodes, node);
 }

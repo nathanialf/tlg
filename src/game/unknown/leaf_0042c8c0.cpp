@@ -10,7 +10,7 @@
  * list (the three arrays each read the thread's heap for their owner's
  * index), the object put in the world's list, then slot 9 tail-called */
 SimpleAi2Ext::SimpleAi2Ext(const Name &name)
-    : Pair0042c8c0(name), charaType(0), pos(0.0f, 0.0f, 0.0f, 0.0f),
+    : Object01343880(name), charaType(0), pos(0.0f, 0.0f, 0.0f, 0.0f),
       lastPos(0.0f, 0.0f, 0.0f, 0.0f), dirXZ(FLOAT4_Z), lastDirXZ(FLOAT4_Z), suspend(0),
       unknown94(0), unknown98(0), blockc8(0), blockd0(0)
 {

@@ -869,7 +869,7 @@ void FUN_0020c570(Object016a77b0 *task) /* derived name */
     HeapArray0029ce80<Object01343880 *> bodies(D_57c9f50.get());
     const u32 number = section->touched.size();
     for (u32 i = 0; i < number; ++i) {
-        Object01343880 *component = section->touched.at(i);
+        Object01343880 *component = section->touched.at(i).get();
         const int type = static_cast<const VolumeExt *>(component)->PhysicsShape.get()->shapeType;
         if (type != 5 && type != 6)
             continue;
@@ -940,14 +940,14 @@ void FUN_0020c570(Object016a77b0 *task) /* derived name */
     if (index >= 0) {
         /* worked out ahead of what is stored (0x20d097 to 0x20d11c), itself stored last (0x20d14a) */
         const float distance = distanceBetween(nearestPlace, section->position);
-        section->met = 1;
-        section->place = nearestPlace;
+        section->nearest.met = 1;
+        section->nearest.place = nearestPlace;
         const Record01344560 &contact = section->contacts.at(index);
-        section->unknown1f0 = contact.unknown20;
-        section->distance = distance;
-        section->triangle = contact.unknownb4;
+        section->nearest.unknown20 = contact.unknown20;
+        section->nearest.distance = distance;
+        section->nearest.triangle = contact.unknownb4;
         const Record00220c10 &found = section->grid.found().at(contact.unknownb4);
-        FUN_0021d210(found.corners, &section->hit, found.unknown40,
+        FUN_0021d210(found.corners, &section->nearest.hit, found.unknown40,
                      static_cast<Object016b9108 *>(found.unknown48), found.unknown50,
                      found.mark.index, &nearestPlace);
     }

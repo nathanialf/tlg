@@ -190,3 +190,5 @@ _ZNK13Model0148a5e07jointAtEs
 _Z9modelNodeP14Object016b85e0
 # The box set around a place by a reach, in line in FUN_002075e0 (0x2076fe to 0x207706) and FUN_00206df0 (0x206e5a to 0x206e94)
 _ZN11Box013398d09setAroundERK7Float4AS2_
+# A node's value in an object's list, in line in FUN_005f2150 (0x5f2322 to 0x5f2367) and at 0x60f107 to 0x60f143 and 0xafbb1d to 0xafbb5d
+_Z9nodeStateP13Found0057f430P14Object005f2150Pv

@@ -16250,7 +16250,7 @@ FUN_000061a0 src/libs/unknown/func_000061a0.cpp _ZN10hkJobQueue12FUN_000061a0EPK
 FUN_0012b140 src/libs/unknown/func_0012b140.cpp _ZNK20hknpHeightFieldShape12FUN_0012b140EPviiRK21ShapeKeyQuery000380b0
 FUN_00a6cc50 src/game/unknown/leaf_00a6cc50.cpp _Z12FUN_00a6cc50PfP7Float4APiPK14Record01344560jPKiS7_iPKv
 FUN_00168590 src/libs/unknown/func_00168590.cpp
-FUN_01343ce0 src/game/unknown/leaf_00208ba0.cpp _Z12FUN_01343ce0P14Record0020c3c0RK7Float4AS3_ff
+FUN_01343ce0 src/game/unknown/leaf_00208ba0.cpp _ZN14Record0020c3c0C2ERK7Float4AS2_ff
 FUN_00208600 src/game/unknown/leaf_00208ba0.cpp _GLOBAL__sub_I_leaf_00208ba0.cpp
 FUN_00179ed0 src/libs/unknown/func_00179ed0.cpp
 FUN_0003d860 src/libs/unknown/func_0003d860.cpp _ZNK24hknpMotionWeldTOICommand12FUN_0003d860EPK9hknpWorldRKDv4_f
@@ -16393,3 +16393,4 @@ FUN_002075e0 src/game/unknown/leaf_002075e0.cpp _Z12FUN_002075e0P15Section013398
 FUN_0139ba00 src/game/unknown/leaf_0139b7f0.cpp _ZN14Object016cffe85slot8Ev
 FUN_010d3880 src/game/unknown/func_010d4060.cpp _ZNK14Record0140c1c012FUN_010d3880EjR7Float4AS1_RKS0_S3_
 FUN_012df6f0 src/game/unknown/func_012dfed0.cpp _ZNK14Record01490c6012FUN_012df6f0EjR7Float4AS1_RKS0_S3_
+FUN_005f2150 src/game/unknown/leaf_005f2150.cpp _Z12FUN_005f2150P9lua_State

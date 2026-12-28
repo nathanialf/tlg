@@ -22,7 +22,7 @@ Object016aed28::~Object016aed28()
  * constructor and the link's ends, the members from the list (the table's buckets cleared with
  * the name before them in one memset), then the registered values set in
  * the body and the shape marked changed in the root's flags */
-Object016aed28::Object016aed28(const Name &name) : LinkEnds016aed28(name)
+Object016aed28::Object016aed28(const Name &name) : Object016b85e0(name)
 {
     unknown2b8 = 0;
     unknown4f4 = 0;

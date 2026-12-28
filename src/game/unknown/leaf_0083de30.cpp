@@ -12,6 +12,6 @@ void Object016aed28::slot8()
     name2cc = name540;
     unknown2c0 = unknown554;
     unknown24 |= 0x20000;
-    if (!end238 && !end240)
-        FUN_00845600(D_57c9390->list60(), this);
+    if (!Base016d2068::next && !Base016d2068::pprev)
+        FUN_00845600(static_cast<Volumes00845600 *>(D_57c9390->list60()), this);
 }

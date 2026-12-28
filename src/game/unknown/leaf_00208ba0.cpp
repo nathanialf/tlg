@@ -17,8 +17,10 @@
 #include "tlg_game_object00207b30.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object013b3a80.h"
+#include "tlg_game_object016a7650.h"
 #include "tlg_game_object016a7790.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016c7088.h"
 #include "tlg_game_object016c70d0.h"
 #include "tlg_game_object016c81c0.h"
 #include "tlg_game_object016c8208.h"
@@ -54,6 +56,66 @@ Array01343a80<Ref00503fb0<Object016b8bb0>> D_57c9f58;  /* derived name */
 Array01343a80<Ref00503fb0<Section013398d0>> D_57c9f70; /* derived name */
 Array01343a80<Ref00503fb0<Object00207b30>> D_57c9f88;  /* derived name */
 Array01343a80<Ref00503fb0<Section0020c570>> D_57c9fa0; /* derived name */
+
+/* the box of an area: a record's square and its thickness (leaf_00a67e40.cpp) */
+void FUN_00a67e40(Box00a67e40 *box, const Record0020c3c0 *area); /* derived name */
+
+/* derived name: the section made ready and entered in the list of its kind. Its contact is made of its
+ * place, its rotation and its two sizes, and the contact's box is what its source is asked for; the
+ * bodies the box touches are asked of the physics, but where the section says not to (+0x48). The
+ * place found last is forgotten and what the section keeps is put on the heap of the sections that
+ * look for the nearest place. Called with FUN_002075e0's work, for the other kind of section */
+// NONMATCHING: 1,930 of 1,930 bytes, 388 of 413 instructions; registers alone: the copy of the section kept
+// over the calls is in r13 (0x2080b4, 0x2083b0), in r15 in ours, and the bodies array, the released
+// counter and the lock's two addresses take others with it (0x207fd9 to 0x208144, 0x2083bb to 0x20840d)
+void FUN_00207e70(Section0020c570 *section)
+{
+    section->contact =
+        Record0020c3c0(section->position, section->rotation, section->halfSize, section->thickness);
+    /* the section's own box: its address is formed once, ahead of the call (0x207ee2) */
+    Box013398d0 &bounds = section->box;
+    Box00a67e40 box;
+    FUN_00a67e40(&box, &section->contact);
+    bounds.low = box.minimum;
+    bounds.high = box.maximum;
+    FUN_01343a80(section->source);
+    section->source->boxes.push(bounds);
+    if (section->source->boxes.size()) {
+        section->source->elements = section->elements;
+        FUN_00c20dc0(&D_57c9390->currentView()->holder31e30, section->source);
+    }
+    section->touched.removeAll();
+    if (!section->unknown48) {
+        const Object016c7088 command(bounds, section->mask, &section->touched);
+        D_5938c40->queue->push(&command, 1);
+    }
+    /* no place found yet: each constant is read again for its own member, behind the stores ahead
+     * of it (0x20818f, 0x2081bd, 0x2081f7, 0x20822d, 0x20825b, 0x208289, 0x2082d5); the range of the
+     * hit is left alone */
+    Nearest0020c570 &nearest = section->nearest;
+    nearest.met = 0;
+    nearest.distance = FLT_MAX;
+    nearest.place = VECTOR_W;
+    nearest.unknown20 = VECTOR_Y;
+    nearest.triangle = -1;
+    nearest.unknown34 = 0;
+    nearest.unknown40 = VECTOR_W;
+    nearest.hit.component = 0;
+    nearest.hit.component8 = 0;
+    nearest.hit.point = VECTOR_W;
+    nearest.hit.unknown30 = VECTOR_W;
+    nearest.hit.unknown40 = VECTOR_W;
+    nearest.hit.unknown50 = -1;
+    nearest.hit.unknown54 = 0.0f;
+    nearest.hit.unknown58 = 0.0f;
+    nearest.hit.unknown60 = VECTOR_W;
+    section->grid.setHeap(D_57c9f50.get());
+    section->contacts.setHeap(D_57c9f50.get());
+
+    D_57c9fa0.lock.lock();
+    D_57c9fa0.pushOwned(Ref00503fb0<Section0020c570>(section));
+    D_57c9fa0.lock.unlock();
+}
 
 /* the triangles met by the section's own shape, a record each; not written. The second argument
  * is an array of 4-byte words made here beside the records' (0x208d90 to 0x208e49; the callee
@@ -801,10 +863,9 @@ void FUN_013398d0(Object013a6a50 *) /* derived name */
         for (u32 j = 0; j < section->angles.size(); ++j) {
             /* the product, its first factor and the angles' rotation: three values, each in a slot
              * of its own in that order (+0x220, +0x210, +0x200; 0x133cf90, 0x133cf48, 0x133cf6b) */
-            Record0020c3c0 contact;
-            FUN_01343ce0(&contact, point,
-                         product(product(placed, faced.xyzw), rotationOf(section->angles.at(j))),
-                         section->unknown18, 0.0f);
+            const Record0020c3c0 contact(
+                point, product(product(placed, faced.xyzw), rotationOf(section->angles.at(j))),
+                section->unknown18, 0.0f);
             /* two pushes, one for all points and one for the one asked for: each has its arguments
              * made (0x133cfdc to 0x133cfe4, 0x133cff0 to 0x133cff8), the call alone is shared */
             if (section->only < 0)
@@ -833,15 +894,12 @@ void FUN_013398d0(Object013a6a50 *) /* derived name */
  * 0x1343d39; copied to the record, 0x1343d3e to 0x1343d55; the fourth row's w made 1, 0x1343d59)
  * and its inverse (0x1343d60 to 0x13442a0). In this unit: it reads the four statics FUN_00208ba0
  * reads (0x57ca040, 0x57c9f30, 0x57ca050, 0x57c9f10) */
-void FUN_01343ce0(Record0020c3c0 *record, const Float4A &position, const Float4A &rotation, float x,
-                  float y) /* derived name */
+Record0020c3c0::Record0020c3c0(const Float4A &position, const Float4A &rotation, float x_, float y_)
+    : x(x_), y(y_)
 {
-    record->x = x;
-    record->y = y;
-    record->style = TextStyle00205810();
-    Matrix01343890 frame;
-    FUN_01343890(&frame, rotation, position);
-    record->frame = frame;
-    record->frame.rows[3].w = 1.0f;
-    record->back = inverse(record->frame);
+    Matrix01343890 made;
+    FUN_01343890(&made, rotation, position);
+    frame = made;
+    frame.rows[3].w = 1.0f;
+    back = inverse(frame);
 }

@@ -9,6 +9,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_object016a79b0.h"
 #include "tlg_game_object016c7d08.h"
+#include "tlg_game_objectlist.h"
 
 /* derived names: the object at +0x8f0 of the game's world; the object at
  * +0x430 is what the class at 0x16a96d0 holds at +0x598 (read once before
@@ -19,9 +20,15 @@ struct Keeper057c9390 { /* derived name */
 };
 
 struct Object00481ec0; /* tlg_game_soldiers00481ec0.h */
+class SimpleAi2Ext;    /* tlg_game_simpleai2ext.h */
 
 struct World057c9390 { /* derived name */
-    u8 unknown0[0x858];
+    u8 unknown0[0x10];
+    /* +0x10: the components, each put in by its constructor (FUN_00228490: the head at +0x10, the
+     * lock at +0x44); the list's own array, at +0x28, is what FUN_00228980 walks
+     * (tlg_game_record00228980.h) */
+    ObjectList00ce2900<SimpleAi2Ext> components;
+    u8 unknown48[0x810];
     /* +0x858: the objects of the list FUN_00645500 reads, their count at +0x860 */
     Object016b9108 **entries858;
     int count860; /* +0x860 */

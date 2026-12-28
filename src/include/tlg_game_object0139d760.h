@@ -43,6 +43,21 @@ class Object016bab08 : public Object01343880 /* derived name */
     /* slot 8: FUN_00d731c0 (leaf_00d731c0.cpp, written over a view) */
     virtual void slot8(); /* derived name */
 
+    /* derived names: the wind's direction and its strength as another object reads them: each read
+     * marks the receiver as in use. In line in FUN_00728510 (0x7287cb and 0x7287ff); the direction
+     * so in FUN_004315b0 (0x437943), the strength there (0x43735c) and in FUN_00742080 (0x74ca14) */
+    Float4 readDirection()
+    {
+        flags |= 0x40000;
+        return direction;
+    }
+
+    float readStrength()
+    {
+        flags |= 0x40000;
+        return strength;
+    }
+
     int flags;            /* +0x34: "Flags" */
     u8 unknown38[0x8];    /* +0x38: not stored by the constructor */
     Float4 pos;           /* +0x40: "Pos" */

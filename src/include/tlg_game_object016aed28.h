@@ -10,10 +10,12 @@
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_base016cbbf8.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_gameobjectext.h"
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_objectlist.h"
 
 /* derived names: an entry of the table at +0x2d0, 0x18 bytes: a hash, a
  * name (released when the entry is put back), a float that slots 13 and 47
@@ -27,31 +29,20 @@ struct Entry016aed28 { /* derived name */
     Entry016aed28 *next; /* +0x10 */
 };
 
-/* derived names: the two ends of a link, a class between the scene node and
- * Object016aed28: its constructor clears both before Object016aed28's vptr
- * is stored (0x83dcdb, cookbook 43, 2181); no vtable of its own is known
- * (its vptr store is dead where it is built) */
-class LinkEnds016aed28 : public Object016b85e0 /* derived name */
-{
-  public:
-    LinkEnds016aed28(const Name &name) : Object016b85e0(name), end238(0), end240(0) {}
-
-    void *end238; /* +0x238: one end of the link (FUN_00823d60) */
-    void *end240; /* +0x240: the other end */
-};
-
 /* derived names: the class whose vtable is at 0x16aed28
  * (config/vtables.derived.base.txt, stored by its constructor FUN_0083dcb0,
  * which its factory FUN_0083da00 calls on 0x580 bytes, and by its complete
- * destructor FUN_0083df00), over the scene node Object016b85e0 and the
- * link's two ends at +0x238: its own fields start at +0x248. Slots 3 to 9 but 8 and 9 are the node's; slots 15
+ * destructor FUN_0083df00), over the scene node Object016b85e0 and
+ * Base016d2068, the link of the volumes' list at +0x238 (cleared ahead of the
+ * vptr's store, 0x83dcdb; FUN_00845600): its own fields start at +0x248.
+ * Slots 3 to 9 but 8 and 9 are the node's; slots 15
  * to 42 are accessors the link placed with the inline functions at
  * 0x134a3b0 to 0x134a6e0, each slot of the sixteen classes derived from it
  * (0x16a7a50, 0x16a8260, 0x16ac218, 0x16ac3a8 and others). The destructor is
  * the key function: leaf_0083df00.cpp emits the vtable and holds the
  * constructor. The registration's names (the records before the factory's
  * registration call) are noted at their fields. */
-class Object016aed28 : public LinkEnds016aed28 /* derived name */
+class Object016aed28 : public Object016b85e0, public Base016d2068 /* derived name */
 {
   public:
     Object016aed28(const Name &name); /* FUN_0083dcb0 */
@@ -208,7 +199,15 @@ class Object016aed28 : public LinkEnds016aed28 /* derived name */
     int unknown57c;   /* +0x57c: zero from the constructor */
 };
 
-void FUN_00845600(void *list, Object016aed28 *object); /* derived name */
+/* derived names: the object at +0x60 of the one at 0x57c9390, which keeps the volumes */
+class Volumes00845600 : public Object016b9108 /* derived name */
+{
+  public:
+    u8 unknown28[0x70];
+    ObjectList00ce2900<Object016aed28> volumes; /* +0x98: its lock at +0xcc (0x84563e) */
+};
+
+void FUN_00845600(Volumes00845600 *holder, Object016aed28 *object); /* derived name */
 
 /* derived name: the GameObjectExt a name stands for, null when there is none */
 GameObjectExt *findGameObjectExt(const Name &name);

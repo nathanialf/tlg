@@ -16,6 +16,17 @@ struct Box013398d0 { /* derived name */
 
     Box013398d0(const Float4A &low_, const Float4A &high_) : low(low_), high(high_) {}
 
+    /* copied float by float through the subscript, as Matrix01343890: eight moves into an array's
+     * element (0x2089ac to 0x2089ea in FUN_00208910), one 32-byte move into a command (0x2080a9 in
+     * FUN_00207e70, 0x740ff5 in FUN_0073ea20) */
+    Box013398d0(const Box013398d0 &o)
+    {
+        for (int i = 0; i < 4; ++i)
+            low[i] = o.low[i];
+        for (int i = 0; i < 4; ++i)
+            high[i] = o.high[i];
+    }
+
     /* derived name: made to hold a point (0x133afa6 to 0x133b026: each compare has the box's side
      * first). Defined in the grid's file (leaf_0021e350.cpp); that it is no inline function is
      * inferred, from the order of three additions its caller makes behind it (0x133b08d) */

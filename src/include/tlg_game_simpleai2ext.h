@@ -6,6 +6,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_base016cbbf8.h"
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -13,28 +14,15 @@
 #include "tlg_game_object013d35e0.h"
 #include "tlg_math.h"
 
+class SimpleAi2Ext;
 struct World057c9390; /* derived name (tlg_game_object016c7d08.h) */
 class Model0148a5e0;  /* derived name (tlg_game_joints0148a5e0.h) */
 
 /* derived names: the object put in the list the world keeps under the lock
  * at its +0x44, a reference taken first (0x228490: `lock inc` of the
  * object's count, then the list's lock); called by the constructor
- * (0x42c9f7) and by the creator that inlines it. Not written. */
-void FUN_00228490(World057c9390 *world, Object016b9108 *object); /* derived name */
-
-/* derived names: a class between Object01343880 and SimpleAi2Ext: its
- * constructor clears its two pointers before SimpleAi2Ext's vptr is
- * stored (0x42c8f5, cookbook 43, 2181); no vtable of its own is known (its
- * vptr store is dead where it is built); not traced */
-class Pair0042c8c0 : public Object01343880 /* derived name */
-{
-  public:
-    Pair0042c8c0(const Name &name) : Object01343880(name), unknown38(0), unknown40(0) {}
-
-  protected:
-    void *unknown38; /* +0x38: null from the constructor; not traced */
-    void *unknown40; /* +0x40: null from the constructor; not traced */
-};
+ * (0x42c9f7) and by the creator that inlines it (leaf_00228490.cpp) */
+void FUN_00228490(World057c9390 *world, SimpleAi2Ext *object); /* derived name */
 
 /* derived names: the kind of pool the class below refers to; nothing of it
  * is traced but its base */
@@ -47,7 +35,8 @@ class Pool016a9990 : public Object016a76f8 /* derived name */
  * which inlines the constructor, by the constructor FUN_0042c8c0 and by
  * the destructor FUN_0042ca10, leaf_0042ca10.cpp), derived from
  * Object01343880 (slots 5 and 6 are its, +0x28 and +0x30 cleared before the
- * vptr's store) through Pair0042c8c0 over Object016b9108 (the root's two
+ * vptr's store) and Base016d2068, the link of the world's list at +0x38
+ * (cleared ahead of the vptr's store, 0x42c8f5; FUN_00228490) (the root's two
  * names released last by the destructor). 0x110 bytes (`mov edi, 0x110` in
  * FUN_0042c640). The field names are the type registration's (the records
  * before FUN_0042c640's registration call); the fields from +0xa0 are typed
@@ -57,7 +46,7 @@ class Pool016a9990 : public Object016a76f8 /* derived name */
  * Object016b2930) begin at +0x110, call the constructor
  * (leaf_0042c8c0.cpp) first and tail-call its destructor from theirs. Slot 7
  * is its own body (FUN_0042d100), not declared here; slot 8 is. */
-class SimpleAi2Ext : public Pair0042c8c0
+class SimpleAi2Ext : public Object01343880, public Base016d2068
 {
   public:
     SimpleAi2Ext(const Name &name); /* FUN_0042c8c0 */
