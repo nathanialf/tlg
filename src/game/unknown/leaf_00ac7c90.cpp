@@ -71,9 +71,6 @@ static inline void sendTarget(const Mode00ac7c90 *self, int key) /* derived name
  * motion is past its half; then, the soldier free, the target is sent under
  * its model's kind: a target below 4 of a soldier in the way 1, or the
  * model's own check */
-// NONMATCHING: 162/164 aligned, 672/672 bytes, every target right (rounds 2184C and 2186C, 3
-// compiles). One cause left: the base tests the way against 1 (0xac7d2f) before the time against 0
-// (0xac7d38), the build after it.
 void FUN_00ac7c90(Mode00ac7c90 *self, float step) /* derived name */
 {
     SimpleSoldierAi2Ext *owner = self->unknown8->owner;
@@ -89,10 +86,11 @@ void FUN_00ac7c90(Mode00ac7c90 *self, float step) /* derived name */
         if (model && (model->kind == 9 || model->kind == 10) && FUN_00441580(owner, owner->pos))
             target->aiRecognitionFlags |= 1;
     }
+    const int way = owner->unknown468;
     const float time = self->time;
-    if (owner->unknown468 == 0)
+    if (way == 0)
         self->time = time + step;
-    else if (owner->unknown468 == 1 && time > 0.0f)
+    else if (way == 1 && time > 0.0f)
         self->time = time - step;
     if (owner->motion340->unknownf8 > 0.5f && self->time > 1.0f)
         target->aiRecognitionFlags |= 1;

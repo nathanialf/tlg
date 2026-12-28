@@ -21,15 +21,15 @@ static inline Name argumentName(lua_State *state, int argument)
     return Name(string);
 }
 
+void lua_pushboolean(lua_State *L, int b); /* hks_lua_pushboolean.cpp */
+
 /* derived names: a script C function: the object its second argument's
  * name names, of the type the pointer at 0x581f060 holds, given to
  * FUN_008e18e0 with its first argument's name; the answer pushed as a
  * boolean, false without such an object; returns 1 */
-// NONMATCHING: 143/143 instructions, 536 bytes for 527, in a mini with func_00503fb0.cpp (round 2118S): the
-// found object's test and the zeros are the base's with its registered class (BreakEventLink); left: the base
-// releases the script name's copy from the index it holds (`mov r14d, [rbp-0x4c]`, the copy not read again: the
-// link knows FUN_008e18e0, not written yet, keeps no pointer to it), and tests the answer after the join and
-// the top's read (0x8d70fa): lua_pushboolean(L, int) of hks_lua_pushboolean.cpp, not compiled
+// NONMATCHING: 526 bytes for 527, 133 of 141 instructions in order in a mini (round 2818S; 536 bytes and 128
+// with the push in line in the unit). Left: the script name copy is released from the index held in r14 (0x8d70a4),
+// here read again behind the call: the link does not see FUN_008e18e0, not written yet
 int FUN_008d6f80(lua_State *state) /* derived name */
 {
     Name script = argumentName(state, 1);
@@ -37,6 +37,6 @@ int FUN_008d6f80(lua_State *state) /* derived name */
     int result = 0;
     if (Object016b0140 *object = findNamed<Object016b0140>(name, D_581f060))
         result = FUN_008e18e0(script, object);
-    pushBoolean(state, result != 0);
+    lua_pushboolean(state, result);
     return 1;
 }

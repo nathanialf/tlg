@@ -6,6 +6,8 @@
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
 
+void lua_pushinteger(lua_State *L, int n); /* hks_lua_pushinteger.cpp */
+
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
 void FUN_00c91140(ArgumentReader00c8c290 *reader, Name *name);              /* derived name */
 
@@ -27,7 +29,7 @@ struct Object002b0d10 : Object016b9108 /* derived name */
         if (unknown29c && !(flags288 & 0x20))
             return false;
         for (unsigned i = 0; i < names.size(); i++)
-            if (names.at(i) == name)
+            if (name == names.at(i))
                 return true;
         return false;
     }
@@ -39,11 +41,10 @@ extern Type00503fb0 *D_57cb390; /* derived name */
  * (of the type D_57cb390 points to) and a name its second argument holds;
  * pushes a table { isIn = whether the name is one of the object's } and
  * returns 1, else returns 0 */
-// NONMATCHING: 8/119, 467 bytes against 468 (round 608D; round 1264D: single-unit 6/119 at 458 bytes, in a mini with func_00503fb0.cpp 5/121 at 476, the first difference at instruction 4 in both). The base converts an int (`vcvtsi2ss xmm0, xmm0, ebx`, ebx
-// 1 or 0 set in the search loop, 0 already before FUN_00d91880) where the build folds the bool into a select of
-// 0.0 and 1.0 (InstCombine FoldOpIntoPhi on a phi of constants with one use), so the base's phi had a second use or
-// a non-constant arm; the search compares the name first (`cmp r14d, [rcx+rsi*4]`); the return value is kept in
-// r15d, five callee-saved registers to the build's four
+// NONMATCHING: 458 bytes for 468, 114 of 116 instructions in order (round 2818S, in a mini; 467 bytes and 105 with
+// the push in line in the unit). Left: the base makes the answer 0 once, in r15d ahead of the null test (0x2b0d72),
+// and every way out returns it (0x2b0ecc), where this build makes it again for the empty name, in eax; registers
+// follow. One count of results from the first test to the return gives the same code
 int FUN_002b0d10(lua_State *state) /* derived name */
 {
     Object016b9108 *read = 0;
@@ -59,7 +60,7 @@ int FUN_002b0d10(lua_State *state) /* derived name */
         return 0;
     FUN_00d91880(state, 0, 0);
     FUN_013aacc0(state, "isIn", 4);
-    pushInteger(state, object->isIn(name));
+    lua_pushinteger(state, object->isIn(name));
     setTable(state);
     return 1;
 }

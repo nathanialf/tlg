@@ -10,13 +10,12 @@ extern Object05945a38 *D_5945a38;
  * the array (FUN_00cba3b0) */
 void FUN_00cba3b0(const Type00503fb0 *type, Array002e2940<const Property00e78f90 *> *properties);
 
+void lua_pushinteger(lua_State *L, int n); /* hks_lua_pushinteger.cpp */
+
 /* the script C function "GetPropNameList" (FUN_001bd010 registers it): the
  * type the first argument names; when there is one, pushes a table of the
  * names of its properties, numbered from 1 (nil for a property without a
  * name string), and returns 1, else returns 0 */
-// NONMATCHING: 146/148, 564 bytes as the base (round 2206C, in a mini with leaf_00cba3b0.cpp, whose body tells
-// the link the array is not kept): the loop's preheader reads the array's block before the stack's top
-// (0x1b0e08, 0x1b0e0c), the top first here; FUN_007d8ca0's residue, the one other list loop of this kind
 int FUN_001b0d10(lua_State *state) /* derived name */
 {
     Name name = nameArgument(state, 1);
@@ -28,7 +27,7 @@ int FUN_001b0d10(lua_State *state) /* derived name */
     FUN_00d91880(state, 0, 0);
     for (unsigned i = 0; i < properties.size(); ++i) {
         const Property00e78f90 *property = properties.at(i);
-        pushInteger(state, i + 1);
+        lua_pushinteger(state, i + 1);
         pushString(state, property->name14.string());
         setTable(state);
     }
