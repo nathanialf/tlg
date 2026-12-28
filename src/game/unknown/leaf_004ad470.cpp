@@ -9,7 +9,7 @@
  * the target's object. Class and method unknown. */
 void FUN_004ad470(Object004ad600 *self, Object016a9fe8 *target) /* derived name */
 {
-    Object01350fa0 *found = FUN_004ab790(target, self->unknown14);
+    Object016b85e0 *found = FUN_004ab790(target, self->unknown14);
     if (found) {
         Object016b9108 *object = target->fires[3].get();
         if (object && object->isKindOf(D_57d76f8)) {

@@ -14,25 +14,7 @@
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
-
-/* derived names: what the reference at +0x1e8 of Object016ad480 holds: a
- * counted object (the destructor drops it, `cmp dword [r12+8], 0xdeadc0de`
- * at 0x784a5a) with an int at +0x120 and six values from +0x130, copied
- * from the body by slot 11, then handed to FUN_00206df0; the rest is not
- * traced */
-struct Record0078b710 : public Counted00c14bc0 { /* derived name */
-    u8 unknownc[0x114];
-    int unknown120; /* +0x120 */
-    u8 unknown124[0xc];
-    Float4A unknown130; /* +0x130 */
-    Float4A unknown140; /* +0x140 */
-    Float4A unknown150; /* +0x150 */
-    Float4A unknown160; /* +0x160 */
-    Float4A unknown170; /* +0x170 */
-    Float4A unknown180; /* +0x180 */
-};
-
-void FUN_00206df0(Record0078b710 *record); /* derived name: not traced */
+#include "tlg_game_section013398d0.h"
 
 /* derived names: the 0x90-byte record Object016ad480 holds at +0x250 and
  * +0x5a0, set back by slot 15 (FUN_0078ce00): the ints at +0x0 and +0x70
@@ -127,8 +109,10 @@ class Object016ad480 : public Object00774560 /* derived name */
     Array01343a80<Name> names1a0; /* +0x1a0 */
     Array01343a80<Name> names1b8; /* +0x1b8 */
     u8 unknown1d0[0x18];
-    Ref00503fb0<Record0078b710> unknown1e8; /* +0x1e8 */
-    Ref00503fb0<Object016b9108> held1f0;    /* +0x1f0 */
+    /* +0x1e8: a section of the body's mesh, its int at +0x120 and six values
+     * from +0x130 copied from the body by slot 11 */
+    Ref00503fb0<Section013398d0> unknown1e8;
+    Ref00503fb0<Object016b9108> held1f0; /* +0x1f0 */
     u8 unknown1f8[0xc];
     /* +0x204, +0x208, +0x218, +0x21c: set by slot 6 from the body's mode (FUN_00785d40) */
     int unknown204;

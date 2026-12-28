@@ -14,7 +14,7 @@
 #include "tlg_game_object016b85e0.h"
 
 struct Record00228980_8c8; /* derived name; not traced */
-struct Record00228980_900; /* derived name; not traced */
+struct Object00481ec0;     /* tlg_game_soldiers00481ec0.h */
 
 /* derived names: the record at +0x8f8: a name at +0x28 (FUN_00332910 looks
  * the joint of that name up) and two locked arrays of names the script
@@ -42,7 +42,7 @@ struct Record00228980 { /* derived name */
     Record00228980_8c8 *unknown8c8; /* +0x8c8 */
     u8 unknown8d0[0x28];
     Record00228980_8f8 *unknown8f8; /* +0x8f8 */
-    Record00228980_900 *unknown900; /* +0x900 */
+    Object00481ec0 *unknown900;     /* +0x900: the holder of the soldiers */
 };
 
 #endif

@@ -9,7 +9,7 @@
  * unknown. */
 void FUN_004ad190(Object004ad600 *self, Object016a9fe8 *target) /* derived name */
 {
-    Object01350fa0 *found = FUN_004ab790(target, self->unknown14);
+    Object016b85e0 *found = FUN_004ab790(target, self->unknown14);
     if (found) {
         Manager004ae010 *manager = D_57c9390->world38->soldiers900->unknown88;
         Object016b9108 *object = manager->unknowna8.get();

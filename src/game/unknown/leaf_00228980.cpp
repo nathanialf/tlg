@@ -4,7 +4,7 @@
 
 extern Type00503fb0 *D_5829020; /* derived name: the holder's type */
 
-void FUN_004829d0(Record00228980_900 *record, float time); /* derived name; not traced */
+void FUN_004829d0(Object00481ec0 *holder, float time);     /* derived name; leaf_004829d0.cpp */
 void FUN_00231170(Record00228980_8c8 *record, float time); /* derived name; not traced */
 
 /* derived names: a job's function (no direct caller): the time handed to

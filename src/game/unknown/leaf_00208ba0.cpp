@@ -261,7 +261,7 @@ void Object0021e350::FUN_0021e410(const Counted00c14bc0 *object,
      * 0x21e8e0; the same two in FUN_0021e920, 0x21f0e0) */
     for (unsigned i = 0; i < source->triangles.size(); ++i, ++next) {
         const Triangle0021e410 &triangle = source->triangles.at(i);
-        Element0021e410 *element = source->elements.at(triangle.element);
+        Element0021e410 *element = source->elements.at(triangle.element).get();
         Object016b85e0 *node = element->node;
         Object01343880 *attributes = node ? node->component(D_57ca3d0) : 0;
 
@@ -626,7 +626,7 @@ void FUN_013398d0(Object013a6a50 *) /* derived name */
             section->grid.clear();
             HeapArray0029ce80<Record01368c90> noMeshFilter(D_57c9f20.get());
             HeapArray0029ce80<Record0021e920> noBodyFilter(D_57c9f20.get());
-            if (section->source->unknown18)
+            if (section->source->boxes.size())
                 section->grid.FUN_0021e410(section->source,
                                            section->filtered ? &section->meshFilter : &noMeshFilter,
                                            section->unknownf8);

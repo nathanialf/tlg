@@ -127,14 +127,12 @@ void FUN_004aeee0(Manager004ae010 *manager, Value004aeee0 *value);
  * record FUN_004adaf0 leaves for Object016aa098's constructor) */
 extern Type00503fb0 *D_57d76f8;
 
-/* the object leaf_01350fa0.cpp copies a value of; FUN_01352bb0 copies its
- * value at +0x120 */
-struct Object01350fa0; /* derived name */
+/* derived names: the node of a name under the target's own, kept in the
+ * target's map at +0x108, or null (leaf_004ab790.cpp) */
+Object016b85e0 *FUN_004ab790(Object016a9fe8 *target, const Name &name); /* derived name */
 
-/* derived names: the object of the target's map at +0x108 under the name, or
- * null */
-Object01350fa0 *FUN_004ab790(Object016a9fe8 *target, const Name &name); /* derived name */
-void FUN_01352bb0(Float4 &value, Object01350fa0 *self);                 /* derived name */
+/* a node's place at +0x120, taken under its lock (leaf_01350fa0.cpp) */
+void FUN_01352bb0(Float4 &value, Object016b85e0 *self); /* derived name */
 void FUN_004ae010(Manager004ae010 *manager, const Float4A &value,
                   Object016b9108 *object); /* derived name */
 

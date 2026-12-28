@@ -36,7 +36,7 @@ int FUN_00d62fe0(Sound00e7d320 *sound, const Name *name, const Name *other, floa
         entry->resource = resource;
         entry->other = *other;
         entry->volume = volume;
-        entry->unknown10 = 0;
+        entry->handle = 0;
         id = sound->nextId++;
         entry->id = id;
     }

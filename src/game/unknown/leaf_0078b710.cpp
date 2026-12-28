@@ -12,9 +12,9 @@ void Object016ad480::slot11(Pose0077bac0 *)
         unknown1e8.get()->unknown130 = unknown68->unknown1390;
         unknown1e8.get()->unknown140 = unknown68->unknown13a0;
         unknown1e8.get()->unknown150 = unknown68->unknown13c0;
-        unknown1e8.get()->unknown160 = unknown68->unknown13d0;
+        unknown1e8.get()->heldPosition = unknown68->unknown13d0;
         unknown1e8.get()->unknown170 = unknown68->unknown13e0;
-        unknown1e8.get()->unknown180 = unknown68->unknown13f0;
+        unknown1e8.get()->heldRotation = unknown68->unknown13f0;
         FUN_00206df0(unknown1e8.get());
     }
 }

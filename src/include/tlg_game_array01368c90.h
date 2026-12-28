@@ -11,6 +11,7 @@
 #include "tlg_game_debug_draw.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00c20c00.h"
 #include "tlg_game_object0139b6b0.h"
 #include "tlg_game_object016c70d0.h"
 #include "tlg_libc.h"
@@ -197,13 +198,6 @@ struct Hit0021f8b0 { /* derived name */
     u8 unknown34[0xc];
 };
 
-/* derived names: what the object below keeps of each node it was made from
- * (the pointer goes to a result's +0x40); the rest is not traced */
-struct Element0021e410 { /* derived name */
-    u8 unknown0[0x28];
-    Object016b85e0 *node; /* +0x28: null for one without a node (0x21e4ad) */
-};
-
 /* derived names: a triangle of the object below, 0xc0 bytes */
 struct Triangle0021e410 {  /* derived name */
     Float4Data corners[3]; /* +0x0 */
@@ -214,17 +208,38 @@ struct Triangle0021e410 {  /* derived name */
     u8 unknownac[0x14];
 };
 
-/* derived names: the object a query reads its triangles from */
-class Object0021e410 : public Counted00c14bc0 /* derived name */
+/* derived names: a component whose triangles the object below keeps (the
+ * pointer goes to a result's +0x40), its node null for one without (0x21e4ad).
+ * Which of the component types it is, is not traced */
+class Element0021e410 : public Object01343880 /* derived name */
+{
+};
+
+/* derived names: the references to those components. The assignment is
+ * FUN_00208a00 (leaf_00208a00.cpp), out of line: its four callers call it
+ * (0x206eea in FUN_00206df0), and it alone holds the array's clear() in line */
+class Elements0021e410 : public Array01343a80<Ref00503fb0<Element0021e410>> /* derived name */
 {
   public:
-    u8 unknownc[0xc];
-    int unknown18; /* +0x18: whether FUN_013398d0 takes its triangles (0x133a7ac) */
-    u8 unknown1c[0xc];
-    Array01343a80<Element0021e410 *> elements; /* +0x28 */
-    u8 unknown40[0x8];
+    void operator=(const Elements0021e410 &other);
+};
+
+/* derived names: the object a query reads its triangles from: the boxes
+ * asked for (FUN_00206df0 appends one, 0x206ed0), the components the
+ * triangles are of (their references copied at 0x206eea) and the triangles.
+ * The view's holder takes it with a box in it (0x206f2d) */
+class Object0021e410 : public Counted00c23980 /* derived name */
+{
+  public:
+    /* +0x10: FUN_013398d0 takes the triangles when there is one (0x133a7ac) */
+    Array01343a80<Box013398d0> boxes;
+    Elements0021e410 elements;                 /* +0x28 */
+    void *unknown40;                           /* +0x40: cleared by FUN_01343a80 */
     Array01343a80<Triangle0021e410> triangles; /* +0x48 */
 };
+
+/* derived name: the three arrays emptied under their locks (leaf_01343a80.cpp) */
+void FUN_01343a80(Object0021e410 *self);
 
 /* derived names: a member whose destructor is out of line (0x21e350, its
  * row named for it, D15; six callers; leaf_0021e350.cpp): it empties

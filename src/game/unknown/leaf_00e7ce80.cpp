@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
 
+#include "tlg_game_sound00e7d320.h"
 #include "tlg_hks.h"
 
 /* derived names: the script C function "SoundStop" (FUN_00e7d5a0 registers it
@@ -9,17 +10,14 @@
  * the frame is empty), to FUN_00d63370 with the object at +0x100 of the object
  * the pointer at 0x5938c40 holds, and returns 0 (no results). The C function's
  * own name is unknown. */
-struct Member05938c40_100; /* derived name */
-
 struct Object05938c40 { /* derived name */
     u8 unknown0[0x100];
-    Member05938c40_100 *unknown100;
+    Sound00e7d320 *unknown100;
 };
 
 extern Object05938c40 *D_5938c40;
 
 float FUN_00db6f40(lua_State *state, const HksObject *value); /* derived name */
-void FUN_00d63370(Member05938c40_100 *member, int value);     /* derived name */
 
 int FUN_00e7ce80(lua_State *state) /* derived name */
 {

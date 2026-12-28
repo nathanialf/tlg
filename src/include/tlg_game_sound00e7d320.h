@@ -8,17 +8,43 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 
+/* derived names: what a started sound plays through: the int at +0x8 is set
+ * to 1 when the sound is stopped (0xd63471) */
+struct SoundHandle00d63370 { /* derived name */
+    u8 unknown0[0x8];
+    int stopped; /* +0x8 */
+};
+
 /* derived names: a sound started by FUN_00d62fe0, 0x20 bytes: the object
- * its name gave, the second name, the volume, a word cleared at the start
- * and the sound's id. The same layout as leaf_00d634e0.cpp's
- * Record00d634e0, whose copy moves the 16 bytes from +0xc in one; the two
- * are not yet shown to be one class. */
+ * its name gave, the second name, the volume, what the sound plays through
+ * (none at the start) and the sound's id. FUN_00d634e0's copy moves the 16
+ * bytes from +0xc in one, the volume to the id. */
 struct SoundEntry00d62fe0 {                     /* derived name */
     AtomicRef0045c470<Object016b9108> resource; /* +0x0 */
     Name other;                                 /* +0x8 */
     float volume;                               /* +0xc */
-    u64 unknown10;                              /* +0x10: 0 at the start */
+    SoundHandle00d63370 *handle;                /* +0x10: null at the start */
     int id;                                     /* +0x18 */
+};
+
+/* derived name: a started sound copied over another (leaf_00d634e0.cpp) */
+void FUN_00d634e0(SoundEntry00d62fe0 *to, const SoundEntry00d62fe0 *from);
+
+/* derived name: the started sound at the index emptied (leaf_00d63610.cpp) */
+void FUN_00d63610(SoundEntry00d62fe0 *entries, unsigned index);
+
+/* derived names: the started sounds */
+struct SoundEntries00d63370 : public Array05943280<SoundEntry00d62fe0> { /* derived name */
+
+    /* the last one put in the place of the one at the index, unless it is
+     * the last itself, and the last one emptied (0xd63483 to 0xd634bf) */
+    void takeOut(unsigned index) /* derived name */
+    {
+        if (index < count - 1)
+            FUN_00d634e0(&data[index], &data[count - 1]);
+        FUN_00d63610(data, count - 1);
+        --count;
+    }
 };
 
 /* derived names: the sound object; its virtual slots as the script's C
@@ -60,7 +86,7 @@ class Sound00e7d320 /* derived name */
 
     u8 unknown8[0xf0];
     /* +0xf8: the sounds started (FUN_00d62fe0 appends one per start) */
-    Array05943280<SoundEntry00d62fe0> sounds;
+    SoundEntries00d63370 sounds;
     u8 unknown110[0x18];
     int nextId; /* +0x128: the id the next sound started takes */
 };
@@ -69,5 +95,8 @@ class Sound00e7d320 /* derived name */
  * second name (the empty one for none) and a volume: its id, -1 when the
  * name gives no object (leaf_00d62fe0.cpp) */
 int FUN_00d62fe0(Sound00e7d320 *sound, const Name *name, const Name *other, float volume);
+
+/* derived name: the sound of an id stopped (leaf_00d63370.cpp) */
+void FUN_00d63370(Sound00e7d320 *sound, int id);
 
 #endif

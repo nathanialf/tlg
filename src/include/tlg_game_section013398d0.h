@@ -21,7 +21,8 @@ struct Section013398d0 : Counted00c14bc0 { /* derived name */
     Object00214e10 *body;                  /* +0x10 */
     float unknown18;                       /* +0x18 */
     float unknown1c;                       /* +0x1c */
-    u8 unknown20[0x8];
+    float unknown20; /* +0x20: above zero FUN_00206df0 does nothing (0x206dfe) */
+    u8 unknown24[0x4];
     Array01343a80<Float4Data> angles; /* +0x28: the turn of each of its points, in degrees */
     int groundMask; /* +0x40: handed on with the search for the ground (0x133cb5e, 0x133cc02) */
     float
@@ -29,7 +30,9 @@ struct Section013398d0 : Counted00c14bc0 { /* derived name */
     int unknown48; /* +0x48 */
     int only;      /* +0x4c: the one point to do, negative for all */
     int mask;      /* +0x50: the search's */
-    u8 unknown54[0x1c];
+    u8 unknown54[0x4];
+    /* +0x58: the components whose triangles are asked for (0x206ee6) */
+    Elements0021e410 elements;
     Array01343a80<Name> names;                /* +0x70: the nodes it is for; none names them all */
     int filtered;                             /* +0x88: whether the two filters below are used */
     Array01343a80<Record01368c90> meshFilter; /* +0x90 */
@@ -50,9 +53,13 @@ struct Section013398d0 : Counted00c14bc0 { /* derived name */
     const Extra016a7790 *unknown110;
     u8 unknown118[0x8];
     int unknown120; /* +0x120 */
-    u8 unknown124[0x3c];
+    u8 unknown124[0xc];
+    /* +0x130 to +0x180: six values of the body (FUN_0078b710) */
+    Float4A unknown130;
+    Float4A unknown140;
+    Float4A unknown150;
     Float4A heldPosition; /* +0x160 */
-    u8 unknown170[0x10];
+    Float4A unknown170;
     Float4A heldRotation; /* +0x180 */
     Place00214e10 place;  /* +0x190 */
     int triangleChanged;  /* +0x1b0 */
@@ -62,11 +69,15 @@ struct Section013398d0 : Counted00c14bc0 { /* derived name */
     /* +0x230: emptied ahead of the jobs (0x133d01a), which add their records to it (0x20c1ac) */
     Array01343a80<Record01344560> unknown230;
     Array01343a80<Record013398d0> results; /* +0x248: two for each record of contacts */
-    const Object0021e410 *source;          /* +0x260 */
-    u8 unknown268[0x28];
+    Object0021e410 *source;                /* +0x260 */
+    u8 unknown268[0x8];
+    Box013398d0 box; /* +0x270: about the held place, handed to the source (0x206ed0) */
     /* +0x290: its address goes to the jobs (0x133d14e), which take it at their end (0x20c0b5) */
     Lock059458a4 unknown290;
 };
+
+/* derived name: the triangles about the held place asked for (leaf_00206df0.cpp) */
+void FUN_00206df0(Section013398d0 *section);
 
 /* derived name: the sections entered (the block at 0x57c9f70, the count at 0x57c9f78, the lock at
  * 0x57c9f84). The object is leaf_00208ba0.cpp's: that file's initialiser makes it (FUN_00208600,
