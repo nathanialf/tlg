@@ -24,7 +24,7 @@ class Object016ac218 : public Object016aed28 /* derived name */
     Object016ac218(const Name &name)
         : Object016aed28(name), priority(0.0f), validFlags(0), command(0), lifetime(0.0f),
           approachAngle(0.0f), enterCt(0), enableFuncValidTime(0.0f), enableFuncResult(0),
-          pulseViewRatio(0.0f), status(0), relativeAngle(0.0f), ratio(0.0f), unknown5c4(0),
+          pulseViewRatio(0.0f), status(0), relativeAngle(0.0f), ratio(0.0f), previousRatio(0.0f),
           refRatio(0.0f), distance(0.0f), timer(0.0f), validTimer(0.0f), ct(0)
     {
         name540 = D_58136b8;
@@ -35,6 +35,9 @@ class Object016ac218 : public Object016aed28 /* derived name */
 
     virtual ~Object016ac218();
 
+    /* called by FUN_00645d80 (0x64956e) */
+    void FUN_006854d0();
+
     Name name580;              /* +0x580: registered "id" */
     float priority;            /* +0x584: registered */
     int validFlags;            /* +0x588: registered */
@@ -42,7 +45,7 @@ class Object016ac218 : public Object016aed28 /* derived name */
     Name name590;              /* +0x590: registered "directNarrowWarpObjName" */
     float lifetime;            /* +0x594: registered */
     float approachAngle;       /* +0x598: registered */
-    int enterCt;               /* +0x59c: registered */
+    unsigned enterCt;          /* +0x59c: registered */
     Name name5a0;              /* +0x5a0: registered "param" */
     Name name5a4;              /* +0x5a4: registered "enableFuncName" */
     Name name5a8;              /* +0x5a8: registered "enableFuncArg" */
@@ -52,12 +55,12 @@ class Object016ac218 : public Object016aed28 /* derived name */
     int status;                /* +0x5b8: registered */
     float relativeAngle;       /* +0x5bc: registered */
     float ratio;               /* +0x5c0: registered */
-    int unknown5c4;            /* +0x5c4: zero from the constructor */
+    float previousRatio;       /* +0x5c4: refRatio of the step before (derived name; 0x6854fa) */
     float refRatio;            /* +0x5c8: registered */
     float distance;            /* +0x5cc: registered */
     float timer;               /* +0x5d0: registered */
     float validTimer;          /* +0x5d4: registered */
-    int ct;                    /* +0x5d8: registered */
+    unsigned ct;               /* +0x5d8: registered */
 
   private:
     u8 unknown5dc[0x4];

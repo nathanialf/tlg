@@ -20,24 +20,37 @@ struct RecordField { /* derived name */
     u32 offset; /* +0x8 */
 };
 
-/* derived names: the classes of the vtables at 0x16caf08, 0x16d02c0 and
- * 0x16d1c38, whose slot 3 prints one of their records through FUN_00d0cc60:
- * the number of fields at +0x10, the fields from slot 9 */
+struct Item016d0298; /* tlg_game_object016d0298.h */
+
+/* derived names: the base of the classes of the vtables at 0x16caf08,
+ * 0x16d02c0 and 0x16d1c38, whose slot 3 prints one of their records through
+ * FUN_00d0cc60: the number of fields at +0x10, the fields from slot 9. The
+ * three share slots 2, 5, 8, 9 and 10 (0x139ece0, 0x139edd0, 0x139eee0,
+ * 0x139ef00 twice); the destructor is each class's own */
 class RecordLayout /* derived name */
 {
   public:
-    virtual void slot0();                /* derived name; not traced */
-    virtual void slot1();                /* derived name; not traced */
-    virtual void slot2();                /* derived name; not traced */
-    virtual void slot3();                /* derived name; not traced */
-    virtual void slot4();                /* derived name; not traced */
-    virtual void slot5();                /* derived name; not traced */
-    virtual void slot6();                /* derived name; not traced */
-    virtual void slot7();                /* derived name; not traced */
-    virtual void slot8();                /* derived name; not traced */
-    virtual const RecordField *fields(); /* derived name; slot 9 */
+    RecordLayout(int unknown8_, int recordSize_)
+        : unknown8(unknown8_), recordSize(recordSize_), fieldCount(0)
+    {
+    }
 
-    u8 unknown8[0x8];
+    virtual ~RecordLayout() {}
+
+    virtual void slot2(); /* derived name; not traced */
+    /* slot 3: the record at `index` of the array given, as text */
+    virtual void print(const void *records, int index, String01331840 *text); /* derived name */
+    virtual void slot4(); /* derived name; not traced */
+    virtual void slot5(); /* derived name; not traced */
+    virtual void slot6(); /* derived name; not traced */
+    virtual void slot7(); /* derived name; not traced */
+    virtual Item016d0298 *
+    next(); /* derived name; slot 8: the next field to fill, the count raised */
+    virtual const RecordField *fields(); /* derived name; slot 9 */
+    virtual void slot10();               /* derived name; not traced */
+
+    int unknown8;   /* +0x8: 2 in the three */
+    int recordSize; /* +0xc */
     u32 fieldCount; /* +0x10 */
 };
 

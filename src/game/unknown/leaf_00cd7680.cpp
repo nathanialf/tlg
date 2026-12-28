@@ -51,9 +51,6 @@ inline Object016c7020 &flagsNames05945fb0() /* derived name */
  * of the table's third owner (the thread's heap switched and put back in line, as FUN_00d457d0):
  * its fields, each set on one record and appended to a locked local array under the array's lock:
  * "sensorFlags" at +0xac (kind 1, the table, filled first when it is empty, 0xcd78da); then the registry's entry (0xcd7d2a) */
-// NONMATCHING: 2114 bytes for 2114 (round 2936F, a mini): the creator is kept on the stack and the deleter's
-// store ordered the other way at the entry, as in the rows FUN_00cd2de0 and FUN_00ced910 in the same mini;
-// not compared in the whole module
 void FUN_00cd7680(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {

@@ -1,4 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <algorithm>
+
 #include "tlg_game_name.h"
 #include "tlg_game_object016abd90.h"
 #include "tlg_game_object01388080.h"
@@ -209,4 +211,48 @@ void FUN_00612db0(Machine00612db0 *machine, unsigned state)
     machine->current = state;
     if (State00612db0 *entering = machine->states[state])
         entering->enter(machine->node);
+}
+
+void FUN_00616e70(Float4A *q, const Float4A *r); /* derived name; leaf_00616e70.cpp */
+
+/* derived names: the rotation that turns z towards what lies from one point
+ * to another: about this file's VECTOR_Y by the heading over the ground
+ * (VECTOR_W, no turn, with nothing over the ground), then about VECTOR_X by
+ * the slope. Each half angle's cosine and sine are taken from the angle's
+ * cosine. The points come as six floats (its callers' at 0x486dd0 and
+ * 0x61094c) */
+// NONMATCHING: 813 bytes for 880, 54 of 197 instructions equal in place (linked mini, round 2948D, r704). The axis's four
+// products by the sine are scalar in the base (0x615a60 to 0x615a9d, 0x615c16 to 0x615c34), vectors here.
+void FUN_00615920(Float4A *rotation, float toX, float toY, float toZ, float fromX, float fromY,
+                  float fromZ)
+{
+    const float x = toX - fromX;
+    const float y = toY - fromY;
+    const float z = toZ - fromZ;
+    const float ground = sqrtf(x * x + z * z);
+    if (fabsf(ground) > 1e-10f) {
+        const float share = (z / ground + 1.0f) * 0.5f;
+        const float sine = sqrtf(std::max(1.0f - share, 0.0f));
+        float cosine = sqrtf(std::max(share, 0.0f));
+        if (x < 0.0f)
+            cosine = -cosine;
+        const Float4A &axis = VECTOR_Y.floats();
+        *rotation = select(Float4A(axis.x * sine, axis.y * sine, axis.z * sine, axis.w * sine),
+                           Float4A(cosine, cosine, cosine, cosine), VECTOR_MASK_W);
+    } else {
+        *rotation = Float4A(VECTOR_W);
+    }
+    const float length = sqrtf(x * x + z * z + y * y);
+    if (fabsf(length) > 1e-10f) {
+        const float share = (ground / length + 1.0f) * 0.5f;
+        float cosine = sqrtf(std::max(share, 0.0f));
+        const float sine = -sqrtf(std::max(1.0f - share, 0.0f));
+        if (y < 0.0f)
+            cosine = -cosine;
+        const Float4A &axis = VECTOR_X.floats();
+        const Float4A slope =
+            select(Float4A(axis.x * sine, axis.y * sine, axis.z * sine, axis.w * sine),
+                   Float4A(cosine, cosine, cosine, cosine), VECTOR_MASK_W);
+        FUN_00616e70(rotation, &slope);
+    }
 }

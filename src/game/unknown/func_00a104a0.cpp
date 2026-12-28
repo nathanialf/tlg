@@ -12,6 +12,7 @@
 #include "tlg_game_object016b6c98.h"
 #include "tlg_game_object016c7cb8.h"
 #include "tlg_game_rigidbodyext.h"
+#include "tlg_game_rotationlanes.h"
 #include "tlg_game_transform00c587f0.h"
 #include "tlg_game_transformpoint.h"
 #include "tlg_game_object01388080.h"
@@ -307,19 +308,6 @@ template <class F> static inline Float4 levelDirectionOr(const Float4 &v, const 
 static inline float absolute(float x)
 {
     return x > 0.0f ? x : -x;
-}
-
-/* derived name: the product of two rotations, the terms in the order of
- * FUN_013cf1d0's lanes. The second is a copy, as the rotation of rotated()
- * is: its lanes are read ahead of the first's, so in every sum y's term is
- * added behind z's (0xa0e387; 0xa0e34c, 0xa0e36b, 0xa0e383) */
-static inline Float4A rotationProduct(const Float4A &a, const Float4A &rotation)
-{
-    const Float4A b(rotation);
-    return Float4A(a.x * b.w + a.w * b.x - a.z * b.y + a.y * b.z,
-                   a.y * b.w + a.z * b.x + a.w * b.y - a.x * b.z,
-                   a.z * b.w - a.y * b.x + a.x * b.y + a.w * b.z,
-                   a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z);
 }
 
 /* derived name: a vector turned by a rotation: the rotation times the

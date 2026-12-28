@@ -7,6 +7,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_entry00588100.h"
 #include "tlg_game_name.h"
+#include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
 #include "tlg_types.h"
 
@@ -44,6 +45,26 @@ struct Entry005888f0 {
 template <class T> struct ModeSlot005888f0 {
     int mode; /* +0x0 */
     T *slot;  /* +0x8 */
+};
+
+/* derived names: an entry of the table of 32 buckets FUN_0057f6b0 makes and
+ * fills, 0x18 bytes: the hash (the name's index) at +0x0, the name at +0x4,
+ * a 32-bit value at +0x8 (`mov [rax+8], ecx`), the next entry at +0x10 */
+struct Entry0057fa50 { /* derived name */
+    u32 hash;          /* +0x0 */
+    Name name;         /* +0x4 */
+    u32 value;         /* +0x8 */
+    u8 unknownc[0x4];
+    Entry0057fa50 *next; /* +0x10 */
+};
+
+/* derived names: an entry of the table of the tables made for a group's name
+ * (FUN_0057f6b0: `mov qword [rax+8], r13` at 0x57f7f2) */
+struct Entry0057f6b0 {                   /* derived name */
+    u32 hash;                            /* +0x0 */
+    Name name;                           /* +0x4 */
+    NameTable<Entry0057fa50, 32> *value; /* +0x8 */
+    Entry0057f6b0 *next;                 /* +0x10 */
 };
 
 struct Events0057ff30; /* derived name: the list at +0x380 (leaf_0057ff30.cpp) */
@@ -133,7 +154,9 @@ struct Machine005888f0 { /* derived name */
     Array05943280<Entry00588100>
         entries; /* +0x390: appended to by FUN_00586470 (0x586d6c) in mode 1 */
     u8 unknown3a8[0xd8];
-    Array05943280<Name> names; /* +0x480 */
+    Array05943280<Name> names;           /* +0x480 */
+    NameTable<Entry0057fa50, 32> values; /* +0x498: FUN_0057f6b0's without a group (0x57f830) */
+    NameTable<Entry0057f6b0, 32> groups; /* +0x5b8: a table for each group (0x57f6e6) */
 };
 
 static_assert(__builtin_offsetof(Machine005888f0, stack) == 0x288, "Machine005888f0: +0x288");

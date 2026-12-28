@@ -11,7 +11,10 @@
  * the block aligned 4. Compared as floats, x, y, then z (FUN_013b4990's
  * searches: `vucomiss xmm0, [rdi]; jne`, then +4 and +8), and assigned one
  * field at a time (its case 0: three 4-byte moves, where a whole copy of
- * the 12 bytes would be one 8-byte and one 4-byte move) */
+ * the 12 bytes would be one 8-byte and one 4-byte move). Its copy
+ * constructor is not written out: a list of them is copied as bytes
+ * (FUN_00cfa640, 0xcfa6e8 to 0xcfa6fa), and an append assigns
+ * (FUN_00d0da20, 0xd0dabc to 0xd0dad2) */
 struct Triple00d0da20 { /* derived name */
     float x;            /* +0x0 */
     float y;            /* +0x4 */
@@ -20,8 +23,6 @@ struct Triple00d0da20 { /* derived name */
     Triple00d0da20() {}
 
     Triple00d0da20(float x_, float y_, float z_) : x(x_), y(y_), z(z_) {}
-
-    Triple00d0da20(const Triple00d0da20 &o) : x(o.x), y(o.y), z(o.z) {}
 
     Triple00d0da20 &operator=(const Triple00d0da20 &o)
     {

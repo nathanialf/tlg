@@ -6,6 +6,7 @@
 #include "tlg_game_object016aed28.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object013d35e0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b1f40.h"
 #include "tlg_game_object016b1fd0.h"
@@ -27,15 +28,15 @@ class Object016b20d0 : public Object016aed28 /* derived name */
 
     virtual ~Object016b20d0();
     virtual void slot8();            /* derived name; FUN_00a537e0, not traced */
-    virtual void slot9();            /* derived name; FUN_00a53ac0, not traced */
+    virtual void slot9();            /* derived name; FUN_00a53ac0 */
     virtual void slot10(float time); /* derived name; FUN_00a535c0 */
 
   private:
     int usageFlag;                               /* +0x580: registered */
     AtomicRef0045c470<Object016b9108> shared588; /* +0x588: registered "usageParam" */
     bool unknown590;                             /* +0x590: a byte, zero from the constructor */
-    Ref00503fb0<Object016b9108> held598;         /* +0x598 */
-    Name name5a0;                                /* +0x5a0: registered "Usage" */
+    PoolRef01343090<Object016a76f8> held598; /* +0x598: its debug geometry (0xa53af0 to 0xa53bf4) */
+    Name name5a0;                            /* +0x5a0: registered "Usage" */
     u8 unknown5a4[0xc];
 };
 

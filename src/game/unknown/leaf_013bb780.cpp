@@ -8,3 +8,11 @@
  * the references in the block at +0x0 counted by the int at +0x8), runs as
  * a tail call. */
 Object013bb780::~Object013bb780() {}
+
+int Object013bb780::indexOf(const Ref00503fb0<Object016b9108> &value) const
+{
+    for (unsigned i = 0; i < count; ++i)
+        if (data[i] == value)
+            return i;
+    return -1;
+}

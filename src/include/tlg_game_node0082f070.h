@@ -5,6 +5,9 @@
 #define TLG_GAME_NODE0082F070_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_gameobjectext.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_libc.h"
 #include "tlg_types.h"
@@ -23,12 +26,6 @@ struct Game057c9390_100 { /* derived name */
 
 extern Game057c9390_100 *D_57c9390;
 
-/* derived names: the object at +0x118 of the node below: flags at +0x24 */
-struct Owner0082f070 { /* derived name */
-    u8 unknown0[0x24];
-    unsigned flags; /* +0x24 */
-};
-
 /* derived names: a node of a tree, a named object (the name at +0xc is
  * added to the names of the node it is stepped for, FUN_0082e290): its
  * children an array at +0x38, its state at +0x24 (0 to 3, the callback
@@ -44,13 +41,14 @@ struct Node0082f070 : public Object016b9108 /* derived name */
      * 2`; 0x82f0af) */
     volatile int state;
     int request; /* +0x28: the state asked for (2 or 3) */
-    u8 unknown2c[0x4];
+    Name region; /* +0x2c: the name between the brackets of "Region[%s]" (0x82deb0) */
     /* +0x30: the stages the node is for, tested against the current
      * stage's name (the name at +0x24 of the record at +0x100 of
      * D_57c9390): the node is stepped where this text holds that name, or,
      * for a text that starts with '~', where it does not; the empty name
      * for any stage */
     Name stage30;
+    Name record34; /* +0x34: the record the region is read from (FUN_0082abe0) */
     Array05943280<Node0082f070 *> children; /* +0x38 */
     u8 unknown50[0x60];
     Array05943280<Name> names; /* +0xb0: the names of the nodes it was stepped for */
@@ -64,8 +62,8 @@ struct Node0082f070 : public Object016b9108 /* derived name */
     int unknown108; /* +0x108: set when the node is stepped as a root */
     int steps10c;   /* +0x10c: raised at each step that reaches state 3 */
     u8 unknown110[0x8];
-    Owner0082f070 *owner; /* +0x118 */
-    u8 unknown120[0x8];
+    AtomicRef0045c470<Object016b85e0> owner;       /* +0x118: the region, made by FUN_0082de80 */
+    AtomicRef0045c470<GameObjectExt> component120; /* +0x120: its component */
     Array05943280<void *> pending128; /* +0x128: emptied when the node reaches state 3 */
 
     /* whether the node's stage text rules the current stage out: a text
@@ -85,6 +83,7 @@ struct Node0082f070 : public Object016b9108 /* derived name */
 
 void FUN_0082f070(Node0082f070 *node);                                   /* derived name */
 void FUN_0082de00(Node0082f070 *node);                                   /* derived name */
+void FUN_0082de80(Node0082f070 *node);                                   /* derived name */
 int FUN_0082e290(Node0082f070 *node, Node0082f070 *parent, int unknown); /* derived name */
 int FUN_0082ee90(Node0082f070 *node);                                    /* derived name */
 void FUN_0082eee0(Node0082f070 *node, Node0082f070 *parent);             /* derived name */

@@ -1,10 +1,14 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <algorithm>
+
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
 #include "tlg_game_clamp.h"
 #include "tlg_game_direction.h"
+#include "tlg_game_front0042da30.h"
+#include "tlg_game_rotationaxis.h"
 #include "tlg_game_float4_operators.h"
 
 /* derived names: FUN_007606f0 is this file's static initializer. It builds
@@ -119,4 +123,39 @@ void FUN_0075cc60(const Float4A &from, const Float4A &to, float x, float y, floa
         *nearest = reached;
     if (distance)
         *distance = apart;
+}
+
+/* derived names: where a direction lies for a rotation, in seven sectors: 6 within `above` degrees of
+ * its y axis, 7 beyond `below` degrees of it; else by its heading seen from the rotation
+ * (FUN_0075cee0): 1 within `ahead` degrees, 2 and 3 beyond `behind` (2 where the heading is above 0),
+ * 4 and 5 between the two. Each limit is held between 0 and 180, the wider of a pair never under the
+ * narrower (0x75f6d0, 0x75f794). A direction too short to be made of unit length is the rotation's
+ * z axis (0x75f541 to 0x75f594). That axis is a call when the unit is compiled and the y axis is not:
+ * the squared length is divided into 1 for each (0x75f431, 0x75f607), and the second's three lanes are
+ * summed under one factor */
+// NONMATCHING: 1,101 bytes for 1,101, 178 of 232 instructions aligned (round 2844S). Equal but for
+// slots up to 0x75f65b; left: the narrower limit of each pair is the one kept in memory in the base
+// (0x75f69e to 0x75f6a4, 0x75f76b to 0x75f771), the wider one here.
+int FUN_0075f390(const Float4A &rotation, const Float4A &direction, float ahead, float behind,
+                 float above, float below) /* derived name */
+{
+    const Float4A unit = normalizedOr(direction, rotationFront(rotation));
+    const Float4A up = upOf(rotation);
+    const float cosine = up.x * unit.x + up.y * unit.y + up.z * unit.z;
+    const float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f;
+    above = clampTo(above, 0.0f, 180.0f);
+    if (angle < above)
+        return 6;
+    below = std::max(above, clampTo(below, 0.0f, 180.0f));
+    if (angle > below)
+        return 7;
+    const float heading = FUN_0075cee0(rotation, Float4A(-unit.x, -unit.y, -unit.z, unit.w));
+    const float turn = fabsf(heading);
+    ahead = clampTo(ahead, 0.0f, 180.0f);
+    if (turn < ahead)
+        return 1;
+    behind = std::max(ahead, clampTo(behind, 0.0f, 180.0f));
+    if (turn > behind)
+        return heading > 0.0f ? 2 : 3;
+    return heading > 0.0f ? 4 : 5;
 }

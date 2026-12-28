@@ -44,9 +44,6 @@ inline const Name &volumeExtName() /* derived name */
  * the heap of the table's third owner (the thread's heap switched and put back in line, as
  * FUN_00d457d0): its fields, each set on one record and appended to a locked local array under the
  * array's lock: "velocity" at +0xb0, "angularVelocity" at +0xc0, "mass" at +0xd0; then the registry's entry (0xccb939) */
-// NONMATCHING: 2258 bytes for 2258 (round 2936F, a mini): the creator is kept on the stack and the deleter's
-// store ordered the other way at the entry, as in the rows FUN_00cd2de0 and FUN_00ced910 in the same mini;
-// not compared in the whole module
 void FUN_00ccb200(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {

@@ -1,10 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <algorithm>
 #include <new>
 
 #include "tlg_types.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_direction.h"
 #include "tlg_game_object016a9838.h"
+#include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016cacb8.h"
 #include "tlg_game_name.h"
 #include "tlg_game_rotationaxis.h"
@@ -198,6 +200,30 @@ void Object016a9838::FUN_00416810(Float4A &out, const Object016a9838 &instructio
         FUN_01343bb0(&out, frontOfAngles(instruction.anglesa0),
                      instruction.reference30.get()->unknown140.xyzw);
     }
+}
+
+/* FUN_004200e0 (tlg_game_object016a9838.h): node2a0 put where +0xb0 says: a
+ * little back from +0x130 along +0x140 where +0x154 is set, else at +0x110,
+ * looked at from +0x100 (this file's VECTOR_Z, 0x57d3f30, where the two are
+ * one). It stands in this file as it reads its copies of VECTOR_Z,
+ * VECTOR_EPSILON and VECTOR_ONE, as FUN_00416810 does */
+// NONMATCHING: 827 bytes for 818, 23 of 155 instructions equal in place (linked mini, round 2948D, r704). +0x108 is kept in a
+// register from both arms here; the base reads it again behind them.
+void Object016a9838::FUN_004200e0()
+{
+    if (unknown28c & 0x18)
+        return;
+    if (unknown154) {
+        positionb0 = position130 - direction140 * std::min(distance150, 0.01f);
+        directione0 = direction120;
+    } else {
+        positionb0 = position110;
+        directione0 = normalizedOr(position110 - position100, Float4A(VECTOR_Z));
+    }
+    positionc0 = position100 + direction140 * 5.0f;
+    positiond0 = position110;
+    if (node2a0.get())
+        FUN_00c57c10(node2a0.get(), &positionb0);
 }
 
 /* derived name: the record of the class's type, left for Object016b9108's

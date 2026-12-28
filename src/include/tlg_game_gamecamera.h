@@ -5,6 +5,7 @@
 #define TLG_GAME_GAMECAMERA_H
 
 #include "tlg_types.h"
+#include "tlg_game_frame0063399a.h"
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_joints0148a5e0.h"
@@ -44,22 +45,6 @@ class Item016abfe8_21d0 : public Object016b9108 /* derived name */
     Name name13c; /* +0x13c */
     u8 unknown140[0x4];
     int state144; /* +0x144 */
-};
-
-/* derived names: two vectors cleared and 1 after them, 0x30 bytes: two of
- * them in a row at +0x2240 and at +0x29c0 of GameCamera (`vmovups [rbx+0x2240],
- * ymm3; mov dword [rbx+0x2260], 0x3f800000` at 0x633b5f) */
-struct Frame0063399a { /* derived name */
-
-    Frame0063399a()
-        : unknown0(0.0f, 0.0f, 0.0f, 0.0f), unknown10(0.0f, 0.0f, 0.0f, 0.0f), unknown20(1.0f)
-    {
-    }
-
-    Float4A unknown0;  /* +0x0: the rod's two angles in radians in x and y (FUN_00638080) */
-    Float4A unknown10; /* +0x10: the rod's root (FUN_0063a7c0) */
-    float unknown20;   /* +0x20 */
-    u8 unknown24[0xc];
 };
 
 /* derived names: what GameCamera turns to (FUN_00645d80 keeps them): five

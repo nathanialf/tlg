@@ -4,11 +4,11 @@
 #include "tlg_game_physicsshape.h"
 #include "tlg_hks.h"
 
-/* derived names: reads the argument of a reader as a list of elements into
+/* derived names: reads the argument of a reader as a list of points into
  * the array (the reader's index and its two words after it handed on as
- * well); its body is not written */
+ * well; leaf_013cb600.cpp) */
 void FUN_013cb600(ArgumentReader00c8c290 *reader, lua_State *state,
-                  Array05943280<Element00cfa640> *list, int index, int unknown14, int unknown18);
+                  Array05943280<Triple00d0da20> *list, int index, int operation, int element);
 
 extern Type00503fb0 *D_5946cf8; /* "PhysicsShapeConvex"'s type (FUN_00cfa050 registers it) */
 
@@ -25,7 +25,7 @@ extern Type00503fb0 *D_5946cf8; /* "PhysicsShapeConvex"'s type (FUN_00cfa050 reg
 int FUN_00e7c8e0(lua_State *state)
 {
     Object016b9108 *object = 0;
-    Array01343a80<Element00cfa640> list;
+    Array01343a80<Triple00d0da20> list;
     ArgumentReader00c8c290 reader(state);
     FUN_00c8c290(&reader, &object);
     ArgumentReader00c8c290 second(state, 1, 2, 0);

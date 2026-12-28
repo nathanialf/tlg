@@ -22,11 +22,11 @@ extern const char D_1589864[]; /* "FollowCamera(%s)::Init\n" */
 void FollowCamera::Init()
 {
     initEntries(1, 2);
-    unknownA0 = 3.0f;
-    unknownA4 = 0.5f;
-    unknownA8 = 180.0f;
-    unknownAC = 0;
-    unknownB0 = 0;
+    distance = 3.0f;
+    offsetY = 0.5f;
+    keyRotSpd = 180.0f;
+    isPitchReverse = 0;
+    isYawReverse = 0;
     FUN_00c831d0(this, D_1589864, D_17ac870[name.index].string0);
 }
 

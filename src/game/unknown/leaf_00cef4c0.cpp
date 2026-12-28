@@ -44,9 +44,6 @@ inline const Name &physicsExtName() /* derived name */
  * the heap of the table's third owner (the thread's heap switched and put back in line, as
  * FUN_00d457d0): its fields, each set on one record and appended to a locked local array under the
  * array's lock: "boxMin" at +0x60, "boxMax" at +0x70, "gravity" at +0x80; then the registry's entry (0xcefbf9) */
-// NONMATCHING: 2258 bytes for 2258 (round 2936F, a mini): the creator is kept on the stack and the deleter's
-// store ordered the other way at the entry, as in the rows FUN_00cd2de0 and FUN_00ced910 in the same mini;
-// not compared in the whole module
 void FUN_00cef4c0(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {

@@ -21,6 +21,11 @@ class Object013bb780 : public RefArray0134f620<Object00d6eeb0> /* derived name *
 {
   public:
     ~Object013bb780();
+
+    /* the index of the reference to `value`'s object, or -1, the elements indexed unsigned (0xd6eae0,
+     * 0xd6ec90), as tlg_game_object013baac0.h's: out of line beside the destructor, held in line twice
+     * by FUN_00d6e9b0, which asks the reference for null again behind it */
+    int indexOf(const Ref00503fb0<Object016b9108> &value) const; /* derived name */
 };
 
 extern Object013bb780 D_5989e88;

@@ -13,6 +13,7 @@
 #include "tlg_game_object00cef210.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_math.h"
+#include "tlg_game_triple00d0da20.h"
 
 /* "PhysicsShape" (FUN_00cf67f0 registers it at 0xcf7df9, the type D_5946c48,
  * 0xd0 bytes): its place in the body, "translation" (FUN_00aba240 turns it
@@ -281,21 +282,13 @@ static_assert(__builtin_offsetof(PhysicsShapeCompound, shapes) == 0xc8 &&
                   sizeof(PhysicsShapeCompound) == 0xf0,
               "PhysicsShapeCompound's registered offset and size");
 
-/* derived names: a 12-byte element of a convex shape's vertex list (three
- * 32-bit words, copied as bytes); not traced */
-struct Element00cfa640 { /* derived name */
-    u32 unknown0;        /* +0x0 */
-    u32 unknown4;        /* +0x4 */
-    u32 unknown8;        /* +0x8 */
-};
-
 /* "PhysicsShapeConvex" (FUN_00cfa050 at 0xcfa499, the type D_5946cf8, 0xe0
- * bytes): its "vertexList" at +0xc8, an array of 12-byte elements
+ * bytes): its "vertexList" at +0xc8, an array of points of three floats
  * (FUN_00cfa640: `shl r15d, 2; lea edx, [r15+r15*2]`). */
 class PhysicsShapeConvex : public PhysicsShape
 {
   public:
-    Array05943280<Element00cfa640> vertexList; /* +0xc8 */
+    Array05943280<Triple00d0da20> vertexList; /* +0xc8 */
 };
 
 static_assert(__builtin_offsetof(PhysicsShapeConvex, vertexList) == 0xc8 &&
@@ -307,6 +300,6 @@ static_assert(__builtin_offsetof(PhysicsShapeConvex, vertexList) == 0xc8 &&
  * +0x20, a change to take up; the script function
  * "SetPhysicsShapeConvexVertexList" (FUN_00e7c8e0) calls it
  * (leaf_00cfa640.cpp) */
-void FUN_00cfa640(PhysicsShapeConvex *self, const Array05943280<Element00cfa640> &elements);
+void FUN_00cfa640(PhysicsShapeConvex *self, const Array05943280<Triple00d0da20> &elements);
 
 #endif

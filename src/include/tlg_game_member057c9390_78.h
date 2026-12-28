@@ -72,6 +72,17 @@ struct Member057c9390_78 : public Object016b9108 { /* derived name */
         unknown98 = 1;
     }
 
+    /* a sound volume taken out of use under the array's lock (0xa53c0b to 0xa53e64 in
+     * FUN_00a53ac0, its one caller, which holds it in line) */
+    void removeVolume(Object016b20d0 *volume) /* derived name */
+    {
+        volumes220.lock.lock();
+        const int index = volumes220.indexOf(Ref00503fb0<Object016b20d0>(volume));
+        if (index >= 0)
+            volumes220.removeAt(index);
+        volumes220.lock.unlock();
+    }
+
     /* an object with a line appended to the array at +0x258 under the
      * array's lock (0xb4b78a to 0xb4b917 in FUN_00b4b730, its one caller,
      * which holds it in line) */

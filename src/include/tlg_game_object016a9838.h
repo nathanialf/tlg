@@ -100,6 +100,8 @@ class Object016a9838 : public Object016b9108 /* derived name */
      * an object and none that returns its answer. A static member is INFERRED, from the
      * private fields it reads */
     static void FUN_00416810(Float4A &out, const Object016a9838 &instruction);
+    /* called by FUN_00416db0 with its own object (0x417a0f and four more) */
+    void FUN_004200e0();
 
     /* the counters cleared, the value at +0x6e0 copied to +0x6e4, then
      * clear() (inlined in Object016a96d0's slot 9, FUN_003fcc60, in this
@@ -132,10 +134,22 @@ class Object016a9838 : public Object016b9108 /* derived name */
     Float4A position60;          /* +0x60: a point (0x41eb7b to 0x41eba9) */
     u8 unknown70[0x30];
     Float4A anglesa0; /* +0xa0: three angles a rotation is made of (0x41683d to 0x416855) */
-    u8 unknownb0[0x40];
-    float unknownf0; /* +0xf0: the longest distance to an area (0x41e730) */
-    u8 unknownf4[0x64];
-    Name name158; /* +0x158 */
+    /* derived names: what FUN_004200e0 makes of the fields from +0x100 on: where node2a0 is
+     * put, a point ahead of +0x100, a copy of +0x110 and a direction */
+    Float4A positionb0;  /* +0xb0 (0x4201c1, 0x420170) */
+    Float4A positionc0;  /* +0xc0 (0x4203b7) */
+    Float4A positiond0;  /* +0xd0 (0x4203d6) */
+    Float4A directione0; /* +0xe0 (0x4201a2, 0x420354) */
+    float unknownf0;     /* +0xf0: the longest distance to an area (0x41e730) */
+    u8 unknownf4[0xc];
+    Float4A position100;  /* +0x100: a point (0x4201f5) */
+    Float4A position110;  /* +0x110: a point looked at from +0x100 (0x4201af) */
+    Float4A direction120; /* +0x120 (0x42019a) */
+    Float4A position130;  /* +0x130: a point +0xb0 is set back from (0x420139) */
+    Float4A direction140; /* +0x140: the way it is set back by +0x150 (0x420121 to 0x420131) */
+    float distance150;    /* +0x150: a hundredth at most (0x42014b) */
+    int unknown154;       /* +0x154: whether +0x130 to +0x150 are used (0x420103) */
+    Name name158;         /* +0x158 */
     u8 unknown15c[0xac];
     Ref00503fb0<Object016b9108> reference208; /* +0x208 */
     u8 unknown210[0x7c];

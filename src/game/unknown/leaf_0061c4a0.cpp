@@ -6,5 +6,5 @@
  * +0x90 (`mov eax; mov`: a float load stored unchanged is an integer move). */
 void FollowCamera::slot7(const Source0061aeb0 *)
 {
-    unknown90 = unknownA0;
+    frame70.unknown20 = distance;
 }

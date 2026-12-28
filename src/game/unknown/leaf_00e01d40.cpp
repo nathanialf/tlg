@@ -55,9 +55,6 @@ inline Object016c7020 &flagsNames0598c860() /* derived name */
  * of the table's third owner (the thread's heap switched and put back in line, as FUN_00d457d0):
  * its fields, each set on one record and appended to a locked local array under the array's lock:
  * "operator" at +0x40 (kind 0, the first table); "conditions" at +0x28 (kind 0xc, flags 0x10000, of "AnimationCondNode"); "flags" at +0x44 (kind 1, the second table, filled behind the second field, 0xe023de); then the registry's entry (0xe026ac) */
-// NONMATCHING: 2818 bytes for 2818 (round 2936F, a mini): the creator is kept on the stack and the deleter's
-// store ordered the other way at the entry, as in the rows FUN_00cd2de0 and FUN_00ced910 in the same mini;
-// not compared in the whole module
 void FUN_00e01d40(Object016b9108 *(*create)(void *, const Name &),
                   void (*destroy)(Object00cb65f0 *), int flags)
 {
