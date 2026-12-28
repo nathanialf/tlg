@@ -810,3 +810,8 @@ the base's bytes).** FUN_00779e30, `src/game/unknown/leaf_00779e30.cpp`, Object0
 **What it does not allow.** A scope tried because a count rises; a scope in a function whose frame is not the base's
 with it; a scope around a value without a second user of its slot in the base. FUN_007661e0's two scopes (frame 0x108
 against 0x118) do not stand under this decision.
+
+**Second use (rounds 2786S to 2798S).** FUN_0079e430, Object016adac0's slot 7 (the vtable word at 0x16adb08): one scope,
+the body's turn. The base uses its slots again at 0x79ea25, 0x79ea49 and 0x79ea4d (`rbp - 0x60`, `- 0x80`, `- 0x70`).
+With the turn as an in-line member the frame is still 0xf8 and those three stand at `- 0x40`, `- 0x60`, `- 0x50` (run
+z298b); the five call results are read later. With the scope the function is equal, 2,058 bytes, 383 of 383.

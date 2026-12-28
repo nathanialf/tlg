@@ -182,3 +182,5 @@ _ZN14Object016cd290C2EP14Object016b9108RK15Request016cd1b0
 _ZNK14Follow016acbe85valueEv
 # The way the left stick points, a read of the character's state, in line in FUN_007525d0 (402f)
 _ZNK14Member01362e3014stickDirectionEv
+# The same over the ground, a function of heading.cpp, inlined in FUN_0079e430 (0x79e62b to 0x79e651); inferred:
+_Z12dotProductXZRK7Float4AS1_

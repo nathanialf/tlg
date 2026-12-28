@@ -39,4 +39,8 @@ float degreesBetweenXYZ(const Float4A &a, const Float4A &b); /* derived name */
  * FUN_01114f30), which a product in line in that unit is not */
 float dotProductXYZ(const Float4A &a, const Float4A &b); /* derived name */
 
+/* derived name: the same over the ground, x and z alone (0x79e62b to 0x79e651 in FUN_0079e430; the same two
+ * lanes at 0x4d8451 to 0x4d846b in FUN_004d3fc0 and 0x1028081 to 0x102809f in FUN_01027740) */
+float dotProductXZ(const Float4A &a, const Float4A &b);
+
 #endif

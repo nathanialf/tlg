@@ -9,9 +9,6 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* NONMATCHING: 2,058 of 2,058 bytes, 373 of 383 instructions in the base order, the frame 0xf8 as
- * the base has it. The base adds the cosine z first (0x79e651), and the sign and the cosine of the
- * way to the turn stand in other registers there (0x79e704 to 0x79e75f). */
 /* FUN_0079e430, slot 7 of Object016adac0: the body at +0x68 starts from no turn and no offset; it
  * is turned from where the pose looks toward the opposite of the direction at +0x400 seen from the
  * node at +0x3c0, laid flat, where that direction is not steep, by a small part of the way while
@@ -27,6 +24,7 @@ void Object016adac0::slot7(Start00774760 *pose)
         const Float4A target(node->unknown120.unaligned());
         unknown68->rotation.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
         unknown68->position = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+        const Float4A &own = pose->rotationd0.xyzw; /* its address made at 0x79e959 */
         { /* the body's turn: its slots are used again behind it (0x79ea25, 0x79ea49, 0x79ea4d) */
             const Float4A frame(unknown3c0.get()->unknown140.xyzw.unaligned());
             const Float4A away = turnedPoint(unknown400, frame);
@@ -34,7 +32,6 @@ void Object016adac0::slot7(Start00774760 *pose)
             float level = 0.0f;
             if (held)
                 level = held->level != 0.0f;
-            const Float4A &own = pose->rotationd0.xyzw;
             float part = 0.0f;
             Float4A front = rotationFront(own);
             if (fabsf(rise) < 0.8f) {
@@ -43,7 +40,7 @@ void Object016adac0::slot7(Start00774760 *pose)
                     1.0f / sqrtf(flat.x * flat.x + flat.y * flat.y + flat.z * flat.z);
                 const Float4A facing(-(flat.x * scale), -(flat.y * scale), -(flat.z * scale),
                                      flat.w);
-                const float along = dotProductXYZ(facing, front);
+                const float along = dotProductXZ(facing, front);
                 front = facing;
                 part = 0.05f -
                        (along > 0.0f ? along : 0.0f) * 0.05f; /* behind the stores (0x79e655) */
@@ -51,12 +48,12 @@ void Object016adac0::slot7(Start00774760 *pose)
             const Float4A ahead = turnedPoint(front, Float4A(-own.x, -own.y, -own.z, own.w));
             const Float4A turn(
                 Object0020d4b0(Float4A(0.0f, 0.0f, 1.0f, 0.0f), ahead).rotation.xyzw);
-            unknown68->rotation.xyzw =
-                slerp(Float4A(0.0f, 0.0f, 0.0f, 1.0f), turn, level != 0.0f ? part : 1.0f);
+            const float weight = level != 0.0f ? part : 1.0f; /* 0x79e718 to 0x79e74e */
+            unknown68->rotation.xyzw = slerp(Float4A(0.0f, 0.0f, 0.0f, 1.0f), turn, weight);
         }
         const Entry00c14000 *transforms = pose->transforms;
         const u32 joint = pose->skeleton.jointIndex(namefc);
-        const Float4A whole = product(pose->rotationd0.xyzw, unknown68->rotation.xyzw);
+        const Float4A whole = product(own, unknown68->rotation.xyzw);
         const Float4A body = pose->pointe0 + Vector0077bac0(unknown68->position);
         const Float4A stands(transforms[joint].transform.position.unaligned()); /* derived name */
         const Float4A offset = turnedPoint(stands, whole);

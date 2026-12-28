@@ -59,7 +59,7 @@ void SimpleAi2Ext::FUN_0042d660()
  * the node (+0x120) and the heading made the direction its rotation (+0x140)
  * turns the z axis to, flattened to the ground plane and of unit length
  * (w 1). */
-/* The direction is rotationFront's (rotation_front.cpp: a function of another
+/* The direction is rotationFront's (leaf_007525d0.cpp: a function of another
  * unit, in line here by the link; with tlg_game_front0042da30.h's note), read
  * as FUN_004b64e0 reads its turned x axis: the flat copy, its squared length
  * over the two lanes, the w carried through. */

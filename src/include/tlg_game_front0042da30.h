@@ -8,7 +8,7 @@
 
 /* derived name: the third row of the rotation's matrix (FUN_01343890's,
  * each entry divided by the rotation's squared length), its w 1
- * (rotation_front.cpp) */
+ * (leaf_007525d0.cpp) */
 Float4A rotationFront(const Float4A &rotation); /* derived name */
 
 #endif
