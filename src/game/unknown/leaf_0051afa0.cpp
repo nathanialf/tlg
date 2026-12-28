@@ -35,39 +35,6 @@ static PathPoint0051b980 *pointAlongSteps(PathPoint0051b980 *point, float along,
     return 0;
 }
 
-/* derived name: the point `along` lies on, walked by the points' lengths
- * from `point` ahead (along above 0) or behind it (below 0), `offset` set
- * to where on that point's length it lies. 0 when the points end first. */
-static PathPoint0051b980 *pointAlong(PathPoint0051b980 *point, float along, float &offset)
-{
-    if (!point)
-        return 0;
-    if (along == 0.0f) {
-        offset = 0.0f;
-        return point;
-    }
-    if (along > 0.0f) {
-        for (; point; point = static_cast<PathPoint0051b980 *>(point->next0)) {
-            if (!(along > point->length10)) {
-                offset = along;
-                return point;
-            }
-            along -= point->length10;
-        }
-    } else {
-        along = -along;
-        for (point = static_cast<PathPoint0051b980 *>(point->previous8); point;
-             point = static_cast<PathPoint0051b980 *>(point->previous8)) {
-            if (!(along > point->length10)) {
-                offset = point->length10 - along;
-                return point;
-            }
-            along -= point->length10;
-        }
-    }
-    return 0;
-}
-
 /* derived name: the path moved along its points by `distance` from its
  * current point (+0x270, at +0x278 along it), by the points' steps when
  * `bySteps` is set, else by their lengths: its four lengths held at 0.01

@@ -7,39 +7,6 @@
 int FUN_005206b0(Object016ab1d8 *path, PathPoint0051b980 *point, int flag, float *distance,
                  int *index);
 
-/* derived name: the point `along` lies on, walked by the points' lengths
- * from `point` ahead (along above 0) or behind it (below 0), `offset` set
- * to where on that point's length it lies. 0 when the points end first. */
-static PathPoint0051b980 *pointAlong(PathPoint0051b980 *point, float along, float &offset)
-{
-    if (!point)
-        return 0;
-    if (along == 0.0f) {
-        offset = 0.0f;
-        return point;
-    }
-    if (along > 0.0f) {
-        for (; point; point = static_cast<PathPoint0051b980 *>(point->next0)) {
-            if (!(along > point->length10)) {
-                offset = along;
-                return point;
-            }
-            along -= point->length10;
-        }
-    } else {
-        along = -along;
-        for (point = static_cast<PathPoint0051b980 *>(point->previous8); point;
-             point = static_cast<PathPoint0051b980 *>(point->previous8)) {
-            if (!(along > point->length10)) {
-                offset = point->length10 - along;
-                return point;
-            }
-            along -= point->length10;
-        }
-    }
-    return 0;
-}
-
 /* derived name: the move onto another path: the four lengths held first,
  * the path moved onto the other one from its current point (FUN_005206b0
  * with 1, 0x521f26). Where that is not done and length is left, the rest is

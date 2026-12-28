@@ -605,6 +605,16 @@ template <class T> class AtomicRef0045c470 /* derived name */
         exchanged(old, static_cast<T *>(replacement));
     }
 
+    /* what a call handed back goes in; where it handed back nothing the
+     * reference keeps what it holds (`mov rsi, rax; test rsi, rsi; je` ahead
+     * of the exchange at 0xac37e6; `mov rcx, rax; test rcx, rcx; je` at
+     * 0xd87d88 and 0xd87ec2) */
+    void setIfAny(T *replacement) /* derived name */
+    {
+        if (replacement)
+            set(replacement);
+    }
+
     /* the other reference is read again at each attempt (`mov rcx, [rsi]`
      * inside the loop at 0x13cfab3); the exchange hands back an integer and
      * the integers are compared, as in set(): a copy into a reference tested

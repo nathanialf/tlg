@@ -769,6 +769,21 @@ template <class T> class Array05943280 /* derived name */
         capacity = 0;
     }
 
+    /* the elements from `size` on destroyed and the count made it, the block
+     * kept; for no size the whole array released (0xcbd5e7 to 0xcbd6bb:
+     * `test eax, eax; je` to the call of release(), `cmp [r15+8], eax; jbe`,
+     * then the elements' loop, the count read again at each one) */
+    void truncate(unsigned size) /* derived name */
+    {
+        if (size == 0) {
+            release();
+        } else if (size < count) {
+            for (unsigned i = size; i < count; ++i)
+                data[i].~T();
+            count = size;
+        }
+    }
+
     /* every element destroyed, first to last, the count and the block left
      * as they are: a function of its own over the 32-byte entries at +0x118
      * of two holders (0x13ceda0, called before the count is cleared at
