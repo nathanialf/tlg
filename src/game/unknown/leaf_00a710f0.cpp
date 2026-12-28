@@ -61,10 +61,9 @@ static inline void endMoved(Record01344560 &record, float *length) /* derived na
  * closed, if it is back on its first record and is not of a place's size, else it is cut back to the
  * crossing and that turn kept, so that it is not taken again; the same turn twice, or twenty of them,
  * ends it, as the length, two hundred records and nothing met do */
-// NONMATCHING: 5911 bytes for 5943, 1106 of 1240 instructions alike with registers masked. Open: the
+// NONMATCHING: 5911 bytes for 5943, 1177 of 1240 instructions alike with registers masked. Open: the
 // steps' growth, which asks for a block in the base and makes one where there is none (0xa71c16, 0xa71c51
-// to 0xa71c72); the loop's flag, in a slot in the base (0xa7125b, 0xa726c2), in a register here; the
-// frame, 0x278 in the base (0xa710fd), 0x268 here
+// to 0xa71c72); the loop's flag, in a slot in the base (0xa7125b, 0xa726c2), in a register here
 void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *indices,
                   float *length, int *closed, u32 number, void *answer, float along,
                   const Array01343a80<int> *unknown7, int added, int index, int side,
@@ -102,6 +101,7 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
         Record01344560 &ended = records->at(last);
         Found00a6f1b0 found;
         found.index = -1;
+        int met; /* the contact met, read ahead of the end of those left out (0xa71720, 0xa71727) */
         {
             /* not back to the contact before, nor to those left out (0xa713f1 to 0xa714f1) */
             Array01343a80<int> leftOut(heap);
@@ -120,15 +120,17 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
                 endMoved(ended, length);
                 step.ends[1] = found.ratios[0];
             }
+            met = found.index;
         }
-        if (found.index < 0)
+        if (met < 0)
             break;
+        /* its array's block read ahead of the two limits (0xa71771, 0xa71779) */
+        const Record01344560 &next = path->at(met);
         if (unknown19 && *length >= contact->x)
             break;
         if (records->size() - added >= 200)
             break;
 
-        const Record01344560 &next = path->at(found.index);
         Record01344560 made;
         made.ends[0] = found.places[0];
         made.ends[1] = next.ends[found.side];
@@ -144,12 +146,12 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
         made.unknownb4 = next.unknownb4;
         made.unknownb8 = unknown18;
         records->add(made);
-        indices->push(found.index);
+        indices->push(met);
         *length += made.unknownb0;
 
         Step00a710f0 on;
         on.record = records->size() - 1;
-        on.index = found.index;
+        on.index = met;
         on.side = (found.side + 1) % 2;
         on.ends[0] = found.ratios[1];
         on.ends[1] = found.side == 0 ? -0.5f : 0.5f;

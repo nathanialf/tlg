@@ -443,10 +443,11 @@ def once_stores(units: list[Unit], name: str) -> list[tuple[str, str]]:
     units' unoptimised IR (a once-stored row: tools/module_boundary.py)."""
     q = re.escape("@" + (name if re.fullmatch(r"[-a-zA-Z$._][-a-zA-Z$._0-9]*", name) else f'"{name}"'))
     pat = re.compile(r"^\s*store (?:volatile )?(?P<t>.+?) (?P<v>.+), (?P=t)\* " + q + r"(?:, align \d+)?(?:, !.*)?$")
+    found = re.compile(q + r"\b").search
     out = []
     for u in units:
         for line in u.path.read_text().splitlines():
-            if line.lstrip().startswith("store ") and re.search(q + r"\b", line):
+            if name in line and line.lstrip().startswith("store ") and found(line):
                 m = pat.match(line)
                 out.append((u.tu, m.group("v") if m else line.strip()))
     return out
@@ -461,10 +462,11 @@ def untaken_uses(units: list[Unit], name: str) -> list[tuple[str, str]]:
     ok = re.compile(r"^(?:" + q + r" = .*"
                     + r"|\s*%\S+ = load (?:volatile )?(?P<t>.+?), (?P=t)\* " + q + tail
                     + r"|\s*store (?:volatile )?(?P<s>.+?) (?P<v>(?!" + q + r"\b)[^,]+), (?P=s)\* " + q + tail + r")$")
+    found = re.compile(q + r"\b").search
     out = []
     for u in units:
         for line in u.path.read_text().splitlines():
-            if re.search(q + r"\b", line) and not line.startswith("!") and not ok.match(line):
+            if name in line and found(line) and not line.startswith("!") and not ok.match(line):
                 out.append((u.tu, line.strip()))
     return out
 
@@ -728,9 +730,10 @@ def inlined_local(base, units: list[Unit], names: list[str]) -> tuple[list[str],
         sym = rf'@"?{name}"?(?![\w.$"])'
         head = re.compile(rf"^define [^\n]*{sym}\(([^\n]*)\)", re.M)
         call = re.compile(rf"\b(?:call|invoke) [^@\n]*{sym}\(")
-        heads = [m for x in texts for m in head.finditer(x)]
-        lines = [x for y in texts for x in y.splitlines()
-                 if re.search(sym, x) and not x.startswith(("define ", "declare ", "!"))
+        heads = [m for x in texts if n in x for m in head.finditer(x)]
+        uses = re.compile(sym).search
+        lines = [x for y in texts if n in y for x in y.splitlines()
+                 if n in x and uses(x) and not x.startswith(("define ", "declare ", "!"))
                  and not any(re.match(rf'@"?{re.escape(a)}"? = ', x) for a in alias)]
         if at is not None:
             errors.append(f"inlined row {n}: the base holds it at 0x{at:x}")

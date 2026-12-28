@@ -16,10 +16,6 @@
  * between the way to the target and a direction; pushes the difference of
  * the two distances, the angle, and for each of two ranges (an angle and two
  * distances) whether the difference lies in it. Returns 4 */
-// NONMATCHING: 2217 bytes for 2227, 266 of 426 instructions in place, 419 of 425 in the base's order with registers and
-// frame masked. One place is left: the base makes the target's use and its distance one value (sete, sete, or) behind
-// the measured flag's own jump (0xa7ad27 to 0xa7ad37), where this has three jumps; every place behind it is moved by
-// those ten bytes
 int FUN_00a7a730(lua_State *state)
 {
     Float4A position;
@@ -82,18 +78,20 @@ int FUN_00a7a730(lua_State *state)
 
     centre.y = target.y; /* 0xa7acca */
     /* the five choices, taken together ahead of the first test (0xa7acaa to 0xa7acc3) */
-    const bool isTargetUnused = flag5 == 0;
+    const bool isTargetUsed = flag5 != 0;
     const bool isTargetMeasured = flag6 != 0;
-    const bool isTargetDistanceMissing = flag8 == 0;
-    const bool isOwnDistanceMissing = flag10 == 0;
+    const bool isTargetDistanceGiven = flag8 != 0;
+    const bool isOwnDistanceGiven = flag10 != 0;
     const bool isOwnMeasured = flag11 != 0;
     const Float4A way = levelDirection(target - centre); /* 0xa7ace0 to 0xa7ad23, 0xa7ada0 */
 
-    /* a distance is measured for a target not in use: asked behind the scale (0xa7ad29,
-     * 0xa7ad2e, 0xa7ad35), and for the caller behind its kind (0xa7adf3, 0xa7ae04) */
-    const bool isTargetAsked = isTargetUnused || isTargetDistanceMissing;
+    /* a distance given is taken for a target in use, unless it is to be measured all the same: asked
+     * behind the scale (0xa7ad29, 0xa7ad2e, 0xa7ad35), and for the caller behind its kind (0xa7adf3,
+     * 0xa7ae04) */
+    const bool isTargetGiven = isTargetUsed && isTargetDistanceGiven;
+    const bool isTargetAsked = !isTargetGiven || isTargetMeasured;
     float away; /* the distance given, or measured (0xa7ad27 to 0xa7ad84) */
-    if (!(isTargetMeasured || isTargetAsked)) {
+    if (!isTargetAsked) {
         away = targetDistance;
     } else {
         const float x = centre.x - target.x;
@@ -104,8 +102,9 @@ int FUN_00a7a730(lua_State *state)
     const float ownZ = centre.z - position.z;
     float own = sqrtf(ownX * ownX + ownZ * ownZ);
     if (kind >= 3) { /* 0xa7ada9, 0xa7aded */
-        const bool isOwnAsked = isTargetUnused || isOwnDistanceMissing;
-        if (!(isOwnMeasured || isOwnAsked)) /* 0xa7adf3 to 0xa7ae0f */
+        const bool isOwnGiven = isTargetUsed && isOwnDistanceGiven;
+        const bool isOwnAsked = !isOwnGiven || isOwnMeasured;
+        if (!isOwnAsked) /* 0xa7adf3 to 0xa7ae0f */
             own = ownDistance;
     }
 
