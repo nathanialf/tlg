@@ -19,7 +19,8 @@
  * vector and the float at +0x18 set again in the class's own body. A value
  * eased from one to another over a time, by a cubic curve whose two inner
  * points are the vector's (x, y) and (z, w) (FUN_0076d6d0, 0x76d82d to
- * 0x76d8f0 and 0x76d993 to 0x76da49) */
+ * 0x76d8f0 and 0x76d993 to 0x76da49). FUN_00759ff0 holds two in each of its entries, at +0x30 and
+ * +0x60 (0x75ae43 to 0x75af7a, 0x75b3c1 to 0x75b447) */
 struct Follow016acbe8 { /* derived name */
 
     Follow016acbe8()
@@ -44,15 +45,18 @@ struct Follow016acbe8 { /* derived name */
     }
 
     /* derived name: the value at the time reached */
-    float value() const /* derived name */
+    /* derived name: how much of the way is made at a share of the time (FUN_00759ff0 asks it of a share it has, 0x75adac) */
+    float eased(float share) const /* derived name */
     {
-        const float share =
-            unknown10 <= 1e-5f ? 1.0f : clampBetween(unknown14 / unknown10, 0.0f, 1.0f);
-        /* the two ends are read behind the curve (0x76d8cc, 0x76d8e0; 0x76da31) */
-        const float eased = curve(lane(unknown0, 1), lane(unknown0, 3),
-                                  curve(lane(unknown0, 0), lane(unknown0, 2), share));
-        return eased * (unknown20 - unknown1c) + unknown1c;
+        return curve(lane(unknown0, 1), lane(unknown0, 3),
+                     curve(lane(unknown0, 0), lane(unknown0, 2), share));
     }
+
+    /* derived name: the value at the time reached. Defined in a .cpp (leaf_0076cd70.cpp, the file is
+     * inferred) and brought in line at the link: the end is read in the arm that asks for no value
+     * too (0x76d81c, 0x76d8e0) and not again behind the new start (0x76da41), which a unit that
+     * holds the body does not give */
+    float value() const; /* derived name */
 
     Vec4 unknown0;   /* +0x0: the two inner points */
     float unknown10; /* +0x10: the time it takes */

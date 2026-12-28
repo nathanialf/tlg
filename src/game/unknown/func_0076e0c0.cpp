@@ -4,9 +4,9 @@
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_object01343880.h"
 #include "tlg_game_object016acbe8.h"
-#include "tlg_game_object0075f0b0.h"
 #include "tlg_game_object016d1a08.h"
 #include "tlg_game_placeframe.h"
+#include "tlg_game_point007560c0.h"
 #include "tlg_game_pointrotation.h"
 #include "tlg_game_pointthrough.h"
 #include "tlg_game_pose0102fae0.h"
@@ -129,12 +129,10 @@ void Object016acbe8::slot14(Pose0077bac0 *pose)
  * times what the easing gives (between the clip's start of the impulse and 1), in the frame the held
  * node's parent stands in or the pose's, is asked of the object at +0x110 at the node's point
  * (0x76db30 to 0x76e015), and the way is kept; with nothing asked it is put back to VECTOR_W's lanes.
- * NONMATCHING: 501 instructions for 496, 2576 bytes for 2544, 483 of them in the base's order (round
- * 2838F, in a mini). Left: the step back from 1 is added as -1 where the base subtracts the 1 it holds
- * (0x76d914); that 1 is made again at 0x76d96f, where the base makes one in the new start (0x76d937);
- * the end is read a second time where the value divides (0x76d9ad), its address made on both ways
- * (0x76d824, 0x76d878); the order of one square (0x76d799) and of the sums in the two curves (0x76d8cc
- * to 0x76d8dc, 0x76da2d to 0x76da3d); registers with them. The count is ahead of the link: the
+ * NONMATCHING: 496 instructions for 496, 2544 bytes for 2544, 488 of them in the base's order (round
+ * 2876F, in a mini). Left:
+ * the place of one square (0x76d799) and of the sums at the end of the two curves (0x76d8cc to
+ * 0x76d8dc, 0x76da2d to 0x76da3d); registers with them. The count is ahead of the link: the
  * thread variable at 0x76df9b and 0x76e061 is a call there. */
 void Object016acbe8::slot19(Pose0077bac0 *pose)
 {
@@ -152,12 +150,12 @@ void Object016acbe8::slot19(Pose0077bac0 *pose)
     /* read ahead of the 1 the end is held against (0x76d8fc, 0x76d902) */
     const float elapsed = pose->unknown4; /* derived name */
     /* the end is read ahead of the test, on both ways to it (0x76d81c, 0x76d8e0) */
-    const float distance = difference(1.0f, follow230.unknown20); /* derived name */
+    const float distance = absolute(1.0f - follow230.unknown20); /* derived name */
     /* one value of both questions: the zero of the new start stands ahead of the first branch
      * (0x76d90a, 0x76d90e) */
-    bool onward = along >= 1e-5f; /* derived name */
-    onward &= distance <= follow230.unknown18;
-    if (!onward) {
+    bool again = along < 1e-5f; /* derived name */
+    again |= distance > follow230.unknown18;
+    if (again) {
         follow230.unknown14 = 0.0f;
         follow230.unknown1c = eased;
         follow230.unknown20 = 1.0f;

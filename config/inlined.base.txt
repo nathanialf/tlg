@@ -178,3 +178,7 @@ _ZN14Object016cc6c0C1EP14Object016b9108RK15Request016cc6c0
 _ZN14Object016cc6c0C2EP14Object016b9108RK15Request016cc6c0
 # Object016cd290's constructor, defined beside its destructor (leaf_01380670.cpp), in line in FUN_0096e710.
 _ZN14Object016cd290C2EP14Object016b9108RK15Request016cd1b0
+# The eased value at the time reached, in line in FUN_0076d6d0 (401f)
+_ZNK14Follow016acbe85valueEv
+# The way the left stick points, a read of the character's state, in line in FUN_007525d0 (402f)
+_ZNK14Member01362e3014stickDirectionEv

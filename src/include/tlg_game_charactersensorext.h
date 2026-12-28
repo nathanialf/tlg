@@ -11,6 +11,7 @@
 #include "tlg_game_object013d35e0.h"
 #include "tlg_game_object016c7810.h"
 #include "tlg_game_record006df470.h"
+#include "tlg_math.h"
 
 /* derived names: the state the class below holds twice, 0x2920 bytes, not
  * polymorphic: its complete destructor is 0x1362e30 (its row named for it,
@@ -21,6 +22,10 @@
 class Member01362e30 /* derived name */
 {
   public:
+    /* the way the left stick points in the world, a function of the state's own file: FUN_007525d0 reads it off the
+     * state's address (0x75271f), FUN_005a4e70 too (0x5a4fd4) */
+    const Float4A &stickDirection() const; /* derived name */
+
     ~Member01362e30();
 
     /* whether the name is one of the names, at an index the other array
@@ -32,7 +37,15 @@ class Member01362e30 /* derived name */
     }
 
   private:
-    u8 unknown0[0x164];
+    u8 unknown0[0xe0];
+
+  public:
+    /* +0xe0: "AnalogStickLeft_InputDirectionWS", registered for the second state (+0x2cc0 of the class
+     * below); FUN_007525d0 reads the first's, +0x130 of it (0x75271f) */
+    Float4A AnalogStickLeft_InputDirectionWS;
+
+  private:
+    u8 unknownf0[0x74];
 
   public:
     /* +0x164: "AnalogStickLeft_NormMagnitude", registered for the second state (+0x2d44 of the class

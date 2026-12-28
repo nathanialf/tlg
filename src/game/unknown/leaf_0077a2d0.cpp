@@ -7,9 +7,11 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* NONMATCHING: 1,397 of 1,397 bytes, 243 of 259 instructions in the base's order. The base's frame
- * is 0xe8 bytes: it uses the turn's first two slots again for the whole turn and the turned point
- * (0x77a739, 0x77a762), ours gives them slots of their own. */
+/* NONMATCHING: 1,397 of 1,397 bytes, 244 of 259 instructions in the base's order. The base's frame
+ * is 0xe8 bytes, ours 0x108: it uses the turn's first two slots again for the whole turn and the
+ * turned point (0x77a739, 0x77a762), ours gives them slots of their own. The way's x and z stand in
+ * each other's registers (0x77a399 to 0x77a409), and the base makes the goal's three sums ahead of
+ * their stores (0x77a620 to 0x77a648), ours one by one. */
 /* FUN_0077a2d0, slot 14 of Object016ad228: the turn and the way the collection made in this step,
  * the way's length over the step's time kept at +0x3e0; where the body's int at +0x1330 is set the
  * body's own turn and way are taken instead. The frame, the pose's own without a collection, is
@@ -30,10 +32,9 @@ void Object016ad228::slot14(Pose0077bac0 *pose)
             way = Vector0077bac0(0.0f, 0.0f, 0.0f);
         }
         Vector0077bac0 velocity(0.0f, 0.0f, 0.0f);
-        if (unknown120.unknown8) {                       /* read again (0x77a3e0) */
-            const float inverse = 1.0f / pose->unknown4; /* one division (0x77a3fa to 0x77a409) */
-            velocity = Vector0077bac0(way.x * inverse, way.y * inverse, way.z * inverse);
-        }
+        if (unknown120.unknown8) /* read again (0x77a3e0) */
+            velocity = Vector0077bac0(way.x / pose->unknown4, way.y / pose->unknown4,
+                                      way.z / pose->unknown4);
         trackingPointVelocityNorm =
             sqrtf(velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z);
         Float4A turn(0.0f, 0.0f, 0.0f, 1.0f);

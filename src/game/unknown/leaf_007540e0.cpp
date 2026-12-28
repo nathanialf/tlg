@@ -2,6 +2,7 @@
 #include "tlg_game_axisangle.h"
 #include "tlg_game_matrix01343890.h"
 #include "tlg_game_mover0059d4e0.h"
+#include "tlg_game_normalizeorzero.h"
 #include "tlg_game_object007540e0.h"
 #include "tlg_game_path00b0bbf0.h"
 #include "tlg_game_request00759270.h"
@@ -21,35 +22,6 @@ static inline float distance(const Float4A &a, const Float4A &b) /* derived name
     const float y = a.y - b.y;
     const float z = a.z - b.z;
     return sqrtf(x * x + y * y + z * z);
-}
-
-/* derived name: one of two vectors by one answer, the address chosen (0x753fea,
- * 0x754000): tlg_game_vector.h's select() with a single answer */
-static inline Float4A select(const Float4Data &a, const Float4Data &b, bool second)
-{
-    const Float4Data &chosen = second ? b : a;
-    return Float4A(chosen.x, chosen.y, chosen.z, chosen.w);
-}
-
-/* derived name: a vector made of unit length in place, zero where it is shorter
- * than 0.00001, its w kept, and the length it had. It squares all three lanes:
- * the one site lays the vector flat first, as directionXZ() of func_0045f8f0.cpp
- * does ahead of normalized(). The lengths, the quotient and the zero are
- * temporaries of the two choices, as normalized()'s are (rbp-0x40, rbp-0x50 and
- * rbp-0x60, the zero made last: 0x753fe5, 0x754004, 0x75401e). The one chosen is
- * read whole ahead of the first store (0x754023 to 0x75402f) */
-static inline float normalizeOrZero(Float4A &v)
-{
-    const float length = sqrtf(v.x * v.x + v.y * v.y + v.z * v.z);
-    const bool tiny = length < 0.00001f;
-    const Float4A divisor = select(Float4A(length, length, length, length), FLOAT4_ONE, tiny);
-    const Float4A unit =
-        select(Float4A(v.x / divisor.x, v.y / divisor.y, v.z / divisor.z, v.w / divisor.w),
-               Float4A(0.0f, 0.0f, 0.0f, 0.0f), tiny);
-    v.x = unit.x;
-    v.y = unit.y;
-    v.z = unit.z;
-    return length;
 }
 
 /* derived names: how a point stands to an edge and to a second point: the

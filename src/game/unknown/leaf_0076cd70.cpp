@@ -20,3 +20,10 @@ void Object016acbe8::slot15(Pose0077bac0 *)
     }
     unknown68->unknown58fc = 0;
 }
+
+float Follow016acbe8::value() const
+{
+    const float share = unknown10 <= 1e-5f ? 1.0f : clampBetween(unknown14 / unknown10, 0.0f, 1.0f);
+    /* the two ends are read behind the curve (0x76d8cc, 0x76d8e0; 0x76da31) */
+    return eased(share) * (unknown20 - unknown1c) + unknown1c;
+}

@@ -1,15 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_name.h"
+#include "tlg_game_owner00752440.h"
 #include "tlg_math.h"
-
-/* derived names: the record the callers (FUN_00733dc0, FUN_0073ea20,
- * FUN_0076cec0) hand from +0x2010 of their object: the point at +0x610 a
- * joint that is not found gives, four plain floats */
-struct Owner00752440 { /* derived name */
-    u8 unknown0[0x610];
-    Float4Data point610; /* +0x610 */
-};
 
 /* derived names: what names the joint: the mode at +0x88 (non-zero, the
  * pose's point is taken) and the joint's name at +0x8c */

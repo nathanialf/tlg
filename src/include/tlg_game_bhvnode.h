@@ -189,7 +189,9 @@ class AnimationAssociationData : public Object016b9108
     Float4A GroundDetectRayOffsetMs;
     float GroundDetectRayStartOffset;
     float GroundDetectRayEndOffset;
-    u8 unknown48[0x1d0 - 0x48];
+    /* +0x48: how far the stick is moved before its direction counts (FUN_007525d0) */
+    float YawRotationValidThreshold;
+    u8 unknown4c[0x1d0 - 0x4c];
     Source0075ee90 FrontSensor; /* +0x1d0: "FrontSensor_..." (above); derived name */
     u8 unknown1f8[0x200 - 0x1f8];
     /* +0x200: "ColliderRigidBodyShapeInterpolateTime" (registered); the character's default where it is
