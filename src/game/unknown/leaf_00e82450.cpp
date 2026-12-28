@@ -7,7 +7,7 @@
  * destructor, inlined (the root's vtable stored, its two names dropped).
  * FUN_00e824e0, slot 1, is the deleting one. The destructor is the class's
  * key function, so this file emits the vtable. */
-void FUN_00e82150(Object016be018 *self); /* derived name */
+void FUN_00e82150(Object016b9108 *object); /* derived name */
 
 Object016be018::~Object016be018()
 {

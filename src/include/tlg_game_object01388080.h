@@ -19,6 +19,7 @@
 #include "tlg_game_object01345900.h"
 #include "tlg_game_object01367090.h"
 #include "tlg_game_readlock.h"
+#include "tlg_game_reftable016bae90.h"
 #include "tlg_game_mutex.h"
 #include "tlg_game_task00ce9460.h"
 #include "tlg_game_object05945a38.h"
@@ -594,11 +595,16 @@ struct World05938c40 : public Object016b85e0 { /* derived name */
     Array01343a80<Ref00503fb0<Object016b9108>> references;
     /* +0x320: what the world's own pass and those of its trees add up to
      * (FUN_00d8d490: stored at 0xd8d7d6, added to at 0xd8dc49 and by its jobs) */
-    int updated;                   /* derived name */
-    u8 unknown324[0x8338 - 0x324]; /* +0x324: not traced */
+    int updated;        /* derived name */
+    u8 unknown324[0x4]; /* +0x324: not traced */
+    /* +0x328: the components handed over to be dropped (FUN_01370460 puts them in) */
+    RefTable016bae90 table328;
     /* +0x8338: the entries FUN_00c56e70 appends under the array's lock
      * (+0x834c, 0xc56ec2) */
     Array01343a80<Event00c56e70> events;
+    /* +0x8350: set, the ring takes nothing (0x1370482) */
+    int unknown8350;
+    u8 unknown8354[0xc];
 };
 
 static_assert(offsetof(World05938c40, readers) == 0x23c &&
@@ -636,8 +642,8 @@ class Dispatcher00c644d0;
 class FileSystem05938c40 /* derived name */
 {
   public:
-    virtual void slot0();                                         /* not traced */
-    virtual void slot1();                                         /* not traced */
+    virtual ~FileSystem05938c40() {} /* slots 0 and 1: 0xe5d180 and 0xe5d2b0 in the class made */
+
     virtual char *readFile(const char *path, u32 *size);          /* slot 2, derived name */
     virtual void *open(const char *name, int mode);               /* slot 3 */
     virtual void close(void *file);                               /* slot 4 */

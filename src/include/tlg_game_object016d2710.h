@@ -18,10 +18,11 @@ class Object016d2710 : public Object016b9108 /* derived name */
     Object016d2710(const Name &name); /* FUN_00d7c6b0, not written */
     virtual ~Object016d2710();
 
-  private:
     u8 unknown24[0x4];
     /* +0x28: registered "SwingParam" (kind 12, 10000); torn down by the destructor (`lea rdi, [rbx+0x28]; call 0x134f620`) */
     Object0134f620 record28;
+
+  private:
     float length;               /* +0x40: registered "length" (kind 4) */
     float influencePlusMin[3];  /* +0x44: registered "InfluencePlusMin" (kind 6) */
     float influenceMinusMin[3]; /* +0x50: registered "InfluenceMinusMin" (kind 6) */

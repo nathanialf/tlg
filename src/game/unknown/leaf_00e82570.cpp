@@ -6,7 +6,7 @@
  * FUN_00e82150 and runs its base's destructor FUN_00c55550 as a tail call.
  * FUN_00e825a0, slot 1, is the deleting one. The destructor is the class's
  * key function, so this file emits the vtable. */
-void FUN_00e82150(Object00e82570 *self); /* derived name */
+void FUN_00e82150(Object016b9108 *object); /* derived name */
 
 Object00e82570::~Object00e82570()
 {

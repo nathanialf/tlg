@@ -1,41 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_math.h"
-#include "tlg_game_matrix01343890.h"
-#include "tlg_types.h"
-
-/* derived names: the camera of the world (its pointer at +0x2c8), read as
- * far as this function does: a matrix to the view at +0xb0 and a matrix to
- * the clip space at +0x280, each a point's row vector times it. */
-struct Camera00606f00 { /* derived name */
-    u8 unknown0[0xb0];
-    Matrix01343890 view; /* +0xb0 */
-    u8 unknownf0[0x190];
-    Matrix01343890 projection; /* +0x280 */
-};
-
-struct World00606f00 { /* derived name */
-    u8 unknown0[0x2c8];
-    Camera00606f00 *camera; /* +0x2c8 */
-};
-
-/* derived name: the screen's rectangle, at +0x44 of the object the record
- * holds at +0x118 */
-struct Screen00606f00 { /* derived name */
-    u8 unknown0[0x44];
-    int left;   /* +0x44 */
-    int top;    /* +0x48 */
-    u32 width;  /* +0x4c */
-    u32 height; /* +0x50 */
-};
-
-struct Record00606f00 { /* derived name */
-    u8 unknown0[0x108];
-    World00606f00 *world; /* +0x108 */
-    u8 unknown110[8];
-    Screen00606f00 *screen; /* +0x118 */
-};
-
-extern Record00606f00 *D_5938c40;
+#include "tlg_game_projection00606f00.h"
 
 /* derived name: a point of the world on the screen: its clip coordinates
  * divided by w, x from (-1, 1) to (0, 1) widths and y from (1, -1) to

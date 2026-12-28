@@ -331,7 +331,7 @@ class Object013b3a80 : public Object00c324b0 /* derived name */
     virtual int slot17();                   /* FUN_00cff180: the set-up */
     virtual void slot18();                  /* FUN_00cff710: the program started again */
     virtual void slot19();                  /* FUN_00cff810: the modules closed */
-    virtual int slot20();                   /* FUN_00cfeed0; not traced */
+    virtual int slot20();                   /* FUN_00cfeed0: the start (leaf_00cfeed0.cpp) */
     /* FUN_00cfebd0 (leaf_00cfebd0.cpp): a frame's clock and the system
      * screen's messages */
     virtual void slot24();

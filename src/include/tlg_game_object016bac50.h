@@ -81,6 +81,10 @@ class Object016bac50 : public Object016d15b0 /* derived name */
     Object016bac50(const Name &name); /* 0xd81800 (leaf_00d7f450.cpp) */
     virtual ~Object016bac50();
 
+    /* 0xd84cc0, the vtable's slot 6 (leaf_00d84cc0.cpp): how the hair of
+     * what it is on swings */
+    void FUN_00d84cc0(const Object016b9108 *owner); /* derived name */
+
   private:
     Ref00503fb0<Object016b9108> heldb0;  /* +0xb0 */
     Ref00503fb0<Object016b9108> heldb8;  /* +0xb8 */
@@ -98,8 +102,11 @@ class Object016bac50 : public Object016d15b0 /* derived name */
     Name extSubType;                     /* +0x110 */
     u8 unknown114[0x4];
     Ref00503fb0<Object016b9108> held118; /* +0x118 */
-    Ref00503fb0<Object016b9108> held120; /* +0x120 */
-    Ref00503fb0<Object016b9108> held128; /* +0x128 */
+    /* +0x120: its SwingType (FUN_00d84cc0 reads the parameters at +0x28) */
+    Ref00503fb0<Object016b9108> held120;
+    /* +0x128: its FurType (FUN_00d84cc0 makes the SwingParams at +0xc8 and
+     * +0xd0, the offsets registered for "FurType") */
+    Ref00503fb0<Object016b9108> held128;
     u8 unknown130[0x10];
     FurConstants016bac50 constants; /* +0x140: derived name */
     FurColors016bac50 colors;       /* +0x3a0: derived name */

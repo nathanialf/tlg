@@ -45,28 +45,6 @@ AtomicRef0045c470<Object016b9108> D_5834440;
 extern AtomicRef0045c470<Object016b9108> D_5827ee8; /* derived name: the parameters' table */
 extern Type00503fb0 *D_57d35a8; /* derived name: the player's component's type */
 
-/* derived names: the effect the held object at +0x48de0 keeps at +0x2b0: a
- * time and the parameters' dizziness */
-struct Dizziness00a5e3a0 { /* derived name */
-    u8 unknown0[0x250];
-    float unknown250; /* +0x250 */
-    float bloom;      /* +0x254 */
-    float exp;        /* +0x258 */
-    float abbr;       /* +0x25c */
-    float blurScale;  /* +0x260 */
-    float blurBias;   /* +0x264 */
-};
-
-struct Object00a5e3a0_48de0 : Object016b9108 { /* derived name */
-    u8 unknown24[0x28c];
-    Dizziness00a5e3a0 *dizziness; /* +0x2b0 */
-};
-
-struct Object00a5e3a0_48df0 : Object016b9108 { /* derived name */
-    u8 unknown24[0x4];
-    float unknown28; /* +0x28 */
-};
-
 /* derived name: the first of the world's list at +0x858 when it is of the
  * player's component's type */
 static inline Object016b9108 *firstPlayer(Object016a78c8 *world)

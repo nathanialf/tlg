@@ -337,6 +337,9 @@ class Object016af2d8 : public Object016c81c0 /* derived name */
     /* derived name: slot 18 (leaf_00882f30.cpp): the entries of the state's
      * case placed again */
     friend void FUN_00882f30(Object016af2d8 *self);
+    /* the spells' end takes the reason they held the menu back for off
+     * +0x9c again (0xb61e70, leaf_00b61cc0.cpp) */
+    friend class Object016b6b30;
 
     /* derived name: the menu's setting object (+0x238, registered
      * "MenuManagerSetting") */

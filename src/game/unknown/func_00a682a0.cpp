@@ -17,6 +17,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_object0139b6b0.h"
 #include "tlg_game_object013b3a80.h"
+#include "tlg_game_object016a77b0.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_part0134af20.h"
 #include "tlg_game_physicsshape.h"
@@ -76,14 +77,6 @@ template void Array05943280<Record01344560>::addDefault(unsigned);
  * initializer fills */
 extern const Type00503fb0 *D_5946a58; /* derived name: RigidBodyExt's type */
 extern const Float4Data FLOAT4_ZERO;  /* derived name: float4_points.cpp */
-
-/* derived name: the task of the job for one section (vtable 0x16a77b0, stored by FUN_0133dc50 with the
- * section behind it, 0x133dd8d) */
-class Object016a77b0 : public JobTask00d680b0 /* derived name */
-{
-  public:
-    Section0020c570 *section; /* +0x10 */
-};
 
 /* derived name: a direction through a matrix's first three rows, made level (y is 0: 0x20cedf,
  * 0x209c4a) and w 1 (0x20cec6), then of unit length over the vector constants (0x20cdcb to

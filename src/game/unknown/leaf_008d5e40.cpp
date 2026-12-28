@@ -3,24 +3,7 @@
 #include "tlg_game_block.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
-
-/* derived names: the file system the game reads through (+0x28 of the
- * game), as leaf_00c89850.cpp has it: a whole file read into a block, its
- * size returned through the pointer, null when there is none */
-class FileSystem008d5e40 /* derived name */
-{
-  public:
-    virtual void slot0();                                /* not traced */
-    virtual void slot1();                                /* not traced */
-    virtual char *readFile(const char *path, u32 *size); /* slot 2, derived name */
-};
-
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0x28];
-    FileSystem008d5e40 *fileSystem; /* +0x28 */
-};
-
-extern Object05938c40 *D_5938c40;
+#include "tlg_game_object013b3a80.h"
 
 /* the C library's bounds-checked copy (C11 Annex K): the destination's size
  * before the source (import 5Xa2ACNECdo, named by tools/nid_names.py) */

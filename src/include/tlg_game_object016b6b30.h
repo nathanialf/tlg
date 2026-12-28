@@ -9,6 +9,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node0139c910.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object016bdb18.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016ce340.h"
 #include "tlg_game_sprite00b659c0.h"
@@ -90,6 +91,28 @@ struct Centre00a5e3a0 {   /* derived name */
     }
 };
 
+/* derived names: the effect the held object at +0x48de0 keeps at +0x2b0: a
+ * time and the parameters' dizziness */
+struct Dizziness00a5e3a0 { /* derived name */
+    u8 unknown0[0x250];
+    float unknown250; /* +0x250 */
+    float bloom;      /* +0x254 */
+    float exp;        /* +0x258 */
+    float abbr;       /* +0x25c */
+    float blurScale;  /* +0x260 */
+    float blurBias;   /* +0x264 */
+};
+
+struct Object00a5e3a0_48de0 : Object016b9108 { /* derived name */
+    u8 unknown24[0x28c];
+    Dizziness00a5e3a0 *dizziness; /* +0x2b0 */
+};
+
+struct Object00a5e3a0_48df0 : Object016b9108 { /* derived name */
+    u8 unknown24[0x4];
+    float unknown28; /* +0x28 */
+};
+
 /* derived names: the spells' class, whose vtable is at 0x16b6b30
  * (config/vtables.derived.base.txt: the constructor 0xa5d530 builds the
  * member in place at +0x98 of Object016b2298 and its destructor 0xb60680
@@ -129,13 +152,17 @@ class Object016b6b30 /* derived name */
     virtual ~Object016b6b30(); /* 0xb60680, its row named after it (D15) */
 
     /* called first by the destructor and by Object016b2298's: it stops the
-     * spells; not traced */
+     * spells (leaf_00b611a0.cpp) */
     void FUN_00b611a0(); /* derived name */
 
     /* the spells started with the named parameters of the table D_5827ee8
      * holds, false while they run already (func_00b654e0.cpp; the script's
      * "Spell_Start", FUN_00a5e3a0, holds it in line) */
     bool start(const Name &name); /* derived name */
+
+    /* 0xb61cc0: the spells ended, nothing while none run (the script's
+     * "Spell_End"; leaf_00b61cc0.cpp) */
+    void end(); /* derived name */
 
     /* 0xb61f90: the guide's entry of the name at +0x48e00 counted down and
      * hidden, "SpellSystem" faded out, the name let go (leaf_00b61f90.cpp) */
@@ -193,7 +220,9 @@ class Object016b6b30 /* derived name */
     /* +0x98: twelve lists of pieces (reset() walks them in one loop,
      * 0xb61a10 to 0xb61ae2) */
     Array01343a80<Piece00b66bf0 *> pieces98[12];
-    Ref00503fb0<Object016b9108> held1b8; /* +0x1b8 */
+    /* +0x1b8: the receiver, drained where the spells end (0xb61f76) and its links taken out where
+     * they stop (0xb6171c hands the reference itself on) */
+    AtomicRef0045c470<Object016bdb18> held1b8;
     /* +0x1c0: sixteen arrays reset() empties one after the other */
     Array01343a80<u32> values1c0[16];
     Cell00a5e3a0 cells340[16]; /* +0x340 */

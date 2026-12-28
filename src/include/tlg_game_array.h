@@ -590,11 +590,14 @@ template <class T> class Array05943280 /* derived name */
      * of FUN_00fbe380's class, each `mov dword [r14+0x218], 0`, the release
      * of the block at +0x210, `mov qword [r14+0x210], 0; mov dword
      * [r14+0x21c], 0`). The arrays it is seen on have elements with no
-     * destructor. */
+     * destructor, so the block goes back through the release's own copy, as
+     * the destructor's does: FUN_00b611a0 has it written out for each of an
+     * array of twelve (0xb61221 on), as FUN_00b60680 their destructors
+     * (0xb609a2 on). */
     void freeBlock() /* derived name */
     {
         count = 0;
-        releaseBlock(data);
+        FUN_00ebf3f0(data);
         data = 0;
         capacity = 0;
     }

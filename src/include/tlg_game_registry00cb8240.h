@@ -16,6 +16,11 @@
  * count (leaf_00cb8240.cpp) */
 int FUN_00cb8240(Type00503fb0 *self, Array05943280<Object016b9108 *> *objects);
 
+/* hands the table's usable objects to a visitor, with what the caller gives
+ * beside each, until it answers 0 (leaf_00cb8240.cpp) */
+typedef int (*Visit00cb8790)(Object016b9108 *object, void *context);       /* derived name */
+void FUN_00cb8790(Type00503fb0 *self, Visit00cb8790 visit, void *context); /* derived name */
+
 /* leaf_00c1ac70.cpp */
 void FUN_00c1ac70(Type00503fb0 *self);
 

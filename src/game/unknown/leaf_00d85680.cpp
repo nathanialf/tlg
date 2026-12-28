@@ -16,11 +16,11 @@ class Object016bad10;
  * 2), each object that took one is named "<the node's name>_<the
  * reference's number>", at +0x454 and on the object at +0x470, and its key
  * made again from its own name, in the object and in the class's keys */
-// NONMATCHING: 160/170 opcodes, 753 bytes for 762 in a mini whose three sibling rows are equal
-// (4 compiles). One cause: the base holds the gathered array's data pointer in r13 over the outer
-// loop (0xd8573b), the build loads it again at each pass, behind the inner loop's own test of the
-// count, which only the link's GVN folds. With the count in a local the pointer is held, but
-// the test folds before the inner loop is rotated and that loop's shape is lost.
+// NONMATCHING: 753 bytes for 762, 170 instructions for 171, 127 of them equal with their registers, in a mini whose
+// callees are all there but FUN_00cbc2d0. One cause: the base holds the gathered array's data pointer in r13 over the
+// outer loop (0xd8573b), the build loads it again at each pass, behind the inner loop's own test of the count, which
+// only the link's GVN folds; the registers follow. With the count in a local the pointer is held, but the test folds
+// before the inner loop is rotated and that loop's shape is lost.
 void FUN_00d85680(Object016bad10 *, Object016bad40 *owner) /* derived name */
 {
     if (owner->unknown68 != 2)
@@ -31,17 +31,10 @@ void FUN_00d85680(Object016bad10 *, Object016bad40 *owner) /* derived name */
     if (objects.size() != 0) {
         for (unsigned i = 0; i < owner->record38.size(); ++i) {
             const u32 key = owner->array50.at(i);
-            Item00d85230 *found = 0;
-            for (unsigned j = 0; j < objects.size(); ++j) {
-                Item00d85230 *item = static_cast<Item00d85230 *>(objects.at(j));
-                if (item->key458 == key) {
-                    found = item;
-                    break;
-                }
-            }
+            Item00d85230 *found = itemOfKey(objects, key);
             if (!found)
                 continue;
-            {
+            { /* the name is let go ahead of the key (0xd858ca) */
                 char text[1024];
                 sprintf(text, "%s_%d", nodeName, i);
                 const Name name(Name::intern(text));

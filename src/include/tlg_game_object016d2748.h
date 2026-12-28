@@ -43,8 +43,14 @@ class Object016d2748 : public Object016b9108 /* derived name */
     float unknown54[21];          /* +0x54: zeros from the constructor's body; not traced */
     Array01343a80<int> unknowna8; /* +0xa8: the element not traced */
     u8 unknownc0[0x8];
-    Ref00503fb0<Object016b9108> unknownc8; /* +0xc8 */
-    Ref00503fb0<Object016b9108> unknownd0; /* +0xd0 */
+
+  public:
+    /* +0xc8, +0xd0: both registered "SwingParam", exchanged by compare-and-swap (0xd84db6,
+     * 0xd84f06) */
+    AtomicRef0045c470<Object016b9108> unknownc8;
+    AtomicRef0045c470<Object016b9108> unknownd0;
+
+  private:
     u8 unknownd8[0x8];
 };
 

@@ -2,6 +2,7 @@
 #include "tlg_types.h"
 
 #include "tlg_game_name.h"
+#include "tlg_game_registry00cb8240.h"
 #include "tlg_game_event00858740.h"
 
 /* derived names: a callback of the handler table the function at 0x851260
@@ -10,18 +11,14 @@
  * copied, to FUN_00cb8790 with the object the pointer at 0x57ca270 holds and
  * the visitor FUN_00217db0, and returns 1. Its first parameter is unused and not
  * traced. */
-struct Registry057ca270; /* derived name */
-
-extern Registry057ca270 *D_57ca270;
+extern Type00503fb0 *D_57ca270; /* derived name */
 
 struct Object00217db0;                                      /* derived name */
 int FUN_00217db0(Object00217db0 *object, const Name &name); /* derived name */
-void FUN_00cb8790(Registry057ca270 *registry, int (*visit)(Object00217db0 *, const Name &),
-                  const Name &name); /* derived name */
 
 int FUN_00858740(void *, const Event00858740 *event) /* derived name */
 {
     Name name(event->name);
-    FUN_00cb8790(D_57ca270, FUN_00217db0, name);
+    FUN_00cb8790(D_57ca270, reinterpret_cast<Visit00cb8790>(FUN_00217db0), &name);
     return 1;
 }

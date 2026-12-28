@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_counted00760920.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_registry00cb8240.h"
 
 /* derived names: the member at +0xa8 of the object the pointer at
  * 0x5938c40 holds (FUN_013a6880 passes it): two arrays of references to
@@ -14,11 +15,6 @@ struct Member05938c40_a8 { /* derived name */
 /* the types whose objects are visited first */
 extern Type059458a8 *D_5948ef0; /* derived name */
 extern Type059458a8 *D_598cf38; /* derived name */
-
-/* the objects of a type each handed to a function with a context, while
- * it answers non-zero (0xcb8790, not written) */
-typedef int (*Visit00cb8790)(Object016b9108 *object, void *context);       /* derived name */
-void FUN_00cb8790(Type059458a8 *type, Visit00cb8790 visit, void *context); /* derived name */
 
 class Object00d41770;
 class Object00d417d0;

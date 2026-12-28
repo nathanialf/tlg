@@ -7,6 +7,7 @@
 #include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
+#include "tlg_game_object01388080.h"
 #include "tlg_libc.h"
 #include "tlg_sce_fios.h"
 #include "tlg_types.h"
@@ -55,12 +56,14 @@ struct Entry016bdc60 { /* derived name */
  * file system over Sony's Fios (every slot reaches a sceFios import; the
  * destructor 0xe5d180 ends with sceFiosTerminate). Its paths are its
  * directory at +0x1d0 followed by a name in lower case (makePath, inlined in
- * every slot that takes a name). Its constructor (0x78c bytes) is not
+ * every slot that takes a name). FUN_00cfeed0 makes it as the game's file
+ * system (0xcff040). Its constructor (0x78c bytes) is not
  * written; its destructor (leaf_00e5d180.cpp, the key function) shuts Fios
  * down, then releases the table of names at +0xb0 and the name at +0xa4. */
-class Object016bdc60 /* derived name */
+class Object016bdc60 : public FileSystem05938c40 /* derived name */
 {
   public:
+    Object016bdc60(); /* 0xe5c990, not written */
     virtual ~Object016bdc60();
 
     void *FUN_00e5d2e0(const char *name, u32 *size) const;
@@ -125,5 +128,7 @@ class Object016bdc60 /* derived name */
     char variantDirectory[0x50]; /* +0x290: the variant's game directory (FUN_00e5f730) */
     char gameDirectory[0x50];    /* +0x2e0: the game directory under it */
 };
+
+static_assert(sizeof(Object016bdc60) == 0x330, "Object016bdc60: the size FUN_00cfeed0 asks for");
 
 #endif

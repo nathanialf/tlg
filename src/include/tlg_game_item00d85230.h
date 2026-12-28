@@ -28,4 +28,16 @@ struct Item00d85230 : Object016b9108 { /* derived name */
 void FUN_00d85ad0(Object016b85e0 *node, Array05943280<Object016b9108 *> *objects,
                   bool skip); /* derived name */
 
+/* derived name: the object of a key among the gathered ones, null for none (two sites: slot 7 of
+ * Object016bad40, 0xd852f0, and the hook of its type, 0xd85770) */
+inline Item00d85230 *itemOfKey(const Array05943280<Object016b9108 *> &objects, u32 key)
+{
+    for (unsigned i = 0; i < objects.size(); ++i) {
+        Item00d85230 *item = static_cast<Item00d85230 *>(objects.at(i));
+        if (item->key458 == key)
+            return item;
+    }
+    return 0;
+}
+
 #endif
