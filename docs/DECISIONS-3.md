@@ -815,3 +815,9 @@ against 0x118) do not stand under this decision.
 the body's turn. The base uses its slots again at 0x79ea25, 0x79ea49 and 0x79ea4d (`rbp - 0x60`, `- 0x80`, `- 0x70`).
 With the turn as an in-line member the frame is still 0xf8 and those three stand at `- 0x40`, `- 0x60`, `- 0x50` (run
 z298b); the five call results are read later. With the scope the function is equal, 2,058 bytes, 383 of 383.
+
+**Third use (round 2802S).** FUN_0077a2d0, Object016ad228's slot 14 (the vtable word at 0x16ad2a8): one scope. The base
+uses `rbp - 0xa0` at 0x77a673 and again at 0x77a739, `rbp - 0xb0` at 0x77a6a0 and again at 0x77a762; no branch of the
+base passes over that stretch (its long branches: 0x77a303 to the end, 0x77a318, 0x77a35f, 0x77a3b2 and 0x77a495, all
+ahead of it). As an in-line member the slots stand at `- 0x40`, `- 0x60` and `- 0x50` (run z302d). With the scope the
+function is equal, 1,397 bytes, 260 of 260.
