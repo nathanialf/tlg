@@ -196,10 +196,22 @@ static inline FadeTargetEntry013d2490 &joint(Object016d3ef8 *fade, const int &i)
 }
 
 /* derived: the joints of a record, one per record of the input */
-extern const int D_1557d40[2]; /* the joint its place is held in */
-extern const int D_1557d48[2]; /* the joint its turn is taken from */
-extern const int D_1557d50[2]; /* the limb's root */
-extern const int D_1557d58[2]; /* the limb's end */
+static const int D_1557d40[2] = {
+/* the joint its place is held in */
+#include "gen/D_1557d40.inc"
+};
+static const int D_1557d48[2] = {
+/* the joint its turn is taken from */
+#include "gen/D_1557d48.inc"
+};
+static const int D_1557d50[2] = {
+/* the limb's root */
+#include "gen/D_1557d50.inc"
+};
+static const int D_1557d58[2] = {
+/* the limb's end */
+#include "gen/D_1557d58.inc"
+};
 
 /* derived name: a value moved toward a target (leaf_00fbcff0.cpp) */
 void FUN_00fbcff0(float *value, float target, float speed, float step);

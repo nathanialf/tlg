@@ -9,7 +9,9 @@
 void FUN_00d6e9b0(Object00d6eeb0 *self); /* derived name */
 
 /* the components of each of the 100 formats; not typed (D18) */
-extern const unsigned D_151ec30[100];
+static const unsigned D_151ec30[100] = {
+#include "gen/D_151ec30.inc"
+};
 
 /* the bytes of a 4 by 4 block of each of the 30 formats from 70, 0 for
  * the nine from 85, which are not block formats (generated, D18). Defined

@@ -1,5 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-/* NONMATCHING FUN_00455630 (22/69, 257 bytes for 263): the base keeps the choice as a bool (`sete al; je` past the float test, `setae al`, then `test al, al`) and reads the point's first lane through the address both paths leave in r12; here JumpThreading branches on each test and the kept path reads +0x5b0 directly. Callees returning by value give the base's two temporaries (0x30 frame); the function itself is void (no `mov rax, r14`). */
+/* NONMATCHING FUN_00455630 (22/69, 257 bytes for 263): the base keeps the choice as a bool (`sete al; je` past the float test, `setae al`, then `test al, al`) and reads the point's first lane through the address both paths leave in r12; here JumpThreading branches on each test and the kept path reads +0x5b0 directly. A point of its own for each callee gives the base's two temporaries (0x30 frame). */
 #include "tlg_game_name.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
@@ -49,10 +49,13 @@ struct Soldier00455630 { /* derived name */
     Float4A point5b0; /* +0x5b0 */
 };
 
-/* the two ways of finding the point, each returned through the hidden
- * pointer (0x4553c0 and 0x43c530, not written) */
-Float4A FUN_004553c0(Soldier00455630 *soldier, int unknown); /* derived name */
-Float4A FUN_0043c530(Soldier00455630 *soldier, int unknown); /* derived name */
+struct SimpleSoldierAi2Ext; /* tlg_game_simplesoldierai2ext.h */
+
+/* the two ways of finding the point (leaf_004553c0.cpp, leaf_0043c530.cpp) */
+void FUN_004553c0(Float4A *point, SimpleSoldierAi2Ext *soldier,
+                  bool isJointAsked); /* derived name */
+void FUN_0043c530(Float4A *point, SimpleSoldierAi2Ext *soldier,
+                  bool isJointAsked); /* derived name */
 
 /* derived name: the soldier's point (called twice by FUN_01206720): kept at
  * +0x5b0 while the soldier's frame is the game's; otherwise found again,
@@ -63,10 +66,15 @@ void FUN_00455630(Float4 *point, Soldier00455630 *soldier)
     if (!soldier || D_57c9390->unknown38->unknown900->frameE8 != soldier->frameC) {
         const bool near = soldier->part340->kind24 == D_57d5378.index ||
                           soldier->unknown4cc + 0.1f >= D_57c9390->unknown38->unknown900->unknown44;
-        if (near)
-            soldier->point5b0 = FUN_004553c0(soldier, 0);
-        else
-            soldier->point5b0 = FUN_0043c530(soldier, 0);
+        if (near) {
+            Float4A found;
+            FUN_004553c0(&found, reinterpret_cast<SimpleSoldierAi2Ext *>(soldier), false);
+            soldier->point5b0 = found;
+        } else {
+            Float4A found;
+            FUN_0043c530(&found, reinterpret_cast<SimpleSoldierAi2Ext *>(soldier), false);
+            soldier->point5b0 = found;
+        }
     }
     *point = soldier->point5b0;
 }

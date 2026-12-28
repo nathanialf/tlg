@@ -35,8 +35,12 @@ struct Overdrive00ecd5e0 { /* derived name */
 /* derived names: the decibel tables of the sndx runtime, read by
  * FUN_00ec18b0, FUN_00ecd910 and FUN_00ecf7f0 as well: 10^(dB/20) in whole
  * decibels from -144 dB, and 10^(f/20) in 128ths of a decibel */
-extern const float D_15208f0[289];
-extern const float D_1520d80[128];
+static const float D_15208f0[289] = {
+#include "gen/D_15208f0.inc"
+};
+static const float D_1520d80[128] = {
+#include "gen/D_1520d80.inc"
+};
 
 /* derived name: a gain in decibels as a linear factor in 1024ths; 0 dB is
  * exactly 1024, -96 dB and below is silence */

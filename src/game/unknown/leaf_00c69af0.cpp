@@ -10,7 +10,9 @@ extern Type00503fb0 *D_5949608;
 
 /* derived name: the size in bytes of a vertex of each format (24, 32, 4,
  * 48, 12) */
-extern const unsigned D_151e4e0[5];
+static const unsigned D_151e4e0[5] = {
+#include "gen/D_151e4e0.inc"
+};
 
 /* derived names: the vertices made again: the object at +0x38 handed back
  * to the game's holder and forgotten (as FUN_00d51e60 does), a buffer

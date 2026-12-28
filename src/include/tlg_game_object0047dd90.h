@@ -14,6 +14,14 @@
 class Object0047dd90 /* derived name */
 {
   public:
+    /* in line in FUN_0047a6e0 (0x47a738 to 0x47a749): an empty text */
+    Object0047dd90()
+    {
+        length = 0;
+        text[0] = 0;
+        overflowed = false;
+    }
+
     virtual ~Object0047dd90();
     virtual const char *FUN_0047ddb0();            /* derived name */
     virtual void FUN_0047ddc0(char character);     /* derived name */
@@ -37,6 +45,19 @@ class Object0047dd90 /* derived name */
 struct Object0047dea0 { /* derived name */
     u8 unknown0[8];
     Object0047dd90 *buffer; /* +0x8 */
+};
+
+/* the same as its maker sees it: FUN_0047a6e0 makes one on its stack, the
+ * buffer a new one (0x47a712) and the int zero (0x47a722) */
+class Object0047dd70 /* derived name */
+{
+  public:
+    Object0047dd70() : buffer(new Object0047dd90), unknown10(0) {}
+
+    virtual ~Object0047dd70();
+
+    Object0047dd90 *buffer; /* +0x8: owned */
+    int unknown10;          /* +0x10 */
 };
 
 #endif

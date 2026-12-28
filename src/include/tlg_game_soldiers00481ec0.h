@@ -14,7 +14,8 @@
 #include "tlg_game_node.h"
 #include "tlg_game_simplesoldierai2ext.h"
 
-struct Manager004ae010; /* tlg_game_target004ad600.h */
+struct Manager004ae010;       /* tlg_game_target004ad600.h */
+struct SoldierSetups004a9d30; /* tlg_game_soldiersetups004a9d30.h */
 
 /* derived names: what the holder's +0x50 points to: at its +0x18 the
  * record whose mask at +0x570 has a bit per soldier */
@@ -71,7 +72,9 @@ struct Object00481ec0 { /* derived name */
     u8 unknown48[0x4];
     float unknown4c; /* +0x4c: a length FUN_004b3630 halves; nothing below 0 counts; not traced */
     Object00481ec0_50 *unknown50; /* +0x50 */
-    u8 unknown58[0x20];
+    u8 unknown58[0x10];
+    SoldierSetups004a9d30 *setups68; /* +0x68: the setup parameters by their names */
+    u8 unknown70[0x8];
     Entry0043c7b0 **buckets78; /* +0x78: 16 lists of entries by the low bits of their key */
     u8 unknown80[0x8];
     Manager004ae010 *unknown88; /* +0x88 */

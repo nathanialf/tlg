@@ -517,12 +517,24 @@ extern const Type00503fb0 *D_57d7b20; /* derived name: SoldierTargetCondor's typ
 
 /* derived names: the soldier's motion codes: landing by the weapon, attacks by the hit's side,
  * strength and weapon, and the first state machine's steps */
-extern const int D_14efba0[3];
-extern const int D_14efbd0[3][4];
-extern const int D_14efc00[3][4];
-extern const int D_14efc30[3][4][4];
-extern const int D_15572a0[4];
-extern const int D_14f0ae0[8][9];
+static const int D_14efba0[3] = {
+#include "gen/D_14efba0.inc"
+};
+static const int D_14efbd0[3][4] = {
+#include "gen/D_14efbd0.inc"
+};
+static const int D_14efc00[3][4] = {
+#include "gen/D_14efc00.inc"
+};
+static const int D_14efc30[3][4][4] = {
+#include "gen/D_14efc30.inc"
+};
+static const int D_15572a0[4] = {
+#include "gen/D_15572a0.inc"
+};
+static const int D_14f0ae0[8][9] = {
+#include "gen/D_14f0ae0.inc"
+};
 
 /* derived names: an object with an array of names at +0x50 */
 struct Object05827190 { /* derived name */

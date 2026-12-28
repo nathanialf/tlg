@@ -192,10 +192,19 @@ struct Holder00301740 : Counted00c14bc0 { /* derived name */
     u8 unknown9c[0x14];
     Record0031de50 *unknownb0; /* +0xb0 */
     u8 unknownb8[0x10];
-    int suspendTick;        /* +0xc8: "suspendTick" */
-    int suspendReqMakePath; /* +0xcc: "suspendReqMakePath" */
-    int readyAp;            /* +0xd0: "readyAp" */
-    u8 unknownd4[0xfc - 0xd4];
+    int suspendTick;          /* +0xc8: "suspendTick" */
+    int suspendReqMakePath;   /* +0xcc: "suspendReqMakePath" */
+    int readyAp;              /* +0xd0: "readyAp" */
+    int readyBuild;           /* +0xd4: "readyBuild" */
+    int readyExtend;          /* +0xd8: "readyExtend" */
+    int readyUpdate;          /* +0xdc: "readyUpdate" */
+    int readyBhvPathRefresh;  /* +0xe0: "readyBhvPathRefresh" */
+    int flipDiscretePath;     /* +0xe4: "flipDiscretePath" */
+    int flipFreeMoveGoalPath; /* +0xe8: "flipFreeMoveGoalPath" */
+    int unknownec;            /* +0xec: set by "CondorBuildActionPath" (0x318cdb) */
+    int flipTurnPath;         /* +0xf0: "flipTurnPath" */
+    int flipNearSlidePath;    /* +0xf4: "flipNearSlidePath" */
+    u8 unknownf8[0x4];
     int moveFront; /* +0xfc: "moveFront" */
     u8 unknown100[0x454 - 0x100];
     float unknown454; /* +0x454: the length FUN_003ce380 builds to with no fourth argument */

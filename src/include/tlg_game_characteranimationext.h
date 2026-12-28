@@ -63,7 +63,7 @@ static_assert(sizeof(AnimationExt) == 0x3aa0 && __builtin_offsetof(AnimationExt,
 
 /* derived name: what CharacterAnimationExt holds at +0x4a28, its class not traced */
 struct Object011309eb {
-    u8 unknown0[0x4];
+    float time;     /* +0x0: derived name: divided by the clip's length (0x2dc743 to 0x2dc74f) */
     float unknown4; /* +0x4 (0x11309fb) */
 };
 

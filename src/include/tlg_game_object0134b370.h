@@ -65,6 +65,20 @@ class Object0134b370 : public Request00912740 /* derived name */
         return vectors;
     }
 
+    /* the same to write: FUN_002ee7a0 puts the two ends asked for back over
+     * the path's first and last points (0x2ee868, 0x2ee887) */
+    Array01343a80<Vec4> &points() /* derived name */
+    {
+        return vectors;
+    }
+
+    /* the radius of the search, 0.2 where it is set (0x2ee82a,
+     * FUN_003e4f00) */
+    void setRadius(float radius) /* derived name */
+    {
+        unknown70 = radius;
+    }
+
     /* the pointer at +0x100, null from the constructors: FUN_0041c7c0 reads the two nodes of an edge
      * (Object016aeab0) behind it (0x41d147 to 0x41d173) */
     void *unknown100Value() const /* derived name */

@@ -7,6 +7,7 @@
 #include "tlg_game_base016cbbf8.h"
 #include "tlg_game_bhvnode.h"
 #include "tlg_game_block.h"
+#include "tlg_game_creation.h"
 #include "tlg_game_entry0134b7a0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_nametable.h"
@@ -15,6 +16,8 @@
 #include "tlg_game_object016b7e70.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_table0135b360.h"
+
+class Object016ab238; /* tlg_game_object016ab238.h */
 
 /* derived names: the class whose vtable is at 0x16c8000
  * (config/vtables.derived.base.txt, stored by its constructor FUN_00be6da0
@@ -44,6 +47,8 @@ class Object016c8000 : public Object01343880, public Base016d2068 /* derived nam
      * FUN_00be7f00 (leaf_00be7f00.cpp): the component's own heap made once */
     virtual void slot13(); /* derived name */
 
+    friend void FUN_005267a0(Object016ab238 *object);
+
   private:
     Name name48; /* +0x48 */
     u8 unknown4c[0x4];
@@ -53,11 +58,16 @@ class Object016c8000 : public Object01343880, public Base016d2068 /* derived nam
     unsigned jointCount; /* derived name */
     u8 unknown5c[0x4];
     /* +0x60: "BhvNode", the graph (FUN_00be7f00 reads its nodes' count) */
-    Ref00503fb0<AnimationGraph> graph;       /* derived name */
-    Ref00503fb0<Object016b9108> reference68; /* +0x68 */
-    Object0134f620 references70;             /* +0x70 */
-    Name name88;                             /* +0x88 */
-    u8 unknown8c[0x14];
+    Ref00503fb0<AnimationGraph> graph; /* derived name */
+    /* +0x68: "BhvNode" again: the graph whose clips FUN_005267a0 stops, its nodes read at its +0x48
+     * (0x526900) */
+    Ref00503fb0<AnimationGraph> graph68; /* derived name */
+    Object0134f620 references70;         /* +0x70 */
+    Name name88;                         /* +0x88 */
+    u8 unknown8c[0x8];
+    /* +0x94: held by FUN_005267a0 from its first instruction to its last (0x5267cc, 0x526968) */
+    Lock059458a4 lock94; /* derived name */
+    u8 unknown98[0x8];
     Object016b7e70 objecta0; /* +0xa0 */
     u8 unknownf8[0x88];
     /* +0x180: the component's own heap, put in by compare-and-swap

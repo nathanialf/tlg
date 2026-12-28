@@ -6,8 +6,9 @@
  * taken from the free list (or a new block of them), made with the hash, the
  * name and a copy of the reference (a plain store and the raise at 0x4a9f60),
  * put at the head of its bucket and counted */
-void SoldierSetups004a9d30::setParameters(const Name &name, unsigned hash,
-                                          Ref00503fb0<Object016b9108> value) /* derived name */
+void SoldierSetups004a9d30::setParameters(
+    const Name &name, unsigned hash,
+    Ref00503fb0<SoldierSetupParameters016cae20> value) /* derived name */
 {
     for (SoldierSetup004a9d30 *entry = buckets[hash % 64]; entry; entry = entry->next)
         if (entry->hash == hash) {
@@ -19,7 +20,7 @@ void SoldierSetups004a9d30::setParameters(const Name &name, unsigned hash,
         return;
     entry->hash = hash;
     entry->name = name;
-    new (&entry->value) Ref00503fb0<Object016b9108>(value);
+    new (&entry->value) Ref00503fb0<SoldierSetupParameters016cae20>(value);
     entry->next = buckets[hash % 64];
     buckets[hash % 64] = entry;
     ++count;

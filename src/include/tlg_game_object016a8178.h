@@ -9,6 +9,8 @@
 #include "tlg_game_simpleai2ext.h"
 #include "tlg_game_rotation.h"
 
+struct Stacks00c09610; /* tlg_game_stacks00c09610.h */
+
 /* derived names: the class whose vtable is at 0x16a8178
  * (config/vtables.derived.base.txt, stored by its constructor FUN_002dba90 and
  * its destructor FUN_002dbc50), the registered "CondorLightAi2Ext"
@@ -40,6 +42,10 @@ class Object016a8178 : public SimpleAi2Ext /* derived name */
     virtual void slot11(float value); /* FUN_002dc4d0 */
     virtual void slot19(float value); /* derived name; FUN_002dc440 */
 
+    /* derived name: FUN_002dc550, called by FUN_00580360 (0x5805c3) with
+     * the machine it runs on; see leaf_002dc550.cpp */
+    void FUN_002dc550(Stacks00c09610 *stacks);
+
   private:
     Name playingBaseAnimState;     /* +0x110: "playingBaseAnimState" */
     Name lastPlayingBaseAnimState; /* +0x114: "lastPlayingBaseAnimState" */
@@ -52,8 +58,9 @@ class Object016a8178 : public SimpleAi2Ext /* derived name */
     Name gazeEntityName;                  /* +0x14c: "gazeEntityName" */
     float reqRotAngle;                    /* +0x150: "req_rot_angle" */
     float lastReqRotAngle;                /* +0x154: derived name: +0x150 kept by slot 10 */
-    float unknown158;                     /* +0x158: derived name: added to at 0x2dc771 */
-    int unknown15c;                       /* +0x15c: derived name: set to 1 at 0x2dc718 */
+    /* +0x158: derived name: the heading the slide turns from, added to at 0x2dc771 */
+    float unknown158;
+    int unknown15c; /* +0x15c: derived name: set to 1 at 0x2dc718 */
 };
 
 #endif

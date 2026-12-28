@@ -12236,7 +12236,7 @@ FUN_00f0e5d0 src/game/sndx/leaf_00f0e8f0.cpp _Z12FUN_00f0e5d0v
 FUN_00df3550 src/game/unknown/leaf_00df3550.cpp
 FUN_00d85d50 src/game/unknown/leaf_00d85d50.cpp
 FUN_0140c070 src/game/unknown/leaf_0140c070.cpp _ZN14Object0140c070C2Ev
-FUN_01357c80 src/game/unknown/leaf_01357c80.cpp
+FUN_01357c80 src/game/unknown/leaf_01357c80.cpp _ZN14Member01354fe012FUN_01357c80Ev
 FUN_013c8890 src/game/unknown/leaf_013c8890.cpp
 FUN_00edb680 src/game/sndx/leaf_00ed7980.cpp _Z12FUN_00edb680P20SndxInstance05a8e008jf
 FUN_01430ce0 src/game/unknown/leaf_01430ce0.cpp _ZN14Holder01430ce012defaultEntryEv
@@ -15082,7 +15082,7 @@ FUN_01323610 src/game/anzu/engine_src/render/ps4/JsTex.cpp _Z14CreateResoruceP8J
 FUN_01305e90 src/game/unknown/leaf_01306470.cpp _ZN8JsDevice20AllocateGarlicMemoryEjjj
 FUN_0131cc50 src/game/anzu/engine_src/render/ps4/JsDeviceContext.cpp _Z17ClearHtileSurfaceP20DrawCommands01330140PK25DepthRenderTarget01499280f
 _ZN16JsVolatileMemory13AllocateInArcEjj src/game/unknown/leaf_01305ce0.cpp
-FUN_004a9d30 src/game/unknown/leaf_004a9d30.cpp _ZN21SoldierSetups004a9d3013setParametersERK4Namej11Ref00503fb0I14Object016b9108E
+FUN_004a9d30 src/game/unknown/leaf_004a9d30.cpp _ZN21SoldierSetups004a9d3013setParametersERK4Namej11Ref00503fb0I30SoldierSetupParameters016cae20E
 FUN_00c27680 src/game/unknown/leaf_00c27680.cpp _ZN14Object059386f87addLineERK6Float4S2_j
 FUN_00c56e70 src/game/unknown/leaf_00c56e70.cpp _Z12FUN_00c56e70P14Object016b9108S0_i
 FUN_00204450 src/game/unknown/leaf_00204450.cpp _ZN14Object016a76f812FUN_001af750Ev
@@ -16422,3 +16422,8 @@ FUN_0035aae0 src/game/unknown/func_0035a960.cpp _Z12FUN_0035aae0P14Object016b85e
 FUN_008f3510 src/game/unknown/leaf_008f3510.cpp _Z12FUN_008f3510P9lua_State
 FUN_008f3650 src/game/unknown/leaf_008f3650.cpp _Z12FUN_008f3650P9lua_State
 FUN_003e6e20 src/game/unknown/leaf_003e6e20.cpp _Z12FUN_003e6e20P9lua_State
+FUN_0043c530 src/game/unknown/leaf_0043c530.cpp _Z12FUN_0043c530P7Float4AP19SimpleSoldierAi2Extb
+FUN_004553c0 src/game/unknown/leaf_004553c0.cpp _Z12FUN_004553c0P7Float4AP19SimpleSoldierAi2Extb
+FUN_005267a0 src/game/unknown/leaf_005267a0.cpp _Z12FUN_005267a0P14Object016ab238
+FUN_0047a6e0 src/game/unknown/leaf_0047a6e0.cpp _Z12FUN_0047a6e0P9lua_State
+FUN_002dc550 src/game/unknown/leaf_002dc550.cpp _ZN14Object016a817812FUN_002dc550EP14Stacks00c09610

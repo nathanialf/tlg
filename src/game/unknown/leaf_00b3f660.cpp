@@ -20,12 +20,24 @@ extern Game00b3f660 *D_57c9390;
 /* derived names: the frame of each of 8 directions (index 1), each of 16
  * (index 2), and the frames and the mirror signs of the 8 and 16 directions
  * of the mirrored kinds (indices 4 and 5) */
-extern const float D_14f0d60[8];
-extern const float D_14f0dc0[16];
-extern const float D_14f0d80[8];
-extern const float D_14f0da0[8];
-extern const float D_14f0e00[16];
-extern const float D_14f0e40[16];
+static const float D_14f0d60[8] = {
+#include "gen/D_14f0d60.inc"
+};
+static const float D_14f0dc0[16] = {
+#include "gen/D_14f0dc0.inc"
+};
+static const float D_14f0d80[8] = {
+#include "gen/D_14f0d80.inc"
+};
+static const float D_14f0da0[8] = {
+#include "gen/D_14f0da0.inc"
+};
+static const float D_14f0e00[16] = {
+#include "gen/D_14f0e00.inc"
+};
+static const float D_14f0e40[16] = {
+#include "gen/D_14f0e40.inc"
+};
 
 /* derived name: an angle of 0 to 2 pi as a sector of `count`, kept from 0
  * to count - 1 (its whole part is the sector's number) */

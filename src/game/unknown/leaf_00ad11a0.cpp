@@ -1236,9 +1236,9 @@ void FUN_00ad1cc0(MarkerEvent00ad3090 *event) /* derived name */
 }
 
 void FUN_00c59ef0(Object016b85e0 *node); /* derived name */
-/* derived name: a point of the component (three floats of it summed with
- * the vector at 0x57d5240; not traced further) */
-Float4A FUN_004553c0(Component057d4a68 *component, int unknown);
+/* derived names: a point for the component, or of the player it has for a
+ * target (leaf_004553c0.cpp) */
+void FUN_004553c0(Float4A *point, SimpleSoldierAi2Ext *soldier, bool isJointAsked);
 
 /* a component in a down capture volume whose part is of the name at
  * 0x582c7b8: its right hand's and lower arm's joints are updated under the
@@ -1269,8 +1269,11 @@ void FUN_00ad2770(MarkerEvent00ad3090 *event) /* derived name */
                     if (Object004ba970 *holder =
                             D_57c9390->unknown38->unknown900->unknown50->unknown18) {
                         Float4A nearest;
-                        if (FUN_002a4840(FUN_004553c0(component, 1), hand->unknown120,
-                                         arm->unknown120, &nearest) <= 0.2f &&
+                        Float4A point;
+                        FUN_004553c0(&point, reinterpret_cast<SimpleSoldierAi2Ext *>(component),
+                                     true);
+                        if (FUN_002a4840(point, hand->unknown120, arm->unknown120, &nearest) <=
+                                0.2f &&
                             !FUN_004ba970(holder) && component->unknown494 &&
                             !D_57c9390->unknown38->unknown900->unknown175 &&
                             !D_57c9390->unknown38->unknown900->unknown1e6 &&
@@ -1383,7 +1386,8 @@ void FUN_00acf3a0(MarkerEvent00ad3090 *event) /* derived name */
 bool FUN_004562f0(Component057d4a68 *component, const Float4 &point, bool both);
 bool FUN_00455740(Component057d4a68 *component, const Float4 &point, bool both, int unknown,
                   bool *out);
-Float4A FUN_0043c530(Component057d4a68 *component, int unknown); /* derived name */
+/* derived names: as FUN_004553c0, of another joint (leaf_0043c530.cpp) */
+void FUN_0043c530(Float4A *point, SimpleSoldierAi2Ext *soldier, bool isJointAsked);
 
 /* whether the holder can be grabbed now: it is not escaping, the component's
  * byte at +0x494 is set and the record's at +0x175 and +0x1e6 are clear */
@@ -1478,7 +1482,8 @@ void FUN_00ad2030(MarkerEvent00ad3090 *event) /* derived name */
                 if (Object004ba970 *holder =
                         D_57c9390->unknown38->unknown900->unknown50->unknown18) {
                     Float4A nearest;
-                    const Float4A point = FUN_0043c530(component, 1);
+                    Float4A point;
+                    FUN_0043c530(&point, reinterpret_cast<SimpleSoldierAi2Ext *>(component), true);
                     Float4A start = hand->worldPosition();
                     Float4A end = arm->worldPosition();
                     if (component->captureVolumes & 1) {

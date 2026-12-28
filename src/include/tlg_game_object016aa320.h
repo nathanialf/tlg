@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016AA320_H
 
 #include "tlg_game_array.h"
+#include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_links00c63970.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -44,6 +45,20 @@ class SoldierTargetPlayer : public SoldierTarget
      * handed to setNode(), then six points set to its position and one to
      * its direction */
     void setPlayer(Object016a96d0 *player); /* derived name */
+
+    /* the player's joint of the name, or its node without the model or the joint (0x43c67b to
+     * 0x43c71d in FUN_0043c530, 0x45550b to 0x4555b0 in FUN_004553c0) */
+    Object016b85e0 *jointOrEntity(const Name &name) const /* derived name */
+    {
+        const Skeleton0148a5e0 skeleton = {
+            static_cast<const Object016a96d0 *>(reference4e0.get())->model()};
+        if (skeleton.model) {
+            const s16 index = skeleton.jointIndex(name);
+            if (index >= 0)
+                return skeleton.model->joints.at(index).get();
+        }
+        return entity.get();
+    }
 
     /* +0x60 to +0xff: points set by setPlayer(), each a 16-byte aligned
      * copy (0x4b8c08 on) */

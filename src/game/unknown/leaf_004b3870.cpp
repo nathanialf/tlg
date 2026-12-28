@@ -4,7 +4,10 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-extern const unsigned D_14effd0[5]; /* derived name: the entry of each pick */
+static const unsigned D_14effd0[5] = {
+/* derived name: the entry of each pick */
+#include "gen/D_14effd0.inc"
+};
 
 /* derived names: the point at +0x40, or, with the byte at +0x68 set, one of
  * the entries' five: from a random pick on, the first not yet used (its bit set in

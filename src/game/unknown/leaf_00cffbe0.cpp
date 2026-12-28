@@ -18,7 +18,10 @@ struct Object00cffbe0 { /* derived name */
     int mapped; /* +0x17bc, derived name */
 };
 
-extern const int D_151e7c0[256]; /* derived name: the code each code maps to */
+static const int D_151e7c0[256] = {
+/* derived name: the code each code maps to */
+#include "gen/D_151e7c0.inc"
+};
 
 void FUN_00cffbe0(Object00cffbe0 *self, int code, int flag) /* derived name */
 {

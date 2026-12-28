@@ -3,7 +3,9 @@
 #include "tlg_game_scriptcode.h"
 
 /* derived name: the kinds of the four events that close the pattern */
-extern const int D_1557380[4];
+static const int D_1557380[4] = {
+#include "gen/D_1557380.inc"
+};
 
 typedef ChunkStack<Event016bb0c0, 32> EventStack016bb578; /* derived name */
 

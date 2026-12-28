@@ -115,13 +115,21 @@ class Object016ab5d0 : public PaVariableExt /* derived name */
     Name name4fc; /* +0x4fc */
     u8 unknown500[0x88];
     Array05943280<u32> values588; /* +0x588: elements not traced */
-    u8 unknown5a0[0x50];
+    u8 unknown5a0[0x34];
+
+  public:
+    float simpleSlideRotCur;    /* +0x5d4: "simple_slide_rot_cur" */
+    float simpleSlideRotTgtOfs; /* +0x5d8: "simple_slide_rot_tgt_ofs" */
+
+  private:
+    u8 unknown5dc[0x14];
 };
 
 static_assert(offsetof(Rows016ab5d0, row2b0) == 0x2b0 && offsetof(Grid0097bb30, rows1b8) == 0x1b8 &&
                   offsetof(Object016ab5d0, actTargetType) == 0x418 &&
                   offsetof(Object016ab5d0, gazeTargetType) == 0x490 &&
-                  offsetof(Object016ab5d0, held4d8) == 0x4d8,
+                  offsetof(Object016ab5d0, held4d8) == 0x4d8 &&
+                  offsetof(Object016ab5d0, simpleSlideRotCur) == 0x5d4,
               "Object016ab5d0");
 
 #endif
