@@ -41,7 +41,7 @@ int FUN_001a72f0(u32 *out, u32 a, u32 b, u32 c);
 
 /* the tables of FUN_012fd1f0 and FUN_012fd300 (leaf_012fd1f0.cpp,
  * leaf_012fd300.cpp) */
-extern const u32 D_15574b0[];
+extern const u32 D_15574b0[4];
 extern const unsigned D_15253d0[61];
 
 /* derived name: FUN_012fd360's count for a kind (16, 8 or 1) */

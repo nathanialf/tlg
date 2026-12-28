@@ -133,28 +133,26 @@ void FUN_0075cc60(const Float4A &from, const Float4A &to, float x, float y, floa
  * z axis (0x75f541 to 0x75f594). That axis is a call when the unit is compiled and the y axis is not:
  * the squared length is divided into 1 for each (0x75f431, 0x75f607), and the second's three lanes are
  * summed under one factor */
-// NONMATCHING: 1,101 bytes for 1,101, 178 of 232 instructions aligned (round 2844S). Equal but for
-// slots up to 0x75f65b; left: the narrower limit of each pair is the one kept in memory in the base
-// (0x75f69e to 0x75f6a4, 0x75f76b to 0x75f771), the wider one here.
 int FUN_0075f390(const Float4A &rotation, const Float4A &direction, float ahead, float behind,
                  float above, float below) /* derived name */
 {
     const Float4A unit = normalizedOr(direction, rotationFront(rotation));
     const Float4A up = upOf(rotation);
     const float cosine = up.x * unit.x + up.y * unit.y + up.z * unit.z;
-    const float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f;
+    const float angle =
+        acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * (180.0f / 3.14159265f);
     above = clampTo(above, 0.0f, 180.0f);
+    below = std::max(clampBetween(below, 0.0f, 180.0f), above);
     if (angle < above)
         return 6;
-    below = std::max(above, clampTo(below, 0.0f, 180.0f));
-    if (angle > below)
+    if (below < angle)
         return 7;
     const float heading = FUN_0075cee0(rotation, Float4A(-unit.x, -unit.y, -unit.z, unit.w));
-    const float turn = fabsf(heading);
     ahead = clampTo(ahead, 0.0f, 180.0f);
+    behind = std::max(clampBetween(behind, 0.0f, 180.0f), ahead);
+    const float turn = fabsf(heading);
     if (turn < ahead)
         return 1;
-    behind = std::max(ahead, clampTo(behind, 0.0f, 180.0f));
     if (turn > behind)
         return heading > 0.0f ? 2 : 3;
     return heading > 0.0f ? 4 : 5;
