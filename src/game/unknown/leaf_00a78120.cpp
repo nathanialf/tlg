@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_curve00517a50.h"
 #include "tlg_game_object0134a810.h"
 #include "tlg_game_object016b2930.h"
 #include "tlg_hks.h"
@@ -9,6 +10,14 @@
 extern const char D_15a58ea[4];
 extern const char D_15a58ee[7];
 
+/* derived name: the point `t` of the way from one point to another, w the first one's (0xa783b1 to
+ * 0xa7841f, and FUN_003e5440 at 0x3e572e to 0x3e57ab) */
+static inline Float4A pointBetween(const Float4A &from, const Float4A &to,
+                                   float t) /* derived name */
+{
+    return from + (to - from) * t;
+}
+
 /* derived names: a script C function of Ai2Ext (its name not traced): for
  * an Ai2Ext (first argument) with a navigation mesh, the mesh is asked along
  * the segment between the second and the third arguments (a kind-2
@@ -17,18 +26,8 @@ extern const char D_15a58ee[7];
  * along the segment, zero when nothing was found); while debugDisp's bit 1
  * is set the segment's end, the answer and the point are kept for the
  * display. Returns 1, or 0 without an Ai2Ext or a mesh. */
-// NONMATCHING: 1326 bytes for 1310, 66/266 by position, in a mini with func_00503fb0.cpp (round 1778D, 2
-// compiles and one diagnostic). The base takes each vector's x and z from the 64-bit halves loaded for the
-// request before FUN_00912740 (`vmovd xmm0, r14d`) and reads y and w from the vectors again after the calls
-// (`vmovss xmm5, [rbp-0x15c]`): the link knows FUN_00c8edb0 does not keep its vector's address, so the
-// same-address loads are forwarded across the calls and the others are not. FUN_00c8edb0 (5230 bytes) has
-// no unit: here the vectors are taken as captured and all four lanes are read again. Diagnostic (a throwaway
-// body for FUN_00c8edb0 that only stores through the vector, not kept): 1313 bytes, 78 differing of 265,
-// the lanes as the base. Left under it: the base computes y and z of the point as one two-lane vector
-// (`vinsertps`, `vsubps`, `vmulps`, `vaddps`, stored after the join) with x and w stored in each arm, and
-// keeps the point's lanes in registers for the kept segment (FUN_00c8aa70's body in the link: its unit was
-// not in the mini); the halves' load order (from's two, then to's high, then to's low spilled at -0x178).
-// Blocker: FUN_00c8edb0's unit (also FUN_003e5440, FUN_003e6030, FUN_003e64f0, the same reads).
+// NONMATCHING: 1310 bytes of 1310, 262 of 264 instructions alike. Left: the order of the two operands in the sums of
+// the point (0xa78404, 0xa7841f): the start first in the base, the product first here
 int FUN_00a78120(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;
@@ -46,25 +45,21 @@ int FUN_00a78120(lua_State *state) /* derived name */
     ArgumentReader00c8c290 third(state, 2);
     FUN_00c8edb0(&third, &to);
     FUN_00d91880(state, 0, 0);
-    const Float4Data start = from;
-    const Float4Data end = to;
-    Object016c7368 request(start, end);
+    Object016c7368 request(from, to);
     FUN_00912740(ai->navmesh.get(), &request);
     FUN_013aacc0(state, D_15a58ea, 3);
-    pushNumber(state, request.found || !request.unknown70 || !request.unknown90 ? 1.0f : 0.0f);
+    pushNumber(state,
+               request.found || request.unknown70 == 0 || request.unknown90 == 0 ? 1.0f : 0.0f);
     setTable(state);
-    const Float4A position = request.found
-                                 ? Float4A(from.x + (to.x - from.x) * request.hitTime,
-                                           from.y + (to.y - from.y) * request.hitTime,
-                                           from.z + (to.z - from.z) * request.hitTime, from.w)
-                                 : Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+    const Float4A position =
+        request.found ? pointBetween(from, to, request.hitTime) : Float4A(0.0f, 0.0f, 0.0f, 0.0f);
     FUN_013aacc0(state, D_15a58ee, 6);
     FUN_00c8aa70(state, &position);
     setTable(state);
     if (ai->debugDisp & 2) {
         DebugSegment00a78120 segment;
-        segment.end = to;
         segment.found = request.found;
+        segment.end = to;
         segment.position = position;
         ai->debugSegments.pushOwned(segment);
     }

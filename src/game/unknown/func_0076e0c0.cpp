@@ -128,20 +128,16 @@ void Object016acbe8::slot14(Pose0077bac0 *pose)
  * (+0x200) the push eases towards 1; else the easing starts again (0x76d7f2 to 0x76d961). The step
  * times what the easing gives (between the clip's start of the impulse and 1), in the frame the held
  * node's parent stands in or the pose's, is asked of the object at +0x110 at the node's point
- * (0x76db30 to 0x76e015), and the way is kept; with nothing asked it is put back to VECTOR_W's lanes.
- * NONMATCHING: 496 instructions for 496, 2544 bytes for 2544, 488 of them in the base's order (round
- * 2876F, in a mini). Left:
- * the place of one square (0x76d799) and of the sums at the end of the two curves (0x76d8cc to
- * 0x76d8dc, 0x76da2d to 0x76da3d); registers with them. The count is ahead of the link: the
- * thread variable at 0x76df9b and 0x76e061 is a call there. */
+ * (0x76db30 to 0x76e015), and the way is kept; with nothing asked it is put back to VECTOR_W's lanes */
 void Object016acbe8::slot19(Pose0077bac0 *pose)
 {
     if (!slot22())
         return;
     Vector0077bac0 way(0.0f, 0.0f, 0.0f);
     if (length(pose->point90) > 1e-5f) {
+        const float size = length(pose->unknown70);
         const Vector0077bac0 ahead(pose->unknown70);
-        way = 1.0f / sqrtf(ahead.x * ahead.x + ahead.y * ahead.y + ahead.z * ahead.z) * ahead;
+        way = 1.0f / size * ahead;
     }
     const Held00773d80 *clip = pose->unknown58;
     const int asked = held180.get() && held180.get()->acceptImpulse ? 1 : unknown188;

@@ -36,11 +36,12 @@ struct Follow016acbe8 { /* derived name */
     /* derived name: a lane of the curve from 0 to 1 with the two inner points' given, at t */
     static float curve(float first, float second, float t) /* derived name */
     {
-        const float left = 1.0f - t;
         const float t2 = t * t;
         /* the cube stands ahead of the inner points' products (0x76d878, 0x76d8b0, 0x76d9d5,
          * 0x76da11) */
         const float t3 = t2 * t;
+        /* behind the square (0x76d9c6, 0x76d9ca) */
+        const float left = 1.0f - t;
         return 3.0f * (left * t * first + t2 * second) * left + t3;
     }
 
