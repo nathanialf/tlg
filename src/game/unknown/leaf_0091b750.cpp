@@ -6,7 +6,7 @@
  * that of FUN_0091b760 beside it (which releases a block with free) into a
  * pair of function pointers whose initial values at 0x17ac6a0 and 0x17ac6a8
  * are the same two functions: an allocation hook pair, the allocation half. */
-void *FUN_0091b750(int size) /* derived name */
+void *FUN_0091b750(int size, int) /* derived name */
 {
     return malloc(size);
 }

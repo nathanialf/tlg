@@ -4,6 +4,7 @@
 #ifndef TLG_GAME_CACHE0138E140_H
 #define TLG_GAME_CACHE0138E140_H
 
+#include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_map0138e140.h"
 #include "tlg_game_object0134f620.h"
@@ -53,7 +54,7 @@ class Cache0138e140 /* derived name */
         const int index = node->index;
         if (index < 0)
             return 0;
-        return static_cast<Item0138e140 *>(objects.at(index).get());
+        return objects.at(index);
     }
 
     /* derived name: the object of a name's index that the map is known to
@@ -63,7 +64,7 @@ class Cache0138e140 /* derived name */
         MapNode0138e140 *node = map.chains[key & 0xff];
         while (node->key != key)
             node = node->next;
-        return static_cast<Item0138e140 *>(objects.at(node->index).get());
+        return objects.at(node->index);
     }
 
     /* derived name: an object taken out of the cache: its node out of the map, the last object of
@@ -73,8 +74,8 @@ class Cache0138e140 /* derived name */
 
   private:
     u8 unknown0[0x28];
-    Object0134f620 objects; /* +0x28 (derived name) */
-    Map0138e140 map;        /* +0x40 (derived name) */
+    RefArray0134f620<Item0138e140> objects; /* +0x28 (derived name) */
+    Map0138e140 map;                        /* +0x40 (derived name) */
 };
 
 /* the cache's object for a name, made when the map has none,
@@ -103,7 +104,7 @@ template <class Item> Item *Cache0138e140::get(Owner05943280 *heap, const Name &
     }
     Item *found = 0;
     if (index >= 0)
-        found = static_cast<Item *>(objects.at(index).get());
+        found = static_cast<Item *>(objects.at(index));
     return found;
 }
 

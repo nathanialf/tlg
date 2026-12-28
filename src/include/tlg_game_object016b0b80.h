@@ -12,6 +12,8 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_objects057c9390.h"
 
+class Object016b0be0; /* leaf_0090ced0.cpp */
+
 /* derived name: the Navmesh added to the record's array (leaf_009113f0.cpp) */
 void FUN_009113f0(Objects057c9390 *self, Object016b0b80 *navmesh);
 
@@ -59,6 +61,9 @@ class Object016b0b80 : public Object016b85e0 /* derived name */
     virtual ~Object016b0b80();
 
   private:
+    /* the manager's shutdown empties each Navmesh's pathfinder (0x90d08d) */
+    friend void FUN_0090cfa0(Object016b0be0 *self);
+
     /* the child taken out under the world's write lock: the child is read
      * before the lock is taken (`mov r14, [r15+0x478]` before `call
      * 0xd8f040`), as Object016b60b0's (leaf_00b45280.cpp) */

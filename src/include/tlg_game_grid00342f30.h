@@ -7,14 +7,16 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* derived names: a cell of an area's grid (0x40 bytes), its byte at +0x4
- * set where the cell is closed, its point at +0x10 */
+/* derived names: a cell of an area's grid (0x40 bytes): a length at +0x0
+ * (FUN_0033d700 hands it out with the point), its byte at +0x4 set where
+ * the cell is closed, its point at +0x10, a second point at +0x30 */
 struct Cell00342f30 { /* derived name */
-    u8 unknown0[0x4];
-    u8 closed; /* +0x4 */
+    float length;     /* +0x0 */
+    u8 closed;        /* +0x4 */
     u8 unknown5[0xb];
-    Float4 position; /* +0x10 */
-    u8 unknown20[0x20];
+    Float4A position; /* +0x10 */
+    u8 unknown20[0x10];
+    Float4A other; /* +0x30 */
 };
 
 /* derived names: one of the grid's areas (0x70 bytes from +0x40 of the

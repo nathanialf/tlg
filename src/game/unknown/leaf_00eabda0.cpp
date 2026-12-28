@@ -25,13 +25,15 @@ void Object016be710::slot4()
     record->lock.unlock();
 }
 
-// NONMATCHING: 636 vs 637 bytes, 22 of 153 instructions equal in place (round 2928F, d1120)
 /* derived name: slot 7 of the overlap sensor's body (0xeabf40): 0 when the
  * base's slot gives 0. Then, under the record's lock, the index's body is
  * taken to the node's position and rotation: put there when bit 3 of the
  * sensor's flags is set (a static body, slot 4) or the argument's int at
  * +0x8 is set, in that case stopped as well (both velocities zero); else
  * moved there over the argument's time step (FUN_0005e420); 1. */
+// NONMATCHING: 639 bytes for 637, 24 of 153 instructions in place (round 2930F, a mini). Left:
+// the answer's register: the base holds it in eax and sets the 1 behind the lock's release
+// (0xeac197), the build holds it in ecx and sets it ahead of the release
 int Object016be710::slot7(const Argument00eb2af0 *argument)
 {
     if (!Object00eb2af0::slot7(argument))
@@ -44,23 +46,17 @@ int Object016be710::slot7(const Argument00eb2af0 *argument)
     hknpWorld &world = record->world[index];
     const Vec4 position = havokPosition(node);
     const hkQuaternion orientation = havokRotation(node);
-    if (!(sensor->sensorFlags & 8)) {
-        if (argument->unknown8 != 0) {
-            const int bodyId = bodyIds[index].value;
-            hkTransform transform;
-            transform.translation = position;
-            transform.rotation.FUN_0000bd30(orientation);
-            FUN_0005d6b0(&world, bodyId, &transform, 0);
-            world.FUN_0005dc50(bodyIds[index].value, D_14b2060[2], D_14b2060[2]);
-        } else {
-            world.FUN_0005e420(bodyIds[index].value, position, orientation, argument->deltaTime);
-        }
-    } else {
+    if (sensor->sensorFlags & 8) {
         const int bodyId = bodyIds[index].value;
-        hkTransform transform;
-        transform.translation = position;
-        transform.rotation.FUN_0000bd30(orientation);
+        const hkTransform &transform = transformAt(position, orientation);
         FUN_0005d6b0(&world, bodyId, &transform, 0);
+    } else if (argument->unknown8 != 0) {
+        const int bodyId = bodyIds[index].value;
+        const hkTransform &transform = transformAt(position, orientation);
+        FUN_0005d6b0(&world, bodyId, &transform, 0);
+        world.FUN_0005dc50(bodyIds[index].value, D_14b2060[2], D_14b2060[2]);
+    } else {
+        world.FUN_0005e420(bodyIds[index].value, position, orientation, argument->deltaTime);
     }
     record->lock.unlock();
     return 1;

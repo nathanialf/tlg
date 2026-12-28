@@ -10,6 +10,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_math.h"
 
 /* the class of the type D_581b510 points to: FUN_001bd010 registers it
  * (FUN_00cbb0e0 at 0x1c169e: the name "GameObjectExt", the parent
@@ -18,11 +19,15 @@
  * "Attributes" +0x68, "References" +0x80 and "AliveTime" +0x98. A node's
  * record of a key (FUN_002a45c0) is one of these, found by its "Type" */
 struct GameObjectExt : Object01343880 {
-    u8 unknown34[0x8];
+    /* +0x34: set while the table of the game objects holds the object (FUN_0081a530 sets it,
+     * 0x81a5b3; FUN_00819d60 clears it, 0x819d99) */
+    int unknown34;
+    Name type38; /* +0x38: the Type it stands under in that table (derived name) */
     /* +0x3c: set, a volume judges the object though the volume has not
      * moved (0x83f46f) */
     int unknown3c;
-    u8 unknown40[0x10];
+    /* +0x40: the node's place as the table's last walk saw it (0x81a33f to 0x81a34e; derived name) */
+    Float4A place40;
     float aliveTimeCount; /* +0x50: "AliveTimeCount", a float (record kind 4) */
     /* +0x54: "Type", the name FUN_002a45c0 finds the record by */
     Name name;

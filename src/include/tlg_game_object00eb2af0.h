@@ -36,6 +36,18 @@ inline hkQuaternion havokRotation(const Object016b85e0 *node) /* derived name */
     return rotation;
 }
 
+/* derived name: a place as the physics takes it, from a position and a rotation: the position stored,
+ * then the rotation's columns made; by value (FUN_00eabf40 keeps its two at -0x100 and -0xc0, below
+ * every other local: 0xeac0fc and 0xeac104, 0xeac14a and 0xeac155; the second half of
+ * nodeTransform() in slot 8 at 0xeb3aa0) */
+inline hkTransform transformAt(const Vec4 &position, const hkQuaternion &orientation)
+{
+    hkTransform transform;
+    transform.translation = position;
+    transform.rotation.FUN_0000bd30(orientation);
+    return transform;
+}
+
 /* derived name: a node's place as the physics takes it: its position
  * (+0x120) with w 0 and its rotation (+0x140) made a unit; by value (slot 8
  * at 0xeb3aa0 and at 0xeb0f20 keep it below every other local) */
@@ -45,10 +57,7 @@ inline hkTransform nodeTransform(const Object016b85e0 *node)
     hkQuaternion orientation;
     orientation.vec = loadUnaligned4(&node->unknown140.xyzw.x);
     orientation.normalize();
-    hkTransform transform;
-    transform.translation = position;
-    transform.rotation.FUN_0000bd30(orientation);
-    return transform;
+    return transformAt(position, orientation);
 }
 
 /* derived names: the class whose vtable is at 0x16be8f8
@@ -116,7 +125,7 @@ class Object016be710 : public Object00eb2af0 /* derived name */
   public:
     virtual ~Object016be710();
     virtual void slot4(); /* derived name; 0xeabda0 (leaf_00eabda0.cpp) */
-    virtual int slot7(const Argument00eb2af0 *argument); /* derived name; 0xeabf40, not traced */
+    virtual int slot7(const Argument00eb2af0 *argument); /* derived name; 0xeabf40 */
 };
 
 #endif

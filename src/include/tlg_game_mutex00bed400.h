@@ -51,15 +51,11 @@ class Mutex00bed400 /* derived name */
         return created;
     }
 
-    void destroy() /* derived name */
-    {
-        if (created) {
-            scePthreadMutexDestroy(&mutex);
-            mutex = 0;
-            created = 0;
-            depth = 0;
-        }
-    }
+    /* Defined in the class's own file as the constructor is: a mutex
+     * destroyed and then deleted has its flag tested again in the delete,
+     * also where the first test found it clear (0x90d135 goes to 0x90d162,
+     * not past it) */
+    void destroy(); /* derived name */
 
     void lock()
     {

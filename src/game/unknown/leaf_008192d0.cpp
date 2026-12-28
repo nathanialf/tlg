@@ -1,28 +1,13 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_libc.h"
+#include "tlg_math.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_gameobjectext.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016ae890.h"
 #include "tlg_hks.h"
-
-/* derived names: a game object as the table holds it: an int at +0x30
- * whose objects count only when it is nonzero (GetNumGameObject: `cmp
- * dword [rsi+0x30], 1; sbb r12d, -1`), the subtype's name at +0x58
- * (compared with the second argument's, `cmp [rsi+0x58], r9d`) and flags at
- * +0x5c, bit 0 of which FindGameObject's third argument skips. The
- * table's arrays hold them as references to the root class (their
- * destructor is Array05943280<Ref00503fb0<Object016b9108>>'s, 0x134f620). */
-class GameObject008192d0 : public Object016b9108 /* derived name */
-{
-  public:
-    u8 unknown24[0xc];
-    int unknown30; /* +0x30 */
-    u8 unknown34[0x24];
-    Name subType58; /* +0x58 */
-    u32 flags5c;    /* +0x5c */
-};
 
 /* derived name: the complete destructor: FUN_008193f0 first, then the
  * members' destructors, the table's inlined. FUN_008196c0, slot 1, is the
@@ -33,8 +18,7 @@ Object016ae890::~Object016ae890()
     FUN_008193f0();
 }
 
-/* derived name: an object taken out of the table (0x3d1 bytes, not
- * written) */
+/* derived name: an object taken out of the table, below */
 void FUN_00819d60(Object016ae890 *objects, Object016b9108 *object);
 
 /* derived names: the two script functions unregistered (the second
@@ -45,15 +29,132 @@ void Object016ae890::FUN_008193f0()
 {
     FUN_00c89a10(D_5938c40->functions, "GetNumGameObject");
     FUN_00c89a10(D_5938c40->functions, "FindGameObject");
-    held10.clear();
+    held10.Array05943280<Ref00503fb0<Object016b9108>>::clear();
     ObjectsByType008192d0::Iterator it(types);
     while (ObjectsByType008192d0Entry *entry = it.next()) {
-        Array05943280<Ref00503fb0<Object016b9108>> *objects = entry->objects;
+        Array05943280<Ref00503fb0<Object016b9108>> *objects = entry->value;
         for (int i = objects->size() - 1; i >= 0; --i)
             if (objects->at(i).get()->references == 1)
                 FUN_00819d60(this, objects->at(i).get());
     }
     types.clear();
+}
+
+/* derived name: an object taken out of the table, a reference to it held
+ * meanwhile: its int at +0x34 cleared, then, where its type has an entry
+ * whose array holds it, the reference taken out of the array under the
+ * array's lock (its order not kept); an entry without an array is removed.
+ * The type's name is read once for the search and the bucket (r14d at
+ * 0x819da1) and again for the removal (0x819ff2).
+ * NONMATCHING: 993 bytes for 977, 151 of 246 instructions in the base's order, 236 of 239 aligned (round 2836S,
+ * the mini). */
+void FUN_00819d60(Object016ae890 *objects, Object016b9108 *object)
+{
+    Ref00503fb0<Object016b9108> held(object);
+    GameObjectExt *gameObject = static_cast<GameObjectExt *>(object);
+    gameObject->unknown34 = 0;
+    const u32 hash = gameObject->type38.index;
+    ObjectsByType008192d0Entry *entry =
+        objects->types.NameTable<ObjectsByType008192d0Entry, 256>::find(hash);
+    if (entry) {
+        const int index = entry->value->indexOf(Ref00503fb0<Object016b9108>(object));
+        if (index >= 0) {
+            entry->value->lock.lock();
+            entry->value->removeUnordered(index);
+            entry->value->lock.unlock();
+        }
+        if (!entry->value)
+            objects->types.remove(gameObject->type38.index, hash);
+    }
+}
+
+/* derived name: an object put in the table under its Type: the name kept
+ * at +0x38, the four words at +0x40 cleared and the int at +0x34 set; the
+ * type's entry found, else made with an array of its own; then a reference
+ * to the object appended under the array's lock.
+ * NONMATCHING: 1023 bytes for 1023, 249 of 251 instructions in the base's order, 244 of 245 aligned (round 2836S,
+ * the mini). */
+void FUN_0081a530(Object016ae890 *objects, Object016b9108 *object)
+{
+    GameObjectExt *gameObject = static_cast<GameObjectExt *>(object);
+    gameObject->type38 = gameObject->name;
+    memset(&gameObject->place40, 0, sizeof(gameObject->place40));
+    gameObject->unknown34 = 1;
+    const u32 hash = gameObject->type38.index;
+    RefArray0134f620<GameObjectExt> **slot = objects->types.findValue(hash);
+    RefArray0134f620<GameObjectExt> *array;
+    if (slot) {
+        array = *slot;
+    } else {
+        slot = objects->types.insert(gameObject->name, hash);
+        array = new RefArray0134f620<GameObjectExt>;
+        *slot = array;
+    }
+    array->lock.lock();
+    (*slot)->push(Ref00503fb0<Object016b9108>(object));
+    (*slot)->lock.unlock();
+}
+
+void FUN_00c5a160(Object01343880 *object); /* derived name; leaf_00c5a160.cpp */
+
+/* derived name: the distance between two floats, as leaf_00a67e40.cpp has it */
+static inline float difference(float a, float b)
+{
+    return a - b > 0.0f ? a - b : b - a;
+}
+
+/* derived name: the frame of the table (slot 5 at 0x1333090 runs it): the
+ * objects held since the last one put in the table, last first; then every
+ * object of every type, last first: one only the table still holds with bit 1
+ * of its flags set is taken out, one whose Type has changed is moved. An
+ * object with a node, its int at +0x30 set and bit 0 of its flags clear has
+ * its place compared with the one kept, and its time run: past AliveTime it
+ * is taken out of its node.
+ * NONMATCHING: 1007 bytes for 1007, 124 of 236 instructions in the base's order, 183 of 224 aligned (round 2836S,
+ * the mini). */
+void FUN_0081a140(Object016ae890 *objects)
+{
+    objects->held10.lock.lock();
+    for (int i = objects->held10.size() - 1; i >= 0; --i) {
+        FUN_0081a530(objects, objects->held10.at(i));
+        objects->held10.removeUnordered(i);
+    }
+    objects->held10.lock.unlock();
+    const float time = D_5938c40->unknown19c;
+    ObjectsByType008192d0::Iterator it(objects->types);
+    while (ObjectsByType008192d0Entry *entry = it.next()) {
+        RefArray0134f620<GameObjectExt> *array = entry->value;
+        for (int i = array->size() - 1; i >= 0; --i) {
+            GameObjectExt *object = array->at(i);
+            if (object->Object016b9108::references == 1 && (object->flags16 & 2)) {
+                FUN_00819d60(objects, object);
+            } else if (!(object->name == object->type38)) {
+                FUN_00819d60(objects, object);
+                FUN_0081a530(objects, object);
+            }
+            if (!(object->flags5c & 1) && object->node && object->unknown30) {
+                const Object016b85e0 *node = object->node;
+                const Float4A place(node->unknown120.x + node->unknown140.xyzw.x,
+                                    node->unknown120.y + node->unknown140.xyzw.y,
+                                    node->unknown120.z + node->unknown140.xyzw.z,
+                                    node->unknown120.w);
+                const bool still = difference(place.x, object->place40.x) < 1e-5f &&
+                                   difference(place.y, object->place40.y) < 1e-5f &&
+                                   difference(place.z, object->place40.z) < 1e-5f &&
+                                   difference(place.w, object->place40.w) < 1e-5f;
+                object->unknown3c = !still;
+                object->place40 = place;
+                if (object->aliveTime > 0.0f) {
+                    object->aliveTimeCount += time;
+                    if (object->aliveTimeCount > object->aliveTime)
+                        FUN_00c5a160(object);
+                }
+            } else {
+                object->unknown3c = 0;
+                object->place40.w = 0.0f;
+            }
+        }
+    }
 }
 
 int FUN_008196e0(lua_State *state); /* derived name: "FindGameObject" */
@@ -138,8 +239,8 @@ int FUN_008196e0(lua_State *state) /* derived name */
     Name subType(Name::intern(string));
     const unsigned size = objects->size();
     for (unsigned i = 0, key = 1; i < size; ++i) {
-        GameObject008192d0 *object = static_cast<GameObject008192d0 *>(objects->at(i).get());
-        if (bySubType && !(object->subType58 == subType))
+        GameObjectExt *object = static_cast<GameObjectExt *>(objects->at(i).get());
+        if (bySubType && !(object->name58 == subType))
             continue;
         if (unflagged && (object->flags5c & 1))
             continue;
@@ -174,9 +275,8 @@ int FUN_00819b40(lua_State *state) /* derived name */
                              : 0);
             const unsigned size = objects->size();
             for (unsigned i = 0; i < size; ++i) {
-                GameObject008192d0 *object =
-                    static_cast<GameObject008192d0 *>(objects->at(i).get());
-                if ((count < 2 || object->subType58 == subType) && object->unknown30)
+                GameObjectExt *object = static_cast<GameObjectExt *>(objects->at(i).get());
+                if ((count < 2 || object->name58 == subType) && object->unknown30)
                     ++found;
             }
         }

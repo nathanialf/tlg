@@ -11,8 +11,11 @@
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_name.h"
+#include "tlg_game_nametable.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
+
+struct GameObjectExt; /* tlg_game_gameobjectext.h */
 
 /* derived names: the game objects by type, behind the script C functions
  * "FindGameObject" and "GetNumGameObject" that its creator FUN_008191e0
@@ -25,114 +28,37 @@ struct ObjectsByType008192d0Entry { /* derived name */
 
     ~ObjectsByType008192d0Entry()
     {
-        delete objects;
+        delete value;
     }
 
     u32 hash;  /* +0x0 */
     Name name; /* +0x4 */
-    /* +0x8: locked (FUN_0075de10 takes the lock at +0x14, 0x75e2c6) */
-    Array01343a80<Ref00503fb0<Object016b9108>> *objects;
+    /* +0x8: locked (FUN_0075de10 takes the lock at +0x14, 0x75e2c6); the
+     * typed layer over the game objects: its append is FUN_00751ca0
+     * (0x81a883), its removal FUN_0081aaf0 (0x819fa8) */
+    RefArray0134f620<GameObjectExt> *value;
     ObjectsByType008192d0Entry *next; /* +0x10 */
 };
 
-struct ObjectsByType008192d0Block { /* derived name */
-    u8 unknown0[0x8];
-    ObjectsByType008192d0Block *next; /* +0x8 */
-};
-
-/* derived names: the table of 256 buckets (the creator's count at +0x810 of
- * it) over blocks of entries it allocated; Table00ad4df0's layout
- * (leaf_00ad4df0.cpp) with 256 buckets */
-class ObjectsByType008192d0 /* derived name */
+/* derived names: the table of 256 buckets, NameTable's own (its blocks,
+ * its free entries and its walk: FUN_0081a530 takes an entry and links it as
+ * insert() does, 0x81a5f9 to 0x81a74d), with a lock after it */
+class ObjectsByType008192d0 : public NameTable<ObjectsByType008192d0Entry, 256> /* derived name */
 {
   public:
-    ObjectsByType008192d0()
-        : buckets(), blocks(0), freeList(0), bucketCount(256),
-          entrySize(sizeof(ObjectsByType008192d0Entry)), count(0)
-    {
-    }
-
-    inline ~ObjectsByType008192d0()
-    {
-        if (count)
-            clear();
-        while (blocks) {
-            ObjectsByType008192d0Block *block = blocks;
-            blocks = block->next;
-            free(block);
-        }
-    }
-
-    /* every entry let go (its objects' array deleted, its name released)
-     * and put on the free list, the buckets emptied and the count cleared
-     * (the end of FUN_008193f0, with no test of the count) */
-    void clear() /* derived name */
-    {
-        for (size_t i = 0; i < 256; ++i) {
-            ObjectsByType008192d0Entry *entry = buckets[i];
-            while (entry) {
-                ObjectsByType008192d0Entry *next = entry->next;
-                entry->~ObjectsByType008192d0Entry();
-                entry->next = freeList;
-                freeList = entry;
-                entry = next;
-            }
-            buckets[i] = 0;
-        }
-        count = 0;
-    }
-
-    /* derived names: a walk over every entry, bucket by bucket from the
-     * first, as NameTable's (tlg_game_nametable.h): next() answers the entry
-     * it stands on, null at the end, and moves on first (FUN_008193f0) */
-    class Iterator
-    {
-      public:
-        explicit Iterator(const ObjectsByType008192d0 &table) : table(table), bucket(0), entry(0)
-        {
-            while (bucket < 256) {
-                entry = table.buckets[bucket++];
-                if (entry)
-                    break;
-            }
-        }
-
-        ObjectsByType008192d0Entry *next()
-        {
-            ObjectsByType008192d0Entry *current = entry;
-            if (current) {
-                entry = current->next;
-                while (!entry && bucket < 256)
-                    entry = table.buckets[bucket++];
-            }
-            return current;
-        }
-
-      private:
-        const ObjectsByType008192d0 &table;
-        unsigned bucket;
-        ObjectsByType008192d0Entry *entry;
-    };
-
     /* the array of a type's objects, null for none: the entry's hash is
      * the name's index, compared before the name (`cmp [rcx], eax; jne;
      * cmp [rcx+4], eax`), its bucket the index's low byte */
-    Array01343a80<Ref00503fb0<Object016b9108>> *find(const Name &name) const /* derived name */
+    RefArray0134f620<GameObjectExt> *find(const Name &name) const /* derived name */
     {
         for (ObjectsByType008192d0Entry *entry = buckets[name.index & 0xff]; entry;
              entry = entry->next)
             if (entry->hash == name.index && entry->name == name)
-                return entry->objects;
+                return entry->value;
         return 0;
     }
 
   private:
-    ObjectsByType008192d0Entry *buckets[256]; /* +0x0 */
-    ObjectsByType008192d0Block *blocks;       /* +0x800 */
-    ObjectsByType008192d0Entry *freeList;     /* +0x808 */
-    u32 bucketCount;                          /* +0x810: 256 from the creator */
-    u32 entrySize;                            /* +0x814: 0x18 from the creator */
-    u32 count;                                /* +0x818 */
     u8 unknown81c[0x4];
     Lock059458a4 lock; /* +0x820: made free by the creator, the last store */
     u8 unknown824[0x4];
@@ -157,8 +83,10 @@ class Object016ae890 : public Counted00c14bc0 /* derived name */
     void FUN_008193f0(); /* derived name: the destructor calls it first */
 
   public:
-    Array01343a80<Ref00503fb0<Object016b9108>> held10; /* +0x10 */
-    ObjectsByType008192d0 types;                       /* +0x28 */
+    /* +0x10: the objects put in since the last frame; the typed layer, as the arrays of the table:
+     * FUN_0081aaf0 is the removal of both (0x81a256 and 0x819fa8) */
+    RefArray0134f620<GameObjectExt> held10;
+    ObjectsByType008192d0 types; /* +0x28 */
 };
 
 #endif

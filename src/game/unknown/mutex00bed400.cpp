@@ -8,3 +8,13 @@ Mutex00bed400::Mutex00bed400() : depth(0), created(0)
 {
     mutex = 0;
 }
+
+void Mutex00bed400::destroy()
+{
+    if (created) {
+        scePthreadMutexDestroy(&mutex);
+        mutex = 0;
+        created = 0;
+        depth = 0;
+    }
+}

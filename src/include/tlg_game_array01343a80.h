@@ -261,6 +261,23 @@ class RefArray0134f620 : public Array01343a80<Ref00503fb0<Object016b9108>> /* de
     template <class U> void push(const Ref00503fb0<U> &value);
     void removeUnordered(unsigned index); /* derived name */
 
+    /* the element at `index` taken out and the last one put in its place; 1 when one was moved. Held in
+     * line with its answer by FUN_00c1be50 (0xc1bf37 to 0xc1c09a) and FUN_00849e00 (0x849f17,
+     * 0x849fd7); the shared array's removeSwap() is the one called (0x1351240) */
+    int takeOut(unsigned index) /* derived name */
+    {
+        int moved = 0;
+        const unsigned last = count - 1;
+        if (index < last) {
+            Ref00503fb0<Object016b9108> &element = data[index];
+            element = data[last];
+            moved = 1;
+        }
+        data[count - 1].release();
+        --count;
+        return moved;
+    }
+
     /* appends the reference unless the array holds one to the same object
      * (0xd6dd50 over the tasks, called four times: 0xd6ca3a, 0xd6caa1,
      * 0xd6cc0a, 0xd6cc71) */

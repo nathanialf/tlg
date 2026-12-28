@@ -4,6 +4,9 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_creation.h"
 #include "tlg_game_object0134f620.h"
+#include "tlg_game_mutex00bed400.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object016b0b80.h"
 #include "tlg_game_object016c81c0.h"
 #include "tlg_sce_kernel.h"
 
@@ -20,7 +23,7 @@ class Object016b0be0 : public Object016c81c0 /* derived name */
      * (0x9092c7 to 0x9093dd) */
     Object016b0be0(const Name &name)
         : Object016c81c0(name, 0xffc0c0c0, 0, 0), unknownf8(0), unknown100(0), sema108(0),
-          sema110(0), unknown118(0)
+          sema110(0), mutex118(0)
     {
     }
 
@@ -31,19 +34,19 @@ class Object016b0be0 : public Object016c81c0 /* derived name */
 
     /* +0x98 to +0xf8: four arrays, each made empty by the creator (16 zero
      * bytes, the owner's index, the lock free) */
-    Array01343a80<u32> array98;                          /* +0x98: its elements not traced */
+    Array01343a80<Object016b0b80 *> array98; /* +0x98: the Navmeshes FUN_0090cfa0 shuts down */
     Array01343a80<Ref00503fb0<Object016b9108>> recordB0; /* +0xb0 */
     Array01343a80<Ref00503fb0<Object016b9108>> recordC8; /* +0xc8 */
     Array01343a80<Ref00503fb0<Object016b9108>> recordE0; /* +0xe0 */
-    int unknownf8;                                       /* +0xf8: zero from the creator */
+    int unknownf8; /* +0xf8: zero from the creator; the word FUN_0090cfa0 waits to take as 2 */
     u8 unknownfc[0x4];
-    u64 unknown100;        /* +0x100: zero from the creator; not traced */
-    SceKernelSema sema108; /* +0x108 */
-    SceKernelSema sema110; /* +0x110 */
-    u64 unknown118;        /* +0x118: zero from the creator; not traced */
+    u64 unknown100;          /* +0x100: zero from the creator; not traced */
+    SceKernelSema sema108;   /* +0x108 */
+    SceKernelSema sema110;   /* +0x110 */
+    Mutex00bed400 *mutex118; /* +0x118: a mutex on the heap, none from the creator */
 };
 
-/* derived name: not traced */
+/* derived name: the manager's shutdown, below */
 void FUN_0090cfa0(Object016b0be0 *self);
 
 /* derived names: the complete destructor: FUN_0090cfa0 first, then each
@@ -80,4 +83,61 @@ Object016b9108 *FUN_009091b0(void *, const Name &name)
     D_59458a4.lock();
     D_59458a8 = D_5820098;
     return new (memory) Object016b0be0(name);
+}
+
+void FUN_00c57220(Object016b85e0 *node); /* derived name; leaf_00c57120.cpp */
+
+/* the two pairs of allocation hooks and the functions they start as
+ * (leaf_0091b750.cpp, leaf_0091b760.cpp, leaf_00b25420.cpp, leaf_00b25430.cpp) */
+void *FUN_0091b750(int size, int hint);
+void FUN_0091b760(void *block);
+void *FUN_00b25420(int size, int hint);
+void FUN_00b25430(void *block);
+extern void *(*D_17ac6a0)(int size, int hint);
+extern void (*D_17ac730)(void *block);
+
+/* derived name: the object the hooks take their blocks from (func_009114c0.cpp) */
+extern AtomicRef0045c470<Object016b9108> D_58200b0;
+
+/* derived name: the manager's shutdown. Where it has a thread (+0x100), the
+ * word at +0xf8 is taken as 2 (a yield between tries), the first semaphore
+ * signalled, the second waited for, both deleted. Then the Navmeshes, last
+ * first, each taken out (FUN_00c57220) and its pathfinder emptied; the four
+ * arrays released, the mutex deleted, the allocation hooks put back to
+ * malloc and free, and the object they used let go. */
+void FUN_0090cfa0(Object016b0be0 *self)
+{
+    if (self->unknown100) {
+        while (tryLock(&self->unknownf8, 2) != 0)
+            scePthreadYield();
+        sceKernelSignalSema(self->sema108, 1);
+        sceKernelWaitSema(self->sema110, 1, 0);
+        if (self->sema108) {
+            sceKernelDeleteSema(self->sema108);
+            self->sema108 = 0;
+        }
+        if (self->sema110) {
+            sceKernelDeleteSema(self->sema110);
+            self->sema110 = 0;
+        }
+        self->unknown100 = 0;
+    }
+    for (int i = self->array98.size(); i > 0; --i) {
+        FUN_00c57220(self->array98.begin()[i - 1]);
+        self->array98.begin()[i - 1]->pathfinder240.FUN_00b337e0();
+    }
+    self->array98.release();
+    self->recordB0.release();
+    self->recordE0.release();
+    self->recordC8.release();
+    if (self->mutex118) {
+        self->mutex118->destroy();
+        delete self->mutex118;
+        self->mutex118 = 0;
+    }
+    D_17ac6a0 = FUN_0091b750;
+    D_17ac6a8 = FUN_0091b760;
+    D_17ac728 = FUN_00b25420;
+    D_17ac730 = FUN_00b25430;
+    D_58200b0.clear();
 }

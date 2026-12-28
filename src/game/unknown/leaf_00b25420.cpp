@@ -11,7 +11,7 @@
 #include "tlg_libc.h"
 #include "tlg_game_navvector.h"
 
-void *FUN_00b25420(int size) /* derived name */
+void *FUN_00b25420(int size, int) /* derived name */
 {
     return malloc(size);
 }

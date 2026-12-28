@@ -23,7 +23,9 @@ extern Name D_582790c;          /* derived name: the name of the component slot 
 // and leaf_00cbc5a0.cpp (the empty name's release folds once FUN_00cbc5a0's
 // body is seen), 490 bytes as the base's (3 compiles): in the search the
 // count and the found component swap eax and ecx (the base keeps the count in
-// ecx and the component in rax); every instruction else is the base's.
+// ecx and the component in rax); every instruction else is the base's. The
+// search by findComponent() and a loop with its test at the end give the
+// same 112 (rounds 2932D, 2934D).
 void Object016b1d98::slot8()
 {
     if (type != 1)
