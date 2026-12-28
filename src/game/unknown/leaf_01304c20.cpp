@@ -3,6 +3,14 @@
 
 #include "tlg_game_jsdepthstencilstate.h"
 
+const int D_1525540[8] = {
+#include "gen/D_1525540.inc"
+};
+
+const int D_1525590[9] = {
+#include "gen/D_1525590.inc"
+};
+
 /* CreateDepthStencilState (the name its message gives, "JsGraphics
  * :CreateDepthStencilState"): a null description is printed with the file
  * and line (JsDepthStencilState.cpp:97), the out pointer cleared and -6

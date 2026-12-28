@@ -27,7 +27,9 @@ struct Object0083d5c0 { /* derived name */
 
     u8 unknown0[0x28];
     Object016b85e0 *root28; /* +0x28: the node the search starts from */
-    u8 unknown30[0x20];
+    u8 unknown30[0x18];
+    int kind48;     /* +0x48: what FUN_0083d5d0 does with the nodes (derived name) */
+    float weight4c; /* +0x4c: the factor of their strengths (0x83d715; derived name) */
     Array05943280<AtomicRef0045c470<Object016b85e0>> nodes; /* +0x50: the nodes found */
 };
 

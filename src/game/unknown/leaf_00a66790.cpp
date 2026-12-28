@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
+#include "tlg_game_moved.h"
 #include "tlg_game_plane_clip.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
@@ -74,16 +75,10 @@ void Object00a66790::slot1()
 
 Object00a66790::~Object00a66790() {}
 
-/* derived names: the difference of two points and a point moved by an offset, the
- * point's w kept */
+/* derived name: the difference of two points, the first one's w kept */
 static inline Float4A operator-(const Float4A &a, const Float4A &b)
 {
     return Float4A(a.x - b.x, a.y - b.y, a.z - b.z, a.w);
-}
-
-static inline Float4A moved(const Float4A &point, const Float4A &offset) /* derived name */
-{
-    return Float4A(offset.x + point.x, offset.y + point.y, offset.z + point.z, point.w);
 }
 
 /* derived name: slot 0, FUN_00a66ab0: the segment from a to b cut by the box:

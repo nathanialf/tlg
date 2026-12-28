@@ -2,7 +2,7 @@
 #include "tlg_game_array0081aaf0.h"
 #include "tlg_game_node.h"
 
-/* derived names: FUN_00c64690 is a copy of FUN_0081aaf0 (leaf_0081aaf0.cpp): the
+/* derived names: FUN_00c64690 is a copy of FUN_0081aaf0 (leaf_008192d0.cpp): the
  * unordered removal from an array of exchanged references
  * (tlg_game_array0081aaf0.h's removeUnordered) over another referenced
  * class, out of line: instantiated here until a caller of it is written.

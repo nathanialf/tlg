@@ -334,3 +334,8 @@ D_1557d40 int 2 src/include/tlg_types.h
 D_1557d48 int 2 src/include/tlg_types.h
 D_1557d50 int 2 src/include/tlg_types.h
 D_1557d58 int 2 src/include/tlg_types.h
+D_15254d0 int 20 src/include/tlg_types.h
+D_1525520 int 6 src/include/tlg_types.h
+D_1525540 int 8 src/include/tlg_types.h
+D_1525590 int 9 src/include/tlg_types.h
+D_1525560 int 9 src/include/tlg_types.h

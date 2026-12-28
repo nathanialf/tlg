@@ -58,6 +58,27 @@ class ObjectsByType008192d0 : public NameTable<ObjectsByType008192d0Entry, 256> 
         return 0;
     }
 
+    /* the entry of a name taken out as NameTable::remove() takes one, the
+     * name by reference beside its hash: its index is read ahead of the walk
+     * (0x819ff2), behind the test of the bucket (0x819fe9) */
+    void remove(const Name &name, unsigned hash) /* derived name */
+    {
+        ObjectsByType008192d0Entry *previous = 0;
+        for (ObjectsByType008192d0Entry *entry = buckets[hash & 0xff]; entry;
+             previous = entry, entry = entry->next)
+            if (entry->hash == hash && entry->name == name) {
+                if (previous)
+                    previous->next = entry->next;
+                else
+                    buckets[hash & 0xff] = entry->next;
+                entry->~ObjectsByType008192d0Entry();
+                entry->next = pool.freeList;
+                pool.freeList = entry;
+                --count;
+                return;
+            }
+    }
+
   private:
     u8 unknown81c[0x4];
     Lock059458a4 lock; /* +0x820: made free by the creator, the last store */
@@ -88,5 +109,8 @@ class Object016ae890 : public Counted00c14bc0 /* derived name */
     RefArray0134f620<GameObjectExt> held10;
     ObjectsByType008192d0 types; /* +0x28 */
 };
+
+void FUN_0081a140(
+    Object016ae890 *objects); /* derived name: the frame of the table (leaf_008192d0.cpp) */
 
 #endif

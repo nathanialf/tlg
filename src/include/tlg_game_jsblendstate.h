@@ -26,8 +26,8 @@ enum {
 
 /* derived names: the blend factors (0 to 18) as the hardware's, and the
  * blend operations (0 to 4) as the hardware's */
-extern const int D_15254d0[];
-extern const int D_1525520[];
+extern const int D_15254d0[20];
+extern const int D_1525520[6];
 
 /* one render target's blend (0x20 bytes) */
 struct JsRenderTargetBlendDesc {

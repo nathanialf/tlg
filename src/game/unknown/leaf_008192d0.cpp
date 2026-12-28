@@ -6,6 +6,8 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_gameobjectext.h"
 #include "tlg_game_object01388080.h"
+#include "tlg_game_difference.h"
+#include "tlg_game_moved.h"
 #include "tlg_game_object016ae890.h"
 #include "tlg_hks.h"
 
@@ -45,9 +47,7 @@ void Object016ae890::FUN_008193f0()
  * whose array holds it, the reference taken out of the array under the
  * array's lock (its order not kept); an entry without an array is removed.
  * The type's name is read once for the search and the bucket (r14d at
- * 0x819da1) and again for the removal (0x819ff2).
- * NONMATCHING: 993 bytes for 977, 151 of 246 instructions in the base's order, 236 of 239 aligned (round 2836S,
- * the mini). */
+ * 0x819da1) and again for the removal (0x819ff2). */
 void FUN_00819d60(Object016ae890 *objects, Object016b9108 *object)
 {
     Ref00503fb0<Object016b9108> held(object);
@@ -64,7 +64,7 @@ void FUN_00819d60(Object016ae890 *objects, Object016b9108 *object)
             entry->value->lock.unlock();
         }
         if (!entry->value)
-            objects->types.remove(gameObject->type38.index, hash);
+            objects->types.remove(gameObject->type38, hash);
     }
 }
 
@@ -97,21 +97,13 @@ void FUN_0081a530(Object016ae890 *objects, Object016b9108 *object)
 
 void FUN_00c5a160(Object01343880 *object); /* derived name; leaf_00c5a160.cpp */
 
-/* derived name: the distance between two floats, as leaf_00a67e40.cpp has it */
-static inline float difference(float a, float b)
-{
-    return a - b > 0.0f ? a - b : b - a;
-}
-
 /* derived name: the frame of the table (slot 5 at 0x1333090 runs it): the
  * objects held since the last one put in the table, last first; then every
  * object of every type, last first: one only the table still holds with bit 1
  * of its flags set is taken out, one whose Type has changed is moved. An
  * object with a node, its int at +0x30 set and bit 0 of its flags clear has
  * its place compared with the one kept, and its time run: past AliveTime it
- * is taken out of its node.
- * NONMATCHING: 1007 bytes for 1007, 124 of 236 instructions in the base's order, 183 of 224 aligned (round 2836S,
- * the mini). */
+ * is taken out of its node. */
 void FUN_0081a140(Object016ae890 *objects)
 {
     objects->held10.lock.lock();
@@ -132,12 +124,11 @@ void FUN_0081a140(Object016ae890 *objects)
                 FUN_00819d60(objects, object);
                 FUN_0081a530(objects, object);
             }
-            if (!(object->flags5c & 1) && object->node && object->unknown30) {
+            /* the node and the int both tested: the int read into a register of its own (0x81a3f3, tested at
+             * 0x81a3f6, read by nothing after it) */
+            if (!(object->flags5c & 1) && ((object->node != 0) & (object->unknown30 != 0))) {
                 const Object016b85e0 *node = object->node;
-                const Float4A place(node->unknown120.x + node->unknown140.xyzw.x,
-                                    node->unknown120.y + node->unknown140.xyzw.y,
-                                    node->unknown120.z + node->unknown140.xyzw.z,
-                                    node->unknown120.w);
+                const Float4A place = moved(node->unknown120, node->unknown140.xyzw);
                 const bool still = difference(place.x, object->place40.x) < 1e-5f &&
                                    difference(place.y, object->place40.y) < 1e-5f &&
                                    difference(place.z, object->place40.z) < 1e-5f &&

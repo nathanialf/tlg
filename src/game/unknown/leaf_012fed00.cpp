@@ -3,6 +3,14 @@
 
 #include "tlg_game_jsblendstate.h"
 
+const int D_15254d0[20] = {
+#include "gen/D_15254d0.inc"
+};
+
+const int D_1525520[6] = {
+#include "gen/D_1525520.inc"
+};
+
 /* CreateBlendState (its messages, "JsGraphics :CreateBlendState"): a null
  * description, or a render target's value out of its range (only the first
  * target's unless the targets blend independently), is printed with the file

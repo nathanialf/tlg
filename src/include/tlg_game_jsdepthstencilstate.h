@@ -17,8 +17,8 @@
 
 /* derived names: the comparison functions (1 to 8) as the hardware's (0 to
  * 7), and the stencil operations (1 to 8) as the hardware's */
-extern const int D_1525590[];
-extern const int D_1525540[];
+extern const int D_1525590[9];
+extern const int D_1525540[8];
 
 /* derived names: one face's stencil operations and test */
 struct JsDepthStencilOpDesc {

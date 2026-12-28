@@ -4,8 +4,10 @@
 #include "tlg_game_object05adaaa8.h"
 
 /* derived names: the table at 0x1525560 of alignments, one int for each
- * index (declared; its content not claimed) */
-extern const int D_1525560[];
+ * index (nine: 64 seven times, 128, 256) */
+static const int D_1525560[9] = {
+#include "gen/D_1525560.inc"
+};
 
 /* derived name: an allocation from the device's volatile memory, its
  * alignment the table's at the index the second argument gives (unsigned:
