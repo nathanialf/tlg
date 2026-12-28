@@ -106,7 +106,8 @@ template <unsigned N> struct alignas(16) ConstantBytes01376390 {
 /* derived name: the five blocks and, after them, four marks that a block's
  * values have changed */
 struct Constants01376390 {
-    u8 unknown0[8];
+    virtual ~Constants01376390(); /* the vtable at 0x16b9290 */
+
     u32 flags; /* +0x8 */
     u8 unknownc[4];
     ConstantBlock01376390<SurfaceValues01376390> surface;      /* +0x10 */

@@ -5,6 +5,7 @@
 
 #include <stddef.h>
 
+#include "tlg_game_array.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b9108_inline.h"
@@ -34,6 +35,44 @@ struct Rows016ab5d0 { /* derived name */
     Float4A row2c0; /* +0x2c0 */
 };
 
+/* derived names: the 0x50-byte element FUN_0098ca30 appends (its caller
+ * FUN_00977c60, two sites): two 16-byte aligned four-float vectors, copied
+ * lane by lane (`mov edx, [rbx]; mov [rax+rcx], edx` up to +0x1c), then
+ * eleven floats and the bits, copied as one block (two overlapping `vmovups ymm` at
+ * +0x20 and +0x30). */
+struct Element0098ca30 { /* derived name */
+    Float4A unknown0;    /* +0x0 */
+    Float4A unknown10;   /* +0x10 */
+
+    /* +0x20: a pair turned with the vectors' z (0x977db4, 0x977dd8), a union: the array's count and block
+     * are read again behind the store of its first float (0x977dc4, 0x977dc6), not behind the vectors' */
+    union {
+        float unknown20[2];
+        u64 pair20;
+    };
+
+    float unknown28[9]; /* +0x28 */
+    int bits4c;         /* +0x4c: 0, or 7 and one bit more (0x977ea7 to 0x977eb7) */
+};
+
+static_assert(sizeof(Element0098ca30) == 0x50, "Element0098ca30");
+
+/* derived names: what an array of Settings00977c60 lists: an element at +0x30 (0x977d6e) */
+struct Item00977c60 { /* derived name */
+    u8 unknown0[0x30];
+    Element0098ca30 element;
+};
+
+/* derived names: what the grid's +0x280 points to, as FUN_00977c60 reads it */
+struct Settings00977c60 { /* derived name */
+    u8 unknown0[0x28];
+    Array05943280<Item00977c60 *> items[5]; /* +0x28 */
+    u8 unknowna0[0xd4];
+    int unknown174; /* +0x174 */
+};
+
+static_assert(offsetof(Settings00977c60, unknown174) == 0x174, "Settings00977c60");
+
 /* derived names: the class registered "PACondorNeckSupport" (0x9f0 bytes, FUN_0096f230 0x9736aa) over the root: the
  * bird's neck support, reached from the "NeckSupport" field of its CondorPaVariableExt (+0x4d8). It holds the grid: the
  * array of cells at +0xc0, its width at +0xf4 and its height at +0xfc; the point a fill starts from at +0x30 (the
@@ -60,14 +99,18 @@ class Grid0097bb30 : public Object016b9108 /* derived name */
     u8 unknownc8[0x8];
     Float4A position; /* +0xd0: FUN_0112bcd0 takes the way to a point from it (0x112c791) */
     Float4A rotation; /* +0xe0: and turns the way back by it (0x112c939) */
-    u8 unknownf0[0x4];
-    int width; /* +0xf4 */
-    u8 unknownf8[0x4];
+    float unknownf0;  /* +0xf0: the highest second angle (0x97ba64, 0x97bab7) */
+    int width;        /* +0xf4 */
+    float unknownf8;  /* +0xf8: the highest first angle (0x97ba51, 0x97ba77) */
     unsigned
         height; /* +0xfc: unsigned (the products with the width carry no nsw: `imul r12d, ecx` then `movsxd` at 0x97882f) */
     u8 unknown100[0x4];
-    int unknown104; /* +0x104 */
-    u8 unknown108[0xb0];
+    int unknown104;   /* +0x104 */
+    float unknown108; /* +0x108: a cell in the first angle (0x97bacd) */
+    float unknown10c; /* +0x10c: a cell in the second angle (0x97baef) */
+    float unknown110; /* +0x110: added to the first angle (0x97ba12) */
+    float unknown114; /* +0x114: added to the second angle (0x97ba24) */
+    u8 unknown118[0xa0];
     Rows016ab5d0 *rows1b8; /* +0x1b8 (FUN_002c4300) */
     u8 unknown1c0[0x10];
     int aiStatus; /* +0x1d0 */
@@ -76,14 +119,19 @@ class Grid0097bb30 : public Object016b9108 /* derived name */
     u8 unknown1dc[0x94];
     int isTargetVisible; /* +0x270 */
     u8 pad274[0x4];
-    Object016cdd88 *baseParam; /* +0x278: set once by FUN_0112bcd0 (0x112c9b6) */
-    u8 unknown280[0x88];
+    Object016cdd88 *baseParam;  /* +0x278: set once by FUN_0112bcd0 (0x112c9b6) */
+    Settings00977c60 *settings; /* +0x280 (0x977c76) */
+    u8 unknown288[0x8];
+    Array05943280<Element0098ca30>
+        elements[5];                 /* +0x290: the settings' five, each doubled (FUN_00977c60) */
     Name narrowUpHillPivotSetName;   /* +0x308 */
     Name narrowDownHillPivotSetName; /* +0x30c */
     float narrowHillPitch;           /* +0x310 */
     float narrowHillCeilHeight;      /* +0x314 */
     float hillPitch;                 /* +0x318: under 0 the up hill's name is taken (0x112cb04) */
-    u8 unknown31c[0x2a0];
+    u8 unknown31c[0x16c];
+    int unknown488; /* +0x488: the number of a bit (0x977eac) */
+    u8 unknown48c[0x130];
     float adjustNeckCurrentTime; /* +0x5bc */
     u8 unknown5c0[0x4];
     float unknown5c4; /* +0x5c4 */
@@ -92,7 +140,8 @@ class Grid0097bb30 : public Object016b9108 /* derived name */
     u8 unknown888[0x88];
     int unknown910; /* +0x910 (0x112d9e2, 0x112da8e) */
     int unknown914; /* +0x914: +0x910 as it was ahead of its last change (0x10ee706) */
-    u8 unknown918[0x68];
+    u8 unknown918[0x64];
+    int unknown97c; /* +0x97c (0x977e33) */
     int isPathWalk; /* +0x980 */
     u8 unknown984[0x1c];
     Name pathWalkPivotSetName; /* +0x9a0 */
@@ -145,8 +194,10 @@ static_assert(
         offsetof(Grid0097bb30, pathWalkPivotSetName) == 0x9a0 && sizeof(Grid0097bb30) == 0x9f0,
     "Grid0097bb30");
 
-/* derived name: the index of the cell a point lies in (0x97b790, not
- * written) */
+int FUN_0097a650(Grid0097bb30 *grid, Element0098ca30 *element); /* derived name: not traced */
+
+/* derived name: the index of the cell a direction lies in; with 1 as the last argument -1 for one
+ * outside the grid (leaf_009873b0.cpp) */
 int FUN_0097b790(Grid0097bb30 *grid, const Float4A *point, int unknown2);
 
 #endif

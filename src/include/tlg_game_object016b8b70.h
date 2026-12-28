@@ -107,8 +107,12 @@ class Object016b8b70 : public Object016ba268 /* derived name */
     Value0134a530 color; /* +0x98: set by CondorBeakColorAnim's reset() */
 
   private:
-    float specularIntensity;           /* +0xa0 */
-    float roughnessScale;              /* +0xa4 */
+    float specularIntensity; /* +0xa0 */
+
+  public:
+    float roughnessScale; /* +0xa4 */
+
+  private:
     float bumpScale;                   /* +0xa8 */
     float emissiveIntensity;           /* +0xac */
     float alphaThreshold;              /* +0xb0 */
@@ -185,10 +189,9 @@ class Object016b8b70 : public Object016ba268 /* derived name */
   public:
     CompiledShader *compiled; /* +0x1d0: the shaders it was last drawn with (0xbc50b6) */
 
-  private:
+  public:
     Ref00503fb0<Object016b9108> reference1d8; /* +0x1d8 */
 
-  public:
     /* +0x1e0: held as the writer while the object at +0x38 is replaced and
      * filled (0xd41ac9, 0xd41da6); zero from the constructor */
     ReadLock01331c10 objectLock; /* derived name */

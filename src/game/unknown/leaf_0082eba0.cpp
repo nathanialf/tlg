@@ -3,8 +3,6 @@
 #include "tlg_game_node0082f070.h"
 #include "tlg_sce_kernel.h"
 
-void FUN_0082e490(Node0082f070 *node); /* derived name: not traced */
-
 /* derived names: a callback the game polls with its context: FUN_0082ee90
  * with the node it is to bring to state 3 */
 struct Callback05938c40 { /* derived name */

@@ -7927,7 +7927,7 @@ FUN_0092cba0 src/game/unknown/leaf_0092cba0.cpp _Z12FUN_0092cba0P14Object0092cba
 FUN_00b54f30 src/game/unknown/leaf_00b54f30.cpp _Z12FUN_00b54f30P14Object00b54f30P13Value00b54f30
 FUN_00b54ff0 src/game/unknown/leaf_00b54ff0.cpp _Z12FUN_00b54ff0P14Object00b54ff0P13Value00b54ff0
 FUN_00ca4360 src/game/unknown/leaf_00ca4360.cpp
-FUN_00cca970 src/game/unknown/leaf_00cca970.cpp _Z12FUN_00cca970P14Object00cca970P13Value00cca970
+FUN_00cca970 src/game/unknown/leaf_00cca970.cpp _Z12FUN_00cca970P14Object016b91f0P13Value00cca970
 FUN_00ced6d0 src/game/unknown/leaf_00ced6d0.cpp _ZN9VolumeExt15setPhysicsShapeEP12PhysicsShape
 FUN_00213590 src/game/unknown/leaf_00213590.cpp _Z12FUN_00213590P13Value00213590P14Object00213590
 FUN_00214650 src/game/unknown/leaf_00214650.cpp _Z12FUN_00214650P13Value00214650P14Object00214650
@@ -16475,3 +16475,5 @@ FUN_012b9950 src/game/unknown/leaf_012b9950.cpp _Z12FUN_012b9950v
 FUN_012cfe60 src/game/unknown/leaf_012cfe60.cpp _Z12FUN_012cfe60v
 FUN_0075f390 src/game/unknown/func_007606f0.cpp _Z12FUN_0075f390RK7Float4AS1_ffff
 FUN_00fc7350 src/game/unknown/leaf_00fc7350.cpp _Z12FUN_00fc7350v
+FUN_00977c60 src/game/unknown/leaf_00977c60.cpp _Z12FUN_00977c60P12Grid0097bb30
+FUN_0095a1b0 src/game/unknown/leaf_00959ad0.cpp _ZThn288_N14Object016c7b7812FUN_00959ad0EP14Record0095be70

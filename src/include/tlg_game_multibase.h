@@ -7,10 +7,12 @@
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_float2.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016ba190.h"
 #include "tlg_game_object016d18b0.h"
+#include "tlg_game_value00cca970.h"
 #include "tlg_game_object0134f620.h"
 #include "tlg_game_object0137bcf0.h"
 
@@ -496,10 +498,13 @@ class Member01395de0_18 : public Object016b9108 /* derived name */
  * 0x9586c4) before it stores the vptr at 0x16c7b88, and the destructor
  * FUN_0137e6e0 ends in a jump to Object016ba190's destructor 0xd237d0,
  * ParticleRenderExt's own being empty. */
+struct Record0095be70;
+
 class Base016c7b78_120 /* derived name */
 {
   public:
-    virtual void slot0(); /* derived name; 0x95a1b0, not traced */
+    /* derived name; overridden by slot 9 of the class below (its thunk 0x95a1b0) */
+    virtual int FUN_00959ad0(Record0095be70 *record) = 0;
 };
 
 class Base016c7b78_128 /* derived name */
@@ -547,7 +552,7 @@ class Object016c7b78 /* derived name */
      * two override Object01343880's slots 7 and 8. */
     void FUN_001af750();
     void slot8();
-    virtual void slot9(); /* derived name; not traced */
+    int FUN_00959ad0(Record0095be70 *record); /* derived name; not traced */
     /* Slot 10 of the primary vtable (its pointer at 0x16c7bd8). */
     void FUN_0095b960();
     /* Slots 11 and 12: FUN_0137e150 and FUN_0137e170, the overriders of
@@ -612,8 +617,8 @@ struct Params016b0fb0 /* derived name */
           unknown238(0), unknown23c(0), unknown240(0), unknown244(0), unknown248(0),
           unknown24c{1.0f, 1.0f, 0.0f, 0.0f, 1.0f, 1.0f, 1.0f, 1.0f}, unknown26c(0),
           unknown270(1.0f), unknown274(0), unknown278(0.01f), unknown27c(0.0f), unknown280(0.0f),
-          unknown284(-1), unknown288{0.0f, 0.0f}, unknown290(1.0f), unknown294(0), unknown298(0),
-          unknown29c{0.0f, 1.0f}, unknown2a4(0.2f)
+          unknown284(-1), unknown288({0.0f, 0.0f}), unknown290(1.0f), unknown294(0), unknown298(0),
+          unknown29c({0.0f, 1.0f}), unknown2a4(0.2f)
     {
     }
 
@@ -639,12 +644,12 @@ struct Params016b0fb0 /* derived name */
     float unknown278;
     float unknown27c; /* 0x95d2c0 */
     float unknown280;
-    int unknown284;      /* bits (0x95c051) */
-    float unknown288[2]; /* read whole (0x95c254) */
+    int unknown284;        /* bits (0x95c051) */
+    Float2Data unknown288; /* read whole (0x95c254) */
     float unknown290;
     int unknown294;
-    int unknown298;      /* copied to the record's ints (0x95c27f, +0x78) */
-    float unknown29c[2]; /* copied whole (0x95c28e) */
+    int unknown298;        /* copied to the record's ints (0x95c27f, +0x78) */
+    Float2Data unknown29c; /* copied whole (0x95c28e) */
     float unknown2a4;
 };
 
@@ -656,7 +661,7 @@ struct Params016b0fb0 /* derived name */
  * (0x95c2ff, FUN_00cca970); not traced. */
 struct Held016b0fb0 /* derived name */
 {
-    Ref00503fb0<Object016b9108> held2a8; /* +0x2a8 */
+    Ref00503fb0<Value00cca970> held2a8; /* +0x2a8 */
 };
 
 /* The class whose vtable is at 0x16b0fb0 (stored by FUN_00958460 after the
@@ -676,11 +681,12 @@ class Object016b0fb0 /* derived name */
      * destructor called (0x137e6e0), then the reference at +0x2a8 released */
     virtual ~Object016b0fb0();
 
-    void slot13();       /* FUN_0137e180 */
-    void slot14() const; /* FUN_0137e190 */
-    void FUN_0095c380(); /* slot 15 */
-    void FUN_0095d150(); /* slot 16 */
-    int FUN_0137ba60();  /* slot 17 */
+    void slot13();                            /* FUN_0137e180 */
+    void slot14() const;                      /* FUN_0137e190 */
+    int FUN_00959ad0(Record0095be70 *record); /* slot 9 (FUN_0095be70; its thunk 0x95c370) */
+    void FUN_0095c380();                      /* slot 15 */
+    void FUN_0095d150();                      /* slot 16 */
+    int FUN_0137ba60();                       /* slot 17 */
 };
 
 /* The classes whose vtables are at 0x16b13b8 (stored by FUN_00961a00),

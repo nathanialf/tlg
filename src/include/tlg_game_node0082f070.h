@@ -6,6 +6,7 @@
 
 #include "tlg_game_array.h"
 #include "tlg_game_gameobjectext.h"
+#include "tlg_game_loader013b7c50.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016b9108.h"
@@ -50,7 +51,12 @@ struct Node0082f070 : public Object016b9108 /* derived name */
     Name stage30;
     Name record34; /* +0x34: the record the region is read from (FUN_0082abe0) */
     Array05943280<Node0082f070 *> children; /* +0x38 */
-    u8 unknown50[0x60];
+    /* +0x50 and +0x80: the names FUN_0082e490 asks the loader for, one request each (0x82e69d,
+     * 0x82e7d4); FUN_0082f340 walks both when the region goes */
+    Array05943280<Name> names50;
+    Array05943280<Name> values68; /* +0x68: a value for each name at +0x50 (FUN_0082f340) */
+    Array05943280<Name> names80;  /* +0x80 */
+    u8 unknown98[0x18];
     Array05943280<Name> names; /* +0xb0: the names of the nodes it was stepped for */
     u8 unknownC8[0x8];
     int unknownD0; /* +0xd0 */
@@ -61,10 +67,14 @@ struct Node0082f070 : public Object016b9108 /* derived name */
     int unknown104; /* +0x104: FUN_0082bb10 tests and clears it; cleared with unknown100's setting */
     int unknown108; /* +0x108: set when the node is stepped as a root */
     int steps10c;   /* +0x10c: raised at each step that reaches state 3 */
-    u8 unknown110[0x8];
+    /* +0x110: the requests not yet done: set by exchange when they are made (0x82e5d0). Volatile: the
+     * requests are done on the loader threads */
+    volatile int waiting110;
+    float time114; /* +0x114: the time the requests were made, in seconds (0x82e5ab) */
     AtomicRef0045c470<Object016b85e0> owner;       /* +0x118: the region, made by FUN_0082de80 */
     AtomicRef0045c470<GameObjectExt> component120; /* +0x120: its component */
-    Array05943280<void *> pending128; /* +0x128: emptied when the node reaches state 3 */
+    Array05943280<Request00e96620 *>
+        pending128; /* +0x128: the requests; emptied when the node reaches state 3 */
 
     /* whether the node's stage text rules the current stage out: a text
      * names the stages the node is for, or, starting with '~', those it is
@@ -81,6 +91,7 @@ struct Node0082f070 : public Object016b9108 /* derived name */
     }
 };
 
+void FUN_0082e490(Node0082f070 *node);                                   /* derived name */
 void FUN_0082f070(Node0082f070 *node);                                   /* derived name */
 void FUN_0082de00(Node0082f070 *node);                                   /* derived name */
 void FUN_0082de80(Node0082f070 *node);                                   /* derived name */

@@ -1,8 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_node0082f070.h"
 
-void FUN_0082e490(Node0082f070 *node); /* derived name: not traced */
-
 /* derived names: steps a node toward state 3 for `parent` (null for a
  * root): a node whose stage text rules the current stage out is left
  * alone (1); the node is asked for state 2; one in state 3 already has its

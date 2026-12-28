@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016b91f0.h"
+#include "tlg_game_constants01376390.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object013b3a80.h"
 
@@ -60,8 +61,8 @@ Object016b91f0::Object016b91f0(const Name &name) : Object016b8b70(name)
     unknown538 = 0;
     owned5b0 = 0;
     unknown5bc = 0;
-    unknown5c0 = 0;
-    unknown5c4 = 0;
+    unknown5c0.x = 0.0f;
+    unknown5c0.y = 0.0f;
     unknown540[0] = 0.0f;
     unknown540[1] = 0.0f;
     unknown540[2] = 0.0f;

@@ -37,6 +37,9 @@ struct Matrix016b91f0 { /* derived name */
     Row016b85e0 rows[4];
 };
 
+class Value00cca970;
+struct Constants01376390; /* tlg_game_constants01376390.h */
+
 /* derived names: the class whose vtable is at 0x16b91f0
  * (config/vtables.derived.base.txt, stored by its constructor FUN_00cc9fa0
  * and its complete destructor FUN_00cca6c0), derived from Object016b8b70:
@@ -79,7 +82,8 @@ class Object016b91f0 : public Object016b8b70 /* derived name */
     int unknown2b8; /* +0x2b8: raised by FUN_00969e90 in its modes 3 and 4 */
     int unknown2bc;
     int unknown2c0;
-    u8 unknown2c4[0x8];
+    int unknown2c4;   /* +0x2c4: 0 or 1 (0x95bed0, 0x95bee8) */
+    float unknown2c8; /* +0x2c8 */
     int unknown2cc;
 
   private:
@@ -108,22 +112,32 @@ class Object016b91f0 : public Object016b8b70 /* derived name */
     u8 unknown528[0x10];
     int unknown538;
     u8 unknown53c[0x4];
-    float unknown540[4];
+
+  public:
+    float unknown540[4]; /* +0x540: a pair, then zeros (0x95c254) */
+
+  private:
     float unknown550;
     float unknown554[4];
     float unknown564;
     u8 unknown568[0x8];
     float matrix570[4][4];
-    Object016b9108 *owned5b0; /* +0x5b0: deleted by the destructor, made by FUN_00cca460 */
-    u8 unknown5b8[0x4];
-    int unknown5bc;
-    int unknown5c0;
-    int unknown5c4;
+
+  public:
+    Constants01376390 *owned5b0; /* +0x5b0: deleted by the destructor, made by FUN_00cca460 */
+    int unknown5b8;              /* +0x5b8 */
+    float unknown5bc;
+    Float2Data unknown5c0; /* +0x5c0: copied whole (0x95c28e) */
+
+  private:
     u8 unknown5c8[0x8]; /* to the registered 0x5d0 bytes ("ParticleMaterialDefinition") */
 };
 
 /* the five arrays emptied and given `size` null references each, the owned
  * object made when there is none (leaf_00cca460.cpp, a draft) */
 void FUN_00cca460(Object016b91f0 *target, unsigned size); /* derived name */
+
+/* the material's reference at +0x1d8 set by compare-and-swap */
+void FUN_00cca970(Object016b91f0 *self, Value00cca970 *value); /* derived name */
 
 #endif
