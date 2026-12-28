@@ -48,6 +48,16 @@ class Object016d6708 /* derived name */
     int root114; /* +0x114: the element of the first list slot 0 places the frame on */
 };
 
+/* derived names: the keys' points kept while they are blended, and the part
+ * of the blend each key takes: its start and its end between 0 and 1
+ * (FUN_014728e0 reads the three through one address: the points at +0x0,
+ * 0x14729be, the ends at +0x208, 0x14729d0) */
+struct Blend014728e0 { /* derived name */
+    Float4A points[26];
+    float starts[26]; /* +0x1a0 */
+    float ends[26];   /* +0x208 */
+};
+
 /* derived names: the class over it whose vtable is at 0x16d6730
  * (config/vtables.derived.base.txt): slot 0 is its own (FUN_01471f40), slot
  * 3 its own (FUN_014741f0). Its destructor, inlined at 0x11cf501, stores
@@ -78,6 +88,11 @@ class Object016d6730 : public Object016d6708 /* derived name */
      * each frame turned by the arc from the segment before it to its own
      * (func_011e4930.cpp; called by FUN_011d38f0 and FUN_011dd5c0) */
     void turnAlong(const Array05943280<Float4A> &points);
+
+    /* the keys' points moved from the blend's to the given ones, `part` of
+     * the way (not written; called by FUN_011d38f0 and FUN_011e4640) */
+    void FUN_014728e0(const Array05943280<Float4A> &points, Blend014728e0 *blend,
+                      float part); /* derived name */
 
   protected:
     OwnedBlock05943280 block118; /* +0x118 */
@@ -123,9 +138,17 @@ class Member011cf340 : public Object016d6730 /* derived name */
      * and when the owner's record comes down on the tail */
     void FUN_011e4080(int limited); /* derived name */
 
+    /* FUN_011e4640 (leaf_011e4640.cpp; called twice by FUN_011dd5c0): the
+     * blend into the given points taken a step on */
+    void FUN_011e4640(const Array05943280<Float4A> &points, int restart); /* derived name */
+
   private:
     OwnedBlock05943280 block1c0; /* +0x1c0 */
-    u8 unknown1c8[0xfe8];
+    u8 unknown1c8[0xd18];
+    float blendPart;     /* +0xee0: how far the blend is, 0 to 1 */
+    float blendTime;     /* +0xee4: the time it takes */
+    Blend014728e0 blend; /* +0xef0 */
+    u8 unknown1160[0x50];
     Float4A positions[26]; /* +0x11b0: the first keys', placed (FUN_011e4080) */
     u8 unknown1350[0xf0];
     Float4 landing; /* +0x1440 */

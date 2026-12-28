@@ -92,6 +92,13 @@ class Model0148a5e0 : public Object016b85e0 /* derived name */
      * the hash's arm at 0x4ff4bc) */
     s16 jointCount() const; /* derived name */
 
+    /* the joint at an index, a reference held while it is read. Out of line
+     * beside jointIndex: the base has no copy of it, and its callers test
+     * the answer once more after the reference is dropped (`test r15, r15`
+     * at 0x76390a in FUN_007633f0, its body from 0x763779, and at 0x728698
+     * in FUN_00728510, from 0x728613) */
+    Joint0148a5e0 *jointAt(s16 index) const; /* derived name */
+
     /* +0x238: counted references: the type's destructor lets each go (0xd492a0 to 0xd4930e: the slot
      * cleared, the released mark tested, `lock xadd` with -1, slot 2 or FUN_00c14bc0) */
     Array05943280<AtomicRef0045c470<Joint0148a5e0>> joints;
@@ -164,5 +171,11 @@ Model0148a5e0 *FUN_00ca2f80(Object016b9108 *object); /* derived name */
 /* FUN_00613440 (leaf_00613440.cpp): the joint of the object's model that
  * the name names, else null */
 Joint0148a5e0 *FUN_00613440(Object059453d8 *object, const Name *name); /* derived name */
+
+/* derived name: the nearest node from `node` up of the type D_59453d8 points to, null without one. Out
+ * of line beside jointIndex (src/game/joints.cpp): the base has no copy of it, and FUN_007633f0 tests
+ * the answer once more where a parent type's match ends the walk (0x763aa6 to 0x763abb). The same walk
+ * stands in line at 0x74edaa in FUN_00742080, 0x75219d in FUN_00751d60 and 0x9fdc5b in FUN_009fa9f0 */
+Object016b85e0 *modelNode(Object016b85e0 *node);
 
 #endif

@@ -136,9 +136,6 @@ void Object00774560::slot7(Start00774760 *)
 /* The overrides of slot 6 in the classes over 0x16acd78 that read this
  * file's VECTOR_W: each starts with the base's body (FUN_00774760, in
  * line), then sets its own fields */
-/* derived name: not traced; the tail of Object016ac990's slot 6 */
-void FUN_007633f0(Object016ac990 *self, const Start00774760 *start);
-
 /* FUN_007640a0: slot 6 of the vtable at 0x16ac990 */
 void Object016ac990::slot6(const Start00774760 *start)
 {
@@ -148,7 +145,7 @@ void Object016ac990::slot6(const Start00774760 *start)
     unknown24.unknown2c = 1;
     unknown68->unknownc00->setUnknown60(0);
     unknown68->total22c8 = 0.0f;
-    FUN_007633f0(this, start);
+    FUN_007633f0(start);
 }
 
 /* FUN_00777fb0: slot 6 of the vtable at 0x16acf08 */
@@ -304,7 +301,7 @@ int Object00774560::slot20(const Float4A &rotation, const Float4A &point, const 
 int Object00774560::slot21(const Pose0077bac0 *pose, const Float4A &point, int flag)
 {
     const float below = 0.0f < pose->point90.y ? 0.0f : pose->point90.y;
-    const Float4A offset(0.0f, (below + pose->fallStep.y) * unknown68->unknownd0, 0.0f, 1.0f);
+    const Float4A offset(0.0f, (below + pose->fallStep.y) * unknown68->mass, 0.0f, 1.0f);
     return slot20(Float4A(lanes(VECTOR_W)), point, offset, 1, flag);
 }
 

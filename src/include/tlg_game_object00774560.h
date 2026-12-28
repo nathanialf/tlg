@@ -340,7 +340,12 @@ struct Item0079d640 : public Counted00c14bc0 { /* derived name */
     Name name14; /* +0x14 */
 };
 
-struct Body0077bac0 { /* derived name */
+class Object016ac7c8;
+
+/* the character itself, the class of the type "CustomProxyExt" (tlg_game_object016ac7c8.h), as its
+ * dynamics read it. The registration names its parent, "CharacterProxyExt" (FUN_006e1f00, 0x70407e):
+ * the node at +0x28, the "mass" at +0xd0 and the int at +0xd4 are that class's and its bases' */
+struct Body0077bac0 : CharacterProxyExt { /* derived name */
 
     /* the rotation turned by another, handed as the vector inside: its
      * address is formed at the call, before the body's own (`lea rdx,
@@ -365,14 +370,14 @@ struct Body0077bac0 { /* derived name */
         position = position + by;
     }
 
-    u8 unknown0[0xd0];
-    float unknownd0; /* +0xd0: a scale, by slot 21's use (FUN_00774b50) */
-    u8 unknownd4[0x58c];
+    u8 unknowne4[0x660 - 0xe4];
     /* +0x660: a reference emptied by compare-and-swap (FUN_0076c070) */
     AtomicRef0045c470<Object016b9108> held660;
     u8 unknown668[0x10];
     int unknown678; /* +0x678: a kind: 2 read by Object016ad868's slot 6, 2, 3 and 24 by Object016ad9f8's */
-    u8 unknown67c[0x45d];
+    u8 unknown67c[0x458];
+    int unknownad4; /* +0xad4: bit 0 has the animation follow another's (0x763de4) */
+    u8 unknownad8;
     u8 unknownad9; /* +0xad9: its bit 2 read by Object016ad480's slot 6 (FUN_00785d40) */
     u8 unknownada[0x6];
     /* +0xae0: bit 8 lets DynamicsAerial's slot 7 add the inherited velocity
@@ -400,7 +405,9 @@ struct Body0077bac0 { /* derived name */
     float unknownbf4; /* +0xbf4: the state's at +0xb8 (FUN_0076c070) */
     u8 unknownbf8[0x8];
     State00774760 *unknownc00; /* +0xc00 */
-    u8 unknownc08[0x48];
+    u8 unknownc08[0x8];
+    Ref00503fb0<Object016ac7c8> heldc10; /* +0xc10: Object016ac990's at +0x120 (FUN_00764ef0) */
+    u8 unknownc18[0x38];
     Float4A unknownc50; /* +0xc50: (0, 0, 0, 1) from Object016ad480's slot 6 (FUN_00785d40) */
     u8 unknownc60[0x6d0];
     int unknown1330; /* +0x1330: while it is not zero slot 14 leaves the body where it put it back (FUN_0079d4a0) */
@@ -494,7 +501,14 @@ struct Body0077bac0 { /* derived name */
     int unknown57d4; /* +0x57d4: its bit 0 has FUN_0076d6d0 turn a direction it does not use */
     u8 unknown57d8[0x58fc - 0x57d8];
     int unknown58fc; /* +0x58fc: cleared by Object016acbe8's slot 15 (FUN_0076cd70) */
-    u8 unknown5900[0x5bf2 - 0x5900];
+    u8 unknown5900[0x198];
+    int unknown5a98; /* +0x5a98: zero and the pair below is not taken (FUN_007633f0, 0x763603) */
+    u8 unknown5a9c[0x1c];
+    /* +0x5ab8, +0x5ac0: the pair of nodes FUN_007251f0 sets (tlg_game_object016ac7c8.h); FUN_007633f0
+     * holds the first and hangs on the second (0x763633, 0x763827) */
+    AtomicRef0045c470<Object016b85e0> unknown5ab8;
+    AtomicRef0045c470<Object016b85e0> unknown5ac0;
+    u8 unknown5ac8[0x12a];
     u8 flags5bf2; /* +0x5bf2: bit 0x10 makes FUN_00773aa0 ask the object at +0x5c70 */
     u8 unknown5bf3[0x25];
     /* +0x5c18: the groups Object016accb0's int at +0x10c picks among
@@ -529,7 +543,12 @@ struct Body0077bac0 { /* derived name */
      * picked, -1 for none (Object016ad9f8's slot 17, FUN_0079d640) */
     Array05943280<AtomicRef0045c470<Item0079d640>> items5fe0;
     int current5ff8;
-    u8 unknown5ffc[0x62d0 - 0x5ffc];
+    u8 unknown5ffc[0x284];
+    int unknown6280; /* +0x6280: zero and the model below is not taken (FUN_007633f0, 0x7635ad) */
+    u8 unknown6284[0x1c];
+    AtomicRef0045c470<Object016b85e0>
+        held62a0; /* +0x62a0: the model a joint is looked for in (0x7635ba) */
+    u8 unknown62a8[0x28];
     /* +0x62d0: the int at +0x3e0 of the component Object016ac990's slot 17
      * finds (FUN_00765280) */
     int unknown62d0;
@@ -567,7 +586,13 @@ struct Held00773d80 { /* derived name */
     float unknown144;
     u8 unknown148[0x4];
     int unknown14c; /* +0x14c: its bit 0 tested by Object016ad548's slot 9 (0x78f456) */
-    u8 unknown150[0x28];
+    /* +0x150 to +0x15c: what Object016ac990 takes over (FUN_007633f0, 0x763409 to 0x763593): its two
+     * names, its int at +0x104 and bit 1 for the one at +0x108 */
+    Name name150;
+    Name name154;
+    int unknown158;
+    int unknown15c;
+    u8 unknown160[0x18];
     int unknown178; /* +0x178: whether the wind pushes the bodies (0x728549) */
     u8 unknown17c[0x4];
     /* +0x180, +0x188: where the impulse's easing starts, going in and out (0x76d978 to 0x76d98b);
@@ -609,7 +634,10 @@ struct Start00774760 { /* derived name */
     u8 unknown0[0x4];
     float unknown4; /* +0x4: a step, scaled by the object's +0xe8 (FUN_00774c00) */
     float length;   /* +0x8: the length slot 6 starts the object with (FUN_00774760) */
-    u8 unknownc[0x14];
+    u8 unknownc[0x4];
+    Object016b85e0
+        *node10; /* +0x10: put back under the world, and at the start's place (FUN_00763d70) */
+    u8 unknown18[0x8];
     Skeleton0148a5e0 skeleton; /* +0x20 */
     /* +0x28: the node whose children the named bodies are looked for among (0x728875) */
     Object016b85e0 *node28;

@@ -24,10 +24,10 @@ void Object016acb20::slot19(Pose0077bac0 *pose)
     /* the scale is read behind the sum (0x7676d3; it stands first in the products, 0x7676f4 to
      * 0x7676fc) */
     const Float4A reached = pose->point90 + moved; /* derived name */
-    const Float4A step = unknown68->unknownd0 * reached;
+    const Float4A step = unknown68->mass * reached;
     unknown24.requested = 0;
     if (pose->ground) {
-        const Float4A fall = unknown68->unknownd0 * pose->fallStep;
+        const Float4A fall = unknown68->mass * pose->fallStep;
         Record0136a480 request = {0,
                                   Float4A(0.0f, 0.0f, 0.0f, 1.0f),
                                   Float4A(0.0f, 0.0f, 0.0f, 1.0f),

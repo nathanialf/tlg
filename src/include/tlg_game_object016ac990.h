@@ -30,16 +30,21 @@ class Object016ac990 : public Object00774560 /* derived name */
 
     virtual ~Object016ac990();
     virtual void slot6(const Start00774760 *start); /* FUN_007640a0 (func_00775420.cpp) */
+    virtual void slot9(const Start00774760 *start); /* FUN_00764ef0 */
     virtual void slot14(Pose0077bac0 *pose);        /* FUN_00764ff0 */
     virtual void slot17(Pose0077bac0 *pose);        /* FUN_00765280 */
 
   private:
+    void FUN_007633f0(const Start00774760 *start); /* derived name: the end of slot 6 */
+    void FUN_00763d70(const Start00774760 *start); /* derived name */
+
     Name namefc;  /* +0xfc: empty from the constructor, released by the destructor */
     Name name100; /* +0x100: empty from the constructor, released by the destructor */
     /* +0x104: slot 17 hands the two references below to the body when it
      * is 1 (FUN_00765280) */
     int unknown104;
-    u8 unknown108[0x8];
+    int unknown108; /* +0x108: while it is not zero slot 9 hands the body the reference at +0x120 */
+    u8 unknown10c[0x4];
     /* +0x110: a counted reference to a node, empty from the constructor,
      * released by the destructor; slot 17 copies it into the body's at
      * +0x62e0 */
@@ -55,7 +60,7 @@ class Object016ac990 : public Object00774560 /* derived name */
      * object's (FUN_00764ff0); not traced */
     Float4A unknown130;
     Float4A unknown140;
-    u8 unknown150[0x4];
+    int unknown150; /* +0x150: what FUN_00763d70 puts back at +0xd4 of the body or +0x54 of its animation */
     int unknown154; /* +0x154: 1 from the constructor; not traced */
     u8 unknown158[0x8];
 };

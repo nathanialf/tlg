@@ -184,3 +184,7 @@ _ZNK14Follow016acbe85valueEv
 _ZNK14Member01362e3014stickDirectionEv
 # The same over the ground, a function of heading.cpp, inlined in FUN_0079e430 (0x79e62b to 0x79e651); inferred:
 _Z12dotProductXZRK7Float4AS1_
+# The joint at an index, in line in FUN_007633f0 (0x763779 to 0x763909) and FUN_00728510 (0x728613 to 0x728697)
+_ZNK13Model0148a5e07jointAtEs
+# The walk up to the model's node, in line in FUN_007633f0 (0x763a7a to 0x763ab6), FUN_00742080 (0x74edaa) and FUN_009fa9f0 (0x9fdc5b)
+_Z9modelNodeP14Object016b85e0

@@ -4,19 +4,13 @@
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_debug_draw.h"
-#include "tlg_game_pointthrough.h"
+#include "tlg_game_contactnearest0020c570.h"
+#include "tlg_game_record0020c3c0.h"
 
-/* derived names throughout: an area of the array FUN_00a680d0 walks
- * (0x90-byte elements, `lea rsi, [rax+rax*8]; shl rsi, 4`): a square in the
- * plane of its transform's first and third axes, half a side from its
- * position, and a thickness. */
-struct Area00a67e40 {
-    Matrix01343890 frame; /* +0x0: its three axes, then its position */
-    u8 pad40[0x40];
-    float halfSize;  /* +0x80 */
-    float thickness; /* +0x84 */
-    u8 pad88[0x8];
-};
+/* an area is a section's contact (Record0020c3c0): the array FUN_0020c3c0 appends the contact to
+ * (0x74936a, of the section's +0xc0) is the one FUN_00a680d0 walks (0x7493c1), and FUN_00207e70
+ * hands its section's to FUN_00a67e40 (0x207f2c). It is a square in the plane of its frame's first
+ * and third axes: +0x80 is half its side, +0x84 its thickness (0xa67e77, 0xa67fed) */
 
 static inline float size00a67e40(float a) /* derived name */
 {
@@ -31,7 +25,7 @@ static inline float widest00a67e40(float a, float b) /* derived name */
 /* the box of an area: its four corners, then each side grown to at least
  * half the thickness */
 // NONMATCHING: the statements are the base's; the first half's loads and products come in another order and take other registers (0xa67e7f to 0xa67fd5)
-void FUN_00a67e40(Box00a67e40 *box, const Area00a67e40 *area) /* derived name */
+void FUN_00a67e40(Box00a67e40 *box, const Record0020c3c0 *area) /* derived name */
 {
     box->minimum = Float4A(1000000000.0f, 1000000000.0f, 1000000000.0f, 1.0f);
     box->maximum = Float4A(-1000000000.0f, -1000000000.0f, -1000000000.0f, 1.0f);
@@ -40,16 +34,16 @@ void FUN_00a67e40(Box00a67e40 *box, const Area00a67e40 *area) /* derived name */
     Box00a67e40 corners;
     corners.minimum = box->minimum;
     corners.maximum = box->maximum;
-    const float side = area->halfSize;
+    const float side = area->x;
     /* the four corners in turn round the square, on the area's own axes, each added
      * before the next is made (0xa67f04 to 0xa67f3c ahead of 0xa67f46) */
-    const Float4A backRight(pointThrough(area->frame, Float4A(-side, 0.0f, side, 1.0f)));
+    const Float4A backRight(pointBy(area->frame, Float4A(-side, 0.0f, side, 1.0f)));
     corners.add(backRight.x, backRight.y, backRight.z);
-    const Float4A frontRight(pointThrough(area->frame, Float4A(side, 0.0f, side, 1.0f)));
+    const Float4A frontRight(pointBy(area->frame, Float4A(side, 0.0f, side, 1.0f)));
     corners.add(frontRight.x, frontRight.y, frontRight.z);
-    const Float4A frontLeft(pointThrough(area->frame, Float4A(side, 0.0f, -side, 1.0f)));
+    const Float4A frontLeft(pointBy(area->frame, Float4A(side, 0.0f, -side, 1.0f)));
     corners.add(frontLeft.x, frontLeft.y, frontLeft.z);
-    const Float4A backLeft(pointThrough(area->frame, Float4A(-side, 0.0f, -side, 1.0f)));
+    const Float4A backLeft(pointBy(area->frame, Float4A(-side, 0.0f, -side, 1.0f)));
     corners.add(backLeft.x, backLeft.y, backLeft.z);
     box->minimum.x = corners.minimum.x;
     box->minimum.y = corners.minimum.y;
@@ -57,9 +51,9 @@ void FUN_00a67e40(Box00a67e40 *box, const Area00a67e40 *area) /* derived name */
     box->maximum.x = corners.maximum.x;
     box->maximum.y = corners.maximum.y;
     box->maximum.z = corners.maximum.z;
-    if (area->thickness <= 0.0f)
+    if (area->y <= 0.0f)
         return;
-    float r = area->thickness * 0.5f;
+    float r = area->y * 0.5f;
     float sx = box->maximum.x - box->minimum.x;
     float sy = box->maximum.y - box->minimum.y;
     float sz = box->maximum.z - box->minimum.z;
@@ -115,7 +109,7 @@ struct LinkEnd00a680d0 {
 /* the areas' debug draws, empty in the retail build: the areas, the box that
  * holds them, and the one link chosen when the used ends are not two for each
  * area */
-void FUN_00a680d0(const Array05943280<Area00a67e40> &areas,
+void FUN_00a680d0(const Array05943280<Record0020c3c0> &areas,
                   const Array05943280<Link00a680d0> &links,
                   const Array05943280<LinkEnd00a680d0> &ends,
                   const AreaDraws00a680d0 *draws) /* derived name */

@@ -13,9 +13,8 @@
  * itself without it (0x79f64e to 0x79f84f), through the matrix of its node (0x79f8fa to 0x79f931);
  * the step is asked level, its y left out (0x79f955), and added up whole in the character at
  * +0x2390.
- * NONMATCHING: 237 instructions for 237, 1153 bytes for 1154, 229 of them in the base's order (round
- * 2828F, in a mini; six of the other eight are the thread variable's address, which the linker
- * rewrites). Left: the body's zero ahead of the first reference's count (0x79f674), and three
+ * NONMATCHING: 237 instructions for 237, 1153 bytes for 1154, 232 of 233 in the base's order with
+ * registers and the thread variable's address masked (round 2806S, in a mini). Left: the body's zero ahead of the first reference's count (0x79f674), and three
  * registers turned round from 0x79f66b on (the count's rbx, the body's r15, the held one's r14). */
 void Object016adac0::slot19(Pose0077bac0 *pose)
 {
@@ -28,7 +27,7 @@ void Object016adac0::slot19(Pose0077bac0 *pose)
      * (0x79f5e2, 0x79f618, 0x79f86a) */
     const Float4A &standing = pose->rotationd0.xyzw;
     const Float4A reached = pose->point90 + moved; /* derived name */
-    const Float4A step = unknown68->unknownd0 * reached;
+    const Float4A step = unknown68->mass * reached;
     unknown24.requested = 0;
     Object016ce0b0 *attribute = FUN_0075e950(unknown3c8->node, unknown68->name269c);
     /* each reference is a copy let go at the expression's end, the last made first (0x79f763, then

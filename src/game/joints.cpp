@@ -3,6 +3,10 @@
  * the link inlines them at each caller (tlg_game_joints0148a5e0.h). The
  * file's name is derived. */
 #include "tlg_game_joints0148a5e0.h"
+#include "tlg_game_node.h"
+#include "tlg_game_object016b85e0.h"
+
+extern Type00503fb0 *D_59453d8; /* derived name: Model's type (regs) */
 
 /* derived name: with no entries in the table each joint in turn, else the
  * table's entry of the name (NameTable::find). The table's search stands
@@ -27,4 +31,20 @@ s16 Skeleton0148a5e0::jointIndex(const Name &name) const
 s16 Model0148a5e0::jointCount() const
 {
     return joints.size();
+}
+
+Joint0148a5e0 *Model0148a5e0::jointAt(s16 index) const
+{
+    Ref00503fb0<Joint0148a5e0> joint(joints.at(index));
+    return joint.get();
+}
+
+Object016b85e0 *modelNode(Object016b85e0 *node) /* derived name */
+{
+    while (node) {
+        if (node->isKindOfInLine(D_59453d8))
+            return node;
+        node = node->parent;
+    }
+    return 0;
 }
