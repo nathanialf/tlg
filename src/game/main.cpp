@@ -14,8 +14,6 @@ void FUN_00c4fdb0(Object013b3a80 *game, int argc, char **argv);
 
 /* The banner, then the arguments with two more appended, then the game object
  * built on the stack and run until it returns. */
-// NONMATCHING: mini with leaf_013b3a80.cpp 63/65, the zero vector for +0x17d8
-// materialised before memset's first argument (the base: after it)
 int main(int argc, char *argv[])
 {
     puts(D_155cda0);

@@ -385,10 +385,11 @@ static_assert(offsetof(Object013b3a80, keys) == 0xfb0 &&
                   offsetof(Object013b3a80, clock) == 0x17d8 && sizeof(Object013b3a80) == 0x1800,
               "Object013b3a80");
 
+/* the members cleared in their order: +0xf90 to +0x17d4 become one call of memset, whose address is
+ * formed ahead of the clock's zero (0x1afe14, 0x1afe1b; the clock a store of its own, 0x1afe37) */
 inline Object013b3a80::Object013b3a80() : Object00c324b0(0)
 {
     value214 = 0;
-    memset(&clock, 0, sizeof(clock));
     renderModule = 0;
     soundModule = 0;
     physicsModule = 0;
@@ -396,6 +397,7 @@ inline Object013b3a80::Object013b3a80() : Object00c324b0(0)
     memset(&keys, 0, sizeof(keys));
     memset(cursor, 0, sizeof(cursor));
     systemScreen = 0;
+    memset(&clock, 0, sizeof(clock));
     D_5938c40 = this;
 }
 
