@@ -8,6 +8,11 @@
 #include "tlg_hks.h"
 
 struct Property00e78f90; /* tlg_game_property00e78f90.h */
+class Object016b9108;    /* tlg_game_object016b9108.h */
+struct ArgumentReader00c8c290;
+
+/* derived name: reads the reader's argument as an object */
+void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object);
 
 /* derived names: a reader of one argument of the frame for the readers
  * below, its index the argument's offset from the first less the count of
@@ -30,6 +35,15 @@ struct ArgumentReader00c8c290 { /* derived name */
      * the link, which leaves the caller's reads of index and unknown14 as one
      * 8-byte load split in two (FUN_00367eb0, 0x367f79) */
     ArgumentReader00c8c290(lua_State *state_, int argument, int unknown14_, int unknown18_);
+
+    /* derived name: the argument read as an object, for a reader made for the
+     * one read: both reads of FUN_008f3510 (0x8f356d, 0x8f35e1) and of
+     * FUN_008f3650, where the second read's failures leave by the first's
+     * way out, the reader's own scope ending nowhere between them */
+    void readObject(Object016b9108 **object)
+    {
+        FUN_00c8c290(this, object);
+    }
 
     lua_State *state;                 /* +0x0 */
     const Property00e78f90 *property; /* +0x8 */

@@ -15,11 +15,11 @@ void Object016bad40::FUN_001af750()
         FUN_00d85ad0(node->parent, &objects, true);
     if (objects.size() != 0) {
         for (unsigned i = 0; i < record38.size(); ++i) {
-            Item00d85230 *found = itemOfKey(objects, array50.at(i));
+            Object016bac50 *found = bufferOfHash(objects, array50.at(i));
             if (found) {
-                found->key458 = array50.at(i);
-                found->held478.set(Ref00503fb0<Object016b9108>(record38.at(i)).get());
-                found->flags45c |= 1;
+                found->saveHash = array50.at(i);
+                found->loadE.set(Ref00503fb0<Object016b9108>(record38.at(i)).get());
+                found->bufferFlags |= 1;
             }
         }
     }

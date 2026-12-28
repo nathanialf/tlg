@@ -112,16 +112,22 @@ class Object016bac50 : public Object016d15b0 /* derived name */
     FurColors016bac50 colors;       /* +0x3a0: derived name */
     FurFrame016bac50 frame;         /* +0x400: derived name */
     FurScroll016bac50 scroll;       /* +0x440: derived name */
-    Name savePath;                  /* +0x454: derived name: the save file's path */
-    int saveHash;                   /* +0x458: registered */
-    unsigned bufferFlags;           /* +0x45c: derived name: bits tested at 0xd83dd4 on */
-    int unknown460[2];              /* +0x460: the one of the two that +0x468 chooses (0xd84612) */
-    int unknown468;                 /* +0x468: which of the two (`xor byte, 1` at 0xd84677) */
-    Ref00503fb0<Object016b9108> held470; /* +0x470 */
-    Ref00503fb0<Object016b9108> held478; /* +0x478 */
-    Ref00503fb0<Object016b9108> held480; /* +0x480 */
-    Ref00503fb0<Object016b9108> held488; /* +0x488 */
-    u8 unknown490[0x10];                 /* to the registered 0x4a0 bytes ("FurBuffer") */
+
+  public:
+    /* +0x454: derived name: the save file's path; FUN_00d85680 names it after the node that
+     * handed the buffer its reference */
+    Name savePath;
+    u32 saveHash; /* +0x458: registered: the hash of its own name's file name (0xd858dd) */
+    unsigned
+        bufferFlags; /* +0x45c: derived name: bits tested at 0xd83dd4 on; bit 0 once loadE is handed over */
+    int unknown460[2]; /* +0x460: the one of the two that +0x468 chooses (0xd84612) */
+    int unknown468;    /* +0x468: which of the two (`xor byte, 1` at 0xd84677) */
+    Ref00503fb0<Object016b9108>
+        saveE; /* +0x470: registered, as the next three; renamed with savePath */
+    AtomicRef0045c470<Object016b9108> loadE; /* +0x478 */
+    Ref00503fb0<Object016b9108> saveP;       /* +0x480 */
+    Ref00503fb0<Object016b9108> loadP;       /* +0x488 */
+    u8 unknown490[0x10];                     /* to the registered 0x4a0 bytes ("FurBuffer") */
 };
 
 static_assert(sizeof(Object016bac50) == 0x4a0, "Object016bac50: the registered size");

@@ -45,6 +45,7 @@ struct PropertyNode00cb7e20; /* tlg_game_property00e78f90.h */
  * esi`), the nodes all made at once (0xcbb2b3) */
 struct PropertyTable00cbb0e0 { /* derived name */
     explicit PropertyTable00cbb0e0(unsigned count);
+    ~PropertyTable00cbb0e0(); /* leaf_00cb7840.cpp */
 
     /* a new property under a name, null when no node is free */
     Property00e78f90 *add(const Name &name, unsigned key); /* derived name */
@@ -56,18 +57,26 @@ struct PropertyTable00cbb0e0 { /* derived name */
     unsigned count;                  /* +0x20: FUN_00cb89b0 lists them */
 };
 
+/* derived names: the head of a block of entries, as tlg_game_map0138e140.h's:
+ * the block made before it at +0x8 (0xcb79f0), the entries behind it */
+struct EntryBlock00cbb0e0 {    /* derived name */
+    void *first;               /* +0x0 */
+    EntryBlock00cbb0e0 *older; /* +0x8 */
+};
+
 /* derived names: the objects of a type: the chains, the blocks the entries
  * come from (as many entries a block as there are chains), the entries
  * taken out and the count in use */
 template <class E> struct ObjectTable00cbb0e0 { /* derived name */
     explicit ObjectTable00cbb0e0(unsigned chains);
+    ~ObjectTable00cbb0e0(); /* leaf_00cb7840.cpp */
 
-    E **buckets;           /* +0x0 */
-    unsigned bucketCount;  /* +0x8 */
-    void *blocks;          /* +0x10 */
-    E *freeEntries;        /* +0x18: chained by their next */
-    unsigned blockEntries; /* +0x20 */
-    unsigned entrySize;    /* +0x24 */
+    E **buckets;                /* +0x0 */
+    unsigned bucketCount;       /* +0x8 */
+    EntryBlock00cbb0e0 *blocks; /* +0x10 */
+    E *freeEntries;             /* +0x18: chained by their next */
+    unsigned blockEntries;      /* +0x20 */
+    unsigned entrySize;         /* +0x24 */
     int count; /* +0x28: the objects made of the type (the script's "Count", FUN_00e76460) */
 };
 
@@ -131,7 +140,7 @@ struct Type00503fb0 { /* derived name */
                  const Name &name, int size, int flags, const RecordList002033c0 *fields,
                  unsigned chains);
 
-    /* FUN_00cb7840: reads the objects' table at +0x60 */
+    /* FUN_00cb7840 (leaf_00cb7840.cpp) */
     ~Type00503fb0();
 
     Type00503fb0 *parent; /* +0x0 */

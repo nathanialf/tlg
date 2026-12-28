@@ -16,8 +16,6 @@
 
 struct Mesh00912740; /* tlg_game_request00912740.h */
 
-void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-
 /* the object the frame's first argument holds, read through FUN_00c8c290:
  * the pointer is a value from here on (FUN_00a089f0, FUN_00cf2930) */
 inline Object016b9108 *objectArgument(lua_State *state) /* derived name */
