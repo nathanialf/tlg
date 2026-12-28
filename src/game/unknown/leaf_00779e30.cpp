@@ -21,10 +21,10 @@ void Object016ad228::slot7(Start00774760 *pose)
 {
     if (slot22()) {
         const Float4A &own = pose->rotationd0.xyzw;
-        const Float4A rotation(
-            (unknown120.unknown8 ? unknown120.frame10.rotation : own).unaligned());
         /* its address made at 0x779e7e, the frame's at 0x779e85 */
         const Float4A &ownPoint = pose->pointe0;
+        const Float4A rotation(
+            (unknown120.unknown8 ? unknown120.frame10.rotation : own).unaligned());
         const Float4Data &stands = /* derived name */
             unknown120.unknown8 ? unknown120.frame10.position : ownPoint;
         Float4A target;

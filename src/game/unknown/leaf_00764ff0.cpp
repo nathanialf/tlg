@@ -1,31 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016ac990.h"
-#include "tlg_libc.h"
 
 /* derived names: a rotation with its axis reversed (x, y and z negated, w
  * copied as it is) */
 static inline Quaternion conjugate(const Float4A &q) /* derived name */
 {
     return Quaternion(-q.x, -q.y, -q.z, q.w);
-}
-
-static const float EPSILON = 1e-5f; /* derived name */
-
-/* derived names: a rotation scaled to unit length; the identity where its
- * squared length is no more than the epsilon squared (0x2edbe6fe, one ulp
- * under the float nearest 1e-10, as tlg_game_vector.h's). Under -ffast-math
- * the inverse length is the estimate and one Newton step (`vrsqrtss`, the
- * factors -0.5 and -3.0: LLVM 3.7's reciprocal square root estimate,
- * DAGCombiner::BuildRsqrtEstimate) */
-static inline Quaternion normalized(const Quaternion &q) /* derived name */
-{
-    const float lengthSquared =
-        q.xyzw.x * q.xyzw.x + q.xyzw.y * q.xyzw.y + q.xyzw.z * q.xyzw.z + q.xyzw.w * q.xyzw.w;
-    if (lengthSquared > EPSILON * EPSILON) {
-        const float scale = 1.0f / sqrtf(lengthSquared);
-        return Quaternion(q.xyzw.x * scale, q.xyzw.y * scale, q.xyzw.z * scale, q.xyzw.w * scale);
-    }
-    return Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
 }
 
 /* derived names: slot 14 of the vtable at 0x16ac990: the body at +0x68 put

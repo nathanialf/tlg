@@ -7,6 +7,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00774560.h"
+#include "tlg_game_rotation.h"
 #include "tlg_math.h"
 
 /* derived names: the class whose vtable is at 0x16ad228
@@ -21,6 +22,7 @@ class Object016ad228 : public Object00774560 /* derived name */
     Object016ad228(const Name &name); /* 0x7795c0, its row named after it (D15) */
     virtual ~Object016ad228();
     virtual void slot7(Start00774760 *pose); /* FUN_00779e30 */
+    virtual void slot14(Pose0077bac0 *pose); /* FUN_0077a2d0 */
 
   private:
     Name namefc;                            /* +0xfc */

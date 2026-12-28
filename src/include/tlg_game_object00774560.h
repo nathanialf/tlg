@@ -8,6 +8,7 @@
 #include <stddef.h>
 
 #include "tlg_types.h"
+#include "tlg_libc.h"
 #include "tlg_game_name.h"
 #include "tlg_math.h"
 #include "tlg_game_array.h"
@@ -33,6 +34,24 @@
 #include "tlg_game_transform00c14000.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_vector00fdab40.h"
+
+/* derived names: a rotation scaled to unit length; the identity where its
+ * squared length is no more than the epsilon squared (0x2edbe6fe, one ulp
+ * under the float nearest 1e-10). In FUN_00764ff0 and twice in FUN_0077a2d0
+ * (0x77a322 to 0x77a3b4, 0x77a585 to 0x77a5ee). Under -ffast-math
+ * the inverse length is the estimate and one Newton step (`vrsqrtss`, the
+ * factors -0.5 and -3.0: LLVM 3.7's reciprocal square root estimate,
+ * DAGCombiner::BuildRsqrtEstimate) */
+static inline Quaternion normalized(const Quaternion &q) /* derived name */
+{
+    const float lengthSquared =
+        q.xyzw.x * q.xyzw.x + q.xyzw.y * q.xyzw.y + q.xyzw.z * q.xyzw.z + q.xyzw.w * q.xyzw.w;
+    if (lengthSquared > VECTOR_EPSILON_SQ_VALUE) {
+        const float scale = 1.0f / sqrtf(lengthSquared);
+        return Quaternion(q.xyzw.x * scale, q.xyzw.y * scale, q.xyzw.z * scale, q.xyzw.w * scale);
+    }
+    return Quaternion(0.0f, 0.0f, 0.0f, 1.0f);
+}
 
 /* derived names: a three-float vector, added lane by lane into a new value
  * (0x77bb12 to 0x77bb52: the three loads of one operand and the three adds

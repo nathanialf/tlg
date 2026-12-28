@@ -9,9 +9,9 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* NONMATCHING: 2,079 of 2,058 bytes, 366 of 383 instructions in the base's order. The base's frame
+/* NONMATCHING: 2,079 of 2,058 bytes, 371 of 383 instructions in the base's order. The base's frame
  * is 0xf8 bytes, ours 0x128: the base uses three of its first stack slots again (0x79ea25, 0x79ea49,
- * 0x79ea4d). It adds the cosine's z first and loads 0.05f behind the sum (0x79e651, 0x79e655). */
+ * 0x79ea4d). It adds the cosine's z first (0x79e651). */
 /* FUN_0079e430, slot 7 of Object016adac0: the body at +0x68 starts from no turn and no offset; it
  * is turned from where the pose looks toward the opposite of the direction at +0x400 seen from the
  * node at +0x3c0, laid flat, where that direction is not steep, by a small part of the way while
@@ -41,8 +41,8 @@ void Object016adac0::slot7(Start00774760 *pose)
             const float scale = 1.0f / sqrtf(flat.x * flat.x + flat.y * flat.y + flat.z * flat.z);
             const Float4A facing(-(flat.x * scale), -(flat.y * scale), -(flat.z * scale), flat.w);
             const float along = dotProductXYZ(facing, front);
-            part = 0.05f - (along > 0.0f ? along : 0.0f) * 0.05f;
             front = facing;
+            part = 0.05f - (along > 0.0f ? along : 0.0f) * 0.05f; /* behind the stores (0x79e655) */
         }
         const Float4A ahead = turnedPoint(front, Float4A(-own.x, -own.y, -own.z, own.w));
         const Float4A turn(Object0020d4b0(Float4A(0.0f, 0.0f, 1.0f, 0.0f), ahead).rotation.xyzw);
