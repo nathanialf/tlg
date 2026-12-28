@@ -258,7 +258,8 @@ class HomingHandTarget : public Object016b9108
     Float4 pivot;                   /* +0x50: zero from the constructor (an unaligned store) */
     Float4 detachMask;              /* +0x60: VECTOR_Z (func_009f43e0.cpp's, 0x58224c0) */
     float influence;                /* +0x70: 1.0 from the constructor */
-    int unknown74;                  /* +0x74: 0 from the constructor */
+    float
+        unknown74; /* +0x74: 0.0 from the constructor; time added to it (0xfbc8e7) and held against aliveTime */
     u8 unknown78[0x8];
     /* +0x80, +0x90: where the hand is wanted; neither is set by the constructor. Each is copied
      * whole from a frame's (FUN_010532f0, 0x1058bd0 to 0x1058bfb) */

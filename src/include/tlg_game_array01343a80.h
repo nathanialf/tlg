@@ -51,6 +51,21 @@ template <class T> class Array01343a80 : public Array05943280<T> /* derived name
         }
     }
 
+    /* a copy of an array of another element, each made from the other's
+     * (FUN_00c59f20: a node's children held while they are walked) */
+    template <class U>
+    explicit Array01343a80(const Array05943280<U> &other) : Array05943280<T>(other)
+    {
+        if (this->count) {
+            const unsigned bytes = this->capacity * sizeof(T);
+            Owner05943280 *first = D_5943280[this->allocator].get();
+            this->data = static_cast<T *>(reallocateBlock(this->data, bytes, alignof(T), first));
+            const U *values = other.begin();
+            for (unsigned i = 0; i < this->count; ++i)
+                new (&this->data[i]) T(values[i]);
+        }
+    }
+
     /* the copy with the block reallocated through the owner its header
      * names, null for a header not tagged 10 (FUN_003e4090: `movzx edx,
      * byte [rsi-0x10]; xor edi, edi; cmp edx, 0xa; jne` at 0x3e41b4, then

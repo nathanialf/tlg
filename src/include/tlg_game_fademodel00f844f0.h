@@ -7,6 +7,7 @@
 #include "tlg_types.h"
 #include "tlg_math.h"
 #include "tlg_game_fade013d2490.h"
+#include "tlg_game_object013cfb60.h"
 
 class HomingHandTarget; /* tlg_game_object016b9108_inline.h */
 
@@ -19,16 +20,6 @@ struct Edge00f7c7a0 {    /* derived name */
     AtomicRef0045c470<HomingHandTarget> target; /* +0x88 */
     int targetPlaced; /* +0x90: set when the hand has its target (0xf84948, 0xf84b04) */
     u8 unknown94[0x4c];
-};
-
-/* derived names: what the model holds at +0x270; the two fields' names are the
- * variable table's (func_005b2010.cpp: "hangEdge.influenceLf" 0x1740,
- * "hangEdge.influenceRt" 0x1778). The rest is not traced. */
-struct FadeVariable00f844f0 { /* derived name */
-    u8 unknown0[0x1740];
-    float influenceLf; /* +0x1740 */
-    u8 unknown1744[0x34];
-    float influenceRt; /* +0x1778 */
 };
 
 /* derived names: the model of the fading states over Object016d3d88: with its
@@ -44,7 +35,7 @@ struct FadeModel00f844f0 : FadeModelBase013d4610 { /* derived name */
     u8 unknown1ec[0x4];
     u32 unknown1f0;
     u8 unknown1f4[0x7c];
-    const FadeVariable00f844f0 *variable; /* +0x270 */
+    Object013cfb60 *variable; /* +0x270: its setters and getters handed at 0xf7773d, 0xf77744 */
     u8 unknown278[0x278];
     /* +0x4f0: the right hand's edge, then the left's (FUN_00f846e0 takes side 0
      * with influenceRt, side 1 with influenceLf) */

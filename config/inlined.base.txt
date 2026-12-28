@@ -200,3 +200,7 @@ _ZNK14Object016ab1d814shiftedLengthsEf
 _Z11pointCountsffiRiS_
 # Whether a motion is one of the two of the table at 0x57d5190, in line in FUN_00ad1cc0 (0xad1e48), FUN_00ad2030 (0xad23c1) and FUN_004315b0 (0x437668)
 _Z16isListed057d5190RK4Name
+# The held child's end, inlined in FUN_00c56590 (from 0xc56677) and FUN_00c56780 (from 0xc56857):
+_ZN13Entry00c59f20D1Ev
+# its base-object form:
+_ZN13Entry00c59f20D2Ev

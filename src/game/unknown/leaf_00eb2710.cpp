@@ -24,6 +24,32 @@ struct Physics05a8dbc0 { /* derived name */
 
 extern Physics05a8dbc0 *D_5a8dbc0;
 
+/* derived names: the object's material brought in line with its description:
+ * a material made from the description's name, frictions and restitution
+ * (each the upper half of its float, 0xeb2576 to 0xeb258d) goes, under the
+ * physics record's lock, over the object's entry of the library, or into a new
+ * one when it has none yet. Called by FUN_00ea83b0 and FUN_00ea8450. */
+void FUN_00eb2500(Object016be8d0 *object, Desc00ea83b0 *desc) /* derived name */
+{
+    hknpMaterial material;
+    material.name = desc->name.string();
+    material.isExclusive = 1;
+    material.flags = desc->restitution > 0.0f ? hknpMaterial::ENABLE_RESTITUTION : 0;
+    material.dynamicFriction.setReal(desc->dynamicFriction);
+    material.staticFriction.setReal(desc->staticFriction);
+    material.restitution.setReal(desc->restitution);
+    material.frictionCombinePolicy = hknpMaterial::COMBINE_AVG;
+    material.restitutionCombinePolicy = hknpMaterial::COMBINE_AVG;
+    Record00eb2710 *record = D_5a8dbc0->record268;
+    hknpMaterialLibrary *materials = D_5a8dbc0->unknown370->materials;
+    record->lock.lock();
+    if (object->materialId.value != 0xffff)
+        materials->FUN_00077a60(object->materialId, material);
+    else
+        object->materialId = materials->FUN_000776a0(material);
+    record->lock.unlock();
+}
+
 Object016be8d0::~Object016be8d0()
 {
     if (materialId.value != 0xffff) {

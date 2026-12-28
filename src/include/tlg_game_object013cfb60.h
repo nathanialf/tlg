@@ -77,7 +77,13 @@ struct Object013cfb60 { /* derived name */
 
     u8 unknown0[0x1600];
     int unknown1600; /* +0x1600: the index of the model's listener in use (FUN_00f507f0) */
-    u8 unknown1604[0x1d18 - 0x1604];
+    u8 unknown1604[0x1740 - 0x1604];
+    /* the two fields' names are the variable table's (func_005b2010.cpp: "hangEdge.influenceLf" 0x1740,
+     * "hangEdge.influenceRt" 0x1778) */
+    float influenceLf; /* +0x1740 */
+    u8 unknown1744[0x34];
+    float influenceRt; /* +0x1778 */
+    u8 unknown177c[0x1d18 - 0x177c];
     AtomicRef0045c470<Object016b9108>
         unknown1d18; /* +0x1d18: set by FUN_013cfaa0, its address returned by FUN_013cfb60 */
     AtomicRef0045c470<Object016b9108>

@@ -6,16 +6,24 @@
 #define TLG_GAME_OBJECT016BE8D0_H
 
 #include "tlg_types.h"
+#include "tlg_game_name.h"
 #include "tlg_hk_reflect.h"
 #include "tlg_game_listslot.h"
 
 class Object00cef1f0; /* derived name */
 
 /* derived names: the description an object is made from; +0x38 points back
- * to its object (FUN_00ea83b0) */
+ * to its object (FUN_00ea83b0). The executable registers it as
+ * "PhysicsMaterial", 0x50 bytes, its three floats by these names
+ * (FUN_00ced910 at 0xcedfe3); its name is read at +0xc (0xeb2538). */
 struct Desc00ea83b0 { /* derived name */
-    u8 unknown0[0x38];
+    u8 unknown0[0xc];
+    Name name; /* +0xc */
+    u8 unknown10[0x28];
     Object00cef1f0 *object38; /* +0x38 */
+    float dynamicFriction;    /* +0x40 */
+    float staticFriction;     /* +0x44 */
+    float restitution;        /* +0x48 */
 };
 
 /* derived names: a class whose vtable is at 0x16b97a0

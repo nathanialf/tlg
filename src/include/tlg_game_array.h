@@ -827,6 +827,13 @@ template <class T> class Array05943280 /* derived name */
     {
     }
 
+    /* the same from an array of another element (0xc59f20) */
+    template <class U>
+    explicit Array05943280(const Array05943280<U> &other)
+        : data(0), count(other.size()), capacity(other.size()), allocator(currentHeapIndex())
+    {
+    }
+
     /* the fields of an array made with room for `size` elements, its block
      * not made yet: no block, no count, the capacity `size` (one 8-byte
      * store with the count, `movabs rax, 0x200000000; mov [rbp-0x40], rax`
