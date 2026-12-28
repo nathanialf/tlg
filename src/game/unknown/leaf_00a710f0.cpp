@@ -12,20 +12,36 @@
  * (0xa71400) */
 extern template void Array05943280<int>::append(const Array05943280<int> &);
 
+/* derived name: whether a number lies between two, or on either (0xa71d4a to 0xa71d55, 0xa71e08 to
+ * 0xa71e22) */
+static inline bool isBetween(float value, float lower, float upper) /* derived name */
+{
+    return lower <= value && value <= upper;
+}
+
 /* derived name: one contact on the way: 0x18 bytes (0xa71ca4 to 0xa71cc2) */
 struct Step00a710f0 { /* derived name */ /* field names derived */
     int record;                          /* +0x0: its record among those made */
     int index;                           /* +0x4: the contact's */
     int side;                            /* +0x8: which of its ends the way goes to */
-    float from;                          /* +0xc: where along it the way comes in */
-    float to;                            /* +0x10: and where it leaves */
-    float length;                        /* +0x14: the whole way's so far */
+    float ends[2]; /* +0xc: where along it the way comes in, and where it leaves */
+    float length;  /* +0x14: the whole way's so far */
 
-    /* whether the way passes a place along the contact (0xa71cf0 to 0xa71d88, 0xa71deb to
-     * 0xa71e22) */
+    /* whether the way passes a place along the contact (0xa71deb to 0xa71e22) */
     bool passes(float along) const /* derived name */
     {
-        return along >= (&from)[side == 0 ? 0 : 1] && along <= (&from)[side == 0 ? 1 : 0];
+        return isBetween(along, ends[side == 0 ? 0 : 1], ends[side == 0 ? 1 : 0]);
+    }
+
+    /* whether an end of another's stretch lies in this one's (0xa71d4a to 0xa71d66, 0xa71d69 to
+     * 0xa71d88), both bounds taken first (0xa71d21, 0xa71d27, 0xa71d37, 0xa71d41) */
+    bool holdsAnEndOf(const Step00a710f0 &other) const /* derived name */
+    {
+        const float lower = ends[side == 0 ? 0 : 1];
+        const float upper = ends[side == 0 ? 1 : 0];
+        const bool isFirstIn = isBetween(other.ends[0], lower, upper);
+        const bool isSecondIn = isBetween(other.ends[1], lower, upper);
+        return isFirstIn || isSecondIn;
     }
 };
 
@@ -45,9 +61,10 @@ static inline void endMoved(Record01344560 &record, float *length) /* derived na
  * closed, if it is back on its first record and is not of a place's size, else it is cut back to the
  * crossing and that turn kept, so that it is not taken again; the same turn twice, or twenty of them,
  * ends it, as the length, two hundred records and nothing met do */
-// NONMATCHING: a draft of the whole body, 5879 bytes for 5943, 979 of 1240 with registers masked (round 2866D). Open:
-// whether this turn is shown, worked out at the loop's end ahead of the flag's test in the base (0xa726a9 to 0xa726c2),
-// at its head here; the frame, 0x278 in the base (0xa710fd), 0x268 here
+// NONMATCHING: 5911 bytes for 5943, 1106 of 1240 instructions alike with registers masked. Open: the
+// steps' growth, which asks for a block in the base and makes one where there is none (0xa71c16, 0xa71c51
+// to 0xa71c72); the loop's flag, in a slot in the base (0xa7125b, 0xa726c2), in a register here; the
+// frame, 0x278 in the base (0xa710fd), 0x268 here
 void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *indices,
                   float *length, int *closed, u32 number, void *answer, float along,
                   const Array01343a80<int> *unknown7, int added, int index, int side,
@@ -66,15 +83,18 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
     first.record = added;
     first.index = index;
     first.side = side;
-    first.from = along;
+    first.ends[0] = along;
     first.length = *length;
     steps.push(first);
 
     int turnCount = 0;
     int more = 1; /* kept as it is where the turns are not twenty (0xa7263e to 0xa7264a) */
-    while (more) {
+    /* whether this turn is asked for, by its number or, below 0, every one: the first turn's is 0 (one
+     * test at 0xa712da; both joined at 0xa726b4 to 0xa726c0) */
+    bool isAsked = unknown23 <= 0;
+    for (; more; isAsked = unknown23 < 0 || turnCount == unknown23) {
         const void *shown = 0;
-        if ((unknown23 < 0 || turnCount == unknown23) &&
+        if (isAsked &&
             (unknown22 < 0 || records->size() - added - 1 == static_cast<u32>(unknown22)))
             shown = unknown21;
 
@@ -91,13 +111,14 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
             Step00a710f0 &step = steps.at(latest);
             if (indices->size() - added >= 2)
                 leftOut.push(indices->at(indices->size() - 2));
-            FUN_00a6f1b0(&found, step.index, step.side, step.from, number, answer, &leftOut, &turns,
-                         direction, triangles, path, contact, groundMask, unknown20, shown, heap);
+            FUN_00a6f1b0(&found, step.index, step.side, step.ends[0], number, answer, &leftOut,
+                         &turns, direction, triangles, path, contact, groundMask, unknown20, shown,
+                         heap);
             if (found.index >= 0) {
                 ended.ends[1] = found.places[0];
                 ended.ownEnds[1] = found.ownPlaces[0];
                 endMoved(ended, length);
-                step.to = found.ratios[0];
+                step.ends[1] = found.ratios[0];
             }
         }
         if (found.index < 0)
@@ -130,8 +151,8 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
         on.record = records->size() - 1;
         on.index = found.index;
         on.side = (found.side + 1) % 2;
-        on.from = found.ratios[1];
-        on.to = found.side == 0 ? -0.5f : 0.5f;
+        on.ends[0] = found.ratios[1];
+        on.ends[1] = found.side == 0 ? -0.5f : 0.5f;
         on.length = *length;
         steps.push(on);
 
@@ -141,15 +162,11 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
         int crossed = -1;
         for (int i = steps.size() - 2; i >= 0; --i) {
             const Step00a710f0 &step = steps.at(i);
-            if (step.index != newest.index)
+            if (newest.index != step.index)
                 continue;
-            if (newest.passes(step.to))
+            if (step.holdsAnEndOf(newest))
                 crossed = i;
-            if (newest.passes(step.from))
-                crossed = i;
-            if (step.passes(newest.to))
-                crossed = i;
-            if (step.passes(newest.from))
+            if (newest.holdsAnEndOf(step))
                 crossed = i;
         }
         if (crossed < 0)
@@ -198,7 +215,9 @@ void FUN_00a710f0(Array01343a80<Record01344560> *records, Array01343a80<int> *in
         if (lastTurn.size() != 0 && lastTurn.size() == turn.size() && alike == lastTurn.size()) {
             more = 0;
         } else {
-            turns.push(turn);
+            /* both blocks through the owner the old one's header names (0xa721bf to 0xa721e6,
+             * 0xa72499 to 0xa724b2) */
+            new (turns.appendOwned()) Array01343a80<int>(turn, Array01343a80<int>::Owned());
             lastTurn = turn;
             /* back to the record crossed (0xa725cd to 0xa72626) */
             records->cutTo(start + 1);

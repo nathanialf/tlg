@@ -7,9 +7,10 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* NONMATCHING: 1,219 of 1,151 bytes, 190 of 217 instructions in the base's order. The base takes the
- * point's lanes by shuffles, its w as an integer (0x779ec8 to 0x779efc), and copies the hit's three
- * vectors as one (0x77a1cf to 0x77a1e4). */
+/* NONMATCHING: 1,151 of 1,151 bytes, 215 of 217 instructions in the base's order: the two that move
+ * the stack pointer differ, the base's frame is 0x138 bytes and ours 0x178. The base uses slots of
+ * the body's turn (0x779f14, 0x779f32, 0x779f75) again for the whole turn, the joint's point and the
+ * turned point (0x77a08d, 0x77a0ae, 0x77a0a7). */
 /* FUN_00779e30, slot 7 of Object016ad228: the body at +0x68 starts from no turn and no offset; it
  * is turned so that the pose looks as the collection's frame, or the pose's own without one, does
  * after the blend of the rotation at +0xc0 and the rotation at +0xb0; then moved so that the joint
@@ -22,16 +23,20 @@ void Object016ad228::slot7(Start00774760 *pose)
         const Float4A &own = pose->rotationd0.xyzw;
         const Float4A rotation(
             (unknown120.unknown8 ? unknown120.frame10.rotation : own).unaligned());
-        const Float4A target(
-            (unknown120.unknown8 ? unknown120.frame10.position : pose->pointe0).unaligned());
-        const Float4A looksFrom = rotation; /* derived name */
-        const Float4A goal = target;        /* derived name */
+        /* its address made at 0x779e7e, the frame's at 0x779e85 */
+        const Float4A &ownPoint = pose->pointe0;
+        const Float4Data &stands = /* derived name */
+            unknown120.unknown8 ? unknown120.frame10.position : ownPoint;
+        Float4A target;
+        _mm_store_ps(&target.x, stands.vector()); /* taken whole (0x779eb4, 0x779ec0) */
+        const Float4A looksFrom = rotation;       /* derived name */
+        const Float4A goal = target;              /* derived name */
         unknown68->rotation.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
         unknown68->position = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
         const Float4A looks = product(product(looksFrom, FUN_0136b280()), unknownb0);
         const Float4A turn = product(Float4A(-own.x, -own.y, -own.z, own.w), looks);
         unknown68->rotation.xyzw = turn; /* the body read behind the product (0x779fb5) */
-        const u32 joint = pose->skeleton.jointIndex(namefc);
+        const s16 joint = pose->skeleton.jointIndex(namefc); /* widened at its use (0x77a0a3) */
         const Entry00c14000 *transforms = pose->transforms;
         const Float4A whole = product(own, unknown68->rotation.xyzw);
         const Float4A point(transforms[joint].transform.position.unaligned());

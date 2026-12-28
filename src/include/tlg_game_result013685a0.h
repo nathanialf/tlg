@@ -35,6 +35,12 @@ struct Pair013685a0 { /* derived name */
  * own */
 struct Vector013685a0 : Float4A { /* derived name */
 
+    Vector013685a0() {}
+
+    /* copied as the four floats it is, a float's alignment on the side it is read from
+     * (`vmovups` at the aligned +0x310, 0x77a1dc) */
+    Vector013685a0(const Vector013685a0 &other) : Float4A(other.unaligned()) {}
+
     Vector013685a0 &operator=(const Float4A &other)
     {
         Float4A::operator=(other);
