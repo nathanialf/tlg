@@ -3,6 +3,7 @@
 
 #include "tlg_game_charactersensorext.h"
 #include "tlg_game_component002a45c0.h"
+#include "tlg_game_names057d5190.h"
 #include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_direction.h"
 #include "tlg_game_findnode.h"
@@ -573,6 +574,12 @@ static inline bool isListed(const Name &name, const Entry0045f8f0 *entries,
         if (name == entries[i].name)
             return true;
     return false;
+}
+
+/* derived name (tlg_game_names057d5190.h) */
+bool isListed057d5190(const Name &name)
+{
+    return isListed(name, D_57d5190, 2);
 }
 
 static inline float distance(const Float4A &a, const Float4A &b) /* derived name */

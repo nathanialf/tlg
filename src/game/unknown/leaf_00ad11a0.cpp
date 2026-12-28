@@ -9,6 +9,7 @@
 #include "tlg_game_tokenizer00cbf480.h"
 #include "tlg_game_mutex.h"
 #include "tlg_game_name.h"
+#include "tlg_game_names057d5190.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object004ba970.h"
 #include "tlg_game_object0134a810.h"
@@ -1197,10 +1198,6 @@ void FUN_00ad07f0(MarkerEvent00ad3090 *event) /* derived name */
     }
 }
 
-/* the two names of func_0045f8f0.cpp's table at 0x57d5190 (8 bytes apart) */
-extern const Name D_57d5190; /* derived name */
-extern const Name D_57d5198; /* derived name */
-
 /* the component leaves its capture volumes; the event at 0x582c770 is handed
  * on with "S_shoulder_end_shock_MK" when the record's name at +0xe8 is the
  * component's; the int at +0x3e0 set when the object held through the
@@ -1221,7 +1218,7 @@ void FUN_00ad1cc0(MarkerEvent00ad3090 *event) /* derived name */
                     Object016b9108 *held = holder->unknown5b8;
                     if (held && held->name == node->name) {
                         const Name &part = component->part340->unknown24;
-                        if (!(part == D_57d5190) && !(part == D_57d5198))
+                        if (!isListed057d5190(part))
                             component->unknown3e0 = 1;
                     }
                 }
@@ -1385,7 +1382,7 @@ void FUN_00acf3a0(MarkerEvent00ad3090 *event) /* derived name */
  * both hands or not; the second leaves a vector behind */
 bool FUN_004562f0(Component057d4a68 *component, const Float4 &point, bool both);
 bool FUN_00455740(Component057d4a68 *component, const Float4 &point, bool both, int unknown,
-                  Float4A *out);
+                  bool *out);
 Float4A FUN_0043c530(Component057d4a68 *component, int unknown); /* derived name */
 
 /* whether the holder can be grabbed now: it is not escaping, the component's
@@ -1407,66 +1404,67 @@ static inline bool canGrab(const Component057d4a68 *component,
  * read lock, and when the component's point is within 0.2 of the segment
  * between them (at the point's height, kept to theirs, in a capture volume)
  * the event is handed on with "S_attach_hand_boy_MK". The record's byte at
- * +0x41 stops all of it. */
-// NONMATCHING: FUN_00ad2030: 1901 bytes for 1856, 407 of 426 instructions in order (round 2810S, linked
-// with joints.cpp, whose jointNamed() gave the base's two lookups at 0xad22b3 and 0xad2436). Left: the
-// chain of branches at 0xad21d5 to 0xad21ff (flags joined by `or` here), the global read again at 0xad225e,
-// the byte's inversion at 0xad23d3 to 0xad23de, and the two joints' points copied whole at 0xad25e3 (lane by
-// lane here)
+ * +0x41 stops all of it. The frame holds the nearest point at -0x40
+ * (0xad2637), the hand's point at -0x50 (0xad25b8), the start at -0x60
+ * (0xad262f) and the end at -0x70 (0xad2633), in the order declared. */
 void FUN_00ad2030(MarkerEvent00ad3090 *event) /* derived name */
 {
     if (!D_57c9390->unknown38->unknown900->unknown41 && event) {
         Name &name = event->unknown10;
         if (Object01343880 *found = markerComponentOf(name)) {
             Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
-            bool other = true;
-            bool run = false;
-            bool standUp = false;
             bool up = false;
+            bool standUp = false;
+            bool run = false;
+            bool other = false;
             if (component->captureVolumes & 1) {
                 const Name &part = component->part340->unknown24;
                 if (part == D_582c780 || part == D_582c784) {
                     run = true;
-                    other = false;
                 } else if (part == D_582c788) {
                     standUp = true;
-                    other = false;
-                } else if (part == D_582c78c || part == D_582c790 || part == D_582c794 ||
-                           part == D_582c798) {
-                    other = false;
+                } else if (!(part == D_582c78c) && !(part == D_582c790) && !(part == D_582c794) &&
+                           !(part == D_582c798)) {
+                    other = true;
                 }
             } else if (component->captureVolumes & 2) {
-                other = !(component->part340->unknown24 == D_582c79c);
+                if (!(component->part340->unknown24 == D_582c79c))
+                    other = true;
                 up = true;
+            } else {
+                other = true;
             }
             if (!up && D_57c9390->unknown38->unknown900->unknown208)
                 component->captureVolumes &= ~3;
             if (other)
                 return;
-            if (!up && D_57c9390->unknown38->unknown900->unknown208) {
-                component->captureVolumes &= ~3;
-                Member057c9390_38_900 *record = D_57c9390->unknown38->unknown900;
-                Object004ba970 *holder = record->unknown50->unknown18;
-                if (!holder)
+            if (!up) {
+                Object057c9390 *data = D_57c9390;
+                if (data->unknown38->unknown900->unknown208) {
+                    component->captureVolumes &= ~3;
+                    Member057c9390_38_900 *record = data->unknown38->unknown900;
+                    Object004ba970 *holder = record->unknown50->unknown18;
+                    if (!holder)
+                        return;
+                    const Grab00ad2030 *grab = run ? record->runGrab : record->grab;
+                    bool out;
+                    const bool can = grab->kind == 1
+                                         ? FUN_004562f0(component, holder->position, !run)
+                                         : FUN_00455740(component, holder->position, !run, 1, &out);
+                    if (can && canGrab(component, holder)) {
+                        const Name &part = component->part340->unknown24;
+                        component->unknown3e0 = !isListed057d5190(part);
+                        Name reaction;
+                        if (run)
+                            reaction = D_582c7a0;
+                        else if (standUp)
+                            reaction = D_582c7a4;
+                        else
+                            reaction = D_582c7a8;
+                        FUN_00ad4580(&D_582c770, &name, &reaction);
+                    }
                     return;
-                const Grab00ad2030 *grab = run ? record->runGrab : record->grab;
-                Float4A out;
-                const bool can = grab->kind == 1
-                                     ? FUN_004562f0(component, holder->position, !run)
-                                     : FUN_00455740(component, holder->position, !run, 1, &out);
-                if (can && canGrab(component, holder)) {
-                    const Name &part = component->part340->unknown24;
-                    component->unknown3e0 = !(part == D_57d5190 || part == D_57d5198);
-                    Name reaction;
-                    if (run)
-                        reaction = D_582c7a0;
-                    else if (standUp)
-                        reaction = D_582c7a4;
-                    else
-                        reaction = D_582c7a8;
-                    FUN_00ad4580(&D_582c770, &name, &reaction);
                 }
-                return;
             }
             Joint0148a5e0 *hand = component->skeleton.jointNamed(D_582c7ac);
             Joint0148a5e0 *arm = component->skeleton.jointNamed(D_582c7b0);
@@ -1479,9 +1477,10 @@ void FUN_00ad2030(MarkerEvent00ad3090 *event) /* derived name */
                 D_5938c40->world->unlockRead();
                 if (Object004ba970 *holder =
                         D_57c9390->unknown38->unknown900->unknown50->unknown18) {
+                    Float4A nearest;
                     const Float4A point = FUN_0043c530(component, 1);
-                    Float4A start = hand->unknown120;
-                    Float4A end = arm->unknown120;
+                    Float4A start = hand->worldPosition();
+                    Float4A end = arm->worldPosition();
                     if (component->captureVolumes & 1) {
                         const float low = start.y > end.y ? end.y : start.y;
                         const float high = start.y > end.y ? start.y : end.y;
@@ -1489,7 +1488,6 @@ void FUN_00ad2030(MarkerEvent00ad3090 *event) /* derived name */
                         start.y = y;
                         end.y = y;
                     }
-                    Float4A nearest;
                     if (FUN_002a4840(point, start, end, &nearest) <= 0.2f &&
                         canGrab(component, holder))
                         FUN_00ad4580(&D_582c770, &name, &D_582c7b4);

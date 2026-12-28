@@ -25,14 +25,12 @@ struct Target00503b30 { /* derived name */
  * node's type, else the object FUN_00d44120 finds or makes for the name in
  * the record at +0x38 of the object the pointer at 0x5938c40 holds, is put
  * in the target's reference by compare-and-swap. Class and method unknown. */
-// NONMATCHING: in a mini with func_00503fb0.cpp (round 2116S, one compile) the node found by its own
-// class keeps the base's null test after the type walk's loop (`mov [rbp-0x38], r12; test r12, r12;
-// jne` at 0x503ca5; Object016b9108 as the class loses it, 86/113). Left: the base has one empty
-// store for every way without a node (0x503bd1), the build two, the walk's own end apart, since the
-// two nulls are of two pointer types at the link (460 bytes against 429)
+// NONMATCHING: FUN_00503b30: 420 bytes for 429, 106 of 109 instructions in order (round 2816S). Left: the base tests the
+// node the walk's loop found again (0x503ca9, 0x503cac), where this build goes past the test, and the global at
+// 0x503bd9 is read in a block of its own there
 void FUN_00503b30(Object00503b30 *, Target00503b30 *target) /* derived name */
 {
-    Object016b9108 *node = findNamed<Object016b85e0>(target->name, D_5939080);
+    Object016b9108 *node = findNamedInLine<Object016b9108>(target->name, D_5939080);
     if (!node)
         FUN_00d44120(D_5938c40->unknown38, &node, target->name, 0);
     target->node.set(node);

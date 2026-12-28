@@ -198,3 +198,5 @@ _ZNK16Skeleton0148a5e010jointNamedERK4Name
 _ZNK14Object016ab1d814shiftedLengthsEf
 # The points shared out over a path's two lengths, in line in FUN_00517c40 (0x517fa0 on) and FUN_00519b10 (0x519bfd on)
 _Z11pointCountsffiRiS_
+# Whether a motion is one of the two of the table at 0x57d5190, in line in FUN_00ad1cc0 (0xad1e48), FUN_00ad2030 (0xad23c1) and FUN_004315b0 (0x437668)
+_Z16isListed057d5190RK4Name
