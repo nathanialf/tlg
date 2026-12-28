@@ -16435,3 +16435,4 @@ FUN_00c56780 src/game/unknown/leaf_00c56590.cpp _Z12FUN_00c56780P14Object016b85e
 FUN_002b0d10 src/game/unknown/leaf_002b0d10.cpp _Z12FUN_002b0d10P9lua_State
 FUN_004eafd0 src/game/unknown/leaf_004eafd0.cpp _Z12FUN_004eafd0P14Object0042dbe0
 FUN_0050b280 src/game/unknown/leaf_0050b280.cpp _Z12FUN_0050b280P14Object0042dbe0
+FUN_00c1ac70 src/game/unknown/leaf_00c1ac70.cpp _Z12FUN_00c1ac70P12Type00503fb0

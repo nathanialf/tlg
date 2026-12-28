@@ -24,3 +24,44 @@ void Object016be710::slot4()
     unknown38 = 0;
     record->lock.unlock();
 }
+
+// NONMATCHING: 636 vs 637 bytes, 22 of 153 instructions equal in place (round 2928F, d1120)
+/* derived name: slot 7 of the overlap sensor's body (0xeabf40): 0 when the
+ * base's slot gives 0. Then, under the record's lock, the index's body is
+ * taken to the node's position and rotation: put there when bit 3 of the
+ * sensor's flags is set (a static body, slot 4) or the argument's int at
+ * +0x8 is set, in that case stopped as well (both velocities zero); else
+ * moved there over the argument's time step (FUN_0005e420); 1. */
+int Object016be710::slot7(const Argument00eb2af0 *argument)
+{
+    if (!Object00eb2af0::slot7(argument))
+        return 0;
+    Record00eb2af0 *record = record28;
+    record->lock.lock();
+    const OverlapSensorExt *sensor = static_cast<OverlapSensorExt *>(ext20);
+    const unsigned index = argument->index;
+    const Object016b85e0 *node = sensor->node;
+    hknpWorld &world = record->world[index];
+    const Vec4 position = havokPosition(node);
+    const hkQuaternion orientation = havokRotation(node);
+    if (!(sensor->sensorFlags & 8)) {
+        if (argument->unknown8 != 0) {
+            const int bodyId = bodyIds[index].value;
+            hkTransform transform;
+            transform.translation = position;
+            transform.rotation.FUN_0000bd30(orientation);
+            FUN_0005d6b0(&world, bodyId, &transform, 0);
+            world.FUN_0005dc50(bodyIds[index].value, D_14b2060[2], D_14b2060[2]);
+        } else {
+            world.FUN_0005e420(bodyIds[index].value, position, orientation, argument->deltaTime);
+        }
+    } else {
+        const int bodyId = bodyIds[index].value;
+        hkTransform transform;
+        transform.translation = position;
+        transform.rotation.FUN_0000bd30(orientation);
+        FUN_0005d6b0(&world, bodyId, &transform, 0);
+    }
+    record->lock.unlock();
+    return 1;
+}

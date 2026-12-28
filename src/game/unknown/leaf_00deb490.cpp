@@ -26,12 +26,12 @@ inline bool setEnvironment(lua_State *state, int index)
     return result != 0;
 }
 
-// NONMATCHING: 139 bytes for 137 (round 2726E): the helper's result a bool puts the short arm's zero in place (no zero in
-// r14 across the calls any more). Left, the zero of the count's test: the base makes it in the block both paths reach
-// (`xor eax, eax; jmp` at 0xdeb4f9), the build at the entry ahead of the stack's reads. FUN_00ff0ab0 and FUN_0125d180
-// have the same residual
+// NONMATCHING: 141 bytes for 137: the answer kept in a bool from the start gives the base its registers and leaves the
+// entry without a zero. Left: two blocks `xor eax, eax; jmp` side by side, one for the short arm and one for the
+// count, where the base has one that both reach (0xdeb4f9)
 int FUN_00deb490(lua_State *state)
 {
+    bool set = false;
     if (argumentCount(state) >= 2) {
         const HksObject *table = state->top - 1;
         int type = -1;
@@ -42,7 +42,7 @@ int FUN_00deb490(lua_State *state)
         }
         if (type != 5)
             FUN_00dd38c0(state, -1, "table");
-        return setEnvironment(state, -2);
+        set = setEnvironment(state, -2);
     }
-    return 0;
+    return set;
 }

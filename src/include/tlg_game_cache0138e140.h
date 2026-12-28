@@ -66,6 +66,11 @@ class Cache0138e140 /* derived name */
         return static_cast<Item0138e140 *>(objects.at(node->index).get());
     }
 
+    /* derived name: an object taken out of the cache: its node out of the map, the last object of
+     * the array put in its place and that one's index set in the map (FUN_00c1be50,
+     * leaf_00c1be50.cpp) */
+    void FUN_00c1be50(Item0138e140 *item);
+
   private:
     u8 unknown0[0x28];
     Object0134f620 objects; /* +0x28 (derived name) */
