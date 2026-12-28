@@ -366,9 +366,10 @@ Name (*D_593a588)(const Name &name, int unknown);
  * square, by 256ths, each read at the middle of its step (FUN_01382740 reads
  * both by a quotient, 0x13827a3), and the square roots of 0 to 1 by 1024ths
  * (FUN_010913b0 reads it by an index held to 0 .. 1024, 0x109365f) */
-float D_16dd440[257];
-float D_16dd850[257];
-float D_16ddc60[1025];
+/* the first word of each table is -1.0f in the file (0x16dd440, 0x16dd850, 0x16ddc60), the rest zero: filled at the start */
+float D_16dd440[257] = {-1.0f};
+float D_16dd850[257] = {-1.0f};
+float D_16ddc60[1025] = {-1.0f};
 
 /* derived name: the sine and the cosine of a circle's 64 steps, first and
  * last the same place. Inferred: the base asks for both at every step

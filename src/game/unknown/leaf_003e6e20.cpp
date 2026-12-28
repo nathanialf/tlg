@@ -14,14 +14,17 @@ static const int kKind5 = 5; /* derived name */
  * (5, 5, 5, 1) (as Object0134b370's points at +0x50), a float zero from the
  * constructor (0x3a906a, 0x31bb84) that this file's function sets to 0.2 (as
  * FUN_003e4f00 does Object0134b370's at +0x70), and the answer: a distance,
- * the point hit and its normal, and whether one was found */
+ * the point hit and its normal, zeros as values (the 36 bytes cleared from
+ * the point's own address, which FUN_003e6e20 keeps for its push: `lea r14,
+ * [rbp-0x60]` at 0x3e702e, `mov rsi, r14` at 0x3e708f), and whether one was
+ * found */
 class Object016c7478 : public Request00912740 /* derived name */
 {
   public:
     Object016c7478(const Float4A &point, float radius)
         : Request00912740(kKind5), point(point), radius(radius), unknown28(0),
           extent(5.0f, 5.0f, 5.0f, 1.0f), unknown40(0.0f), unknown44(0), distance(0),
-          hitPos(0.0f, 0.0f, 0.0f, 0.0f), hitNormal(0.0f, 0.0f, 0.0f, 0.0f), found(0)
+          hitPos(Float4A::zero()), hitNormal(Float4A::zero()), found(0)
     {
     }
 
@@ -47,11 +50,6 @@ extern Type00503fb0 *D_581fe00; /* derived name: the navigation mesh's type (lea
  * argument), the nearest wall within the radius (the third) of the point
  * (the second): a table of its distance, the point hit and its normal,
  * and 1 returned; 0 when there is none nearer than the radius */
-// NONMATCHING: 152/156 aligned, 761 bytes for 764, in a mini with every callee's unit (round 2218C, three
-// compiles). One difference: the base forms the address of hitPos before the pushes (`lea r14, [rbp-0x60]`
-// at 0x3e702e, `mov rsi, r14` at 0x3e708f), a value of the search's block; this build forms it at the call.
-// hitNormal's is formed at its call in both. Lead: the 36-byte clear of +0x70 starts at the vector's own
-// address in the base (shared with the later argument), here at its x lane's.
 int FUN_003e6e20(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;

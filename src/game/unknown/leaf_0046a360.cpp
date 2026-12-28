@@ -32,8 +32,8 @@ struct Soldiers0046a360 { /* derived name */
     /* whether a soldier's part has its byte at +0x37 set */
     bool anyBusy() /* derived name */
     {
-        for (unsigned i = 0; i < soldiers.size(); ++i) {
-            if (soldiers[i]->part390->unknown37)
+        for (Soldier0046a360 **soldier = soldiers.begin(); soldier != soldiers.end(); ++soldier) {
+            if ((*soldier)->part390->unknown37)
                 return true;
         }
         return false;
@@ -66,12 +66,13 @@ int FUN_00489d60(Soldiers0046a360 *soldiers, bool first, bool second, bool *foun
  * at +0xe8 is set and no soldier's part has its byte at +0x37 set, the name
  * the mode at +0x130 picks (1, 0, anything else), else nil; then the second
  * flag. */
-// NONMATCHING: 37/167, 626 bytes for 593 (three compiles, round 1247E): the arguments, the call, the
-// pushes and the name's three assignments are the base's; left: (1) `found || first` is merged into
-// an `or` of the two (`setne; or; cmp eax, 1`) where the base branches on each (`cmp byte [rbp-0x31],
-// 0; jne; xor bl, 1; jne`, 0x46a44a); (2) the soldiers' loop counts up a 32-bit index where the base
-// runs down the byte count (`shl rdx, 3; add rsi, 8; add rdx, -8`); (3) the state and the guard swap
-// r13 and r14. (Round 1462E: mode 0 written first gives the base's test of 1 first, 0x46a4a0.)
+// NONMATCHING: 628 bytes for 593, 140 of 163 instructions in order (round 2824S, in a mini): the
+// arguments, the call, the pushes, the soldiers' walk (by pointer from begin() to end(): `shl rdx, 3;
+// add rsi, 8; add rdx, -8`, 0x46a47c to 0x46a498) and the name's three assignments are the base's;
+// left: (1) `found || first` is merged into an `or` of the two (`setne; or; cmp eax, 1`) where the base
+// branches on each (`cmp byte [rbp-0x31], 0; jne; xor bl, 1; jne`, 0x46a44a); (2) the last push and
+// the return stand twice, where the base's first way jumps to the one copy (0x46a4d9 to 0x46a57c).
+// (Round 1462E: mode 0 written first gives the base's test of 1 first, 0x46a4a0.)
 int FUN_0046a360(lua_State *state) /* derived name */
 {
     const bool first = toBoolean(state, 1);
