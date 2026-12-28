@@ -16,3 +16,14 @@ void Box013398d0::extend(float x, float y, float z) /* derived name */
     high.y = high.y > y ? high.y : y;
     high.z = high.z > z ? high.z : z;
 }
+
+void Box013398d0::setAround(const Float4A &place, const Float4A &half) /* derived name */
+{
+    const float x = place.x;
+    const float y = place.y;
+    const float z = place.z;
+    const Float4A least(x - half.x, y - half.y, z - half.z, 1.0f);
+    const Float4A most(x + half.x, y + half.y, z + half.z, 1.0f);
+    low = least;
+    high = most;
+}

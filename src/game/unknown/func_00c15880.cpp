@@ -52,3 +52,22 @@ void FUN_00c14bc0(Counted00c14bc0 *object)
     D_5937520.push(object);
     D_5937520.lock.unlock();
 }
+
+/* the queue emptied with nothing released: the ring's head moved up to its
+ * tail and both counts cleared, then the array's block let go (called at
+ * 0xc36e58 and 0xc3a323) */
+// NONMATCHING: 643 of 643 B, 150 of 154 instructions (d1054): the array's block and capacity are cleared ahead of the
+// release's `xor ecx, ecx; mov eax, 1` in the base (0xc1510a, 0xc15115) and behind it here
+void FUN_00c14ed0() /* derived name */
+{
+    while (tryLock(&D_58b7510.locked, 1) != 0)
+        waitForLock();
+    while (D_58b7510.head != D_58b7510.tail)
+        ++D_58b7510.head;
+    D_58b7510.head = 0;
+    D_58b7510.tail = 0;
+    compareAndSwap(&D_58b7510.locked, 1, 0);
+    D_5937520.lock.lock();
+    D_5937520.freeBlock();
+    D_5937520.lock.unlock();
+}

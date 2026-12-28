@@ -7,6 +7,7 @@
 #include "tlg_game_array01368c90.h"
 #include "tlg_game_collection00214e10.h"
 #include "tlg_game_creation.h"
+#include "tlg_game_heaparray0029ce80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016a7790.h"
@@ -64,17 +65,20 @@ struct Section013398d0 : Counted00c14bc0 { /* derived name */
     Place00214e10 place;  /* +0x190 */
     int triangleChanged;  /* +0x1b0 */
     int triangle;         /* +0x1b4: the one it stands on, an index of the grid's results */
-    Array05943280<Record0020c3c0> contacts; /* +0x1b8 */
-    Object0021e350 grid;                    /* +0x1d0 */
+    HeapArray0029ce80<Record0020c3c0> contacts; /* +0x1b8 */
+    Object0021e350 grid;                        /* +0x1d0 */
     /* +0x230: emptied ahead of the jobs (0x133d01a), which add their records to it (0x20c1ac) */
-    Array01343a80<Record01344560> unknown230;
-    Array01343a80<Record013398d0> results; /* +0x248: two for each record of contacts */
-    Object0021e410 *source;                /* +0x260 */
+    HeapArray0029ce80<Record01344560> unknown230;
+    HeapArray0029ce80<Record013398d0> results; /* +0x248: two for each record of contacts */
+    Object0021e410 *source;                    /* +0x260 */
     u8 unknown268[0x8];
     Box013398d0 box; /* +0x270: about the held place, handed to the source (0x206ed0) */
     /* +0x290: its address goes to the jobs (0x133d14e), which take it at their end (0x20c0b5) */
     Lock059458a4 unknown290;
 };
+
+/* derived name: the section entered in the list below (leaf_002075e0.cpp) */
+void FUN_002075e0(Section013398d0 *section);
 
 /* derived name: the triangles about the held place asked for (leaf_00206df0.cpp) */
 void FUN_00206df0(Section013398d0 *section);

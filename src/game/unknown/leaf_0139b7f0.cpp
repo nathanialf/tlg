@@ -26,3 +26,17 @@ void Object016cffe8::slot7()
     owner->unknown220 = 0;
     D_58339c0.lock.unlock();
 }
+
+/* Slot 8, FUN_0139ba00: under the array's lock, the reference to the object
+ * that slot 7 put in taken out, the last one put in its place. */
+void Object016cffe8::slot8()
+{
+    D_58339c0.lock.lock();
+    for (unsigned i = 0; i < D_58339c0.size(); ++i) {
+        if (D_58339c0.at(i).get() == this) {
+            D_58339c0.removeUnordered(i);
+            break;
+        }
+    }
+    D_58339c0.lock.unlock();
+}

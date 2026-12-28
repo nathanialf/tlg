@@ -20,8 +20,7 @@ void FUN_00206df0(Section013398d0 *section)
         const float y = position.y + section->heldPosition.y;
         const float z = position.z + section->heldPosition.z;
         const float reach = fabsf(std::max(section->unknown18, section->unknown1c));
-        section->box.low.set(x - reach, y - reach, z - reach, 1.0f);
-        section->box.high.set(x + reach, y + reach, z + reach, 1.0f);
+        section->box.setAround(Float4A(x, y, z, 1.0f), Float4A(reach, reach, reach, 0.0f));
         FUN_01343a80(section->source);
         section->source->boxes.push(section->box);
         if (section->source->boxes.size()) {

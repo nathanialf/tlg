@@ -21,6 +21,12 @@ struct Box013398d0 { /* derived name */
      * inferred, from the order of three additions its caller makes behind it (0x133b08d) */
     void extend(float x, float y, float z);
 
+    /* derived name: made the box about a place, half its size to each side (0x206e5a to 0x206e94 in
+     * FUN_00206df0, 0x2076f2 to 0x20774b in FUN_002075e0). Defined beside extend(); that it is no
+     * inline function is inferred from the high corner's sums, the size ahead of the place in all
+     * three (0x2076fe to 0x207706): the order of the loads in a function of its own */
+    void setAround(const Float4A &place, const Float4A &half);
+
     Float4A low;  /* +0x0 */
     Float4A high; /* +0x10 */
 };

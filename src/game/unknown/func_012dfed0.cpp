@@ -2,6 +2,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_aim010c25d0.h"
+#include "tlg_game_aimaxes.h"
 #include "tlg_game_record01490c60.h"
 
 /* derived names: FUN_012dfed0 is this file's static initializer. It builds
@@ -52,6 +53,14 @@ void FUN_012de010(Vector4Loop &rotation, const Corner010d21a0 &corner) /* derive
     }
 }
 
+/* derived names: FUN_012de4f0 calls this three times, once an angle of the
+ * record's (index 0, 1, 2) */
+void Record01490c60::FUN_012df6f0(unsigned index, Float4A &forward, Float4A &side,
+                                  const Float4A &normal, const Float4A &rotation) const
+{
+    aimAxes(unknown2b0[index] - 5.0f, normal, rotation, forward, side);
+}
+
 /* derived names: FUN_01490c60, the constructor of the 0x2d0-byte record
  * FUN_012d2630 builds three of at a time (tlg_game_record01490c60.h), out of
  * line here: the vectors it copies are this file's VECTOR_W (0x5ad9db0),
@@ -78,7 +87,7 @@ Record01490c60::Record01490c60()
         unknown1e8[i] = 0;
     }
     for (int i = 0; i < 4; ++i) {
-        unknown2b0[i] = 0;
+        unknown2b0[i] = 0.0f;
         unknown2c0[i] = 0;
         slots210.unknown0[i].v = _mm_setzero_ps();
         setLanes(slots210.unknown40[i].v, VECTOR_X);

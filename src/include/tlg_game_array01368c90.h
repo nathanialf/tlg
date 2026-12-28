@@ -8,7 +8,9 @@
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_boxquery013398d0.h"
+#include "tlg_game_counted00760920.h"
 #include "tlg_game_debug_draw.h"
+#include "tlg_game_heaparray0029ce80.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c20c00.h"
@@ -208,17 +210,13 @@ struct Triangle0021e410 {  /* derived name */
     u8 unknownac[0x14];
 };
 
-/* derived names: a component whose triangles the object below keeps (the
- * pointer goes to a result's +0x40), its node null for one without (0x21e4ad).
- * Which of the component types it is, is not traced */
-class Element0021e410 : public Object01343880 /* derived name */
-{
-};
-
-/* derived names: the references to those components. The assignment is
+/* derived names: the references to the components whose triangles the object
+ * below keeps (the pointer goes to a result's +0x40), a component's node null
+ * for one without (0x21e4ad). They are of the class FUN_00215f30 takes: a
+ * section hands it its own (0x20762e). The assignment is
  * FUN_00208a00 (leaf_00208a00.cpp), out of line: its four callers call it
  * (0x206eea in FUN_00206df0), and it alone holds the array's clear() in line */
-class Elements0021e410 : public Array01343a80<Ref00503fb0<Element0021e410>> /* derived name */
+class Elements0021e410 : public RefArray0134f620<Counted00760920> /* derived name */
 {
   public:
     void operator=(const Elements0021e410 &other);
@@ -279,6 +277,14 @@ class Object0021e350 /* derived name */
     void FUN_0021e920(const Array01343a80<Object01343880 *> *bodies, int mask,
                       const Array01343a80<Record0021e920> *records, const Box013398d0 *box,
                       const void *unknown); /* derived name */
+
+    /* derived name: the heap the cells and the results come from. In line at 0x207818 to 0x207850
+     * and 0x20830a to 0x208347 */
+    void setHeap(Owner05943280 *heap)
+    {
+        heap0 = heap;
+        results.setHeap(heap);
+    }
 
     /* derived name: the grid emptied, then the results and their block (0x133a656 to 0x133a6eb) */
     void clear()
@@ -348,8 +354,8 @@ class Object0021e350 /* derived name */
 
   private:
     Owner05943280 *heap0; /* +0x0: the cells' heap, when they come from one (0x133b1bb) */
-    Array01343a80<Record00220c10> results; /* +0x8 (FUN_00220c10 on it, 0x21e445) */
-    Cell0021f190 **cells;                  /* +0x20: size[0] * size[1] * size[2] of them */
+    HeapArray0029ce80<Record00220c10> results; /* +0x8 (FUN_00220c10 on it, 0x21e445) */
+    Cell0021f190 **cells;                      /* +0x20: size[0] * size[1] * size[2] of them */
     u8 unknown28[0x8];
     Float4A low;  /* +0x30 (derived name) */
     Float4A high; /* +0x40 (derived name) */

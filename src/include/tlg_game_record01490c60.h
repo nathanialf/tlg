@@ -15,6 +15,11 @@ struct Record01490c60 { /* derived name */
      * 25 words and the five pointers cleared, the four slots emptied */
     Record01490c60();
 
+    /* derived name: the two axes FUN_012de4f0 hands on for one of its three tries, the
+     * angle at +0x2b0 less five degrees from the rotation's x axis (0x12df722) */
+    void FUN_012df6f0(unsigned index, Float4A &forward, Float4A &side, const Float4A &normal,
+                      const Float4A &rotation) const;
+
     void *unknown0;                             /* +0x0: null */
     int unknown8;                               /* +0x8: -1 */
     Array01343a80<u32> values10;                /* +0x10: four */
@@ -43,7 +48,7 @@ struct Record01490c60 { /* derived name */
     void *unknown1e8[5];    /* +0x1e8: cleared by the body with the words at +0x2c */
     Slots0140c1c0 slots210; /* +0x210 */
     Vec4 unknown2a0;        /* +0x2a0: zero */
-    int unknown2b0[4];      /* +0x2b0 */
+    float unknown2b0[4];    /* +0x2b0: angles in degrees, by index (0x12df722) */
     int unknown2c0[4];      /* +0x2c0 */
 };
 

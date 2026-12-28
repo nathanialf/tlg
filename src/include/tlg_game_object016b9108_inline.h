@@ -616,7 +616,7 @@ class Object016cffe8 : public Object01343880 /* derived name */
     virtual void slot5(); /* derived name; FUN_000058a0, not traced */
     virtual void slot6(); /* derived name; FUN_01343880, not traced */
     virtual void slot7(); /* derived name; FUN_0139b7f0 (leaf_0139b7f0.cpp) */
-    virtual void slot8(); /* derived name; FUN_0139ba00, not traced */
+    virtual void slot8(); /* derived name; FUN_0139ba00 (leaf_0139b7f0.cpp) */
 
     int mode;   /* +0x34: registered */
     float time; /* +0x38: registered */

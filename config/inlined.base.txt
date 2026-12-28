@@ -188,3 +188,5 @@ _Z12dotProductXZRK7Float4AS1_
 _ZNK13Model0148a5e07jointAtEs
 # The walk up to the model's node, in line in FUN_007633f0 (0x763a7a to 0x763ab6), FUN_00742080 (0x74edaa) and FUN_009fa9f0 (0x9fdc5b)
 _Z9modelNodeP14Object016b85e0
+# The box set around a place by a reach, in line in FUN_002075e0 (0x2076fe to 0x207706) and FUN_00206df0 (0x206e5a to 0x206e94)
+_ZN11Box013398d09setAroundERK7Float4AS2_
