@@ -194,3 +194,7 @@ _ZN11Box013398d09setAroundERK7Float4AS2_
 _Z9nodeStateP13Found0057f430P14Object005f2150Pv
 # The joint of a name, in line in FUN_00ad2770 (0xad28c8 to 0xad29fc) and FUN_00ad2030 (0xad22b3 to 0xad2436 and from there on), twice in each
 _ZNK16Skeleton0148a5e010jointNamedERK4Name
+# How far a path goes ahead and behind when its point moves, in line in FUN_00517c40 (0x517da1, 0x517e5f) and FUN_00519b10 (0x519b7f)
+_ZNK14Object016ab1d814shiftedLengthsEf
+# The points shared out over a path's two lengths, in line in FUN_00517c40 (0x517fa0 on) and FUN_00519b10 (0x519bfd on)
+_Z11pointCountsffiRiS_

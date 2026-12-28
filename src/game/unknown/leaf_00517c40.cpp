@@ -22,45 +22,6 @@ template <class T> static inline const T &greater(const T &a, const T &b)
     return a > b ? a : b;
 }
 
-/* derived names: how far a path goes ahead of its current point and behind
- * it, each kept at one or more */
-struct PathLengths {
-    PathLengths(float ahead, float behind)
-        : front(greater(ahead, 1.0f)), back(greater(behind, 1.0f))
-    {
-    }
-
-    float front;
-    float back;
-};
-
-/* derived name: a path's lengths when its current point moves by `shift`
- * along it */
-static inline PathLengths shiftedLengths(const Object016ab1d8 *path, float shift)
-{
-    float ahead = path->FrontRest;
-    float behind = path->BackRest;
-    if (shift > 0.0f) {
-        if (ahead < shift) {
-            behind += ahead;
-            ahead = 0.0f;
-        } else {
-            ahead -= shift;
-            behind += shift;
-        }
-    } else {
-        shift = -shift;
-        if (behind < shift) {
-            ahead += behind;
-            behind = 0.0f;
-        } else {
-            ahead -= shift;
-            behind += shift;
-        }
-    }
-    return PathLengths(ahead, behind);
-}
-
 /* derived name: the turn about Y at each of the points towards the next
  * one, the last point's the one before it */
 static inline void turnsAlong(Float4A *turns, const Float4A *points, int count)
@@ -204,10 +165,10 @@ static inline Float4A blendTurns(const Float4A &from, const Float4A &to, float w
     float angle = FUN_0134bb20(difference, axis);
     makeUnitAxis(axis, Vector4(0.0f, 1.0f, 0.0f, 0.0f));
     if (axis.y < 0.0f) {
+        angle = -angle;
         axis.x = -axis.x;
         axis.y = -axis.y;
         axis.z = -axis.z;
-        angle = -angle;
     }
     if (fabsf(angle) > 45.0f && (angle >= 0.0f) != (kind == 2)) {
         axis.x = -axis.x;
@@ -313,11 +274,9 @@ int FUN_00517520(Float4A *points, Object016ab1d8 *path, unsigned frontCount, uns
     return current;
 }
 
-// NONMATCHING: 1,451 of 1,538 in place, every instruction the base's in kind and
-// order, the base's size, frame and slots; left, in order: the sum of the two
-// lengths (0x517fa0, the front first in the base, the back here); two values read
-// back in the other order (0x5183ec, 0x5183f3) and, from there, r14 and r15
-// exchanged through the main loop.
+// NONMATCHING: 1,460 of 1,538 in place, every instruction the base's in kind and
+// order, the base's size, frame and slots; left: r14 and r15 exchanged through the
+// main loop, from 0x51845c on.
 /* derived names: the path made of two others, `blend` of the way from the
  * first to the second, each taken from its own current point moved by its
  * offset and by its share of `step`. Both are cut into points at the same
@@ -344,16 +303,15 @@ void FUN_00517c40(Object016ab1d8 *path, Object016ab1d8 *from, Object016ab1d8 *to
     }
     const float t = blend < 0.0f ? 0.0f : (blend < 1.0f ? blend : 1.0f);
     const float fromShift = t * step + fromOffset;
-    const PathLengths fromLengths = shiftedLengths(from, fromShift);
+    const PathLengths fromLengths = from->shiftedLengths(fromShift);
     const float toShift = toOffset - (1.0f - t) * step;
-    const PathLengths toLengths = shiftedLengths(to, toShift);
+    const PathLengths toLengths = to->shiftedLengths(toShift);
     const float front =
         frontLength > 0.0f ? frontLength : greater(fromLengths.front, toLengths.front);
     const float back = backLength > 0.0f ? backLength : greater(fromLengths.back, toLengths.back);
-    const float scale = 1.0f / (front + back) * count;
-    const int backCount = int(scale * back + 1.0f) + 1;
-    const int frontCount = int(scale * front + 1.0f) + 1;
-    const int total = frontCount + backCount;
+    int backCount, frontCount;
+    pointCounts(back, front, count, backCount, frontCount);
+    const int total = backCount + frontCount;
 
     Array01343a80<Float4A> buffer;
     buffer.resize(total * 6);

@@ -12,6 +12,7 @@
 #include "tlg_game_manager004ae010.h"
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object00441e80.h"
 #include "tlg_game_object00459a00.h"
 #include "tlg_game_object01345900.h"
 #include "tlg_game_object0134b370.h"
@@ -1440,6 +1441,41 @@ float FUN_00441a50(const Float4A &a, const Float4A &b) /* derived name */
 float FUN_00441cd0(SimpleSoldierAi2Ext *self, const Float4A &direction) /* derived name */
 {
     return degreesBetweenXYZ(normalizedXZ(direction), self->dirXZ);
+}
+
+/* derived names: the way to go in a direction: the direction as it is, and true,
+ * where none of the three sectors around it has a weight; else the direction laid
+ * flat and turned about the y axis by the object's turn, an eighth of a circle at
+ * most, and false (two call sites in FUN_004422b0) */
+bool FUN_00442000(Object00441e80 *self, const Float4A &direction, Float4A &way) /* derived name */
+{
+    Float4A flat = direction;
+    flat.y = 0.0f;
+    const Float4A unit = normalized(flat);
+    flat.x = unit.x;
+    flat.y = unit.y;
+    flat.z = unit.z;
+    way = flat;
+    const int sector = sectorOf(direction.unaligned());
+    bool clear = true;
+    bool found = false;
+    for (int i = -1; i <= 1 && !found; ++i) {
+        found = self->sectors[(sector + 8 + i) % 8].weight > 0.0f;
+        if (found)
+            clear = false;
+    }
+    if (!clear) {
+        const float angle = std::min(1.0f, std::max(self->turn, -1.0f)) * 0.785398185f;
+        const float cosine = cosf(angle);
+        const float sine = sinf(angle);
+        const float x = way.x;
+        const float z = way.z;
+        way.x = x * cosine + z * sine;
+        way.z = -x * sine + z * cosine;
+        return false;
+    }
+    way = direction;
+    return true;
 }
 
 /* derived names: FUN_0044e770 (4714 bytes) works out the point the object

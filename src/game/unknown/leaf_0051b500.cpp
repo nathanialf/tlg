@@ -110,3 +110,38 @@ PathPoint0051b980 *Object016ab1d8::pointAtLength(float distance, float &offset)
     offset = along;
     return 0;
 }
+
+/* derived name; its note stands at the declaration */
+PathLengths Object016ab1d8::shiftedLengths(float shift) const
+{
+    float ahead = FrontRest;
+    float behind = BackRest;
+    if (shift > 0.0f) {
+        if (ahead < shift) {
+            behind += ahead;
+            ahead = 0.0f;
+        } else {
+            ahead -= shift;
+            behind += shift;
+        }
+    } else {
+        shift = -shift;
+        if (behind < shift) {
+            ahead += behind;
+            behind = 0.0f;
+        } else {
+            ahead -= shift;
+            behind += shift;
+        }
+    }
+    const PathLengths lengths = {ahead > 1.0f ? ahead : 1.0f, behind > 1.0f ? behind : 1.0f};
+    return lengths;
+}
+
+/* derived name; its note stands at the declaration */
+void pointCounts(float back, float front, int count, int &backCount, int &frontCount)
+{
+    const float scale = 1.0f / (front + back) * count;
+    backCount = int(scale * back + 1.0f) + 1;
+    frontCount = int(scale * front + 1.0f) + 1;
+}

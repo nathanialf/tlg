@@ -1,6 +1,4 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_libc.h"
-
 #include "tlg_game_object00441e80.h"
 
 /* derived names: an amount added to the direction's sector (one of eight
@@ -10,15 +8,7 @@
  * FUN_004422b0) */
 void FUN_00441e80(Object00441e80 *self, const Float4 *direction, float amount) /* derived name */
 {
-    int sector;
-    if (direction->z == 0.0f && direction->x == 0.0f) {
-        sector = rand() & 7;
-    } else {
-        float angle = atan2f(direction->z, direction->x);
-        if (angle < 0.0f)
-            angle += 6.28318548f;
-        sector = static_cast<int>(angle * 1.27323949f + 0.5f) % 8;
-    }
+    const int sector = sectorOf(*direction);
     self->sectors[sector].weight += amount;
     if (amount > 1.0f) {
         float spread = amount - 1.0f;

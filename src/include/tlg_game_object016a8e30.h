@@ -72,12 +72,22 @@ struct Element016a8e30_380 /* derived name */
     Float4A point;  /* +0x10 (derived name) */
 };
 
-/* derived names: the elements of seven arrays, known by their size and
+/* derived names: the elements of six arrays, known by their size and
  * their alignment alone (the bytes asked for in the constructor: 0x600 for
  * 32, 0x300 for 16, 0xc00 for 64) */
 struct Element016a8e30_30 /* derived name */
 {
     Float4A unknown0[3];
+};
+
+/* derived names: an element of the array at +0x34d8, a ray along a path as
+ * FUN_005229a0 adds it (0x522bdf to 0x522c24) */
+struct WallSample005229a0 /* derived name */
+{
+    Float4A position;  /* +0x0: the path's point */
+    Float4A direction; /* +0x10: its direction */
+    float along;       /* +0x20: how far along the path it lies */
+    float length;      /* +0x24: the ray's, up to what it hit on the navigation mesh */
 };
 
 /* derived names: the elements of the arrays at +0x3560 and +0x3578 (0x1200
@@ -538,7 +548,7 @@ class Object016a8e30 : public Object016b9108 /* derived name */
     u8 unknown850[0x20];
     Scan016a8e30 scan870;                         /* +0x870 */
     Array01343a80<Element016a8e30_30> values34c0; /* +0x34c0 */
-    Array01343a80<Element016a8e30_30> values34d8; /* +0x34d8 */
+    Array01343a80<WallSample005229a0> values34d8; /* +0x34d8: FUN_005229a0 (0x3d767e) */
     float scanWallRayLength;                      /* +0x34f0: registered */
     float scanWallStep;                           /* +0x34f4: registered */
     u8 unknown34f8[0x38];

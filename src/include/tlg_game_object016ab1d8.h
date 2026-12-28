@@ -148,6 +148,13 @@ struct SavedPoint01354b10 {   /* derived name */
     float length;             /* +0x18 */
 };
 
+/* derived names: how far a path goes ahead of its current point and behind
+ * it */
+struct PathLengths { /* derived name */
+    float front;
+    float back;
+};
+
 class Object016ab1d8 : public Object016b85e0 /* derived name */
 {
   public:
@@ -283,6 +290,11 @@ class Object016ab1d8 : public Object016b85e0 /* derived name */
      * before the head 0 with `offset` what is left (FUN_0051b500,
      * FUN_003787b0) */
     PathPoint0051b980 *pointAtLength(float distance, float &offset);
+
+    /* derived name: how far the path goes ahead and behind when its current
+     * point moves by `shift` along it, each kept at one or more (in line in FUN_00517c40, twice, 0x517da1
+     * and 0x517e5f, and in FUN_00519b10, 0x519b7f) */
+    PathLengths shiftedLengths(float shift) const;
 
     /* derived name: a point put at the end of the list */
     void appendPoint(PathPoint0051b980 *point)
@@ -432,6 +444,12 @@ inline Object016ab1d8 *makePath(Object05945a38 *objects, const Name &name)
  * leaf_00ab87b0.cpp) */
 int FUN_00ab2e00(Object016ab1d8 *path, float first, float second, float *minRadius,
                  float *averageRadius);
+
+/* derived name: `count` points shared out over the lengths behind and ahead of
+ * a path's current point, one more than fits on each side (in line in
+ * FUN_00517c40, 0x517fa0 on, and in FUN_00519b10, 0x519bfd on: the same sum,
+ * products and order in both; leaf_0051b500.cpp) */
+void pointCounts(float back, float front, int count, int &backCount, int &frontCount);
 
 /* derived name: the point `along` lies on, walked by the points' lengths
  * from `point` ahead (along above 0) or behind it (below 0), `offset` set
