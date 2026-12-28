@@ -39,8 +39,8 @@ class Counted00d5d040 : public Object016b9108
 class Object016ba7f8;
 class Object016b85e0; /* tlg_game_object016b85e0.h */
 
-/* derived name: called first by the destructor below and by
- * FUN_00d636f0 (leaf_00d636f0.cpp); not traced */
+/* derived name: what the emitter holds given up (leaf_00d5c810.cpp): called first by the
+ * destructor below and by FUN_00d636f0 (leaf_00d636f0.cpp) */
 void FUN_00d5c810(Object016ba7f8 *self);
 
 /* derived names: what slot 14 is given. FUN_00b4b9b0 (Object016b64f8's
@@ -181,12 +181,11 @@ class Object016ba7f8 : public Object01343880, public Base016d2068 /* derived nam
      * before the one 32-byte clear of +0xb8 to +0xd7 */
     Array01343a80<Ref00503fb0<Counted00d5d040>> arrayA0;
 
-  private:
+    /* +0xb8 to +0xc8: emptied by FUN_00d5c810, a function of its own (0xd5c973, 0xd5ca04, 0xd5ca94) */
     Ref00503fb0<Counted00d5d040> heldB8; /* +0xb8: registered "SoundParam" */
     Ref00503fb0<Counted00d5d040> heldC0; /* +0xc0: registered "SoundParam" */
     Ref00503fb0<Counted00d5d040> heldC8; /* +0xc8: registered "SoundParam" */
 
-  public:
     /* +0xd0: registered "request"; set with the state at +0x19c by
      * FUN_00b4b9b0; FUN_00eb6be0 reads and clears it (0xeb76a7, 0xeb76af) */
     int unknownD0;

@@ -33,7 +33,7 @@ class Object016cc398 : public Object016b9108, public Base016d2068 /* derived nam
      * follow inline */
     virtual inline ~Object016cc398()
     {
-        FUN_013b2e90(&objects38);
+        objects38.clear();
     }
 
     /* slots 5 to 11: 0x40b0 (true) and empty bodies (0x1af750) in this

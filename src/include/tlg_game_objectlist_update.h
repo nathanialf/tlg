@@ -7,6 +7,7 @@
 #include "tlg_game_collector00ce2470.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object013b3a80.h"
+#include "tlg_game_object016b8db8.h"
 #include "tlg_game_objectlist.h"
 #include "tlg_sce_kernel.h"
 
@@ -42,6 +43,13 @@ template <class T> inline void releaseBody(T *) {}
 template <class T> inline void objectShared(T *) {}
 
 template <class T> inline void objectUnshared(T *) {}
+
+/* a modifier's target taken off the third list: its slot 15 (0x13ac894 in the emptying,
+ * FUN_013ac4f0) */
+inline void objectUnshared(Object016b8db8 *object)
+{
+    object->slot15();
+}
 
 /* the objects sorted by who holds them, under the array's lock: an object
  * whose last reference is the second list's is dropped there, one that has
@@ -126,6 +134,10 @@ template <class T> void ObjectList00ce2900<T>::clear() /* derived name */
             _mm_prefetch(reinterpret_cast<const char *>(array.at(ahead)), _MM_HINT_NTA);
         T *object = array.at(i);
         releaseBody(object);
+        /* between the element's load and the unlinking: a call in FUN_013ac4f0 (0x13ac894) and
+         * in FUN_013475a0 (0x134794c); nothing in FUN_013ac000 (0x13ac39a to 0x13ac39e),
+         * FUN_013b2e90 (0x13b322a to 0x13b322e) and FUN_0138c3b0 (0x138c76a to 0x138c76e) */
+        objectUnshared(object);
         release(object);
     }
     array.clear();

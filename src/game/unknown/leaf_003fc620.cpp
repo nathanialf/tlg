@@ -58,10 +58,10 @@ void Object016a96d0::reset()
     unknown644 = 0;
     name648.release();
     instruction570.get()->restart();
-    Value016a96d0_578 *value578 = held578.get();
-    value578->unknown24 = 1.0f;
-    value578->unknown28 = 0;
-    value578->unknown34 = 0;
+    Object016a9870 *params = held578.get();
+    params->stamina.CurVal = 1.0f;
+    params->stamina.AddVal = 0.0f;
+    params->stamina.unknown10 = 0.0f;
     Value016a96d0_580 *value580 = held580.get();
     value580->unknown24 = 0;
     value580->unknown28 = 0;

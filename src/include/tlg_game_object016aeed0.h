@@ -23,7 +23,7 @@ class Object016aeed0 : public Object016c81c0 /* derived name */
     virtual ~Object016aeed0();
 
   private:
-    List0138c3b0 list98; /* +0x98: emptied first by the destructor */
+    ObjectList00ce2900<LinkedEntity0138c3b0> list98; /* +0x98: emptied first by the destructor */
     /* +0xd0: emptied to no block by the destructor; its elements not
      * traced; the lock word at +0xe4 made free after the owner's index */
     Array01343a80<void *> arrayd0;

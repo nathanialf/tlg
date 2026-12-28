@@ -9,12 +9,12 @@
 // the event queue r14 in the base (0x7f14dc, 0x7f1534), r14 and r13 here
 void FUN_007f14a0(Object016ae088 *self, const Name *name)
 {
-    self->lista0.block18.lock.lock();
-    for (Object016b9108 *const *demo = self->lista0.block18.begin(), *const *last =
-                                                                         self->lista0.block18.end();
+    self->lista0.array.lock.lock();
+    for (LinkedEntity0138c3b0 *const *demo = self->lista0.array.begin(),
+                                     *const *last = self->lista0.array.end();
          demo != last; ++demo) {
         if (!name || *name == (*demo)->name)
             static_cast<Object016ae1c0 *>(*demo)->unknown274 = 3;
     }
-    self->lista0.block18.lock.unlock();
+    self->lista0.array.lock.unlock();
 }

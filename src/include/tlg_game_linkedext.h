@@ -20,9 +20,4 @@ class LinkedExt013b2e90 : public Object01343880, public Base016d2068 /* derived 
     LinkedExt013b2e90(const Name &name) : Object01343880(name) {}
 };
 
-/* derived name: empties the list, each object's reference given up: the
- * second list's objects, those under the lock, then the third's; not
- * written */
-void FUN_013b2e90(ObjectList00ce2900<LinkedExt013b2e90> *list);
-
 #endif

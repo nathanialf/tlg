@@ -9,20 +9,11 @@
 #include "tlg_game_names0134f760.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01343880.h"
+#include "tlg_game_object016a9698.h"
 #include "tlg_game_object016a9838.h"
+#include "tlg_game_object016a9870.h"
 #include "tlg_game_object016b2930.h"
 #include "tlg_math.h"
-
-/* derived names: the object at +0x578 of Object016a96d0 (made of the type
- * at 0x57d4298); slot 9 sets the three fields */
-class Value016a96d0_578 : public Object016b9108 /* derived name */
-{
-  public:
-    float unknown24; /* +0x24: 1.0 from slot 9 */
-    int unknown28;   /* +0x28 */
-    u8 unknown2c[0x8];
-    int unknown34; /* +0x34 */
-};
 
 /* derived names: the object at +0x580 (made of the type at 0x57d4660);
  * slot 9 clears it, the name released and the vector (0, 1, 1, 1) */
@@ -117,12 +108,20 @@ class Object016a96d0 : public Object016b2930 /* derived name */
      * (`lock cmpxchg [r15], rcx` at 0x3fbdf6), six of them made, the one at
      * +0x598 taken from the world */
     AtomicRef0045c470<Object016a9838> instruction570; /* +0x570: "PlayerAI_instruction" */
-    AtomicRef0045c470<Value016a96d0_578> held578;     /* +0x578 */
-    AtomicRef0045c470<Value016a96d0_580> held580;     /* +0x580 */
-    AtomicRef0045c470<Object016b9108> held588;        /* +0x588 */
-    AtomicRef0045c470<Value016a96d0_590> held590;     /* +0x590 */
-    AtomicRef0045c470<Value016a96d0_598> held598;     /* +0x598 */
-    AtomicRef0045c470<Object016b9108> held5a0;        /* +0x5a0 */
+
+  public:
+    AtomicRef0045c470<Object016a9870> held578; /* +0x578: "PlayerAi2ParamManager" */
+
+  private:
+    AtomicRef0045c470<Value016a96d0_580> held580; /* +0x580 */
+
+  public:
+    AtomicRef0045c470<Object016a9698> held588; /* +0x588: "PlayerAi2ApproachInterest" */
+
+  private:
+    AtomicRef0045c470<Value016a96d0_590> held590; /* +0x590 */
+    AtomicRef0045c470<Value016a96d0_598> held598; /* +0x598 */
+    AtomicRef0045c470<Object016b9108> held5a0;    /* +0x5a0 */
 
   public:
     /* +0x5a8: read by a script function (FUN_004291a0, 0x4293e6) */

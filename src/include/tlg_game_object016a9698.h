@@ -26,7 +26,6 @@ class Object016a9698 : public Object016b9108 /* derived name */
 
     virtual ~Object016a9698();
 
-  private:
     u8 unknown24[0x4];
     Ref00503fb0<Object016b9108> unknown28[6]; /* +0x28: empty from the constructor */
     Ref00503fb0<Object016b9108> unknown58[6]; /* +0x58: empty from the constructor */

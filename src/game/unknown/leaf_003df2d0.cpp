@@ -41,7 +41,7 @@ void FUN_003df2d0(Object003df2d0 *self, void *, void *, const float *angle) /* d
         const unsigned points = stretch.count;
         for (unsigned j = 0; j < points; ++j) {
             const PathPoint &point = stretch.points[j];
-            FUN_00205720(point.position, TextStyle00205810(0x90ff4500, 1.0f), 0, "%.2f",
+            FUN_00205720(point.position.unaligned(), TextStyle00205810(0x90ff4500, 1.0f), 0, "%.2f",
                          point.leftWidth + point.rightWidth);
         }
     }

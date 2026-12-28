@@ -30,7 +30,7 @@ class Manager00df3a10 /* derived name */
     ~Manager00df3a10()
     {
         releaseAndClear(texture90);
-        FUN_0138c3b0(&list98);
+        list98.clear();
     }
 
     /* the volume's size (64 x 36 x 128, stored by FUN_00df3b10) */
@@ -42,9 +42,9 @@ class Manager00df3a10 /* derived name */
     u64 unknown20[12];                     /* +0x20 */
     SharedRef00901550<JsUnknown> shared80; /* +0x80 */
     u8 unknown88[0x8];
-    Object016b7840 *texture90; /* +0x90 */
-    List0138c3b0 list98;       /* +0x98 */
-    float unknownd0;           /* +0xd0: -1 once the texture is made */
+    Object016b7840 *texture90;                       /* +0x90 */
+    ObjectList00ce2900<LinkedEntity0138c3b0> list98; /* +0x98 */
+    float unknownd0;                                 /* +0xd0: -1 once the texture is made */
     u8 unknownd4[0xc];
 };
 
@@ -54,7 +54,8 @@ extern int D_598c5fc;              /* derived name: its users */
 /* derived name: an object given a reference and added to a list of the
  * instance's (the list at +0x98; FUN_00df3830 passes the object it makes;
  * leaf_013c89e0.cpp) */
-void FUN_013c89e0(List0138c3b0 *list, Object016b85e0 *object); /* derived name */
+void FUN_013c89e0(ObjectList00ce2900<LinkedEntity0138c3b0> *list,
+                  Object016b85e0 *object); /* derived name */
 
 /* derived names: the class whose vtable is at 0x16bd420
  * (config/vtables.derived.base.txt, stored by its creator FUN_00df3830):
@@ -68,14 +69,14 @@ void FUN_013c89e0(List0138c3b0 *list, Object016b85e0 *object); /* derived name *
  * (0xdf394f), and FUN_013c89e0 puts the object in the list through it
  * (0x13c8adf to 0x13c8b02: the link at +0x238, the head stored as the link
  * less 0x238). */
-class Object016bd420 : public Object016b85e0, public Base016d2068 /* derived name */
+class Object016bd420 : public LinkedEntity0138c3b0 /* derived name */
 {
   public:
     /* inlined in the creator FUN_00df3830 after the base's constructor
      * (0xc55320): the link cleared, the vptr, the two registered fields in
      * one store, then the object added to the instance's list when there is
      * one (0xdf3966) */
-    Object016bd420(const Name &name) : Object016b85e0(name), flags(0), density(0.0f)
+    Object016bd420(const Name &name) : LinkedEntity0138c3b0(name), flags(0), density(0.0f)
     {
         if (D_598c4c0)
             FUN_013c89e0(&D_598c4c0->list98, this);

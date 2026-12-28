@@ -8,50 +8,12 @@
 #include "tlg_game_creation.h"
 #include "tlg_game_name.h"
 #include "tlg_game_names0134f760.h"
+#include "tlg_game_object016a9870.h"
 #include "tlg_game_object016ab1d8.h"
 #include "tlg_game_object016c7810.h"
 #include "tlg_game_value004af700.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
-
-/* derived names: the two values a record copies from the object at +0x578
- * of Object016a96d0 (slot 11 of Object016a98a8: 0x2c bytes from its +0x24
- * and 0x1c bytes from its +0x50, 0x428493 to 0x4284ca) */
-struct Value00427cc0_78 { /* derived name */
-
-    Value00427cc0_78()
-        : unknown0(1.0f), unknown4(0.0f), unknown8(1.0f), unknownc(1.0f), unknown10(0.0f),
-          unknown14(0.0f), unknown18(3.0f), unknown1c(0.0f), unknown20(3.0f), unknown24(0.0f),
-          unknown28(0)
-    {
-    }
-
-    float unknown0;  /* +0x0: 1.0 from the constructor */
-    float unknown4;  /* +0x4: 0.0 from the constructor */
-    float unknown8;  /* +0x8: 1.0 from the constructor */
-    float unknownc;  /* +0xc: 1.0 from the constructor */
-    float unknown10; /* +0x10: 0.0 from the constructor */
-    float unknown14; /* +0x14: 0.0 from the constructor */
-    float unknown18; /* +0x18: 3.0 from the constructor */
-    float unknown1c; /* +0x1c: 0.0 from the constructor */
-    float unknown20; /* +0x20: 3.0 from the constructor */
-    float unknown24; /* +0x24: 0.0 from the constructor */
-    int unknown28;   /* +0x28: 0 from the constructor (an int: no four floats in a row
-                      * from +0x18 are stored as one vector in the creator, 0x423595) */
-};
-
-struct Value00427cc0_a4 { /* derived name */
-
-    Value00427cc0_a4()
-        : unknown0(1.0f), unknown4(0.0f), unknown8(1.0f), unknownc(0.0f, 0.0f, 0.0f, 0.0f)
-    {
-    }
-
-    float unknown0;  /* +0x0: 1.0 from the constructor */
-    float unknown4;  /* +0x4: 0.0 from the constructor */
-    float unknown8;  /* +0x8: 1.0 from the constructor */
-    Float4 unknownc; /* +0xc: zero from the constructor */
-};
 
 /* derived names: one of the two records of Object016a98a8, 0x110 bytes: a
  * set of five names (Names0134f760, its destructor out of line) and three
@@ -62,14 +24,16 @@ struct Value00427cc0_a4 { /* derived name */
  * are set by the class's constructor in the first record only. */
 struct Record00427cc0 { /* derived name */
 
-    Record00427cc0() : names() {}
+    Record00427cc0() : names(), stamina(1.0f, 0.0f, 0.0f) {}
 
     /* the members from +0xc0: the names the second record's are registered
      * under (FUN_00423720, +0x220 to +0x260 of PlayerAi2SensorExt) */
 
-    Names0134f760 names;            /* +0x0: cleared whole (`vmovups ymm` x4 from +0x0) */
-    Value00427cc0_78 unknown78;     /* +0x78 */
-    Value00427cc0_a4 unknowna4;     /* +0xa4 */
+    Names0134f760 names; /* +0x0: cleared whole (`vmovups ymm` x4 from +0x0) */
+    /* +0x78 and +0xa4: copied from the player's "PlayerAi2ParamManager" by
+     * slot 11 (0x428493 to 0x4284ca) */
+    Stamina016a9870 stamina;
+    Oxygen016a9870 oxygen;
     Name approachDummyTargetName;   /* +0xc0 */
     float possibleApproachDistance; /* +0xc4 */
     Name possibleApproachSubType;   /* +0xc8 */
@@ -119,7 +83,7 @@ class Object016a98a8 : public Object016c78d0, public Record00427cc0 /* derived n
     /* slot 10 (0x427fb0, leaf_00427fb0.cpp): the first record copied to the
      * second unless the rate is none */
     virtual void slot10(float rate); /* derived name */
-    virtual void slot11(float rate); /* derived name; 0x4282a0: not traced */
+    virtual void slot11(float rate); /* derived name; 0x4282a0, func_004294d0.cpp */
     /* slot 12 (0x429090): waits until no thread holds the lock */
     virtual void slot12(); /* derived name */
 

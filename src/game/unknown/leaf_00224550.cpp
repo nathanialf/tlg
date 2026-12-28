@@ -2,7 +2,7 @@
 #include "tlg_game_object016a78c8.h"
 
 /* _ZN14Object016a78c8D1Ev (row FUN_00224550): the owned objects deleted,
- * the one at +0x908 first, the member at +0x10 passed to FUN_013475a0, the
+ * the one at +0x908 first, the list at +0x10 emptied (FUN_013475a0), the
  * three arrays emptied to no block, the reference at +0x8a8 emptied; then
  * the members' destructors, last first. The destructor is the class's key
  * function, so this file emits the vtable; FUN_002256d0, slot 1, is the
@@ -14,7 +14,7 @@ Object016a78c8::~Object016a78c8()
 {
     delete owned;
     delete object900;
-    FUN_013475a0(&member10);
+    member10.components.clear();
     pointers858.clear();
     pointers870.clear();
     pointers888.clear();

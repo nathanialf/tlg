@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016b2930.h"
 #include "tlg_game_component002a45c0.h"
 #include "tlg_game_links002e1b30.h"
 #include "tlg_game_node.h"
@@ -53,9 +54,10 @@ void FUN_00314a60(float value, Object016b85e0 *node, const Name &first,
         return;
     static const Name D_57cd100("CharacterProxyRigidBody", false);
     World057c9390 *world = D_57c9390->world38;
-    if (world->count860 == 0)
+    if (world->entries858.size() == 0)
         return;
-    Object01343880 *entry = static_cast<Object01343880 *>(kindOf(world->entries858[0], D_57d35a8));
+    Object01343880 *entry =
+        static_cast<Object01343880 *>(kindOf(world->entries858.at(0), D_57d35a8));
     if (!entry)
         return;
     Object016b85e0 *owner = entry->node;

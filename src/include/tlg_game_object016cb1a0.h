@@ -265,6 +265,18 @@ struct References016abb00 /* derived name */
     Ref00503fb0<Object016b9108> reference38; /* +0x38 */
 };
 
+/* derived name: the end of the player's variables, zero from the constructor:
+ * the places of a lift, registered at +0x1db0 to +0x1df0 of
+ * "PlayerPaVariableExt" (leaf_005abe60.cpp) */
+struct Lift016abb00 {
+    u32 unknown0[0x14];
+    Float4Data liftPosRt;     /* +0x50: "liftPosRt" */
+    Float4Data liftPosLf;     /* +0x60: "liftPosLf" */
+    Float4Data liftBasePosRt; /* +0x70: "liftBasePosRt" */
+    Float4Data liftBasePosLf; /* +0x80: "liftBasePosLf" */
+    int liftPosUpdated;       /* +0x90: "liftPosUpdated" */
+};
+
 /* derived names: the class whose vtable is at 0x16abb00
  * (config/vtables.derived.base.txt, stored by its constructor FUN_005b05b0
  * and its complete destructor FUN_005b14b0), 0x1ea0 bytes (`mov edi,
@@ -304,7 +316,11 @@ class Object016abb00 : public PaVariableExt,
     u8 unknown1d14[0x4];
     References016abb00 references1d18; /* +0x1d18 */
     u8 unknown1d58[0x8];
-    u32 unknown1d60[0x25]; /* +0x1d60..+0x1df3: zero */
+
+  public:
+    Lift016abb00 unknown1d60; /* +0x1d60..+0x1df3: zero */
+
+  private:
     u8 unknown1df4[0x4];
     AtomicRef0045c470<Object016b9108> held1df8; /* +0x1df8: emptied by exchange first */
     AtomicRef0045c470<Object016b9108> held1e00; /* +0x1e00: emptied by exchange first */

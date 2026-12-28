@@ -8,12 +8,12 @@
  * ("Release" of the script command FUN_007ecec0, and FUN_008d8e50) */
 void FUN_007f1290(Object016ae088 *self)
 {
-    self->lista0.block18.lock.lock();
-    for (Object016b9108 *const *demo = self->lista0.block18.begin(), *const *last =
-                                                                         self->lista0.block18.end();
+    self->lista0.array.lock.lock();
+    for (LinkedEntity0138c3b0 *const *demo = self->lista0.array.begin(),
+                                     *const *last = self->lista0.array.end();
          demo != last; ++demo)
         static_cast<Object016ae1c0 *>(*demo)->FUN_007f9b40();
-    self->lista0.block18.lock.unlock();
+    self->lista0.array.lock.unlock();
     for (unsigned i = 0; i < self->DemoUseChara.size(); ++i)
         Slot016ae1c0::of(self->DemoUseChara.at(i).get())->FUN_007f4cd0(self);
     self->table130.clear();

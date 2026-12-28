@@ -1,20 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
-#include "tlg_game_pathpoint.h"
-
-/* derived names: the points of a path and their count */
-struct PathPoints003df1b0 { /* derived name */
-
-    /* the point at a signed index (`movsxd` under the unsigned counter at
-     * 0x3df1f3) */
-    const PathPoint &at(int index) const /* derived name */
-    {
-        return points[index];
-    }
-
-    PathPoint *points; /* +0x0 */
-    unsigned count;    /* +0x8 */
-};
+#include "tlg_game_stretch003df1b0.h"
 
 /* derived names: what slot 3 is handed: the path, the length of a step
  * along it and the width under which a stretch of it is narrow */
@@ -23,24 +9,6 @@ struct Context003df1b0 {      /* derived name */
     float step;               /* +0x8 */
     float width;              /* +0xc */
 };
-
-/* derived names: what FUN_003ded50 adds: the width it was found under at
- * +0x3c; the rest not traced */
-struct Stretch003df1b0 { /* derived name */
-    u8 unknown0[0x3c];
-    float width; /* +0x3c */
-};
-
-/* derived names: the object of the vtable at 0x16a8f10 (leaf_003dec30.cpp's
- * Object016a8f10) as slot 3 sees it: its state at +0x20, 2 once done */
-struct Object003df1b0 { /* derived name */
-    u8 unknown0[0x20];
-    int state; /* +0x20 */
-};
-
-/* derived name: adds the stretch of the path from the first point to the
- * last (its entries at +0x10 of the object); 1116 bytes, not written */
-Stretch003df1b0 *FUN_003ded50(Object003df1b0 *self, PathPoints003df1b0 *path, int first, int last);
 
 /* derived names: slot 3 of the vtable at 0x16a8f10 (its pointer at
  * 0x16a8f28): once (the state 2 after it), each narrow stretch of the

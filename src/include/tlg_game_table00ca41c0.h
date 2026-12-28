@@ -12,12 +12,6 @@
 #include "tlg_game_objectlist.h"
 #include "tlg_game_table01352a50.h"
 
-/* derived names: a list emptied (each object of its first two chains
- * unlinked and released, the array cleared under the lock), one instance
- * for each element class */
-void FUN_013ac000(ObjectList00ce2900<Object016cc398> *self); /* derived name */
-void FUN_013ac4f0(ObjectList00ce2900<Object016b8db8> *self); /* derived name */
-
 /* derived names: a table of 32 buckets of entries (a name whose index is
  * its hash, the counted object) chained at +0x10, by the
  * id's low five bits (the index of a type's name: Object016b8d40's
@@ -41,8 +35,8 @@ struct Table00ca41c0 /* derived name */
      * the game deletes the object, held in line at 0xc38e9d */
     void reset() /* derived name */
     {
-        FUN_013ac000(&groups);
-        FUN_013ac4f0(&targets);
+        groups.clear();
+        targets.clear();
         nodes.clear();
     }
 

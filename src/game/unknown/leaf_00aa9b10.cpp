@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016b2930.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_component00469b70.h"
@@ -226,9 +227,10 @@ int FUN_00aaf7a0(lua_State *state)
     ArgumentReader00c8c290 third(state, 2);
     FUN_00c8d380(&third, &height);
     World057c9390 *world = D_57c9390->world38;
-    if (world->count860 == 0)
+    if (world->entries858.size() == 0)
         return 0;
-    Holder00aabe40 *first = static_cast<Holder00aabe40 *>(kindOf(world->entries858[0], D_57d35a8));
+    Holder00aabe40 *first =
+        static_cast<Holder00aabe40 *>(kindOf(world->entries858.at(0), D_57d35a8));
     if (!first)
         return 0;
     Array01343a80<Object016b9108 *> objects;

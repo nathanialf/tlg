@@ -18,6 +18,7 @@
 #include "tlg_game_object016ba190.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_triple00d0da20.h"
+#include "tlg_libc.h"
 
 /* derived names: an element of the array at +0x238, 0x50 bytes: a block at
  * +0x30 released when the element is destroyed (0x516290's loop, `mov rax,
@@ -101,7 +102,28 @@ struct ListNode0051b980 { /* derived name */
  * 0x51e4a7 to 0x51e4b3) and its two vectors lane by lane: +0x18 is the
  * padding before the aligned point */
 struct PathPoint0051b980 : public ListNode0051b980 { /* derived name */
-    float length10;                                  /* +0x10 */
+
+    PathPoint0051b980() {}
+
+    /* an unlinked point of a length, where it is and the direction to the
+     * next, its step made with it: the length is read ahead of the links'
+     * zeroing and multiplies as the float it was read as (FUN_00522170:
+     * 0x5222da before 0x522305, 0x522368; FUN_00522400: 0x52282e before
+     * 0x52284e). The direction's z is read first, then
+     * x, the order the base has them in: x is the sum's left operand at both
+     * sites (0x52233d, 0x52289c), its square made first (0x52232c), the other
+     * way round from the sums over the tail in the same functions (0x5222a1,
+     * 0x5227f2) */
+    PathPoint0051b980(float length, const Float4A &at, const Float4A &direction) : length10(length)
+    {
+        static_cast<Float4A &>(point) = at;
+        direction30 = direction;
+        const float z = direction30.z;
+        const float x = direction30.x;
+        step14 = sqrtf(x * x + z * z) * length;
+    }
+
+    float length10; /* +0x10 */
     /* +0x14: the step to the next point, added up along the list by
      * FUN_00ab8500 (vaddss [rbx+0x14]) */
     float step14;

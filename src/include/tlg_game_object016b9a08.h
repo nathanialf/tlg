@@ -38,7 +38,7 @@ class Object016b9a08 : public Counted00c14bc0 /* derived name */
         while (LinkedExt013b2e90 *ext = static_cast<LinkedExt013b2e90 *>(*link))
             link = &ext->next;
         mutex.unlock();
-        FUN_013b2e90(&snoopers);
+        snoopers.clear();
         mutex.destroy();
     }
 

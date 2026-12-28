@@ -69,7 +69,7 @@ class Object016ae088 : public Object016c81c0 /* derived name */
 
     Name name98;                                             /* +0x98 */
     Name defValue;                                           /* +0x9c */
-    List0138c3b0 lista0;                                     /* +0xa0 */
+    ObjectList00ce2900<LinkedEntity0138c3b0> lista0;         /* +0xa0 */
     Array01343a80<Ref00503fb0<Object016b9108>> DemoUseChara; /* +0xd8: 0x134f620 */
     Array01343a80<u32> valuesf0;                             /* +0xf0: its block alone */
     AtomicRef0045c470<Object016b9108> held108;               /* +0x108 */

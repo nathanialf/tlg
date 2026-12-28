@@ -8,6 +8,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016ae088.h"
+#include "tlg_game_list0138c3b0.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_rigidbodyext.h"
 #include "tlg_game_slots0136efa0.h"
@@ -96,13 +97,13 @@ struct Target016ae1c0; /* derived name */
  * so that unit emits the vtable) tears them down: arrays of counted
  * references, arrays of names, arrays of values with no destructor (their elements not
  * traced), names and a counted reference. */
-/* Its second base, at +0x238, is its link in the list FUN_007f1100 puts it in
+/* Its base's second base, at +0x238, is its link in the list FUN_007f1100 puts it in
  * (tlg_game_objectlist.h): with no vptr, its 16 bytes are zero before the
  * class's vptr is stored and apart from the members' zeros after it (0x7f8f2d
  * `vmovups [rbx+0x238], xmm0`, 0x7f8f35 `mov [rbx], rax`, 0x7f8f38 `vmovups
  * [rbx+0x248], xmm0`: written as members the 32 bytes are one store after the
  * vptr). */
-class Object016ae1c0 : public Object016b85e0, public Base016d2068 /* derived name */
+class Object016ae1c0 : public LinkedEntity0138c3b0 /* derived name */
 {
   public:
     Object016ae1c0(const Name &name); /* 0x7f8f10, its row named after it (D15) */

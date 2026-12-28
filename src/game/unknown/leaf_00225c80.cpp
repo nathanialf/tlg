@@ -5,8 +5,8 @@
 
 /* derived names: hands "ai" to FUN_00c51ca0 with +0xf30 of the object the
  * pointer at 0x5938c40 holds (as FUN_0060d9d0 hands "camera"), empties the
- * three arrays of pointers at +0x858, +0x870 and +0x888 to no block, passes
- * the member at +0x10 to FUN_013475a0, then the name at 0x58296c4
+ * three arrays of pointers at +0x858, +0x870 and +0x888 to no block, empties
+ * the list at +0x10 (FUN_013475a0), then the name at 0x58296c4
  * (func_00a93480.cpp) to setHandler (FUN_00c63e20) of the dispatcher the pointer at
  * 0x59396d0 holds (a tail call). Its caller is FUN_001f4f10. The object
  * is Object016a78c8 (tlg_game_object016a78c8.h); the others are not
@@ -31,6 +31,6 @@ void FUN_00225c80(Object016a78c8 *self) /* derived name */
     self->pointers858.clear(0);
     self->pointers870.clear(0);
     self->pointers888.clear(0);
-    FUN_013475a0(&self->member10);
+    self->member10.components.clear();
     D_59396d0->setHandler(D_58296c4, 0);
 }

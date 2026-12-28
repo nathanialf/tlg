@@ -21,6 +21,7 @@ struct Keeper057c9390 { /* derived name */
 
 struct Object00481ec0; /* tlg_game_soldiers00481ec0.h */
 class SimpleAi2Ext;    /* tlg_game_simpleai2ext.h */
+class Object016b2930;  /* tlg_game_object016b2930.h: "Ai2Ext" */
 
 struct World057c9390 { /* derived name */
     u8 unknown0[0x10];
@@ -29,10 +30,13 @@ struct World057c9390 { /* derived name */
      * (tlg_game_record00228980.h) */
     ObjectList00ce2900<SimpleAi2Ext> components;
     u8 unknown48[0x810];
-    /* +0x858: the objects of the list FUN_00645500 reads, their count at +0x860 */
-    Object016b9108 **entries858;
-    int count860; /* +0x860 */
-    u8 unknown864[0x44];
+    /* +0x858, +0x870, +0x888: the components again, one list for each of three exact types
+     * (FUN_002210c0 takes one out, 0x2210c0): PlayerAi2Ext's, which FUN_00645500 reads,
+     * CondorAi2Ext's, and those of the type D_57d5980 points to */
+    Array05943280<Object016b2930 *> entries858;
+    Array05943280<Object016b2930 *> entries870;
+    Array05943280<Object016b2930 *> entries888;
+    u8 unknown8a0[0x8];
     /* +0x8a8: the heap the 1 MiB block of a heap of its own comes from
      * (0xa8ba5c: its slot 4 with 0x100000, 0x20, 1) */
     Owner05943280 *heap8a8;
@@ -47,6 +51,10 @@ struct World057c9390 { /* derived name */
     u8 unknown8f8[0x8];
     Object00481ec0 *soldiers900; /* +0x900: the soldiers (tlg_game_soldiers00481ec0.h) */
 };
+
+/* derived name: a component taken out of the list its exact type selects (leaf_002210c0.cpp);
+ * called at 0x226418 and 0x134794c */
+void FUN_002210c0(World057c9390 *world, Object016b9108 *object); /* derived name */
 
 /* derived names: a walk along the chain of links from a link: whether the
  * names passed are collected, whether the lengths count negative, the value

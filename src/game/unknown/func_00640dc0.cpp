@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include <new>
 
+#include "tlg_game_object016b2930.h"
 #include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_array.h"
 #include "tlg_game_charactercontrollerext.h"
@@ -359,9 +360,10 @@ extern const char D_15a15d1[5];
 bool FUN_00645500() /* derived name */
 {
     World057c9390 *list = D_57c9390->world38;
-    if (list->count860 == 0)
+    if (list->entries858.size() == 0)
         return false;
-    Object00645500 *first = static_cast<Object00645500 *>(kindOf(list->entries858[0], D_57d35a8));
+    Object00645500 *first =
+        static_cast<Object00645500 *>(kindOf(list->entries858.at(0), D_57d35a8));
     if (!first)
         return false;
     CharacterControllerExt *component =

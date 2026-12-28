@@ -8,8 +8,8 @@
 /* derived names: a FogVolume given a reference (`lock inc [rsi+8]` unless
  * the count is dead, 0x13c8a0f) and put first in the instance's list under
  * the list's lock (0x13c8a21 to 0x13c8b11) */
-void FUN_013c89e0(List0138c3b0 *list, Object016b85e0 *object)
+void FUN_013c89e0(ObjectList00ce2900<LinkedEntity0138c3b0> *list, Object016b85e0 *object)
 {
     addReference(object);
-    list->add(static_cast<Object016bd420 *>(object));
+    list->add(static_cast<LinkedEntity0138c3b0 *>(object));
 }

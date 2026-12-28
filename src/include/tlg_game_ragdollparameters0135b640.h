@@ -26,7 +26,7 @@
 struct Element0135b560 { /* derived name */
 
     Element0135b560()
-        : unknown0(0.0f), unknown4(0.0f), targetFilter(0), nonContactGroup(0), mass(1.0f),
+        : unknown0(0), unknown4(0.0f), targetFilter(0), nonContactGroup(0), mass(1.0f),
           linearDamping(1.0f), angularDamping(0.99f), maxLinearVelocity(200.0f),
           maxAngularVelocity(100.0f), inverseInertia(-1.0f, -1.0f, -1.0f, FLOAT_ONE),
           inverseInertiaRatio(FLOAT4_ONE), restitution(0.2f), friction(0.3f), gravityFactor(1.0f),
@@ -34,7 +34,10 @@ struct Element0135b560 { /* derived name */
     {
     }
 
-    float unknown0;
+    /* +0x0: a value in the low three bits, flags above them (FUN_005a43c0
+     * takes the one from one element and joins the others, 0x5a4402 and
+     * 0x5a4427) */
+    u32 unknown0;
     float unknown4;
     int targetFilter;            /* +0x8 */
     int nonContactGroup;         /* +0xc */

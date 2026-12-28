@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016b2930.h"
 #include "tlg_game_links002e1b30.h"
 #include "tlg_game_object016aad98.h"
 #include "tlg_game_object016ab6b0.h"
@@ -72,9 +73,9 @@ extern const Name D_57da5b0;    /* derived name: a pulse state */
 static Player0050a300 *player0050a300() /* derived name */
 {
     World057c9390 *world = D_57c9390->world38;
-    if (world->count860 == 0)
+    if (world->entries858.size() == 0)
         return 0;
-    return static_cast<Player0050a300 *>(kindOf(world->entries858[0], D_57d35a8));
+    return static_cast<Player0050a300 *>(kindOf(world->entries858.at(0), D_57d35a8));
 }
 
 /* derived names: slot 10: with a node, the state playing becomes the last

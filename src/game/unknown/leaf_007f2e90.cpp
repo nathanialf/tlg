@@ -248,24 +248,24 @@ static inline int skipToNext(lua_State *state)
 /* "ResetUseInfo": every demo asked to make its use lists again */
 static inline int resetUseInfo(Object016ae088 *manager)
 {
-    manager->lista0.block18.lock.lock();
-    for (Object016b9108 *const *demo = manager->lista0.block18.begin(),
-                               *const *last = manager->lista0.block18.end();
+    manager->lista0.array.lock.lock();
+    for (LinkedEntity0138c3b0 *const *demo = manager->lista0.array.begin(),
+                                     *const *last = manager->lista0.array.end();
          demo != last; ++demo)
         static_cast<Object016ae1c0 *>(*demo)->funcs |= 2;
-    manager->lista0.block18.lock.unlock();
+    manager->lista0.array.lock.unlock();
     return 0;
 }
 
 /* "SetReadyAll": every demo put at the ready state */
 static inline int setReadyAll(Object016ae088 *manager)
 {
-    manager->lista0.block18.lock.lock();
-    for (Object016b9108 *const *demo = manager->lista0.block18.begin(),
-                               *const *last = manager->lista0.block18.end();
+    manager->lista0.array.lock.lock();
+    for (LinkedEntity0138c3b0 *const *demo = manager->lista0.array.begin(),
+                                     *const *last = manager->lista0.array.end();
          demo != last; ++demo)
         static_cast<Object016ae1c0 *>(*demo)->name268 = D_5819a00;
-    manager->lista0.block18.lock.unlock();
+    manager->lista0.array.lock.unlock();
     return 0;
 }
 
@@ -290,7 +290,7 @@ int FUN_007ecec0(lua_State *state) /* derived name */
             result = findLightObj(manager, state);
         } else if (strcmp(command, "Release") == 0) {
             FUN_007f1290(manager);
-            FUN_0138c3b0(&manager->lista0);
+            manager->lista0.clear();
             result = 0;
         } else if (strcmp(command, "Reset") == 0) {
             result = reset(manager, state);
@@ -383,13 +383,13 @@ static inline void equip(Object016ae1c0 *demo, Cue00804df0 *cue)
 void FUN_007efe90(Object016ae088 *self) /* derived name */
 {
     if (!(self->flags & 1)) {
-        const unsigned count = self->lista0.block18.size();
+        const unsigned count = self->lista0.array.size();
         for (unsigned i = 0; i != count; ++i) {
             const unsigned ahead = i + 8;
             if (ahead < count)
-                _mm_prefetch(reinterpret_cast<const char *>(self->lista0.block18.at(ahead)),
+                _mm_prefetch(reinterpret_cast<const char *>(self->lista0.array.at(ahead)),
                              _MM_HINT_NTA);
-            Object016ae1c0 *demo = static_cast<Object016ae1c0 *>(self->lista0.block18.at(i));
+            Object016ae1c0 *demo = static_cast<Object016ae1c0 *>(self->lista0.array.at(i));
             if (!demo->loaded || !demo->unknown410 || !demo->step320)
                 continue;
             if (demo->unknown278 == 1) {

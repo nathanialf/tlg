@@ -32,3 +32,55 @@ void FUN_0135c240(Array05943280<Element0135b560> &elements,
     for (unsigned i = 0; i < elements.size(); ++i)
         new (&elements[i]) Element0135b560(values[i]);
 }
+
+/* derived name: the way from one value to another, held between 0 and 1 (the two
+ * dampings, 0x5a4476 and 0x5a44a1) */
+static inline float dampingBetween(float from, float to, float weight)
+{
+    const float damping = from + (to - from) * weight;
+    return damping < 0.0f ? 0.0f : (damping < 1.0f ? damping : 1.0f);
+}
+
+/* derived names: a node's parameters between two (called twice, 0x5a3584 and
+ * 0x5a3674): what cannot be blended is the first one's until the weight has
+ * come to its end where the mode is 3, else as soon as it is more than
+ * 0.00001; the flags are either end's at the ends and both between them */
+void FUN_005a43c0(int mode, Element0135b560 *result, const Element0135b560 *from,
+                  const Element0135b560 *to, float weight)
+{
+    const float limit = mode != 3 ? 0.00001f : 1.0f;
+    result->unknown0 = (weight == 0.0f   ? from->unknown0
+                        : weight == 1.0f ? to->unknown0
+                                         : to->unknown0 | from->unknown0) &
+                       ~7u;
+    const Element0135b560 *chosen = weight < limit ? from : to;
+    result->unknown0 |= chosen->unknown0 & 7;
+    result->unknown4 = chosen->unknown4;
+    result->targetFilter = chosen->targetFilter;
+    result->nonContactGroup = chosen->nonContactGroup;
+    result->mass = from->mass + (to->mass - from->mass) * weight;
+    result->linearDamping = dampingBetween(from->linearDamping, to->linearDamping, weight);
+    result->angularDamping = dampingBetween(from->angularDamping, to->angularDamping, weight);
+    result->maxLinearVelocity =
+        from->maxLinearVelocity + (to->maxLinearVelocity - from->maxLinearVelocity) * weight;
+    result->maxAngularVelocity =
+        from->maxAngularVelocity + (to->maxAngularVelocity - from->maxAngularVelocity) * weight;
+    result->inverseInertia = chosen->inverseInertia;
+    const Float4A ratio = to->inverseInertiaRatio;
+    result->inverseInertiaRatio =
+        Float4A((ratio.x - from->inverseInertiaRatio.x) * weight + from->inverseInertiaRatio.x,
+                (ratio.y - from->inverseInertiaRatio.y) * weight + from->inverseInertiaRatio.y,
+                (ratio.z - from->inverseInertiaRatio.z) * weight + from->inverseInertiaRatio.z,
+                from->inverseInertiaRatio.w);
+    result->restitution = from->restitution + (to->restitution - from->restitution) * weight;
+    result->friction = from->friction + (to->friction - from->friction) * weight;
+    result->gravityFactor =
+        from->gravityFactor + (to->gravityFactor - from->gravityFactor) * weight;
+    const Float4A translation = to->shapeTranslation;
+    result->shapeTranslation =
+        Float4A((translation.x - from->shapeTranslation.x) * weight + from->shapeTranslation.x,
+                (translation.y - from->shapeTranslation.y) * weight + from->shapeTranslation.y,
+                (translation.z - from->shapeTranslation.z) * weight + from->shapeTranslation.z,
+                from->shapeTranslation.w);
+    result->shapeRotation = slerp(from->shapeRotation, to->shapeRotation, weight);
+}

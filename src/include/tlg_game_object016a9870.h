@@ -31,6 +31,15 @@ struct Stamina016a9870 { /* derived name */
     {
     }
 
+    /* every value given a start of its own, in the fields' order (the records
+     * of the player's sensor, built in FUN_004233f0) */
+    Stamina016a9870(float curVal, float addVal, float value10)
+        : CurVal(curVal), AddVal(addVal), FixVal(1.0f), WaitTime(1.0f), unknown10(value10),
+          unknown14(0.0f), DispWaitTime(3.0f), unknown1c(0.0f), DispFadeSpd(3.0f), SetCt(0),
+          Flags(0)
+    {
+    }
+
     float CurVal;       /* +0x0: registered */
     float AddVal;       /* +0x4: registered */
     float FixVal;       /* +0x8: registered */
@@ -90,9 +99,10 @@ class Object016a9870 : public Object016b9108 /* derived name */
 
     virtual ~Object016a9870();
 
-  private:
     Stamina016a9870 stamina; /* +0x24: "Stamina_..." (derived name) */
     Oxygen016a9870 oxygen;   /* +0x50: "Oxygen_..." (derived name) */
+
+  private:
     u8 unknown6c[0x4];
     PoolRef01343090<Pool016a9870> pool; /* +0x70 */
 };

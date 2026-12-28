@@ -19,10 +19,10 @@ Object016b1e98::Object016b1e98(const Name &name)
       cursor(0), position(0), size(0)
 {
     mutex.create("sndtaskmgrMutex");
-    FUN_0138c3b0(&listb8);
+    listb8.clear();
     for (int i = 0; i < 4; ++i)
         members5c20[i].reset();
-    FUN_0138c3b0(&list1d0);
+    list1d0.clear();
     references358.clear(0);
     references370.clear(0);
     held5f28.set(D_5945a38->object(Name("__SoundFileCache", false), D_59459e8));

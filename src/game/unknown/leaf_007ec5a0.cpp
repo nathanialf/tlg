@@ -8,6 +8,6 @@
 void FUN_007ec5a0(Object016ae088 *self) /* derived name */
 {
     self->pool2e98.shutdown();
-    FUN_0138c3b0(&self->lista0);
+    self->lista0.clear();
     FUN_00c89a10(D_5938c40->functions, "DemoMngr_Command");
 }

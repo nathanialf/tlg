@@ -47,12 +47,12 @@ class Object016b1e98 : public Object016c81c0 /* derived name */
     int debugFlagChanged; /* +0x98: set by Sound_SetDebugFlag (0xa44f5b) */
     int debugFlag;        /* +0x9c: Sound_SetDebugFlag's argument */
     Mutex013847e0 mutex;  /* +0xa0: "sndtaskmgrMutex" */
-    List0138c3b0 listb8;  /* +0xb8: emptied by the constructor */
-    List0138c3b0 listf0;  /* +0xf0 */
-    List0138c3b0 list128; /* +0x128 */
-    List0138c3b0 list160; /* +0x160 */
-    List0138c3b0 list198; /* +0x198 */
-    List0138c3b0 list1d0; /* +0x1d0: emptied by the constructor */
+    ObjectList00ce2900<LinkedEntity0138c3b0> listb8;  /* +0xb8: emptied by the constructor */
+    ObjectList00ce2900<LinkedEntity0138c3b0> listf0;  /* +0xf0 */
+    ObjectList00ce2900<LinkedEntity0138c3b0> list128; /* +0x128 */
+    ObjectList00ce2900<LinkedEntity0138c3b0> list160; /* +0x160 */
+    ObjectList00ce2900<LinkedEntity0138c3b0> list198; /* +0x198 */
+    ObjectList00ce2900<LinkedEntity0138c3b0> list1d0; /* +0x1d0: emptied by the constructor */
     Array01343a80<Ref00503fb0<Object016b9108>> references208; /* +0x208 */
     Array01343a80<Ref00503fb0<Item016b1e98>> items220;        /* +0x220 */
     /* +0x238: the links setUp makes, set by compare-and-swap and linked by

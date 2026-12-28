@@ -9,7 +9,7 @@
  * key function, so this file emits the vtable. */
 Object016aeed0::~Object016aeed0()
 {
-    FUN_0138c3b0(&list98);
+    list98.clear();
     arrayd0.clear();
 }
 

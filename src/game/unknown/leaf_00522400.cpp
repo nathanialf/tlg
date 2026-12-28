@@ -7,9 +7,9 @@
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
-// NONMATCHING: 1411 bytes for 1427, 242 of 267 instructions in the base's order, 57 equal (round 2896F, in
-// a mini). Left: the search's two answers joined without a jump (0x52274d to 0x52275f), the direction's w
-// kept in a slot (0x52253d; here in a register), the order of the new point's lanes (0x522684 to
+// NONMATCHING: 1411 bytes for 1427, 60 of 267 instructions equal in place (round 2944D, in a linked mini). Left:
+// the joined answer tested again where the two ways meet (0x52275f; FUN_0051fad0 has it at 0x520415), the
+// direction's w kept in a slot (0x52253d; here in a register), the order of the new point's lanes (0x522684 to
 // 0x5226b1), Interval read as a float ahead of the new point's zeroing (0x52282e in front of 0x52284e, as a
 // constructor's argument is) and the registers behind them
 /* derived names: a path carried on past its tail along an arc of its
@@ -44,8 +44,10 @@ int FUN_00522400(Object016ab1d8 *path, float angle)
         Object016c7368 line(position, next);
         FUN_00912740(static_cast<Mesh00912740 *>(path->Navmesh.get()), &line);
         bool off = false;
-        if (path->unknown3f0)
-            off = !line.unknown90 || !line.unknown70;
+        if (path->unknown3f0) {
+            off = !line.unknown90;
+            off |= !line.unknown70;
+        }
         if (off || line.found)
             return 0;
         path->tail288->direction30 = ahead;
@@ -54,11 +56,7 @@ int FUN_00522400(Object016ab1d8 *path, float angle)
         tail->step14 = sqrtf(tail->direction30.x * tail->direction30.x +
                              tail->direction30.z * tail->direction30.z) *
                        tail->length10;
-        PathPoint0051b980 *point = new PathPoint0051b980;
-        point->length10 = path->Interval;
-        static_cast<Float4A &>(point->point) = next;
-        point->direction30 = ahead;
-        point->step14 = sqrtf(ahead.x * ahead.x + ahead.z * ahead.z) * point->length10;
+        PathPoint0051b980 *point = new PathPoint0051b980(path->Interval, next, ahead);
         path->appendPoint(point);
         path->FrontRest += path->Interval;
     }

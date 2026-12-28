@@ -3,5 +3,5 @@
 
 Object016ae5d0::~Object016ae5d0()
 {
-    FUN_013b2e90(&objects10);
+    objects10.clear();
 }

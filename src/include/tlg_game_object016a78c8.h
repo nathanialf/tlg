@@ -11,9 +11,13 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object013d35e0.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_objectlist.h"
 
-/* derived names: FUN_013475a0's object at +0x10 of Object016a78c8, 0x848
- * bytes by the array after it: an array of 32-bit values at +0x18 (its
+class SimpleAi2Ext; /* tlg_game_simpleai2ext.h */
+
+/* derived names: the member at +0x10 of Object016a78c8, 0x848
+ * bytes by the array after it: the list of the characters' components
+ * (World057c9390's, tlg_game_links002e1b30.h; emptied by FUN_013475a0, its array's
  * block given back last, 0x225659) and 256 counted references from +0x38.
  * Its destructor releases every reference first to last (0x225510 to
  * 0x2255aa), then the references' own destructors run, last first
@@ -26,14 +30,10 @@ struct Member00225c80 { /* derived name */
             references[i].release();
     }
 
-    u8 unknown0[0x18];
-    Array05943280<u32> values; /* +0x18 */
-    u8 unknown30[0x8];
+    ObjectList00ce2900<SimpleAi2Ext> components;         /* +0x0 */
     AtomicRef0045c470<Object016b9108> references[0x100]; /* +0x38 */
     u8 unknown838[0x10];
 };
-
-void FUN_013475a0(Member00225c80 *member); /* derived name */
 
 /* derived names: the kind of pool the object at +0x908 refers to; nothing
  * of it is traced but its base */
@@ -146,7 +146,7 @@ class Object0047f7e0 /* derived name */
  * (config/vtables.derived.base.txt, stored by its constructor FUN_002212a0
  * and its complete destructor FUN_00224550), a counted object (slot 2 the
  * base's release, 0x69a0). The members are typed from the destructor: the
- * member FUN_013475a0 takes at +0x10, three arrays of pointers at +0x858,
+ * member whose list FUN_013475a0 empties at +0x10, three arrays of pointers at +0x858,
  * +0x870 and +0x888 (emptied to no block, then their blocks given back in
  * the members' destructors), eleven counted references from +0x8a8, the
  * objects owned at +0x900 and +0x908. FUN_00225c80 (leaf_00225c80.cpp)

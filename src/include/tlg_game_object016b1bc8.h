@@ -77,7 +77,7 @@ inline Object016b1bc8::~Object016b1bc8()
     while (LinkedExt013b2e90 *ext = static_cast<LinkedExt013b2e90 *>(*link))
         link = &ext->next;
     mutex.unlock();
-    FUN_013b2e90(&relocaters);
+    relocaters.clear();
     mutex.destroy();
 }
 
