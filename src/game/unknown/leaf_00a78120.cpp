@@ -1,7 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_curve00517a50.h"
 #include "tlg_game_object0134a810.h"
 #include "tlg_game_object016b2930.h"
+#include "tlg_game_point_between.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
 #include "tlg_lua_bindings.h"
@@ -9,14 +9,6 @@
 /* the two keys of the result */
 extern const char D_15a58ea[4];
 extern const char D_15a58ee[7];
-
-/* derived name: the point `t` of the way from one point to another, w the first one's (0xa783b1 to
- * 0xa7841f, and FUN_003e5440 at 0x3e572e to 0x3e57ab) */
-static inline Float4A pointBetween(const Float4A &from, const Float4A &to,
-                                   float t) /* derived name */
-{
-    return from + (to - from) * t;
-}
 
 /* derived names: a script C function of Ai2Ext (its name not traced): for
  * an Ai2Ext (first argument) with a navigation mesh, the mesh is asked along

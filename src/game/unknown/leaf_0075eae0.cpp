@@ -8,6 +8,32 @@
 extern Type00503fb0 *D_581b510; /* derived name: the components' type */
 extern Type00503fb0 *D_5826740; /* derived name: Object016ce0b0's type (leaf_00a04b00.cpp) */
 
+/* derived name: the next attribute of a type (or of a type derived from it) that an active component
+ * (as findObject's) named `name` of the node holds, the components counted by `next`, which goes on
+ * where the last call left off; false when there is none left. Two sites: FUN_0075ec90 asks until it
+ * says no (the search stands three times: 0x75ecba, behind a miss at 0x75ed90, behind a hit at
+ * 0x75ee05), FUN_0075eae0 has the first answer (0x75eb04, 0x75ebe0). The type is read behind the
+ * count's test (0x75ed52, 0x75eba2) */
+static inline bool nextAttribute(Object016b85e0 *node, const Name &name, Type00503fb0 *const &type,
+                                 unsigned &next, Object016b9108 *&found)
+{
+    for (GameObjectExt *component =
+             static_cast<GameObjectExt *>(node->nextComponent(D_581b510, next));
+         component;
+         component = static_cast<GameObjectExt *>(node->nextComponent(D_581b510, next))) {
+        if ((component->flags5c & 1) || component->unknown30 == 0 || !(component->name == name))
+            continue;
+        for (unsigned i = 0; i < component->attributes.size(); ++i) {
+            Object016b9108 *attribute = component->attributes.at(i);
+            if (::isKindOf(attribute->type, type)) {
+                found = attribute;
+                return true;
+            }
+        }
+    }
+    return false;
+}
+
 /* derived name: the first Object016ce0b0 (or an object of a class derived
  * from it) held by an active component of the node (bit 1 of its flags
  * clear, its int at +0x30 non-zero: leaf_01003640.cpp's test) named
@@ -21,18 +47,9 @@ static inline Object016b9108 *findObject(Object016b85e0 *node, const Name &name)
 {
     if (node) {
         unsigned next = 0;
-        for (GameObjectExt *component =
-                 static_cast<GameObjectExt *>(node->nextComponent(D_581b510, next));
-             component;
-             component = static_cast<GameObjectExt *>(node->nextComponent(D_581b510, next))) {
-            if ((component->flags5c & 1) || component->unknown30 == 0 || !(component->name == name))
-                continue;
-            for (unsigned i = 0; i < component->attributes.size(); ++i) {
-                Object016b9108 *attribute = component->attributes.at(i);
-                if (::isKindOf(attribute->type, D_5826740))
-                    return attribute;
-            }
-        }
+        Object016b9108 *found;
+        if (nextAttribute(node, name, D_5826740, next, found))
+            return found;
     }
     return 0;
 }
@@ -43,7 +60,7 @@ static inline Object016b9108 *findObject(Object016b85e0 *node, const Name &name)
  * is stored once, the pointer then its count raised, or 0). Its two
  * callers (FUN_0073be10, FUN_007684b0) pass the node and a Name at +0x269c
  * of their object. */
-// NONMATCHING: 112/126, 419 bytes of 419 (round 2356C): every instruction is the base's; in the
+// NONMATCHING: 112/126, 419 bytes of 419 (rounds 2356C, 2880F): every instruction is the base's; in the
 // attributes' search (0x75eba2 to 0x75ebd3, 0x75ec69 to 0x75ec7e) the base holds the attribute in rdx,
 // the type in rsi and the counter in edi, the build the type in rdx, the counter in esi and the
 // attribute in rdi
@@ -89,28 +106,19 @@ Object016ce0b0 *FUN_0075e950(Object016b85e0 *node, const Name &name) /* derived 
     return 0;
 }
 
-// NONMATCHING: 389 bytes against 502 in a mini with func_00503fb0.cpp (round 1537C, 4 compiles):
-// the base keeps two copies of the next search, one after a hit (0x75ee05: the found object stored
-// to its frame slot after the search) and one after a miss, and reloads the object from the slot
-// at the end; the build has one search and keeps the object in a register
+// NONMATCHING: 543 bytes for 502, 147 of 151 instructions in the base's order (round 2880F, in a
+// mini). The three copies of the search are the base's. Left: the base holds the attribute found in
+// r14 and the components' type in rbx (0x75ecba, 0x75ed90, 0x75ee05) and reads the name from its slot
+// at each use (0x75ed3c); the build holds the attribute in rbx and the name in r14, and stores the
+// attribute kept at the loop's head, not behind the third search (0x75ee61)
 Object016b9108 *FUN_0075ec90(Object016b85e0 *node, const Name &name) /* derived name */
 {
-    Object016b9108 *work = 0;
     if (!node)
         return 0;
+    Object016b9108 *work = 0;
+    Object016b9108 *found;
     unsigned next = 0;
-    for (Object01343880 *found = node->nextComponent(D_581b510, next); found;
-         found = node->nextComponent(D_581b510, next)) {
-        GameObjectExt *component = static_cast<GameObjectExt *>(found);
-        if ((component->flags5c & 1) || component->unknown30 == 0 || !(component->name == name))
-            continue;
-        for (unsigned i = 0; i < component->attributes.size(); ++i) {
-            Object016b9108 *attribute = component->attributes.at(i);
-            if (::isKindOf(attribute->type, D_58143c8)) {
-                work = attribute;
-                break;
-            }
-        }
-    }
+    while (nextAttribute(node, name, D_58143c8, next, found))
+        work = found;
     return work;
 }
