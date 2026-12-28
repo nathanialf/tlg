@@ -164,7 +164,8 @@ struct Holder00301740 : Counted00c14bc0 { /* derived name */
         const float dx = firstX - x;
         const float dz = firstZ - z;
         float length = sqrtf(dx * dx + dz * dz);
-        const int last = line588.size() - 1;
+        const int count = line588.size();
+        const int last = count - 1; /* derived name */
         for (int i = 2; i <= last; ++i) {
             const float nextX = line588.at(i).x;
             const float nextZ = line588.at(i).z;
