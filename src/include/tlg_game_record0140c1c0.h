@@ -15,6 +15,8 @@
 #include "tlg_game_rotation.h"
 #include "tlg_game_vector.h"
 
+struct GripOwner010d2370;
+
 /* derived names: the four slots' vectors, 0x84 bytes cleared by a
  * constructor of their own: the record's constructor holds them as one
  * block move in the members' order, before the vector at +0x2a0 is stored
@@ -41,7 +43,7 @@ struct Record0140c1c0 { /* derived name */
     void FUN_010d3880(unsigned index, Float4A &forward, Float4A &side, const Float4A &normal,
                       const Float4A &rotation) const;
 
-    void *unknown0;                             /* +0x0: null */
+    const GripOwner010d2370 *unknown0;          /* +0x0: null */
     int unknown8;                               /* +0x8: -1 */
     Array01343a80<u32> values10;                /* +0x10: four */
     int unknown28;                              /* +0x28 */

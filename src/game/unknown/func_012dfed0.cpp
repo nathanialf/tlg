@@ -3,9 +3,11 @@
 #include "tlg_game_vector.h"
 #include "tlg_game_aim010c25d0.h"
 #include "tlg_game_aimaxes.h"
+#include "tlg_game_aimslot00fef530.h"
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_debugcolor013e8e90.h"
 #include "tlg_game_grip010d2370.h"
+#include "tlg_game_object014068b0.h"
 #include "tlg_game_record01490c60.h"
 
 /* derived names: FUN_012dfed0 is this file's static initializer. It builds
@@ -19,17 +21,6 @@ extern const char D_15cb5e6[13];
 Name D_5ad9ef0(D_15cb5dd, false);
 Name D_5ad9ef4(D_15cb5e6, false);
 
-/* derived names: three points of an object, the first the corner the other
- * two are measured from; the rest is not traced */
-struct Corner010d21a0 { /* derived name */
-    u8 unknown0[0x20];
-    Float4A origin; /* +0x20 */
-    u8 unknown30[0x10];
-    Float4A up; /* +0x40 */
-    u8 unknown50[0x10];
-    Float4A front; /* +0x60 */
-};
-
 /* derived name: the rotation that looks from the corner along its front
  * edge, its up toward the up edge, w not negative; the identity when the
  * front edge is too short. The bytes of FUN_010d21a0 (func_010d4060.cpp), the
@@ -42,20 +33,14 @@ struct Corner010d21a0 { /* derived name */
 // the rotation's `vmovaps` here and after it and the two zero arguments in the base; the DAG keeps the
 // stores in IR order (no combiner alias analysis on X86, DAGCombiner.cpp:11326), so the base's IR stores
 // w after the rotation. Lead: the source construct that sets the up point's w after the rotation store.
-void FUN_012de010(Float4A &rotation, const Corner010d21a0 &corner) /* derived name */
+void FUN_012de010(Float4A &rotation, const Frame016c1128 *frames) /* derived name */
 {
-    const Float4A to = relativeTo(corner.front, corner.origin.x, corner.origin.y, corner.origin.z);
-    const Float4A up = relativeTo(corner.up, corner.origin.x, corner.origin.y, corner.origin.z);
+    const Float4A to = relativeTo(frames[3].unknown0, frames[1].unknown0.x, frames[1].unknown0.y,
+                                  frames[1].unknown0.z);
+    const Float4A up = relativeTo(frames[2].unknown0, frames[1].unknown0.x, frames[1].unknown0.y,
+                                  frames[1].unknown0.z);
     _mm_store_ps(&rotation.x, VECTOR_W.v);
-    Matrix010c25d0 matrix;
-    if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, to.x, to.y, to.z, 1)) {
-        Vector4Loop turn;
-        matrix.getRotation(turn);
-        _mm_store_ps(&rotation.x, turn.vector());
-    } else {
-        const Float4A w(VECTOR_W);
-        rotation.set(w.x, w.y, w.z, w.w);
-    }
+    look(rotation, up, Float4(to), 1);
 }
 
 /* derived names: FUN_012de4f0 calls this three times, once an angle of the
@@ -143,44 +128,32 @@ void FUN_012e0330(Float4 &out, const Float4A &from, const Float4A &to) /* derive
     out = turned(turn, Float4(to));
 }
 
-void FUN_012ddba0(Grip010d2370 *grip, u8 *unknown54); /* derived name */
+void FUN_012ddba0(Record01490c60 *record, int *unknown54); /* derived name */
 
-// NONMATCHING: 86 of 166 instructions aligned, 27 in place, 794 bytes for 777 (round 3026F, in a mini of
-// 61 units). The rotation and the axis lie where the base has them (0x12de219, 0x12de225). Left: the base loads
-// the axis's three lanes as floats (0x12de240), ours two of them as integers.
+// NONMATCHING: 112 of 166 instructions aligned, 28 in place, 781 bytes for 777 (round 3032F, in a
+// mini of 61 units). Left: the front point's z is loaded ahead of the branch with its x and y, where
+// the base loads it in each arm (0x12de280, 0x12de31c), and the registers behind it.
 /* derived name: the two ends of a short line through the edge's front point and through its middle, along
  * the y axis of the edge's rotation: 0.45 above (0.6 at the front for kind 17) and 0.3 below. The colour is
  * made and not read (0x12de40c). FUN_010d2370 is its bytes in another unit. */
-void FUN_012de1e0(Grip010d2370 *grip, Points010d2370 &above, Points010d2370 &below)
+void FUN_012de1e0(Record01490c60 *record, Points010d2370 &above, Points010d2370 &below)
 {
-    FUN_012ddba0(grip, grip->unknown54);
+    FUN_012ddba0(record, record->unknown2c[2]);
     Float4A rotation;
-    FUN_012de010(rotation, *grip->corner);
-    const Float4A &up = axisY(rotation);
+    FUN_012de010(rotation, record->framesc0.begin());
+    const AxisValue01353470 axis = axisY(rotation);
+    const Float4A up(axis.x, axis.y, axis.z, 0.0f);
 
-    if (grip->owner->model->state->kind == 17) {
-        const Float4A &front = grip->corner->front;
-        above.points[0] =
-            Float4A(front.x + up.x * 0.6f, front.y + up.y * 0.6f, front.z + up.z * 0.6f, front.w);
-        const Float4A &start = grip->corner->front;
-        below.points[0] =
-            Float4A(start.x - up.x * 0.3f, start.y - up.y * 0.3f, start.z - up.z * 0.3f, start.w);
+    if (record->unknown0->model->state->kind == 17) {
+        above.points[0] = record->framesc0[3].unknown0 + scaled(up, 0.6f);
+        below.points[0] = record->framesc0[3].unknown0 - scaled(up, 0.3f);
     } else {
-        const Float4A &front = grip->corner->front;
-        above.points[0] = Float4A(front.x + up.x * 0.45f, front.y + up.y * 0.45f,
-                                  front.z + up.z * 0.45f, front.w);
-        const Float4A &start = grip->corner->front;
-        below.points[0] =
-            Float4A(start.x - up.x * 0.3f, start.y - up.y * 0.3f, start.z - up.z * 0.3f, start.w);
+        above.points[0] = record->framesc0[3].unknown0 + scaled(up, 0.45f);
+        below.points[0] = record->framesc0[3].unknown0 - scaled(up, 0.3f);
     }
 
-    const Corner010d21a0 &corner = *grip->corner;
-    const Float4A middle((corner.origin.x + corner.front.x) * 0.5f,
-                         (corner.origin.y + corner.front.y) * 0.5f,
-                         (corner.origin.z + corner.front.z) * 0.5f, corner.origin.w);
-    above.points[1] = Float4A(middle.x + up.x * 0.45f, middle.y + up.y * 0.45f,
-                              middle.z + up.z * 0.45f, middle.w);
-    below.points[1] =
-        Float4A(middle.x - up.x * 0.3f, middle.y - up.y * 0.3f, middle.z - up.z * 0.3f, middle.w);
+    const Float4A middle = (record->framesc0[1].unknown0 + record->framesc0[3].unknown0) * 0.5f;
+    above.points[1] = middle + scaled(up, 0.45f);
+    below.points[1] = middle - scaled(up, 0.3f);
     debugColor(0);
 }

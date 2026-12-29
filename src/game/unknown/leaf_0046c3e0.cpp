@@ -3,6 +3,7 @@
 #include "tlg_game_node.h"
 #include "tlg_hks.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 
 /* derived names: the script C function "SoldierMission_HighPriorityPlayer"
  * (FUN_002212a0 registers it through FUN_00c89b70, lea at 0x223380): reads
@@ -12,13 +13,6 @@
  * component of the type D_57d4a68 points to, the first such component's
  * flag at +0x495 is set to the second argument's truth; returns 0 (no
  * results). The C function's own name is unknown. */
-
-/* derived names: the component of the type D_57d4a68 points to, as far as
- * this function writes it: a flag at +0x495 */
-struct Component0046c3e0 : Object01343880 { /* derived name */
-    u8 unknown34[0x461];
-    bool unknown495; /* +0x495 */
-};
 
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
@@ -33,8 +27,8 @@ int FUN_0046c3e0(lua_State *state) /* derived name */
     if (object && object->isKindOf(D_5939080)) {
         Object016b85e0 *node = static_cast<Object016b85e0 *>(object);
         if (node->unknown24 & 1) {
-            Component0046c3e0 *component =
-                static_cast<Component0046c3e0 *>(node->findComponent(D_57d4a68));
+            SimpleSoldierAi2Ext *component =
+                static_cast<SimpleSoldierAi2Ext *>(node->findComponent(D_57d4a68));
             if (component)
                 component->unknown495 = toBoolean(state, 2);
         }

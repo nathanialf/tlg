@@ -2,32 +2,8 @@
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_object016a9b50.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_hks.h"
-
-/* derived names: the part at +0x370 of the component of the type D_57d4a68
- * points to: a state at +0x84 */
-struct Part0046bd20 { /* derived name */
-    u8 unknown0[0x84];
-    int state84; /* +0x84 */
-};
-
-/* derived names: the record at +0x390 of the same component: a kind at
- * +0x10 */
-struct Record0046bd20 { /* derived name */
-    u8 unknown0[0x10];
-    int kind10; /* +0x10 */
-};
-
-/* derived names: the component of the type D_57d4a68 points to, as far as
- * FUN_0046bd20 reads it */
-struct Component0046bd20 : Object01343880 { /* derived name */
-    u8 unknown34[0x334];
-    int kind368; /* +0x368 */
-    u8 unknown36c[0x4];
-    Part0046bd20 *part370; /* +0x370 */
-    u8 unknown378[0x18];
-    Record0046bd20 *record390; /* +0x390 */
-};
 
 extern Type00503fb0 *D_57d5968; /* derived name: Object016a9b50's type */
 extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
@@ -82,15 +58,15 @@ int FUN_0046bd20(lua_State *state) /* derived name */
         if (Object016b9108 *found = node->component(D_57d5968)) {
             if (static_cast<Object016a9b50 *>(found)->name38 == D_57d6b54) {
                 result = 1;
-            } else if (Component0046bd20 *component =
-                           static_cast<Component0046bd20 *>(node->component(D_57d4a68))) {
-                switch (component->part370->state84) {
+            } else if (SimpleSoldierAi2Ext *component =
+                           static_cast<SimpleSoldierAi2Ext *>(node->component(D_57d4a68))) {
+                switch (component->modes->state84) {
                 case -1:
                 case 0:
-                    result = component->record390 && component->record390->kind10 == 10;
+                    result = component->state390 && component->state390->kind == 10;
                     break;
                 default:
-                    result = component->kind368 == 10;
+                    result = component->unknown368 == 10;
                     break;
                 }
             }

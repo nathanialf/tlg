@@ -20,7 +20,7 @@ struct Record01490c60 { /* derived name */
     void FUN_012df6f0(unsigned index, Float4A &forward, Float4A &side, const Float4A &normal,
                       const Float4A &rotation) const;
 
-    void *unknown0;                             /* +0x0: null */
+    const GripOwner010d2370 *unknown0;          /* +0x0: null */
     int unknown8;                               /* +0x8: -1 */
     Array01343a80<u32> values10;                /* +0x10: four */
     int unknown28;                              /* +0x28 */

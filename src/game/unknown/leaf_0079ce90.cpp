@@ -10,16 +10,7 @@
 /* The body put where the step has it, moved by what is left of the velocity until the time at +0x140
  * is over, then drawn to the place the body holds by its state: a height (42), a point (43), a second
  * height (44); in state 45 the velocity is dropped and the value at +0x640 of the body eased. The
- * velocity takes the fall's step behind that, its y no higher than +0x124.
- * NONMATCHING: 1355 of 1367 bytes. Open, by address: the velocity's products in x and y (0x79d023 to
- * 0x79d02f: the sum times the step, then what is left times that; here what is left times the step is made
- * once for both, z is the base's), and by it the order of the sums from 0x79cfd8, the value's register
- * (xmm1, here xmm11) and the registers up to 0x79d295; the step read in each arm (0x79d2bf, 0x79d2e9) and
- * the length read again behind the time's store (0x79d309), here read in the second arm. Refuted: the
- * joint's index as an int; the way of the step made whole, each lane multiplied as it is summed; the
- * grouping of the products written lane by lane; the whole way less its share; the time moved on by a
- * statement in each arm (the first arm adds nothing); the moves of states 43 and 44 by the link's
- * operator+(const Vector0077bac0 &, Float4A) (the way stays first at 0x79d1e2). */
+ * velocity takes the fall's step behind that, its y no higher than +0x124. */
 void Object016ad9f8::slot7(Start00774760 *start)
 {
     const Float4A &own = start->rotationd0.xyzw;
@@ -39,13 +30,12 @@ void Object016ad9f8::slot7(Start00774760 *start)
     const float length = start->length > 0.0f ? start->length : 0.0f;
 
     unknown68->rotation.xyzw = rotation;
-    const float left = 1.0f - share;
     const Vector0077bac0 velocity(unknown130 + unknown110.x, unknown134 + unknown110.y,
                                   unknown138 + unknown110.z);
     const Vector0077bac0 way(velocity.x * start->unknown4, velocity.y * start->unknown4,
                              velocity.z * start->unknown4);
-    unknown68->position = Float4A(start->point90.x + left * way.x, start->point90.y + left * way.y,
-                                  start->point90.z + left * way.z, start->point90.w);
+    const float left = 1.0f - share;
+    unknown68->position = start->point90 + left * way;
     if (placement.hasVelocity)
         unknown68->move(start->unknown4 * placement.velocity);
 
@@ -72,27 +62,20 @@ void Object016ad9f8::slot7(Start00774760 *start)
         }
         break;
     case 44:
-        if (placement.hasHeight10)
-            unknown68->move(part * Float4A(body->position.x,
-                                           placement.height10 - height - start->pointe0.y,
-                                           body->position.z, 0.0f));
+        if (placement.hasHeight10) {
+            Vector0077bac0 to(body->position);
+            to.y = placement.height10 - height - start->pointe0.y;
+            unknown68->move(part * to);
+        }
         break;
-    case 45: {
+    case 45:
         unknown110 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
-        float &time = unknown148;
         if (absolute(unknown150 - value) > 0.00001f) {
             unknown144 = length;
-            time = 0.0f;
-            unknown14c = unknown154;
-            unknown150 = value;
         }
-        time += start->unknown4;
-        const float to = unknown150;
-        const float eased = unknown144 != 0.0f ? clampBetween(time / unknown144, 0.0f, 1.0f) : 1.0f;
-        unknown154 = unknown14c + (to - unknown14c) * eased;
+        easeTo(value, start->unknown4);
         body->unknown640 = unknown154;
         break;
-    }
     }
 
     unknown110 = Float4A(start->fallStep.x + unknown110.x + unknown130,

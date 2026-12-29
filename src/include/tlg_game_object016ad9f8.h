@@ -42,6 +42,27 @@ class Object016ad9f8 : public Object00774560 /* derived name */
     float unknown14c;
     float unknown150;
     float unknown154;
+
+    /* the value at +0x154 eased toward a target, begun again from where it is when the target moves
+     * (0x79d28c to 0x79d343); FUN_00b09040 does the same with its record (0xb090e0 to 0xb09173) */
+    void easeTo(float target, float elapsed) /* derived name */
+    {
+        const float difference = unknown150 - target;
+        if ((difference > 0.0f ? difference : -difference) > 0.00001f) {
+            unknown148 = 0.0f;
+            unknown14c = unknown154;
+            unknown150 = target;
+        }
+        unknown148 += elapsed;
+        float share;
+        if (unknown144 != 0.0f) {
+            share = unknown148 / unknown144;
+            share = share < 0.0f ? 0.0f : (share < 1.0f ? share : 1.0f);
+        } else
+            share = 1.0f;
+        unknown154 = unknown14c + (unknown150 - unknown14c) * share;
+    }
+
     /* +0x158: a counted reference, released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
     AtomicRef0045c470<Object016b9108> held158;
