@@ -3,6 +3,9 @@
 #include "tlg_game_vector.h"
 #include "tlg_game_aim010c25d0.h"
 #include "tlg_game_aimaxes.h"
+#include "tlg_game_axis01353470.h"
+#include "tlg_game_debugcolor013e8e90.h"
+#include "tlg_game_grip010d2370.h"
 #include "tlg_game_record0140c1c0.h"
 
 /* derived names: FUN_010d4060 is this file's static initializer. It builds
@@ -134,4 +137,46 @@ void FUN_010d44c0(Float4 &out, const Float4A &from, const Float4A &to) /* derive
     const float cw = cosf(hw);
     turn.set(x * sx, y * sy, z * sz, cw);
     out = turned(turn, Float4(to));
+}
+
+void FUN_010d1d30(Grip010d2370 *grip, u8 *unknown54); /* derived name */
+
+// NONMATCHING: 62 of 166 instructions aligned, 25 in place, 794 bytes for 777 (round 2996F, in a mini of
+// 56 units). Left: the base loads the axis's three lanes as floats (0x10d23cb), ours two of them as integers;
+// the axis stands at [rbp-0x40] and the rotation at [rbp-0x50] in the base, the other way round in ours.
+/* derived name: the two ends of a short line through the edge's front point and through its middle, along
+ * the y axis of the edge's rotation: 0.45 above (0.6 at the front for kind 17) and 0.3 below. The colour is
+ * made and not read (0x10d259c). FUN_012de1e0 is its bytes in another unit. */
+void FUN_010d2370(Grip010d2370 *grip, Points010d2370 &above, Points010d2370 &below)
+{
+    FUN_010d1d30(grip, grip->unknown54);
+    Vector4Loop rotation;
+    FUN_010d21a0(rotation, *grip->corner);
+    const Float4A &up = axisY(rotation.floats());
+
+    if (grip->owner->model->state->kind == 17) {
+        const Float4A &front = grip->corner->front;
+        above.points[0] =
+            Float4A(front.x + up.x * 0.6f, front.y + up.y * 0.6f, front.z + up.z * 0.6f, front.w);
+        const Float4A &start = grip->corner->front;
+        below.points[0] =
+            Float4A(start.x - up.x * 0.3f, start.y - up.y * 0.3f, start.z - up.z * 0.3f, start.w);
+    } else {
+        const Float4A &front = grip->corner->front;
+        above.points[0] = Float4A(front.x + up.x * 0.45f, front.y + up.y * 0.45f,
+                                  front.z + up.z * 0.45f, front.w);
+        const Float4A &start = grip->corner->front;
+        below.points[0] =
+            Float4A(start.x - up.x * 0.3f, start.y - up.y * 0.3f, start.z - up.z * 0.3f, start.w);
+    }
+
+    const Corner010d21a0 &corner = *grip->corner;
+    const Float4A middle((corner.origin.x + corner.front.x) * 0.5f,
+                         (corner.origin.y + corner.front.y) * 0.5f,
+                         (corner.origin.z + corner.front.z) * 0.5f, corner.origin.w);
+    above.points[1] = Float4A(middle.x + up.x * 0.45f, middle.y + up.y * 0.45f,
+                              middle.z + up.z * 0.45f, middle.w);
+    below.points[1] =
+        Float4A(middle.x - up.x * 0.3f, middle.y - up.y * 0.3f, middle.z - up.z * 0.3f, middle.w);
+    debugColor(0);
 }

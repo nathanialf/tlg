@@ -108,7 +108,9 @@ struct Object00481ec0 { /* derived name */
      * under the array's lock (FUN_0048acc0, "Soldier_AddDropSoldierParts":
      * `lock cmpxchg [r15+0x1a4]`, FUN_01344a20 given +0x190) */
     Array01343a80<Name> dropParts190; /* derived name */
-    u8 unknown1a8[0x60];
+    u8 unknown1a8[0x3e];
+    bool unknown1e6; /* +0x1e6: nothing is sent to a soldier's list while it is set */
+    u8 unknown1e7[0x21];
     bool unknown208; /* +0x208 */
 };
 

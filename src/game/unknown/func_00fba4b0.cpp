@@ -28,6 +28,7 @@
 #include "tlg_game_record00fbd1d0.h"
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_unit_x.h"
+#include "tlg_game_sight013dd120.h"
 #include "tlg_libc.h"
 #include <functional>
 
@@ -1051,4 +1052,26 @@ int FUN_00fbd4e0(Float4A *vector, float (*curve)(float, float, float), float end
     const AxisValue01353470 turned = axisX(turn);
     vector->set(length * turned.x, length * turned.y, length * turned.z, turned.w);
     return 1;
+}
+
+// NONMATCHING: 831 of 831 bytes, 177 of 177 instructions, 156 in the listing's equal stretches (round 3000F, in
+// a mini's link). Left: from 0x13dd34e to 0x13dd384 the base squares y (0x13dd366) ahead of z (0x13dd36a) and moves x
+// (0x13dd377) behind their sum (0x13dd36e); here z is squared first, then x moved, then y squared.
+/* derived names: a target seen from a frame: its place in the joint's frame, then its two angles in
+ * degrees and its distance in the view's. The same body stands in FUN_0147a900 */
+void FUN_013dd120(Sight013dd120 *sight, const Float4A &point, const Joint013eb0a0 *joint,
+                  const Frame016c1128 &view)
+{
+    Frame016c1128 frame;
+    placeAgainst(frame, joint);
+
+    sight->place = Float4(pointInto(frame, point));
+    const Float4A &seen = pointInto(view, point);
+    const float y = seen.y;
+    const float z = sight->mirrored ? -seen.z : seen.z;
+    sight->pitch = atan2f(y, z) * 57.295776f;
+    sight->yaw = atan2f(seen.x, sqrtf(z * z + y * y)) * 57.295776f;
+    sight->distance = sqrtf(seen.x * seen.x + y * y + seen.z * seen.z);
+    sight->measured = 1;
+    sight->target = point;
 }

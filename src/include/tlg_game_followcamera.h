@@ -51,9 +51,10 @@ class FollowCamera : public Object016c7d08
      * slot 8 at 0x61c512) */
     Float4A followed()
     {
-        if (const Object016b85e0 *node = target.get())
-            return Float4A(node->unknown1c0.x, node->unknown1c0.y, node->unknown1c0.z,
-                           node->unknown1c0.w);
+        if (const Object016b85e0 *node = target.get()) {
+            const Float4 &point = node->point1c0();
+            return Float4A(point.x, point.y, point.z, point.w);
+        }
         return FUN_00613130(cameras(), Float4A(0.0f));
     }
 

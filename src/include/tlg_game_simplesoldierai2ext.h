@@ -310,6 +310,11 @@ struct Record00458fe0 { /* derived name */
 /* The class and its size (0x1840) are the type registration's (0x494977), over "SimpleAi2Ext"
  * (0x238cce, tlg_game_simpleai2ext.h); a field whose comment quotes a name has it from there. */
 struct SimpleSoldierAi2Ext : Object01343880 {
+    /* derived name: whether the soldier can be sent a target: in a mode but the
+     * first and the last kinds, neither flag at +0x486 set, its state at rest
+     * (0xac7d96 to 0xac7dfd; the same run at 0xacb628 to 0xacb698) */
+    bool isFree() const; /* derived name */
+
     /* the group (FUN_00458fe0, leaf_00458fe0.cpp): its name copied to +0x3e4, the name at
      * 0x57d4f60 without one */
     void setRecord(Record00458fe0 *record);
@@ -403,7 +408,9 @@ struct SimpleSoldierAi2Ext : Object01343880 {
     bool unknown499; /* +0x499 (FUN_00463a90, 0x4648e2) */
     u8 unknown49a;
     bool unknown49b; /* +0x49b */
-    u8 unknown49c[0x38];
+    u8 unknown49c[0x8];
+    float time4a4; /* +0x4a4: until when it does not call (FUN_00acb430) */
+    u8 unknown4a8[0x2c];
     float time4d4; /* +0x4d4: until when it is not hit again */
     u8 unknown4d8[0x14];
     float time4ec;    /* +0x4ec: until when a climber may fall */
@@ -414,7 +421,9 @@ struct SimpleSoldierAi2Ext : Object01343880 {
     float time514; /* +0x514 */
     u8 unknown518[0x8];
     float time520; /* +0x520: a time (FUN_00ac1020 notes it and compares with it) */
-    u8 unknown524[0x18];
+    u8 unknown524[0xc];
+    int unknown530; /* +0x530: above 2, above 0 or neither (FUN_00acb430) */
+    u8 unknown534[0x8];
     int unknown53c; /* +0x53c */
     u8 unknown540[0xa];
     bool unknown54a; /* +0x54a: it looks at the point at +0x570 */
@@ -466,6 +475,18 @@ struct SimpleSoldierAi2Ext : Object01343880 {
      * (leaf_0042e5e0.cpp) */
     bool standsBy(const Float4A &point, float radius, float *length) const; /* derived name */
 };
+
+inline bool SimpleSoldierAi2Ext::isFree() const
+{
+    const State00abf750 *mode = modes->mode;
+    if (mode && (mode->kind == 0 || mode->kind == 13))
+        return false;
+    if (unknown487 || unknown486)
+        return false;
+    const Machines00ad5370 *state = unknown380;
+    return state->current == -1 && state->target8 != 3 && state->currentc == -1 &&
+           !state->unknown14;
+}
 
 static_assert(offsetof(Part0043c0c0_348, at) == 0xa0 && offsetof(Part0043c0c0_348, action) == 0xd4,
               "Part0043c0c0_348");

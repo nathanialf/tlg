@@ -278,12 +278,21 @@ class Object016b85e0 : public Object016b9108 /* derived name */
      * them) */
     Float4A worldMin;
     Float4A worldMax;
+
+    /* +0x1c0: the object's point, read as four 4-aligned floats: one unaligned
+     * load at 0x61ca3f (FUN_0061ca10), 0x61c4de and 0x613194, where the
+     * constructor stores the row aligned (0xc55512) */
+    const Float4 &point1c0() const /* derived name */
+    {
+        return reinterpret_cast<const Float4 &>(unknown1c0);
+    }
+
     /* +0x190 and +0x1d0: two more sets of four rows, the identity from the
      * constructor */
     Row016b85e0 unknown190;
     Row016b85e0 unknown1a0;
     Row016b85e0 unknown1b0;
-    Row016b85e0 unknown1c0; /* +0x1c0: the point Joint0148a5e0's point1c0 reads */
+    Row016b85e0 unknown1c0; /* +0x1c0: the point point1c0() reads */
     Row016b85e0 unknown1d0;
     Row016b85e0 unknown1e0;
     Row016b85e0 unknown1f0;

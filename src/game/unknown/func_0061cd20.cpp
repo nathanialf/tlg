@@ -24,9 +24,6 @@ Name D_580f6a4(D_15cb5e6, false);
  * node's without a target, raised by offsetY; its angles those of the
  * direction from the root to the point (this file's VECTOR_Z where the two
  * are one, 0x580f570), its length the distance between them */
-// NONMATCHING: 785 bytes for 774, 12 of 159 instructions equal in place (linked mini, round 2982D, r830); from 0x61cad6 on
-// every instruction is the base's. Left is the head: the base reads the node's point as one 16-byte value (0x61ca3f), here
-// two 64-bit halves, clears the offset as integers (0x61ca62, 0x61ca6e) and stores root's y before r12 is made (0x61caa3).
 void FollowCamera::slot10(const Source0061aeb0 *source)
 {
     Float4A root = followed();

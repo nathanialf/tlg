@@ -47,12 +47,6 @@ class Joint0148a5e0 : public Object016b85e0 /* derived name */
         return reinterpret_cast<const Float4 &>(unknown140.xyzw);
     }
 
-    /* +0x1c0: the point FUN_0063ec80 measures from */
-    const Float4 &point1c0() const /* derived name */
-    {
-        return reinterpret_cast<const Float4 &>(unknown1c0);
-    }
-
     Quaternion
         rootRotation; /* +0x240: registered "rootRotation", a rotation (flags 0x21); not traced */
     Float4A rootPosition; /* +0x250: registered "rootPosition", a vector; not traced */

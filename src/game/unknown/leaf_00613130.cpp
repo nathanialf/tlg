@@ -20,7 +20,7 @@ Float4A FUN_00613130(Cameras057c9390 *cameras, const Float4A &offset) /* derived
     if (!(cameras->dbgFlags & 0x20)) {
         point = target->unknown120;
     } else {
-        point = reinterpret_cast<const Float4 &>(target->unknown1c0);
+        point = target->point1c0();
         if (Object016b9108 *owner = kindOf(target, D_59453d8)) {
             Skeleton0148a5e0 skeleton = {FUN_00ca2f80(owner)};
             if (skeleton.model) {

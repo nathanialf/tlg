@@ -37,22 +37,6 @@ extern const Source00459a00 D_14f084c;
 
 int FUN_00abfac0(Handle00acd950 *handle); /* derived name */
 
-/* derived name: whether the soldier can be sent a target: in a mode but the
- * first and the last kinds, neither flag at +0x486 set, its state at rest
- * (0xac7d96 to 0xac7dfd; the same run at 0xac0276 to 0xac02e5 of
- * FUN_00ac0230) */
-static inline bool isFree(const SimpleSoldierAi2Ext *soldier) /* derived name */
-{
-    const State00abf750 *mode = soldier->modes->mode;
-    if (mode && (mode->kind == 0 || mode->kind == 13))
-        return false;
-    if (soldier->unknown487 || soldier->unknown486)
-        return false;
-    const Machines00ad5370 *state = soldier->unknown380;
-    return state->current == -1 && state->target8 != 3 && state->currentc == -1 &&
-           !state->unknown14;
-}
-
 /* derived name: the soldier's second target sent to its list under a key,
  * unless the soldier or the world holds it back (0xac7e8b and 0xac7ed4; the
  * same at 0xac0cb8 of FUN_00ac0230) */
@@ -95,7 +79,7 @@ void FUN_00ac7c90(Mode00ac7c90 *self, float step) /* derived name */
     if (owner->motion340->unknownf8 > 0.5f && self->time > 1.0f)
         target->aiRecognitionFlags |= 1;
     const Part0043c0c0_348 *part = owner->unknown348;
-    if (part->unknown58 != 2 || part->unknownd0 != 0 || !isFree(owner) || owner->weapon)
+    if (part->unknown58 != 2 || part->unknownd0 != 0 || !owner->isFree() || owner->weapon)
         return;
     bool ready = self->unknown8->owner->unknown468 == 1 && target->unknown78 < 4;
     SoldierTarget *model = target->activeTarget();
