@@ -30,7 +30,7 @@ struct FrameRecord0128dc30 : FrameRecord013ef6b0 { /* derived name */
 struct Foot016c2ed8 { /* derived name */
 
     /* slot 0: the foot set from a frame (leaf_0128cf70.cpp) */
-    virtual void FUN_0128cf70(const JointFrame &source, const Entry01288cff *target, int kind);
+    virtual void FUN_0128cf70(Frame016c1128 source, const Entry01288cff *target, int kind);
 
     /* slot 1: one step of the foot (func_0128dc30.cpp) */
     virtual void FUN_0128d040();
@@ -41,7 +41,7 @@ struct Foot016c2ed8 { /* derived name */
     Float4A axisOfReturn() const;
 
     const Track016d7a88 *track; /* +0x8 */
-    JointFrame frame;           /* +0x10 */
+    Frame016c1128 frame;        /* +0x10 */
     Vector4Loop axis;           /* +0x30: the rotation's y axis (FUN_0128cf70) */
     Vector4Loop unknown40;      /* +0x40: not traced */
     float unknown50;            /* +0x50: not traced */

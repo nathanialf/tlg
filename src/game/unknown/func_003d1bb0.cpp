@@ -38,8 +38,8 @@ Name D_57d1ad0(D_156814d);
  * mesh, and the angle is the one between the path's end and that way's start.
  * With the query's fourth argument, or bit 5 of "dispFlags", the points and
  * the answers are recorded in the generator. */
-// NONMATCHING: before its last change 13/1422 instructions in place, 7297 of 7126 bytes,
-// 638 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
+// NONMATCHING: before its last change 27/1422 instructions in place, 7347 of 7126 bytes,
+// 648 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
 // this file's VECTOR_EPSILON and VECTOR_ONE (0x57d1ab0, 0x57d1ac0).
 void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                   Query003c8210 *query) /* derived name */
@@ -81,7 +81,7 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                         break;
                 }
             }
-            if (point && recorded) {
+            if (recorded && point) {
                 const Record003d1d90 record = {point->point, point->direction30, 0};
                 generator->recorder.points.push(record);
             }
@@ -265,15 +265,17 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                 const Array01343a80<Vec4> &points = route.points();
                 const int count = points.size();
                 for (int i = 0; i < count - 1; ++i) {
-                    const float x = lane(points.at(i + 1), 0) - lane(points.at(i), 0);
-                    const float z = lane(points.at(i + 1), 2) - lane(points.at(i), 2);
+                    const Vec4 &at = points.at(i);
+                    const float atX = lane(at, 0);
+                    const float atZ = lane(at, 2);
+                    const float x = lane(points.at(i + 1), 0) - atX;
+                    const float z = lane(points.at(i + 1), 2) - atZ;
                     routeLength += sqrtf(x * x + z * z);
                     if (recorded) {
-                        const Vec4 &at = points.at(i);
                         Record003d1d90 record;
-                        record.unknown0.x = lane(at, 0);
+                        record.unknown0.x = atX;
                         record.unknown0.y = lane(at, 1);
-                        record.unknown0.z = lane(at, 2);
+                        record.unknown0.z = atZ;
                         record.unknown0.w = lane(at, 3);
                         record.unknown10 = none;
                         record.unknown20 = 0;

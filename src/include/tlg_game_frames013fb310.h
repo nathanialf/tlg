@@ -71,8 +71,9 @@ struct ZeroVector013ef6b0 { /* derived name */
     Vec4 v;
 };
 
-/* derived name: an element of FrameRecord013ef6b0's vectors: zero from its constructor, copied
- * lane by lane (FUN_01282210's loop at 0x1284a30) */
+/* derived name: an element of FrameRecord013ef6b0's vectors: zero from its constructor
+ * (FUN_013ef6b0's loop, 0x13ef7c0 to 0x13ef7d4, stores the zeros at 0x13ef7cc), copied lane by
+ * lane (FUN_01282210's loop at 0x1284a30) */
 struct ZeroPoint013ef6b0 { /* derived name */
 
     ZeroPoint013ef6b0() : v(Float4A::zero()) {}

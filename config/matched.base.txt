@@ -13309,7 +13309,7 @@ FUN_014693f0 src/game/unknown/leaf_014693f0.cpp _Z12FUN_014693f0P13Track014693f0
 FUN_0134bc00 src/game/unknown/leaf_0134bc00.cpp _Z12FUN_0134bc00P10Quaternionf
 FUN_013503b0 src/game/unknown/leaf_013503b0.cpp _Z12FUN_013503b0P10Quaternionf
 FUN_013707e0 src/game/unknown/leaf_013707e0.cpp _Z12FUN_013707e0P10Quaternionf
-FUN_0128cf70 src/game/unknown/leaf_0128cf70.cpp _ZN12Foot016c2ed812FUN_0128cf70ERK10JointFramePK13Entry01288cffi
+FUN_0128cf70 src/game/unknown/leaf_0128cf70.cpp _ZN12Foot016c2ed812FUN_0128cf70E13Frame016c1128PK13Entry01288cffi
 FUN_014076a0 src/game/unknown/leaf_014076a0.cpp _Z12FUN_014076a0P13Track014076a0
 FUN_0140ef50 src/game/unknown/leaf_0140ef50.cpp _Z12FUN_0140ef50P13Track0140ef50
 FUN_0143adc0 src/game/unknown/leaf_0143adc0.cpp _ZN14Object016d5e6012FUN_013e84b0Ev
