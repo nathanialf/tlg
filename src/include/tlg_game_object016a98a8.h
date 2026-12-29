@@ -11,7 +11,6 @@
 #include "tlg_game_object016a9870.h"
 #include "tlg_game_object016ab1d8.h"
 #include "tlg_game_object016c7810.h"
-#include "tlg_game_value004af700.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
 

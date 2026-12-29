@@ -19,15 +19,15 @@
 #include "tlg_game_object01343880.h"
 #include "tlg_game_particleswing.h"
 #include "tlg_math.h"
-#include "tlg_game_value004af700.h"
+#include "tlg_game_vector.h"
 
 struct Object01382e60; /* tlg_game_object01382e60.h */
 class Object016b85e0;  /* tlg_game_object016b85e0.h */
 
-/* derived name: the value every Object016c7738 starts with, four ints its
- * creator FUN_00371bc0 copies member by member (`mov dword; shr rax, 0x20;
- * mov dword` from 0x57d0000) */
-extern Value004af700 D_57d0000;
+/* the VECTOR_W of func_00371d70.cpp, which every Object016c7738 starts with
+ * at +0x40: copied lane by lane by its creator FUN_00371bc0 (0x371ce2) and
+ * by FUN_00301810 (0x301882) */
+extern const Vector4 D_57d0000;
 
 /* derived names: the class whose vtable is at 0x16c7700
  * (config/vtables.derived.base.txt, stored by FUN_0036ac20): its slots 2 to
@@ -68,7 +68,7 @@ class Object016c7738 : public Object016b9108 /* derived name */
 {
   public:
     /* inlined in the creator FUN_00371bc0: the base built from the name, then
-     * the body: the fields in their order, the value at +0x40 copied member by member from D_57d0000 (`mov dword; shr rax, 0x20; mov dword`) */
+     * the body: the fields in their order, the vector at +0x40 copied lane by lane from D_57d0000 (`mov dword; shr rax, 0x20; mov dword`) */
     Object016c7738(const Name &name) : Object016b9108(name)
     {
         reset();
@@ -86,7 +86,7 @@ class Object016c7738 : public Object016b9108 /* derived name */
     {
         unknown24 = 0;
         unknown30 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
-        unknown40.set(D_57d0000);
+        unknown40 = D_57d0000;
         unknown50 = 0;
         unknown54 = 0;
         unknown58 = 0;
@@ -95,11 +95,11 @@ class Object016c7738 : public Object016b9108 /* derived name */
   private:
     int unknown24; /* +0x24: 0 from the constructor */
     u8 unknown28[0x8];
-    Float4A unknown30;       /* +0x30: zero from the constructor; not traced */
-    Value004af700 unknown40; /* +0x40: D_57d0000 from the constructor */
-    int unknown50;           /* +0x50: 0 from the constructor */
-    int unknown54;           /* +0x54: 0 from the constructor */
-    int unknown58;           /* +0x58: 0 from the constructor */
+    Float4A unknown30; /* +0x30: zero from the constructor; not traced */
+    Float4A unknown40; /* +0x40: D_57d0000 from the constructor */
+    int unknown50;     /* +0x50: 0 from the constructor */
+    int unknown54;     /* +0x54: 0 from the constructor */
+    int unknown58;     /* +0x58: 0 from the constructor */
     u8 unknown5c[0x4];
     Float4A unknown60; /* +0x60: zero from the constructor; not traced */
     int unknown70;     /* +0x70: 0 from the constructor */

@@ -40,8 +40,8 @@ Name D_57d1ad0(D_156814d);
  * mesh, and the angle is the one between the path's end and that way's start.
  * With the query's fourth argument, or bit 5 of "dispFlags", the points and
  * the answers are recorded in the generator. */
-// NONMATCHING: before its last change 13/1422 instructions in place, 7237 of 7126 bytes,
-// 841 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
+// NONMATCHING: 13/1422 instructions in place, 7196 of 7126 bytes,
+// 906 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
 // this file's VECTOR_EPSILON and VECTOR_ONE (0x57d1ab0, 0x57d1ac0).
 void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                   Query003c8210 *query) /* derived name */
@@ -175,7 +175,8 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                                     const float distance = distanceXZ(position, at->point);
                                     if ((distance > nearest && distance < approach->maxRadius) ||
                                         distance <= approach->radius) {
-                                        if (distance > nearest && distance < approach->maxRadius) {
+                                        if (distance > approach->minRadius &&
+                                            distance < approach->maxRadius) {
                                             place = at->point;
                                             direction = at->direction30;
                                             taken = 1;
@@ -192,7 +193,7 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                                     }
                                     if (centreDir.x * (at->point.x - startX) +
                                             centreDir.z * (at->point.z - startZ) >
-                                        centreDistance - nearest)
+                                        centreDistance - approach->minRadius)
                                         break;
                                 }
                             }

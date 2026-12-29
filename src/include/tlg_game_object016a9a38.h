@@ -15,7 +15,6 @@
 #include "tlg_game_object016b2930.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_part016a9a38_388.h"
-#include "tlg_game_value004af700.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
@@ -144,7 +143,10 @@ class Object016a9a38 : public SimpleAi2Ext /* derived name */
      * alignment 0x10 at 0x430510), not traced further */
     Array01343a80<Float4A> array17f0;
     u8 unknown1808[0x8];
-    Value004af700 value1810;                       /* +0x1810 */
+    /* +0x1810: a rotation: FUN_0045e7a0 hands its address to FUN_01343bb0 as the
+     * rotation it turns three axes by (`lea rbx, [r12+0x1810]` at 0x45ec8d, `mov rdx,
+     * rbx` ahead of the calls at 0x45eccd, 0x45ed11 and 0x45ed55) */
+    Quaternion rotation1810;                       /* derived name */
     Array01343a80<Entry016a9a38_1820> entries1820; /* +0x1820 */
     u8 unknown1838[0x8];
 };

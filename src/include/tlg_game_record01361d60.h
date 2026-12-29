@@ -7,7 +7,6 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
-#include "tlg_game_value004af700.h"
 #include "tlg_math.h"
 
 /* derived name: two values set together (one 8-byte store of the pair) */
