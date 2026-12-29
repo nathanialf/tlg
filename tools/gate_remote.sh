@@ -44,7 +44,8 @@ trap 'rm -rf "$TMP"' EXIT
 # 30 s, or within 60 s when asked again (a busy host answers late), and the
 # system drive holds 10 GB or more.
 alive() { timeout -k 5 "$1" ssh -o BatchMode=yes -o ConnectTimeout=8 "$HOST" wsl.exe -d "$DISTRO" -u "$RUSER" -- true >/dev/null 2>&1; }
-if ! alive 30 && ! alive 60; then
+# 2026-12-29: silent for 90 s once and answering in a second right after: asked for up to five minutes.
+if ! alive 30 && ! alive 60 && ! alive 90 && ! alive 120; then
     say "$HOST is not reachable: the gate runs here"
     exit $UNUSABLE
 fi

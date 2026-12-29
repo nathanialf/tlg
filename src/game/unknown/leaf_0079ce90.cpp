@@ -25,7 +25,7 @@ void Object016ad9f8::slot7(Start00774760 *start)
 
     const float gone = ElapsedTime / unknown140;
     const float share = gone < 1.0f ? gone : 1.0f;
-    const Placement6000 &placement = unknown68->placement6000;
+    const Placement6000 &placement = unknown68->part5f50.placement;
     const float value = start->unknown58 ? start->unknown58->unknown70 : 0.0f;
     const float length = start->length > 0.0f ? start->length : 0.0f;
 

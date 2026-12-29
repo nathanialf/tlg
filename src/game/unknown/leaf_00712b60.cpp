@@ -32,9 +32,9 @@ void FUN_00712b60(Object016ac7c8 *self)
     FUN_00c633b0(D_59396d0, self->General_EventIdVolumeEnter, Name(), self->unknownb48);
     FUN_00c633b0(D_59396d0, self->General_EventIdVolumeLeave, Name(), self->unknownb48);
     FUN_00c633b0(D_59396d0, self->namedObjectKind, Name(), self->unknownb48);
-    FUN_00c633b0(D_59396d0, self->addKind, Name(), self->unknownb40);
-    FUN_00c633b0(D_59396d0, self->removeKind, Name(), self->unknownb40);
-    FUN_00c633b0(D_59396d0, self->setKind, Name(), self->unknownb40);
+    FUN_00c633b0(D_59396d0, self->part5f50.addKind, Name(), self->unknownb40);
+    FUN_00c633b0(D_59396d0, self->part5f50.removeKind, Name(), self->unknownb40);
+    FUN_00c633b0(D_59396d0, self->part5f50.setKind, Name(), self->unknownb40);
     FUN_00c633b0(D_59396d0, self->flagKind, Name(), self->unknownb40);
     FUN_00c633b0(D_59396d0, D_5826494, self->bodyc00.get()->name, self->unknownb50);
     FUN_00c633b0(D_59396d0, D_5826494, self->body12c0.get()->name, self->unknownb50);

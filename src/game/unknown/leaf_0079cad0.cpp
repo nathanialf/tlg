@@ -54,14 +54,14 @@ void Object016ad9f8::slot14(Pose0077bac0 *pose)
 void Object016ad9f8::slot17(Pose0077bac0 *pose)
 {
     Body0077bac0 *body = unknown68;
-    if (body->items5fe0.size() == 0 && held158.get()) {
+    if (body->part5f50.kept.size() == 0 && held158.get()) {
         FUN_007595d0(&body->part5f50, pose, body, held158.get());
         return;
     }
-    if (body->current5ff8 == -1)
+    if (body->part5f50.current == -1)
         return;
-    AtomicRef0045c470<Item0079d640> item(body->items5fe0.at(body->current5ff8));
-    Object016b85e0 *node = findNamed<Object016b85e0>(item.get()->name14, D_5939080);
+    Ref00503fb0<Counted007261e0> item(body->part5f50.kept.at(body->part5f50.current));
+    Object016b85e0 *node = findNamed<Object016b85e0>(item.get()->third(), D_5939080);
     if (!node) {
         item.release();
         return;

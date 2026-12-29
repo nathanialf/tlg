@@ -650,7 +650,7 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
         unknown5ad0 = sensorFlags;
         unknown5b60 = sensorFlags;
         chainSensor.unknown0 = sensorFlags;
-        unknown5f50 = sensorFlags;
+        part5f50.flags = sensorFlags;
         unknown6090 = sensorFlags;
         unknown60f0 = sensorFlags;
         unknown6220 = sensorFlags;
@@ -909,7 +909,7 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
         /* 0x71d330 to 0x71d533: the ray straight down at the step's place, from the ground ray's
          * height to 25 under the place, asked of the world by a command of its queue; what it looks
          * for is the ground's where bit 9 is set, as the fall detectors do */
-        if (unknown5f50 & 0x4000) {
+        if (part5f50.flags & 0x4000) {
             placeRay.reset();
             placeRay.rotation0 = step.pointe0;
             placeRay.rotation10 = step.pointe0;
@@ -1474,20 +1474,22 @@ void Object016ac7c8::FUN_007204d0(float elapsed)
                 holder->unlockRead();
                 if (component) {
                     const Name &kind = message.get()->first();
-                    if (kind == addKind) {
-                        FUN_007261e0(&kept, Ref00503fb0<Counted007261e0>(
-                                                static_cast<Counted007261e0 *>(message.get())));
-                    } else if (kind == removeKind) {
-                        for (unsigned i = 0; i < kept.size();) {
-                            if (kept.at(i).get()->second() == message.get()->second())
-                                kept.removeAt(i);
+                    if (kind == part5f50.addKind) {
+                        FUN_007261e0(&part5f50.kept,
+                                     Ref00503fb0<Counted007261e0>(
+                                         static_cast<Counted007261e0 *>(message.get())));
+                    } else if (kind == part5f50.removeKind) {
+                        for (unsigned i = 0; i < part5f50.kept.size();) {
+                            if (part5f50.kept.at(i).get()->second() == message.get()->second())
+                                part5f50.kept.removeAt(i);
                             else
                                 ++i;
                         }
-                    } else if (kind == setKind) {
-                        kept.clear();
-                        FUN_007261e0(&kept, Ref00503fb0<Counted007261e0>(
-                                                static_cast<Counted007261e0 *>(message.get())));
+                    } else if (kind == part5f50.setKind) {
+                        part5f50.kept.clear();
+                        FUN_007261e0(&part5f50.kept,
+                                     Ref00503fb0<Counted007261e0>(
+                                         static_cast<Counted007261e0 *>(message.get())));
                     }
                 }
             }

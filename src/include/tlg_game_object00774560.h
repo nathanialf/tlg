@@ -17,6 +17,7 @@
 #include "tlg_game_clamp.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016a7620.h"
+#include "tlg_game_part007595d0.h"
 #include "tlg_game_object016b7e70.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016b85e0.h"
@@ -305,37 +306,7 @@ struct Group00773aa0 {        /* derived name */
     int count;                /* +0x8 */
 };
 
-/* derived names: what Body0077bac0 holds at +0x5f50, handed to FUN_007595d0
- * with the body; not traced */
-struct Part007595d0 { /* derived name */
-    u8 unknown0[0x90];
-};
-
-/* derived names: an item of the body's array at +0x5fe0: a counted object
- * with a Name at +0x14 (FUN_0079d640 looks the scene node it names up) */
-struct Item0079d640 : public Counted00c14bc0 { /* derived name */
-    u8 unknownc[0x8];
-    Name name14; /* +0x14 */
-};
-
 class Object016ac7c8;
-
-/* derived names: what the body holds at +0x6000 of the place it is drawn to, read by Object016ad9f8's
- * slot 9 (FUN_0079ce90): two heights, a point and a velocity, each with the int that says it is set */
-struct Placement6000 { /* derived name */
-    int hasHeight10;   /* +0x0 (0x79d20b) */
-    u8 unknown4[0x8];
-    float heightc;  /* +0xc (0x79d13b) */
-    float height10; /* +0x10 (0x79d218) */
-    u8 unknown14[0x10];
-    int hasPoint; /* +0x24 (0x79d16a) */
-    u8 unknown28[0x8];
-    Float4A point; /* +0x30 (0x79d1be) */
-    u8 unknown40[0x10];
-    int hasVelocity; /* +0x50 (0x79d074) */
-    u8 unknown54[0xc];
-    Float4A velocity; /* +0x60 (0x79d087) */
-};
 
 /* the character itself, the class of the type "CustomProxyExt" (tlg_game_object016ac7c8.h), as its
  * dynamics read it. The registration names its parent, "CharacterProxyExt" (FUN_006e1f00, 0x70407e):
@@ -374,9 +345,10 @@ struct Body0077bac0 : CharacterProxyExt { /* derived name */
     int unknown678; /* +0x678: a kind: 2 read by Object016ad868's slot 6, 2, 3 and 24 by Object016ad9f8's */
     u8 unknown67c[0x458];
     int unknownad4; /* +0xad4: bit 0 has the animation follow another's (0x763de4) */
-    u8 unknownad8;
-    u8 unknownad9; /* +0xad9: its bit 2 read by Object016ad480's slot 6 (FUN_00785d40) */
-    u8 unknownada[0x6];
+    /* +0xad8: "CustomProxyFlags" (registered): its bit 9 read by Object016ad480's slot 6
+     * (FUN_00785d40) */
+    int CustomProxyFlags;
+    u8 unknownadc[0x4];
     /* +0xae0: bit 8 lets DynamicsAerial's slot 7 add the inherited velocity
      * to the root motion (0x7624f3) */
     unsigned flagsae0;
@@ -537,13 +509,7 @@ struct Body0077bac0 : CharacterProxyExt { /* derived name */
     float unknown5ea8;
     u8 unknown5eac[0x5f50 - 0x5eac];
     Part007595d0 part5f50; /* +0x5f50: handed to FUN_007595d0 by Object016ad9f8's slot 17 */
-    /* +0x5fe0: counted items, each with a Name at +0x14; +0x5ff8 the one
-     * picked, -1 for none (Object016ad9f8's slot 17, FUN_0079d640) */
-    Array05943280<AtomicRef0045c470<Item0079d640>> items5fe0;
-    int current5ff8;
-    u8 unknown5ffc[0x4];
-    Placement6000 placement6000; /* +0x6000: read by Object016ad9f8's slot 9 (FUN_0079ce90) */
-    u8 unknown6070[0x210];
+    u8 unknown6090[0x1f0];
     int unknown6280; /* +0x6280: zero and the model below is not taken (FUN_007633f0, 0x7635ad) */
     u8 unknown6284[0x1c];
     AtomicRef0045c470<Object016b85e0>

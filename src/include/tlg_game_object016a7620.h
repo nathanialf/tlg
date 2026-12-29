@@ -68,6 +68,16 @@ class Object016a7620 : public Counted00c14bc0 /* derived name */
     Name unknown14; /* +0x14 */
 };
 
+/* derived names: a message the character keeps in its array at +0x5fe0, from
+ * the queue at +0xb40: what two are compared by is the message's second name
+ * (0x720bab). FUN_007261e0 appends a reference to the array
+ * (tlg_game_array.h's push; leaf_007261e0.cpp). INFERRED: that it is a class
+ * of its own over the message: each append hands over a reference made for it
+ * (0x7211b3, 0x720e00), where the appends of plain messages take the queue's
+ * own */
+struct Counted007261e0 : Object016a7620 { /* derived name */
+};
+
 /* derived names: messages over Object016a7620 that hold a counted
  * reference: the class at 0x16d1d98 (made by FUN_00ce6250, eight
  * times) at +0x18, the class at 0x16d3550 (made by FUN_00eac8a0) at

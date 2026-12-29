@@ -57,9 +57,9 @@ void Object016ad480::slot6(const Start00774760 *start)
         if (start->unknown58->unknown13c)
             unknown21c = body->unknown3928;
         else
-            unknown21c =
-                body->unknown3928 |
-                ((body->unknownad9 & 2) ? (body->unknownafc | body->unknownb00) : body->unknownaf8);
+            unknown21c = body->unknown3928 |
+                         ((body->CustomProxyFlags & 0x200) ? (body->unknownafc | body->unknownb00)
+                                                           : body->unknownaf8);
         break;
     case 8:
         unknown204 = 1;

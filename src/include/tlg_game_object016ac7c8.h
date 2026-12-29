@@ -29,6 +29,7 @@
 #include "tlg_game_object0139d760.h"
 #include "tlg_game_object013d35e0.h"
 #include "tlg_game_object016a7620.h"
+#include "tlg_game_part007595d0.h"
 #include "tlg_game_object016b7c98.h"
 #include "tlg_game_object016b7e70.h"
 #include "tlg_game_object016b85e0.h"
@@ -87,16 +88,6 @@ struct ImpactBodyEntry0072d3d0 /* derived name */
     Name name;                     /* +0x4 */
     ImpactBody0072d3d0 value;      /* +0x8 */
     ImpactBodyEntry0072d3d0 *next; /* +0x20 */
-};
-
-/* derived names: a message the character keeps in its array at +0x5fe0, from
- * the queue at +0xb40: what two are compared by is the message's second name
- * (0x720bab). FUN_007261e0 appends a reference to the array
- * (tlg_game_array.h's push; leaf_007261e0.cpp). INFERRED: that it is a class
- * of its own over the message: each append hands over a reference made for it
- * (0x7211b3, 0x720e00), where the appends of plain messages take the queue's
- * own */
-struct Counted007261e0 : Object016a7620 { /* derived name */
 };
 
 void FUN_007261e0(Array05943280<Ref00503fb0<Counted007261e0>> *array,
@@ -579,16 +570,7 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     u8 unknown5bc4[0x2c];
     Holder013678f0
         chainSensor; /* +0x5bf0, derived name: "IsReleaseRequestChainSensor" resets it (0x7249f8) */
-    int unknown5f50; /* +0x5f50: the sensors' flags (0x71be82); bit 14 asks for placeRay (0x71d338) */
-    u8 unknown5f54[0x80];
-    /* +0x5fd4, +0x5fd8, +0x5fdc: the kinds of three messages about the array behind them: one
-     * keeps the message (0x7211a6), one drops those kept with its second name (0x720b4a), one
-     * empties the array and keeps itself alone (0x720caf) */
-    Name addKind;
-    Name removeKind;
-    Name setKind;
-    Array01343a80<Ref00503fb0<Counted007261e0>> kept; /* +0x5fe0 */
-    u8 unknown5ff8[0x98];
+    Part007595d0 part5f50; /* +0x5f50 */
     /* +0x6090, +0x60f0, +0x6220, +0x626c: the sensors' flags (0x71be89 to 0x71bea5) */
     int unknown6090;
     u8 unknown6094[0x5c];
@@ -712,7 +694,7 @@ static_assert(offsetof(Object016ac7c8, commands) == 0xe8 &&
                   offsetof(Object016ac7c8, unknown5ab0) == 0x5ab0 &&
                   offsetof(Object016ac7c8, second) == 0x5b50 &&
                   offsetof(Object016ac7c8, chainSensor) == 0x5bf0 &&
-                  offsetof(Object016ac7c8, kept) == 0x5fe0 &&
+                  offsetof(Object016ac7c8, part5f50) == 0x5f50 &&
                   offsetof(Object016ac7c8, IsResetRequest) == 0x6334 &&
                   offsetof(Object016ac7c8, lastElapsed) == 0x634c &&
                   offsetof(Object016ac7c8, flagKind) == 0x6358 &&
