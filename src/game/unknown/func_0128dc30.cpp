@@ -503,7 +503,7 @@ static inline Frame016c1128 carried(const Frame016c1128 &joint, const Foot016c2e
                                     float height)
 {
     Frame016c1128 moved(joint);
-    moved = localOf(moved, foot.frames[0]);
+    moved = underRotation(offsetFrom(moved, foot.frames[0].unknown0), foot.frames[0].unknown10);
     moved.unknown0.y += height;
     place(moved, foot.frames[1], moved);
     return moved;
@@ -758,13 +758,11 @@ inline void Object016c2e58::raiseSlope()
     slopea90.frame40.unknown0.y = height;
 }
 
-// NONMATCHING: written whole. 23136 bytes against 23647; 3503 of its 3856 instructions align
-// with the base's 3849, registers and frame slots hidden, 1789 of them equal in place,
-// registers and slots read (round 3094F's second send, the link before the slope's four
-// rotations were made apart). The frame was 0x400 bytes in that link, 0x400 in the base. In the
-// second send's link the slope's frame as copied at 0x12835b4, 0x1283c1a, 0x1284289, 0x1284722
-// and 0x128672d, the joint at 0x128589d and the slope's two legs with what they have across its
-// axis (0x1285fa8, 0x1285fb0, 0x128605c, 0x1286064) have cells of their own. Open
+// NONMATCHING: written whole. 22944 bytes against 23647; 3555 of its 3817 instructions align
+// with the base's 3849, registers and frame slots hidden, 1842 of them equal in place,
+// registers and slots read (round 3098F's third and fourth sends). Its frame is 0x400 bytes, the
+// base's. The rays' four values (0x1283ca9, 0x1283cb7, 0x1283cc5) are the base's highest cells
+// under the canary, from 0x3a0; here they stand from 0x360, under 0x20 bytes at 0x3c0. Open
 // from earlier rounds and not read again: x's square and y's where a leg's reach is measured
 // (0x12860e5), the moved joint's one unaligned move (0x128588d), the axis's lanes behind the
 // switch (0x1284daa).
@@ -1140,7 +1138,7 @@ void Object016c2e58::FUN_01282210()
     /* the frame before taken out of the slope's own frame and into the one it moved to, and its two
      * points laid by it from the places kept in its space (0x1286727 to 0x1286ae5) */
     const Frame016c1128 &own = slopea90.frame(); /* a copy (0x1286727, 0x1286736) */
-    recordbb0.frame = localOf(recordbb0.frame, own);
+    recordbb0.frame = underRotation(offsetFrom(recordbb0.frame, own.unknown0), own.unknown10);
     /* derived name: its two vectors read as four halves (0x1286868 to 0x1286880) */
     const Frame016c1128 turned(Float4A(slopea90.frame40.unknown0),
                                Float4A(slopea90.frame40.unknown10.xyzw));
