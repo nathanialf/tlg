@@ -6,7 +6,7 @@
 
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
-#include "tlg_game_value004af700.h"
+#include "tlg_math.h"
 
 /* derived names: a record the functions 0x6d2bf0 to 0x742080 reset (their
  * bodies not traced): a state, counted references, distances, four points,
@@ -17,12 +17,12 @@ struct Record013628a0 { /* derived name */
     AtomicRef0045c470<Object016b9108> held8; /* +0x8 */
     float distance10;                        /* +0x10 */
     u8 unknown14[0xc];
-    Value004af700 point20; /* +0x20 */
-    Value004af700 point30; /* +0x30 */
-    float distance40;      /* +0x40 */
+    Float4A point20;  /* +0x20 */
+    Float4A point30;  /* +0x30 */
+    float distance40; /* +0x40 */
     u8 unknown44[0xc];
-    Value004af700 point50;                    /* +0x50 */
-    Value004af700 point60;                    /* +0x60 */
+    Float4A point50;                          /* +0x50 */
+    Float4A point60;                          /* +0x60 */
     AtomicRef0045c470<Object016b9108> held70; /* +0x70 */
     AtomicRef0045c470<Object016b9108> held78; /* +0x78 */
     int index80;                              /* +0x80 */

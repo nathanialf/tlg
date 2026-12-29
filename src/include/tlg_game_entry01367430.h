@@ -5,19 +5,19 @@
 #define TLG_GAME_ENTRY01367430_H
 
 #include "tlg_types.h"
-#include "tlg_game_value004af700.h"
+#include "tlg_math.h"
 
 /* derived names: 0x60 bytes: three points (each set from a unit's w axis,
- * four ints at a time), an int, three distances, an int made -1 and 24
+ * lane by lane), an int, three distances, an int made -1 and 24
  * bytes cleared. The fields' meaning is not traced. */
-struct Entry01367430 {     /* derived name */
-    Value004af700 point0;  /* +0x0 */
-    Value004af700 point10; /* +0x10 */
-    Value004af700 point20; /* +0x20 */
-    int unknown30;         /* +0x30 */
-    float distance34;      /* +0x34 */
-    float distance38;      /* +0x38 */
-    float distance3c;      /* +0x3c */
+struct Entry01367430 { /* derived name */
+    Float4A point0;    /* +0x0 */
+    Float4A point10;   /* +0x10 */
+    Float4A point20;   /* +0x20 */
+    int unknown30;     /* +0x30 */
+    float distance34;  /* +0x34 */
+    float distance38;  /* +0x38 */
+    float distance3c;  /* +0x3c */
     u8 unknown40[0x4];
     int unknown44;   /* +0x44 */
     void *unknown48; /* +0x48 */

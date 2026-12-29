@@ -6,7 +6,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_element01225c30.h"
-#include "tlg_game_value004af700.h"
+#include "tlg_math.h"
 #include "tlg_simd.h"
 
 /* derived names: a 0x1f0-byte record FUN_006d5f00 holds six of, reset by
@@ -29,28 +29,28 @@ struct Record01364310 {                       /* derived name */
     Array01343a80<u32> values80;              /* +0x80 */
     unsigned limit98;                         /* +0x98 */
     int unknown9c;                            /* +0x9c */
-    Value004af700 valuea0;                    /* +0xa0 */
+    Float4A valuea0;                          /* +0xa0 */
     int unknownb0;                            /* +0xb0 */
     float unknownb4;                          /* +0xb4 */
     u8 unknownb8[0x8];
-    Vec4 vectorc0;           /* +0xc0 */
-    Value004af700 points[9]; /* +0xd0 */
-    int unknown160;          /* +0x160 */
-    int unknown164[4];       /* +0x164 */
-    float unknown174;        /* +0x174 */
-    int unknown178;          /* +0x178 */
-    int unknown17c;          /* +0x17c */
-    float unknown180;        /* +0x180 */
-    int unknown184;          /* +0x184 */
-    int unknown188;          /* +0x188 */
-    int unknown18c;          /* +0x18c */
-    float unknown190;        /* +0x190 */
-    int unknown194[8];       /* +0x194 */
-    float unknown1b4;        /* +0x1b4 */
-    int unknown1b8[4];       /* +0x1b8 */
-    int unknown1c8;          /* +0x1c8 */
-    float unknown1cc;        /* +0x1cc */
-    int unknown1d0[8];       /* +0x1d0 */
+    Vec4 vectorc0;     /* +0xc0 */
+    Float4A points[9]; /* +0xd0 */
+    int unknown160;    /* +0x160 */
+    int unknown164[4]; /* +0x164 */
+    float unknown174;  /* +0x174 */
+    int unknown178;    /* +0x178 */
+    int unknown17c;    /* +0x17c */
+    float unknown180;  /* +0x180 */
+    int unknown184;    /* +0x184 */
+    int unknown188;    /* +0x188 */
+    int unknown18c;    /* +0x18c */
+    float unknown190;  /* +0x190 */
+    int unknown194[8]; /* +0x194 */
+    float unknown1b4;  /* +0x1b4 */
+    int unknown1b8[4]; /* +0x1b8 */
+    int unknown1c8;    /* +0x1c8 */
+    float unknown1cc;  /* +0x1cc */
+    int unknown1d0[8]; /* +0x1d0 */
 
     /* FUN_013609d0 */
     Record01364310();

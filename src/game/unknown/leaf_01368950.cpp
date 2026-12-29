@@ -1,17 +1,17 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_name.h"
-#include "tlg_game_value004af700.h"
+#include "tlg_game_vector.h"
 
 /* derived name: the w axis of func_007253f0.cpp's unit (its VECTOR_W,
- * config/header_statics.base.txt), read here as four ints */
-extern Value004af700 D_5816ca0;
+ * config/header_statics.base.txt) */
+extern Vector4 D_5816ca0;
 
 /* derived names: one of the 60 entries of the list below, 0x50 bytes:
  * three points, cleared fields and a name released by the reset */
 struct Entry01368950 { /* derived name */
-    Value004af700 point0;
-    Value004af700 point10;
-    Value004af700 point20;
+    Float4A point0;
+    Float4A point10;
+    Float4A point20;
     u64 unknown30;
     u64 unknown38;
     u64 unknown40;
@@ -35,9 +35,9 @@ void List01368950::reset()
 {
     for (int i = 0; i < 60; ++i) {
         Entry01368950 &entry = entries[i];
-        entry.point0.set(D_5816ca0);
-        entry.point10.set(D_5816ca0);
-        entry.point20.set(D_5816ca0);
+        entry.point0 = Float4A(D_5816ca0);
+        entry.point10 = Float4A(D_5816ca0);
+        entry.point20 = Float4A(D_5816ca0);
         entry.unknown30 = 0;
         entry.unknown38 = 0;
         entry.unknown40 = 0;

@@ -2,11 +2,11 @@
 #include <float.h>
 
 #include "tlg_game_object0134f620.h"
-#include "tlg_game_value004af700.h"
+#include "tlg_game_vector.h"
 
 /* derived name: the w axis of func_007253f0.cpp's unit (its VECTOR_W,
- * config/header_statics.base.txt), read here as four ints */
-extern Value004af700 D_5816ca0;
+ * config/header_statics.base.txt) */
+extern Vector4 D_5816ca0;
 
 /* derived name: a distance and a second float set together (one 8-byte
  * store of the pair) */
@@ -31,10 +31,10 @@ struct Record01367aa0 { /* derived name */
     float distance1c;      /* +0x1c */
     Range01367aa0 range20; /* +0x20 */
     u8 unknown28[0x8];
-    Value004af700 point30; /* +0x30 */
+    Float4A point30;       /* +0x30 */
     Range01367aa0 range40; /* +0x40 */
     Object0134f620 held48; /* +0x48 */
-    Value004af700 point60; /* +0x60 */
+    Float4A point60;       /* +0x60 */
     Range01367aa0 range70; /* +0x70 */
 
     void reset(); /* derived name */
@@ -50,9 +50,9 @@ void Record01367aa0::reset()
     unknown18 = 0;
     distance1c = FLT_MAX;
     range20 = Range01367aa0(FLT_MAX, 0.0f);
-    point30.set(D_5816ca0);
+    point30 = Float4A(D_5816ca0);
     range40 = Range01367aa0(FLT_MAX, 0.0f);
     held48.clear();
-    point60.set(D_5816ca0);
+    point60 = Float4A(D_5816ca0);
     range70 = Range01367aa0(0.0f, 0.0f);
 }

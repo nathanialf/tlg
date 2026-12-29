@@ -6,7 +6,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
-#include "tlg_game_value004af700.h"
+#include "tlg_math.h"
 
 /* derived name: two distances set together (one 8-byte store of the pair) */
 struct Range013625c0 { /* derived name */
@@ -27,8 +27,8 @@ struct Record013625c0 {   /* derived name */
     float distance8;      /* +0x8 */
     Range013625c0 rangec; /* +0xc */
     u8 unknown14[0xc];
-    Value004af700 point20;                    /* +0x20 */
-    Value004af700 point30;                    /* +0x30 */
+    Float4A point20;                          /* +0x20 */
+    Float4A point30;                          /* +0x30 */
     float unknown40[4];                       /* +0x40 */
     int unknown50;                            /* +0x50 */
     float distance54;                         /* +0x54 */

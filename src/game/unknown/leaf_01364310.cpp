@@ -2,13 +2,12 @@
 #include <algorithm>
 
 #include "tlg_game_record01364310.h"
-#include "tlg_game_value004af700.h"
 #include "tlg_game_vector.h"
 #include "tlg_simd.h"
 
 /* derived name: the z axis of func_006dbd70.cpp's unit (its VECTOR_Z,
- * config/header_statics.base.txt), read here as four ints */
-extern Value004af700 D_5814ca0;
+ * config/header_statics.base.txt) */
+extern Vector4 D_5814ca0;
 
 /* derived name: the count made at least two and the limit at most the count
  * (one when it is zero), the entries past the count removed from the back
@@ -28,7 +27,7 @@ void Record01364310::reset()
     }
     vectorc0 = _mm_setzero_ps();
     for (int i = 0; i < 9; ++i)
-        points[i].set(D_5814ca0);
+        points[i] = Float4A(D_5814ca0);
     unknown178 = 0;
     unknown17c = 0;
     unknown184 = 0;
@@ -66,7 +65,7 @@ Record01364310::Record01364310()
     unknown174 = 1e-5f;
     unknown180 = 1e-5f;
     unknown9c = 1;
-    valuea0.set(D_5814ca0);
+    valuea0 = Float4A(D_5814ca0);
     unknownb0 = 0;
     unknownb4 = 0.1f;
     reset();

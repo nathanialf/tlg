@@ -3,11 +3,12 @@
 #include "tlg_libc.h"
 
 #include "tlg_game_object0136a700.h"
+#include "tlg_game_vector.h"
 
 /* derived names: the w and y axes of func_006dbd70.cpp's unit (its VECTOR_W
- * and VECTOR_Y, config/header_statics.base.txt), read here as four ints */
-extern Value004af700 D_5814c80;
-extern Value004af700 D_5814c90;
+ * and VECTOR_Y, config/header_statics.base.txt) */
+extern Vector4 D_5814c80;
+extern Vector4 D_5814c90;
 
 /* derived name: the record emptied, its points the w and y axes, its indices -1 */
 void Record01364830::reset()
@@ -16,9 +17,9 @@ void Record01364830::reset()
     isDetectForward = 0;
     isDetectLanding = 0;
     heightDiff = FLT_MAX;
-    point10.set(D_5814c80);
-    point20.set(D_5814c90);
-    point30.set(D_5814c90);
+    point10 = Float4A(D_5814c80);
+    point20 = Float4A(D_5814c90);
+    point30 = Float4A(D_5814c90);
     memset(&groundAngles, 0, sizeof(groundAngles));
     held70.clear();
     held78.clear();
@@ -28,8 +29,8 @@ void Record01364830::reset()
     memset(cleared114, 0, sizeof(cleared114));
     unknown124 = 0;
     index128 = -1;
-    point130.set(D_5814c80);
-    point140.set(D_5814c90);
+    point130 = Float4A(D_5814c80);
+    point140 = Float4A(D_5814c90);
     held150.clear();
     hit160.reset();
     memset(&angles1d0, 0, sizeof(angles1d0));

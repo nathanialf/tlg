@@ -2,10 +2,11 @@
 #include <float.h>
 
 #include "tlg_game_record01362b70.h"
+#include "tlg_game_vector.h"
 
 /* derived name: the w axis of func_006dbd70.cpp's unit (its VECTOR_W,
- * config/header_statics.base.txt), read here as four ints */
-extern Value004af700 D_5814c80;
+ * config/header_statics.base.txt) */
+extern Vector4 D_5814c80;
 
 /* derived name: the record emptied, its point the w axis (the float at
  * +0x50 after the ints keeps them one store each: the build's store merge
@@ -13,7 +14,7 @@ extern Value004af700 D_5814c80;
 void Record01362b70::reset()
 {
     state0 = 0;
-    point10.set(D_5814c80);
+    point10 = Float4A(D_5814c80);
     held20.clear();
     near28 = 0.0f;
     near2c = 0.0f;

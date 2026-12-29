@@ -2,10 +2,11 @@
 #include <float.h>
 
 #include "tlg_game_record013628a0.h"
+#include "tlg_game_vector.h"
 
 /* derived name: the w axis of func_006dbd70.cpp's unit (its VECTOR_W,
- * config/header_statics.base.txt), read here as four ints */
-extern Value004af700 D_5814c80;
+ * config/header_statics.base.txt) */
+extern Vector4 D_5814c80;
 
 /* derived name: the record emptied, its points the w axis, its distances
  * the largest float and its indices -1 */
@@ -14,11 +15,11 @@ void Record013628a0::reset()
     state0 = 0;
     held8.clear();
     distance10 = FLT_MAX;
-    point20.set(D_5814c80);
-    point30.set(D_5814c80);
+    point20 = Float4A(D_5814c80);
+    point30 = Float4A(D_5814c80);
     distance40 = FLT_MAX;
-    point50.set(D_5814c80);
-    point60.set(D_5814c80);
+    point50 = Float4A(D_5814c80);
+    point60 = Float4A(D_5814c80);
     held70.clear();
     held78.clear();
     index80 = -1;

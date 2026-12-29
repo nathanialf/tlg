@@ -13,7 +13,6 @@
 #include "tlg_game_pair01364660.h"
 #include "tlg_game_result013685a0.h"
 #include "tlg_math.h"
-#include "tlg_game_value004af700.h"
 
 /* derived names: a record FUN_01360fd0, FUN_01364e80 and FUN_0136a700
  * reset (their bodies not traced): the movement's and the tracking point's values, two points, a
@@ -83,9 +82,9 @@ struct Record01364830 { /* derived name */
     int isDetectForward;                      /* +0x4: "Ground_IsDetectForward" */
     int isDetectLanding;                      /* +0x8: "Ground_IsDetectLanding" */
     float heightDiff;                         /* +0xc: "Ground_HeightDiff" */
-    Value004af700 point10;                    /* +0x10 */
-    Value004af700 point20;                    /* +0x20 */
-    Value004af700 point30;                    /* +0x30 */
+    Float4A point10;                          /* +0x10 */
+    Float4A point20;                          /* +0x20 */
+    Float4A point30;                          /* +0x30 */
     Float4 point40;                           /* +0x40 */
     Float4 point50;                           /* +0x50 */
     GroundAngles01364830 groundAngles;        /* +0x60 (derived name): cleared whole by reset */
@@ -102,8 +101,8 @@ struct Record01364830 { /* derived name */
     int unknown124;           /* +0x124 */
     int index128;             /* +0x128 */
     u8 unknown12c[0x4];
-    Value004af700 point130;                    /* +0x130 */
-    Value004af700 point140;                    /* +0x140 */
+    Float4A point130;                          /* +0x130 */
+    Float4A point140;                          /* +0x140 */
     AtomicRef0045c470<Object016b9108> held150; /* +0x150 */
     u8 unknown158[0x8];
     Result013685a0 hit160; /* +0x160 */

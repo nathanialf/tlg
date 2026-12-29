@@ -2,10 +2,11 @@
 #include <float.h>
 
 #include "tlg_game_entry01367430.h"
+#include "tlg_game_vector.h"
 
 /* derived name: the w axis of func_007253f0.cpp's unit (its VECTOR_W,
- * config/header_statics.base.txt), read here as four ints */
-extern Value004af700 D_5816ca0;
+ * config/header_statics.base.txt) */
+extern Vector4 D_5816ca0;
 
 /* derived names: the member at +0x5120 of the objects FUN_007189f0 and
  * FUN_00733470 reset: three entries from +0x60. Class unknown. */
@@ -22,9 +23,9 @@ void Object01367430::reset()
 {
     for (int i = 0; i < 3; ++i) {
         Entry01367430 &entry = entries[i];
-        entry.point0.set(D_5816ca0);
-        entry.point10.set(D_5816ca0);
-        entry.point20.set(D_5816ca0);
+        entry.point0 = Float4A(D_5816ca0);
+        entry.point10 = Float4A(D_5816ca0);
+        entry.point20 = Float4A(D_5816ca0);
         entry.unknown30 = 0;
         entry.distance34 = FLT_MAX;
         entry.distance38 = FLT_MAX;

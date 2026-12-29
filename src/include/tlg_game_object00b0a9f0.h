@@ -6,7 +6,7 @@
 
 #include "tlg_types.h"
 #include "tlg_game_object016b85e0.h"
-#include "tlg_game_value004af700.h"
+#include "tlg_math.h"
 
 /* derived names: a point or a mark of the owner and the object's offset:
  * three floats and an int, copied whole (FUN_00b0acf0 and FUN_00b0adf0 move
@@ -83,8 +83,8 @@ struct Reference00b0a9f0 { /* derived name */
  * node, that each function sets before it runs FUN_00b0a9f0 */
 struct Object00b0a9f0 { /* derived name */
     u8 unknown0[0x10];
-    Mark00b0a9f0 offset;     /* +0x10 */
-    Value004af700 unknown20; /* +0x20: four values set member by member (FUN_00b0b5e0) */
+    Mark00b0a9f0 offset; /* +0x10 */
+    Float4A unknown20;   /* +0x20: four values set member by member (FUN_00b0b5e0) */
 };
 
 /* derived name. The first entry of both tables, and the last call of the
