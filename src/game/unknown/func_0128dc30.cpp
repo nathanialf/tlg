@@ -534,15 +534,15 @@ inline void Object016c2e58::offsetByWalk()
     track250.unknownc0 = Float4A(period * walk.x, period * walk.y, period * walk.z, walk.w);
 }
 
-// NONMATCHING: written whole. 23152 bytes against 23647; 3495 of its 3819 instructions align
-// with the base's 3849, registers and frame slots hidden, 2043 of them equal in place,
-// registers and slots read (round 3076F, in a mini's link). The frame is 0x400 bytes, the
+// NONMATCHING: written whole. 23216 bytes against 23647; 3509 of its 3829 instructions align
+// with the base's 3849, registers and frame slots hidden, 2051 of them equal in place,
+// registers and slots read (round 3078F, in a mini's link). The frame is 0x400 bytes, the
 // base's 0x400. Open: the turned frame's rotation goes straight to its place at the three
-// pose sites, where the base copies it to a cell first (0x1287029, 0x1287282, 0x1287385); the
-// slope's own move is stored between its subtractions, where the base makes all three first
-// (0x12876f5 to 0x1287725); the three shares at a restart are one value chosen, where the base
-// has an arm for one and an arm for zero (0x1282657, 0x12826be); in 0x1282d77 to 0x1283220 83
-// of 184 aligned instructions are equal in place, in 0x12835aa to 0x1284b2e 391 of 811.
+// pose sites, where the base copies it to a cell first (0x1287029, 0x1287282, 0x1287385); y's
+// square is negated and x's taken from it where a leg's reach is measured, where the base has
+// x's first (0x12860e5); the first joint's rotation is copied by its four lanes, where the base
+// reads it as two halves (0x128550d, 0x1285527); in 0x1282d77 to 0x1283220 83 of 184 aligned
+// instructions are equal in place, in 0x12835aa to 0x1284b2e 391 of 811.
 /* derived names: the track's three shares are walked to the record's (none
  * while the fade's state is 2), then its three at +0x8c to one, quicker while
  * it does not fade in; the first point of the first entry is laid on the plane
@@ -596,10 +596,15 @@ void Object016c2e58::FUN_01282210()
     whole[1] = 1.0f;
     whole[2] = 1.0f;
     if (track250.restarted) {
-        const float first = track250.unknown7c == 1 ? 1.0f : 0.0f;
-        track250.unknown8c = first;
-        track250.unknown90[0] = first;
-        track250.unknown90[1] = first;
+        if (track250.unknown7c == 1) {
+            track250.unknown8c = 1.0f;
+            track250.unknown90[0] = 1.0f;
+            track250.unknown90[1] = 1.0f;
+        } else {
+            track250.unknown8c = 0.0f;
+            track250.unknown90[0] = 0.0f;
+            track250.unknown90[1] = 0.0f;
+        }
     }
     Vector4Loop shares;
     shares.set(track250.unknown8c, track250.unknown90[0], track250.unknown90[1], 1.0f);
@@ -1135,15 +1140,16 @@ void Object016c2e58::FUN_01282210()
 
     /* the slope's own move given to each of the bones kept: its place in the world moved, then
      * taken into its parent's space (0x12876be to 0x12879c1) */
-    const float movedX = slopea90.frame40.unknown0.x - slopea90.frame20.unknown0.x;
-    const float movedY = slopea90.frame40.unknown0.y - slopea90.frame20.unknown0.y;
-    const float movedZ = slopea90.frame40.unknown0.z - slopea90.frame20.unknown0.z;
+    Float4A move = slopea90.frame40.unknown0;
+    move.x -= slopea90.frame20.unknown0.x;
+    move.y -= slopea90.frame20.unknown0.y;
+    move.z -= slopea90.frame20.unknown0.z;
     for (unsigned i = 0; i < bonesfb0.size(); ++i) {
         Float4A point = Float4A::zero();
         track250.owner->FUN_013ce2d0(&point, bonesfb0.at(i), track250.owner->poses);
-        const float x = point.x + movedX;
-        const float y = point.y + movedY;
-        const float z = point.z + movedZ;
+        const float x = point.x + move.x;
+        const float y = point.y + move.y;
+        const float z = point.z + move.z;
         point.x = x;
         point.y = y;
         point.z = z;

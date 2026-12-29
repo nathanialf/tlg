@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_distancexz.h"
+#include "tlg_game_float4a_sums.h"
 #include "tlg_game_ground003cc8f0.h"
 #include "tlg_game_heading.h"
 #include "tlg_game_name.h"
@@ -37,8 +38,8 @@ Name D_57d1ad0(D_156814d);
  * mesh, and the angle is the one between the path's end and that way's start.
  * With the query's fourth argument, or bit 5 of "dispFlags", the points and
  * the answers are recorded in the generator. */
-// NONMATCHING: before its last change 32/1422 instructions in place, 7397 of 7126 bytes,
-// 705 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
+// NONMATCHING: before its last change 13/1422 instructions in place, 7297 of 7126 bytes,
+// 638 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
 // this file's VECTOR_EPSILON and VECTOR_ONE (0x57d1ab0, 0x57d1ac0).
 void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                   Query003c8210 *query) /* derived name */
@@ -150,7 +151,7 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                             const float centreSquared = centreX * centreX + centreZ * centreZ;
                             const float centreDistance = sqrtf(centreSquared);
                             int taken = centreDistance < limit;
-                            Float4A direction(-way.x, -way.y, -way.z, from.w);
+                            Float4A direction = way * -1.0f;
                             Object0134b370 route(place, approach->pos, 0);
                             route.unknown50 = Float4A(0.1f, 10.0f, 0.1f, 1.0f);
                             route.unknown60 = Float4A(0.1f, 10.0f, 0.1f, 1.0f);
@@ -238,14 +239,26 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                 const Float4A way =
                     normalized(Float4A(second.x - first.x, 0.0f, second.z - first.z, second.w));
                 approachDir = Float4A(way.x, way.y, way.z, second.w);
-                routeLength = distanceXZ(second, first);
                 const float cosine = dotProductXYZ(towards, approachDir);
                 connectAngle =
                     acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f;
+                routeLength = distanceXZ(second, first);
                 if (recorded) {
-                    const Record003d1d90 record = {first, none, 0};
+                    Record003d1d90 record;
+                    record.unknown0.x = first.x;
+                    record.unknown0.y = first.y;
+                    record.unknown0.z = first.z;
+                    record.unknown0.w = first.w;
+                    record.unknown10 = none;
+                    record.unknown20 = 0;
                     generator->recorder.points.push(record);
-                    const Record003d1d90 last = {second, none, 0};
+                    Record003d1d90 last;
+                    last.unknown0.x = second.x;
+                    last.unknown0.y = second.y;
+                    last.unknown0.z = second.z;
+                    last.unknown0.w = second.w;
+                    last.unknown10 = none;
+                    last.unknown20 = 0;
                     generator->recorder.points.push(last);
                 }
             } else {
@@ -257,8 +270,13 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                     routeLength += sqrtf(x * x + z * z);
                     if (recorded) {
                         const Vec4 &at = points.at(i);
-                        const Record003d1d90 record = {
-                            Float4A(lane(at, 0), lane(at, 1), lane(at, 2), lane(at, 3)), none, 0};
+                        Record003d1d90 record;
+                        record.unknown0.x = lane(at, 0);
+                        record.unknown0.y = lane(at, 1);
+                        record.unknown0.z = lane(at, 2);
+                        record.unknown0.w = lane(at, 3);
+                        record.unknown10 = none;
+                        record.unknown20 = 0;
                         generator->recorder.points.push(record);
                     }
                 }
