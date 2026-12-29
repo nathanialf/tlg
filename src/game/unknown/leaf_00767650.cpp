@@ -45,7 +45,7 @@ void Object016acb20::slot19(Pose0077bac0 *pose)
     const Float4A &standing = pose->rotationd0.xyzw;
     Float4A offset = step;
     Float4A rotation(0.0f, 0.0f, 0.0f, 1.0f);
-    if (unknown68->flagsae4 & 8) {
+    if (unknown68->leftOut & 8) {
         rotation = Object0020d4b0(rotationUp(standing), unknown430).rotation.xyzw;
         offset = turnedPoint(offset, rotation);
     }

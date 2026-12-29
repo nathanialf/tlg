@@ -243,7 +243,7 @@ struct Slider0059d4e0 : Object01343880 {
     int unknown14d8; /* +0x14d8 */
     u8 unknown14dc[0x2c];
     /* +0x1508: a node whose parent stands for the character's own while
-     * +0x14d8 is set (FUN_007acf80; Body0077bac0's node1508) */
+     * +0x14d8 is set (FUN_007acf80; in Body0077bac0's unknown14d0) */
     Object016b85e0 *node1508;
     u8 unknown1510[0x130];
     float normal[3]; /* +0x1640 */

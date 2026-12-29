@@ -63,7 +63,7 @@ void Object016acb20::slot7(Start00774760 *pose)
         unknown440 = point.unaligned();
         if (unknown68->result2170.found) {
             unknown70->hit = unknown68->result2170;
-            if (unknown68->flagsae0 & 0x20) {
+            if (unknown68->unknownae0 & 0x20) {
                 const Float4A up = unknown70->hit.unknown40;
                 const float weight = averageWeight;
                 const Float4A average = unknown430;

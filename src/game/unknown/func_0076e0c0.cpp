@@ -181,7 +181,7 @@ void Object016acbe8::slot19(Pose0077bac0 *pose)
                                     : turnedPoint(step, pose->rotation80);
             Object0020d4b0 upright;
             upright.rotation.xyzw = unitRotation();
-            if (unknown68->flagsae4 & 8 ||
+            if (unknown68->leftOut & 8 ||
                 (held180.get() && held180.get()->carryFeatureFlags & 0x400)) {
                 upright = Object0020d4b0(rotationUp(pose->rotationd0.xyzw), unknown68->unknown2110);
                 direction = turnedPoint(direction, upright.rotation.xyzw);

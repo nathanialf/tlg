@@ -9,6 +9,7 @@
 
 #include "tlg_types.h"
 #include "tlg_libc.h"
+#include "tlg_game_collection00214e10.h"
 #include "tlg_game_name.h"
 #include "tlg_math.h"
 #include "tlg_game_array.h"
@@ -351,9 +352,9 @@ struct Body0077bac0 : CharacterProxyExt { /* derived name */
     u8 unknownadc[0x4];
     /* +0xae0: bit 8 lets DynamicsAerial's slot 7 add the inherited velocity
      * to the root motion (0x7624f3) */
-    unsigned flagsae0;
+    int unknownae0;
     /* +0xae4: bit 8 lets Object016acb20's slot 19 turn the step into the frame of its up (0x7677e6) */
-    unsigned flagsae4;
+    int leftOut; /* derived name, Object016ac7c8's */
     u8 unknownae8[0x10];
     /* +0xaf8, +0xafc, +0xb00: flags Object016ad480's slot 6 joins to those at +0x3928 (FUN_00785d40) */
     int unknownaf8;
@@ -393,15 +394,12 @@ struct Body0077bac0 : CharacterProxyExt { /* derived name */
     Float4A unknown13f0;
     u8 unknown1400[0x40];
     Vector0077bac0 unknown1440; /* +0x1440: taken off the pose's position by FUN_00799350 */
-    u8 unknown144c[0x8c];
-    int unknown14d8; /* +0x14d8: while it is zero slot 20 queues nothing (FUN_00774950) */
-    u8 unknown14dc[0x2c];
-    /* +0x1508: a node whose parent's mover takes slot 20's requests, its
-     * point at +0x120 their base (FUN_00774950) */
-    Object016b85e0 *node1508;
-    u8 unknown1510[0x250];
-    Float4A unknown1760; /* +0x1760: a vector FUN_007786b0 hands on while it is longer than 5e-5 */
-    u8 unknown1770[0x330];
+    u8 unknown144c[0x84];
+    /* +0x14d0: while its int at +0x8 is zero slot 20 queues nothing; the mover of its node's
+     * parent takes slot 20's requests, the node's point at +0x120 their base (FUN_00774950).
+     * Its vector at +0x290 is handed on by FUN_007786b0 while it is longer than 5e-5 */
+    Object00214e10 unknown14d0;
+    u8 unknown1790[0x310];
     Object016b7e70
         joints1aa0; /* +0x1aa0: the joints' placements, handed to FUN_00c14490 (0x762267) */
     u8 unknown1af8[0x14];

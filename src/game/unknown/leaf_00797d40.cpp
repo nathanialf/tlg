@@ -201,7 +201,7 @@ void Object016ad7a0::slot7(Start00774760 *pose)
     unknown70->hit.unknown40 = part.direction;
     unknown70->hit.object = stood.support.object.get();
     unknown70->hit.setKind();
-    unknown70->unknownf0 = unknown68->unknown1760;
+    unknown70->unknownf0 = unknown68->unknown14d0.unknown290;
     FUN_00797b10(&stood, target);
     link130.unknown20 = sampling;
 }

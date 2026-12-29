@@ -271,9 +271,9 @@ void Object016adc50::slot6(const Start00774760 *start)
 int Object00774560::slot20(const Float4A &rotation, const Float4A &point, const Float4A &offset,
                            int unknown, int flag)
 {
-    if (!unknown68->unknown14d8)
+    if (!unknown68->unknown14d0.unknown8)
         return 0;
-    Object016b85e0 *parent = unknown68->node1508->parent;
+    Object016b85e0 *parent = unknown68->unknown14d0.node38.get()->parent;
     if (!parent)
         return 0;
     Object01343880 *mover = parent->component(D_5946a58);
@@ -283,7 +283,7 @@ int Object00774560::slot20(const Float4A &rotation, const Float4A &point, const 
         0, Float4A(lanes(VECTOR_W)), Float4A(lanes(VECTOR_W)), Float4A(lanes(VECTOR_W)), 0, 0};
     request.unknown0 = mover;
     request.unknown10 = rotation;
-    request.unknown20 = unknown68->node1508->unknown120 + Vector0077bac0(point);
+    request.unknown20 = unknown68->unknown14d0.node38.get()->unknown120 + Vector0077bac0(point);
     request.unknown30 = offset;
     request.unknown40 = unknown;
     request.unknown44 = flag;

@@ -58,7 +58,7 @@ void Object016ad228::slot7(Start00774760 *pose)
             unknown120.FUN_002155f0(hit);
             unknown120.FUN_00215b90(rotation, target);
             unknown70->hit = unknown120.records130[0];
-            unknown70->unknownf0 = unknown68->unknown1760;
+            unknown70->unknownf0 = unknown68->unknown14d0.unknown290;
         }
     }
 }

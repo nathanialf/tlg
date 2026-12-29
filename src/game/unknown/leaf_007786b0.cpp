@@ -36,13 +36,13 @@ void Object016acfd0::slot7(Start00774760 *pose)
     unknown24.unknown4 = 0;
     if (unknown68->result2170.found) {
         unknown70->hit = unknown68->result2170;
-        const Float4A &travel = unknown68->unknown1760;
+        const Float4A &travel = unknown68->unknown14d0.unknown290;
         const float length = sqrtf(travel.x * travel.x + travel.y * travel.y + travel.z * travel.z);
         if (length > 5e-5f)
             unknown70->unknownf0 = travel;
         else
             unknown70->unknownf0 = Vector4(0.0f, 0.0f, 0.0f, 1.0f).floats();
-        if (unknown68->flagsae0 & 0x20) {
+        if (unknown68->unknownae0 & 0x20) {
             const Float4A target = unknown70->hit.unknown40;
             const float rate = unknownfc;
             const Float4A direction = unknown100;

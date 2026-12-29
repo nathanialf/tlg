@@ -161,7 +161,7 @@ void Object016ac8c8::slot7(Start00774760 *pose)
             ratio = Vector0077bac0(inheritVelocityRatio);
         }
         unknown68->position = point;
-        if (unknown68->flagsae0 & 8)
+        if (unknown68->unknownae0 & 8)
             unknown68->move(Vector0077bac0(elapsed * ratio.x * inheritVelocity.x,
                                            elapsed * ratio.y * inheritVelocity.y,
                                            elapsed * ratio.z * inheritVelocity.z));
