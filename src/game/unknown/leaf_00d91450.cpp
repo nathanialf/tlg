@@ -12,6 +12,8 @@
 // is kept already (0xd915cb), the two record addresses GVN's PRE copies there for hksi_lua_getstack's loop
 // come callInfo (+0x28) first; the base forms +0x18 first. Making getstack read callInfos first flips them
 // but moves markStop's own address forms (209/237): the order comes from getstack's GEP order in its block.
+// Refuted, markStop as `s->callInfo - s->callInfos` with hksi_lua_getstack as it stands: 228 of 237
+// (round 3006F); with getstack reading callInfos first besides: 210 of 237 (round 3004F)
 void FUN_00d91450(Stepper00d91040 *stepper, HksDebugger *debugger)
 {
     const s64 counter = debugger->state->global->apiCounter;

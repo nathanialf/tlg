@@ -102,6 +102,8 @@ static inline void readFirstToken(LexState00d9eb40 *lex)
 // icmp ne into icmp eq with the successors swapped, InstructionCombining.cpp:2089-2100). Next:
 // which block follows the FF case's compare in the IR order at instruction selection (SelectionDAGBuilder
 // inverts a branch whose true successor is the next block).
+// Refuted (round 3006F, two links): the FF case returning ENCODING_INVALID itself in place of its
+// break: 1938 bytes, 195 of 478 instructions
 void FUN_00df01c0(lua_State *s, Compile00df01c0 *compile) /* derived name */
 {
     Parser00d9f400 *parser = compile->parser;

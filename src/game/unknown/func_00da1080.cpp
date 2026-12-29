@@ -83,22 +83,14 @@ static inline void listField(Parser00d9f400 *parser)
 }
 
 /* derived name: Lua's constructor: the fields between braces, a name
- * followed by '=' or a bracket a record field, else a list item; the token
- * after the opening brace and after each separator read at the loop's top */
-// NONMATCHING: equal but the separators' test: the base tests ';' first, here the two compares of
-// one load become a switch whose two cases (one target, equal weights) are lowered in value order,
-// ',' first (SelectionDAGBuilder lowerWorkItem sorts by weight). With checknext and two testnexts
-// the order is the base's but the separators' token copy keeps its own pointer and the three
-// next() blocks do not merge into the base's one
+ * followed by '=' or a bracket a record field, else a list item, up to the
+ * closing brace or a token that is no separator */
 void FUN_00da2410(Parser00d9f400 *parser) /* derived name */
 {
     const int line = parser->lex->lineNumber;
     parser->code->beginConstructor();
-    check(parser, '{');
-    do {
-        nextToken(parser->lex);
-        if (parser->lex->currentToken().token == '}')
-            break;
+    checkNext(parser, '{');
+    while (parser->lex->currentToken().token != '}') {
         parser->code->closeListField();
         switch (parser->lex->currentToken().token) {
         case 0x400022: {
@@ -117,7 +109,10 @@ void FUN_00da2410(Parser00d9f400 *parser) /* derived name */
             listField(parser);
             break;
         }
-    } while (parser->lex->currentToken().token == ',' || parser->lex->currentToken().token == ';');
+        if (parser->lex->currentToken().token != ',' && parser->lex->currentToken().token != ';')
+            break;
+        nextToken(parser->lex);
+    }
     FUN_00d9f400(parser, '{', '}', line);
     parser->code->endConstructor();
 }

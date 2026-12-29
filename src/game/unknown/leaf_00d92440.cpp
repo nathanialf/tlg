@@ -32,6 +32,8 @@ static inline void stoppedAtError(Stepper00d91040 *stepper, HksDebugger *debugge
 // NONMATCHING: 329 of 331 instructions, 1478 bytes for 1478 (round 1459E). Left: FUN_00d91450's residual,
 // the two addresses GVN's PRE copies into the stop-already-kept path come in the other order (base +0x18
 // first).
+// Refuted, markStop as `s->callInfo - s->callInfos` with hksi_lua_getstack as it stands: 317 of 331
+// (round 3006F); with getstack reading callInfos first besides: 299 of 331 (round 3004F)
 void FUN_00d92440(HksDebugger *debugger, lua_State *s, int code, const char *message)
 {
     if (debugger->depth || !hasScriptCall(s))

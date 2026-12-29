@@ -114,8 +114,9 @@ static inline Stepper00d91040 *markStop(Stepper00d91040 *stepper, lua_State *s)
 {
     if (stepper->stopPc)
         return 0;
-    /* the level from the first record, read before the running one (the
-     * base reads +0x18 first: FUN_00d91450 at 0xd915d7, FUN_00d92440) */
+    /* the first record is read into its own value here; the base loads the
+     * running one (+0x28) and subtracts the first (+0x18) from it
+     * (0xd915d7 in FUN_00d91450, 0xd926ea in FUN_00d92440) */
     const HksCallInfo *const callInfos = s->callInfos;
     const u32 *pc = runningPc(s, s->callInfo - callInfos);
     stepper->stopPc = pc ? pc : reinterpret_cast<const u32 *>(-1);
