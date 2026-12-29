@@ -211,6 +211,16 @@ class Object016d7a88 : public FadeTrack013e8390 /* derived name */
     int restarted;                /* +0x6c */
 };
 
+/* derived names: two words copied as one, from the model's record into its track (0x1282252,
+ * 0x1282259) */
+struct WalkKinds01282252 { /* derived name */
+
+    WalkKinds01282252(int kind_, int unknown4_) : kind(kind_), unknown4(unknown4_) {}
+
+    int kind;     /* +0x0: the track's kind */
+    int unknown4; /* +0x4: not traced */
+};
+
 /* derived names: the member FUN_01280e30 builds at +0x250: a class over
  * Object016d7a88 that adds no slot (its vtable's constant, merged, stored
  * again after the part's fields) and what the foot's steps keep: two lists
@@ -227,7 +237,7 @@ class Track016d7a88 : public Object016d7a88 /* derived name */
     /* compared with 4 by FUN_0128d040 (0x128da42) */
     int kind() const /* derived name */
     {
-        return unknown74;
+        return kinds.kind;
     }
 
     /* derived names: Track016d54f8's two bodies: how quickly a foot is walked to its place
@@ -259,8 +269,8 @@ class Track016d7a88 : public Object016d7a88 /* derived name */
     }
 
     Track016d7a88()
-        : unknown70(0), unknown74(-1), unknown78(-1), unknown7c(0), unknown80(0.0f),
-          unknown8c(1.0f), unknowna0(0.0f, 0.0f, 0.0f, 0.0f), unknownb0(0.0f, 0.0f, 0.0f, 0.0f),
+        : unknown70(0), kinds(-1, -1), unknown7c(0), unknown80(0.0f), unknown8c(1.0f),
+          unknowna0(0.0f, 0.0f, 0.0f, 0.0f), unknownb0(0.0f, 0.0f, 0.0f, 0.0f),
           unknownc0(0.0f, 0.0f, 0.0f, 0.0f)
     {
         unknownd4[0] = unknownd4[1] = 0.0f;
@@ -281,14 +291,13 @@ class Track016d7a88 : public Object016d7a88 /* derived name */
      * track starts anew (leaf_01282210.cpp; three sites: 0x1282425, 0x1282485, 0x12824e5) */
     void walkShare(float &share, float target);
 
-    int unknown70;      /* +0x70: zero from the constructor */
-    int unknown74;      /* +0x74: -1 from the constructor */
-    int unknown78;      /* +0x78: -1 from the constructor */
-    int unknown7c;      /* +0x7c: zero from the constructor, 0 or 1 */
-    float unknown80;    /* +0x80: zero from the constructor */
-    float unknown84[2]; /* +0x84: one for each foot (0x1285a99); zero from the constructor */
-    float unknown8c;    /* +0x8c: 1.0 from the constructor */
-    float unknown90[2]; /* +0x90: one for each foot (0x1285258); zero from the constructor */
+    int unknown70;           /* +0x70: zero from the constructor */
+    WalkKinds01282252 kinds; /* +0x74: both -1 from the constructor */
+    int unknown7c;           /* +0x7c: zero from the constructor, 0 or 1 */
+    float unknown80;         /* +0x80: zero from the constructor */
+    float unknown84[2];      /* +0x84: one for each foot (0x1285a99); zero from the constructor */
+    float unknown8c;         /* +0x8c: 1.0 from the constructor */
+    float unknown90[2];      /* +0x90: one for each foot (0x1285258); zero from the constructor */
     u8 unknown98[0x8];
     Float4A unknowna0;      /* +0xa0: the three vectors zero from the constructor */
     Float4A unknownb0;      /* +0xb0 */
@@ -1000,16 +1009,17 @@ class Track016d79e8 : public Object016d79e8 /* derived name */
 };
 
 /* derived names: the member FUN_01280e30 builds at +0xa90 and FUN_01034670 at
- * +0xab0, 0xb0 bytes (the array before it ends 8 bytes short of it): the track
+ * +0xab0, each over its own model's track (0x1286407 reads it), 0xb0 bytes
+ * (the array before it ends 8 bytes short of it): the track
  * (0x1288d73), two pointers (0x1289981, 0x1289988), three frames and the
  * floats of FUN_01282210's steps. The two floats at +0x90 are read by foot
  * (`[r + r*4 + 0xb20]`) and cleared after the members that follow them
  * (0x1281300 after 0x12812f6), so by the constructor's body: the class is one
  * of its own. */
-class Slope01281273 /* derived name */
+template <class Track> class SlopeOf01281273 /* derived name */
 {
   public:
-    Slope01281273()
+    SlopeOf01281273()
         : track(0), unknown8(0), unknown10(0), unknown60(0.0f), unknown64(0.0f), unknowna0(0.0f),
           unknowna4(0.0f), unknowna8(0.0f)
     {
@@ -1017,7 +1027,7 @@ class Slope01281273 /* derived name */
             unknown90[i] = 0.0f;
     }
 
-    void *track;                    /* +0x0: null from the constructor */
+    Track *track;                   /* +0x0: null from the constructor */
     FrameRecord013ef6b0 *unknown8;  /* +0x8: null from the constructor; the frames before */
     FrameRecord013ef6b0 *unknown10; /* +0x10: null from the constructor; the frames after */
 
@@ -1033,6 +1043,8 @@ class Slope01281273 /* derived name */
     }
 
   private:
+    friend class Object016c2e58; /* its member, whose fields FUN_01282210 sets */
+
     Frame016c1128 frame20; /* +0x20 */
     Frame016c1128 frame40; /* +0x40 */
     float unknown60;       /* +0x60 */
@@ -1045,6 +1057,9 @@ class Slope01281273 /* derived name */
     float unknowna4;       /* +0xa4 */
     float unknowna8;       /* +0xa8 */
 };
+
+/* derived name: Object016c0ed8's */
+typedef SlopeOf01281273<Track016d54f8> Slope01281273;
 
 /* derived names: the 0x30-byte element of the holders' array after the two
  * frame records (two from FUN_01287fd0, zero, 0x1288cff) */

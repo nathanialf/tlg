@@ -4,6 +4,7 @@
 #include "tlg_game_aimslot00fef530.h"
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_clamp.h"
+#include "tlg_game_debug_draw.h"
 #include "tlg_game_debugcolor013e8e90.h"
 #include "tlg_game_frame.h"
 #include "tlg_game_localframe.h"
@@ -70,6 +71,68 @@ static inline void turnFrame(Quaternion &rotation, const Float4A &front, Vector4
     }
 }
 
+/* derived name: the angle between two directions of any length, in degrees, none where one
+ * has no length (0x12839ec, 0x1286529) */
+static inline float degreesApart(const Float4 &a, const Float4 &b)
+{
+    const float lengths =
+        sqrtf(a.x * a.x + a.y * a.y + a.z * a.z) * sqrtf(b.x * b.x + b.y * b.y + b.z * b.z);
+    float degrees = 0.0f;
+    if (lengths >= 1e-10f) {
+        const float cosine = (a.x * b.x + a.y * b.y + a.z * b.z) / lengths;
+        degrees = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
+    }
+    return degrees;
+}
+
+/* derived name: the way from one point to another, with the second's w (0x1285ee2, 0x1285f51) */
+static inline Float4A wayTo(const Float4A &to, const Float4A &from)
+{
+    return Float4A(to.x - from.x, to.y - from.y, to.z - from.z, to.w);
+}
+
+/* derived name: a way turned into a frame's space, the frame a copy: its rotation stands in a place
+ * of its own at each site (0x1285cc6, 0x1285d49, 0x1285ec5, 0x1285f38) */
+static inline Float4A turnedInto(const Frame016c1128 frame, const Float4A &way)
+{
+    return directionInto(frame, way);
+}
+
+/* derived name: a frame drawn: the axis alone is left of it (0x1286be0, 0x1286cd9); the colours'
+ * indexes leave no trace */
+static inline void drawFrame(const Frame016c1128 frame, const Float4A &, int enabled)
+{
+    if (enabled)
+        debugDrawVector(axisY(frame.unknown10.xyzw));
+}
+
+/* derived names: the point at a leg's end moved across an axis to under the leg's start
+ * (0x1285fc4 to 0x1286087, 0x1286172 to 0x1286254) */
+static inline Float4A pointUnder(const Float4A &start, const Float4A &end,
+                                 const AxisValue01353470 &axis)
+{
+    const Float4A leg(start.x - end.x, start.y - end.y, start.z - end.z, start.w);
+    Float4A across;
+    FUN_0128ea60(across, leg.unaligned(), axis.x, axis.y, axis.z);
+    return Float4A(end.x + across.x, end.y + across.y, end.z + across.z, end.w);
+}
+
+/* derived names: how far a leg's start stands over the height a leg of a length reaches from
+ * its end (0x1286097 to 0x1286192, 0x128628d to 0x128637c) */
+static inline float overReach(const Float4A &start, const Float4A &end, const Float4A &under,
+                              float length)
+{
+    const float x = end.x - under.x;
+    const float y = end.y - under.y;
+    const float z = end.z - under.z;
+    const float left = length * length - x * x - y * y - z * z;
+    const float height = sqrtf(left < 0.0f ? 0.0f : left);
+    const float upX = start.x - under.x;
+    const float upY = start.y - under.y;
+    const float upZ = start.z - under.z;
+    return sqrtf(upX * upX + upY * upY + upZ * upZ) - height;
+}
+
 inline void Track016d7a88::walkShare(float &share, float target)
 {
     FUN_0128e1e0(&share, target, 9.0f, control->step);
@@ -86,21 +149,22 @@ inline void Object016c2e58::offsetByWalk()
 }
 
 // NONMATCHING: a first text of the stretches 0x1282210 to 0x1282510, 0x1282612 to 0x1282765 and
-// 0x12835aa to 0x1285ebc alone; the rest of the function is left out. This text is 11062 bytes
-// against 23647; 1462 of its 1779 instructions align with the base's 3849, registers and frame
-// slots hidden (round 3066F, in a mini's link). Open: at 0x1284c41 and 0x12853e3 the base hands
-// over the foot's own rotation, this text a copy of it; the two lengths of 0x1285bbf to 0x1285cac,
-// whose reader is not reached, are left out; the base reaches the foot from another induction
-// (0x12853c5, ours by its own offset); at 0x1284f5b the base copies the normal whole, this text
-// reads its lanes; VECTOR_W is two 8-byte words at 0x1284f00 and 0x1285050, here one load.
+// 0x12835aa to 0x1286cee alone; the rest of the function is left out. This text is 15162 bytes
+// against 23647; 1975 of its 2414 instructions align with the base's 3849, registers and frame
+// slots hidden (round 3068F, in a mini's link). Open: at 0x1284c41 and 0x12853e3 the base hands
+// over the foot's own rotation, this text a copy of it; the base reaches the foot from another
+// induction (0x12853c5, ours by its own offset); at 0x1284f5b the base copies the normal whole,
+// this text reads its lanes; VECTOR_W is two 8-byte words at 0x1284f00 and 0x1285050, here one
+// load; at 0x1285ec5 and 0x1285f38 the rotation alone is left of the frame's copy, here its
+// position too; at 0x1286868 the second frame is read by 8-byte words, here by lanes. The call at
+// 0x1286d03, handed the frame at +0x270, is not written.
 /* derived names: the track's three shares are walked to the record's (none
  * while the fade's state is 2), then its three at +0x8c to one, quicker while
  * it does not fade in; the first point of the first entry is laid on the plane
  * through the slope's first frame, across that frame's y axis */
 void Object016c2e58::FUN_01282210()
 {
-    track250.unknown74 = unknown240->unknown19c;
-    track250.unknown78 = unknown240->unknown1a0;
+    track250.kinds = unknown240->kinds;
     offsetByWalk();
 
     /* the fade's step and its start go through the table (0x1282339, 0x128238b) */
@@ -110,7 +174,7 @@ void Object016c2e58::FUN_01282210()
         track250.duration = 0.2f;
     }
     fade.FUN_01486be0();
-    if (track250.control->state == 2 && unknown240->unknown19c == 11) {
+    if (track250.control->state == 2 && unknown240->kinds.kind == 11) {
         track250.restarted = 1;
         track250.value = 0.0f;
     }
@@ -178,14 +242,7 @@ void Object016c2e58::FUN_01282210()
         const float z = last.z - first.z;
         const float apart = sqrtf(x * x + y * y + z * z);
         if (apart > 0.1f) {
-            const float lengths =
-                sqrtf(moving.x * moving.x + moving.y * moving.y + moving.z * moving.z) * apart;
-            float degrees = 0.0f;
-            if (lengths >= 1e-10f) {
-                const float cosine = (moving.x * x + moving.y * y + moving.z * z) / lengths;
-                degrees =
-                    acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.295776f;
-            }
+            const float degrees = degreesApart(moving, Float4(x, y, z, 0.0f));
             const float part = partBetween(apart, 0.1f, 0.4f);
             ahead = (degrees < 90.0f ? 1.0f - degrees / 90.0f : 0.0f) * (part * share);
             behind = ((degrees < 90.0f ? 90.0f : degrees) - 90.0f) / 90.0f * (part * share);
@@ -471,17 +528,27 @@ void Object016c2e58::FUN_01282210()
      * go along the slope's axis by the larger height, by the first's where the two are less than
      * 0.001 apart (0x1285b62 to 0x1285ebc) */
     const AxisValue01353470 along = axisY(slopea90.frame().unknown10.xyzw);
-    Float4A moves[2] = {Float4A::zero(), Float4A::zero()};
+    /* derived name: each leg's length ahead of the move (0x1285bbf to 0x1285cac) */
+    float lengths[2];
     for (int i = 0; i < 2; ++i) {
-        const Quaternion rotation = slopea90.frame().unknown10;
-        const Float4A &after = slopea90.unknown10->frames.at(i).unknown0;
-        const Float4A &before = slopea90.unknown8->frames.at(i).unknown0;
-        Float4A way(after.x - before.x, after.y - before.y, after.z - before.z, after.w);
-        moves[i] = FUN_0135b050(&rotation, &way)->unaligned();
+        const Float4A &start = slopea90.unknown10->vectors.at(i).floats();
+        const Float4A &end = slopea90.unknown10->frames.at(i).unknown0;
+        const float x = start.x - end.x;
+        const float y = start.y - end.y;
+        const float z = start.z - end.z;
+        lengths[i] = sqrtf(x * x + y * y + z * z);
     }
+    const Float4A moves[2] = {
+        turnedInto(slopea90.frame(), wayTo(slopea90.unknown10->frames.at(0).unknown0,
+                                           slopea90.unknown8->frames.at(0).unknown0)),
+        turnedInto(slopea90.frame(), wayTo(slopea90.unknown10->frames.at(1).unknown0,
+                                           slopea90.unknown8->frames.at(1).unknown0))};
     int higher = 0;
-    if (fabsf(moves[0].y - moves[1].y) >= 0.001f)
+    int other = 1;
+    if (fabsf(moves[0].y - moves[1].y) >= 0.001f) {
         higher = moves[0].y > moves[1].y ? 0 : 1;
+        other = moves[0].y > moves[1].y ? 1 : 0;
+    }
     const float lift = moves[higher].y;
     for (int i = 0; i < 2; ++i) {
         Float4A &point = slopea90.unknown10->vectors.at(i).floats();
@@ -492,4 +559,90 @@ void Object016c2e58::FUN_01282210()
         point.y = y;
         point.z = z;
     }
+
+    /* each leg turned into the slope's space; what the two calls give is not read (0x1285f1f,
+     * 0x1285f94) */
+    turnedInto(slopea90.frame(), wayTo(slopea90.unknown10->vectors.at(0).floats(),
+                                       slopea90.unknown10->frames.at(0).unknown0));
+    turnedInto(slopea90.frame(), wayTo(slopea90.unknown10->vectors.at(1).floats(),
+                                       slopea90.unknown10->frames.at(1).unknown0));
+
+    /* derived names: what the other leg lacks to reach its foot, by a quarter more, and what the
+     * higher foot's leg stands over its shortest: the lift is less by the smaller of the two
+     * (0x1285f99 to 0x1286396) */
+    const Float4A otherUnder = pointUnder(slopea90.unknown10->vectors.at(other).floats(),
+                                          slopea90.unknown10->frames.at(other).unknown0, along);
+    const float lacking =
+        overReach(slopea90.unknown10->vectors.at(other).floats(),
+                  slopea90.unknown10->frames.at(other).unknown0, otherUnder, lengths[other]) *
+        1.25f;
+    const Float4A higherUnder = pointUnder(slopea90.unknown10->vectors.at(higher).floats(),
+                                           slopea90.unknown10->frames.at(higher).unknown0, along);
+    const float longest = slopea90.unknown90[higher];
+    const float shortest = longest * (lengths[higher] / longest < 0.45f ? 0.15f : 0.45f);
+    const float spare =
+        overReach(slopea90.unknown10->vectors.at(higher).floats(),
+                  slopea90.unknown10->frames.at(higher).unknown0, higherUnder, shortest);
+    const Track016d7a88 *const track = slopea90.track;
+    const float allowed = (1.0f - track->unknownd4[other]) * lacking;
+    const float rise = lift - (spare < allowed ? spare : allowed);
+    slopea90.frame40.unknown0 = Float4A(
+        slopea90.frame20.unknown0.x + along.x * rise, slopea90.frame20.unknown0.y + along.y * rise,
+        slopea90.frame20.unknown0.z + along.z * rise, slopea90.frame20.unknown0.w);
+    slopea90.frame40.unknown10 = slopea90.frame20.unknown10;
+
+    /* derived names: the slope's height follows the one asked for: the speed that would reach it in
+     * one step mixed with the speed of the step before, the more of that one the further the two
+     * directions lie apart, from 45 to 90 degrees (0x1286407 to 0x1286671) */
+    float height = slopea90.frame40.unknown0.y;
+    if (track->restarted) {
+        slopea90.unknown9c = height;
+        slopea90.unknown98 = height;
+        slopea90.unknowna0 = 0.0f;
+        slopea90.unknowna4 = 0.0f;
+        slopea90.unknowna8 = 0.0f;
+    } else {
+        slopea90.unknown9c += track->unknownc0.y;
+        slopea90.unknown98 += track->unknownc0.y;
+        const float step = track->control->step;
+        const float wanted =
+            (height - slopea90.unknown9c) / step + slopea90.unknowna4 * track->value;
+        const float before = slopea90.unknowna0;
+        const float stride = 1.0f - track->unknownd0 * 0.25f;
+        const float degrees =
+            degreesApart(Float4(wanted, stride, 0.0f, 0.0f), Float4(before, stride, 0.0f, 0.0f));
+        const float turned = partBetween(degrees, 45.0f, 90.0f);
+        const float kept = (1.0f - turned) * 0.4f + turned * 0.75f;
+        const float speed = (1.0f - kept) * wanted + kept * before;
+        slopea90.unknown98 += speed * step;
+        slopea90.unknown9c = height;
+        slopea90.unknowna0 = speed;
+        slopea90.unknowna4 = track->control->rate * 0.2f * (height - slopea90.unknown98);
+        height = slopea90.unknown98;
+    }
+    slopea90.frame40.unknown0.y = height;
+
+    /* the frame brought a share of the way from the slope's own, unless the share is over one
+     * (0x128668b to 0x1286707); its height is kept */
+    const float weight = track250.unknown8c * track250.value * track250.unknown80;
+    if (!(weight > 1.0f)) {
+        JointFrame013eb0a0 between;
+        FUN_00f861d0(between, slopea90.frame20, slopea90.frame40, weight);
+        setFrame(slopea90.frame40, between);
+    }
+    slopea90.unknown60 = slopea90.frame40.unknown0.y;
+
+    /* the frame before taken out of the slope's own frame and into the one it moved to, and its two
+     * points laid by it from the places kept in its space (0x1286727 to 0x1286ae5) */
+    const Frame016c1128 own = slopea90.frame(); /* a copy (0x1286727, 0x1286736) */
+    recordbb0.frame = localOf(recordbb0.frame, own);
+    place(recordbb0.frame, slopea90.frame40, recordbb0.frame);
+    recordbb0.vectors.at(0).floats() = pointOutOf(
+        recordbb0.frame.unknown0, recordbb0.frame.unknown10, recordbb0.unknown50.floats());
+    recordbb0.vectors.at(1).floats() = pointOutOf(
+        recordbb0.frame.unknown0, recordbb0.frame.unknown10, recordbb0.unknown60.floats());
+
+    /* the slope's two frames drawn (0x1286ae8 to 0x1286cee) */
+    drawFrame(slopea90.frame20, debugColor(0), _disp_footPlane);
+    drawFrame(slopea90.frame40, debugColor(2), _disp_footPlane);
 }

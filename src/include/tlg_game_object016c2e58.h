@@ -69,8 +69,7 @@ struct Record01282210 { /* derived name */
     };
 
     u8 unknown0[0x19c];
-    int unknown19c; /* +0x19c: the track's +0x74 */
-    int unknown1a0; /* +0x1a0: the track's +0x78 */
+    WalkKinds01282252 kinds; /* +0x19c: the track's +0x74 */
     u8 unknown1a4[0x14];
     Part parts[3]; /* +0x1b8 */
 };
@@ -138,7 +137,7 @@ class Object016c2e58 : public Object00c1b7f0, public Object013cd320 /* derived n
     u8 unknown248[0x8];
     Track016d7a88 track250;                  /* +0x250 */
     Array01343a80<Foot016c2ed8> feeta70;     /* +0xa70: two from FUN_01287fd0 */
-    Slope01281273 slopea90;                  /* +0xa90 */
+    SlopeOf01281273<Track016d7a88> slopea90; /* +0xa90 */
     FrameRecord0128dc30 recordb40;           /* +0xb40 */
     FrameRecord0128dc30 recordbb0;           /* +0xbb0 */
     Array01343a80<Entry01288cff> entriesc20; /* +0xc20: two from FUN_01287fd0 */

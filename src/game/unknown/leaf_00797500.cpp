@@ -32,13 +32,13 @@ void Object016ad7a0::slot6(const Start00774760 *start)
     if (!part.tracker.values.isSet)
         return;
     const int index = part.tracker.values.index;
-    const PathPoint00b0bbf0 &point = part.records.at(index);
+    const PathPoint00b0bbf0 &point = part.way.edges[index];
     Float4A place;
     _mm_store_ps(&place.x, static_cast<const Float4Data &>(part.tracker.unknown0).vector());
     FUN_00797b10(&point, place);
     Float4A direction;
     const float distance = link100.distance;
-    FUN_007a5d90(&direction.x, &part.records.at(0), index, 1, 0, part.unknown5c, distance);
+    FUN_007a5d90(&direction.x, &part.way.edges[0], index, 1, 0, part.unknown5c, distance);
     const Float4A facing = rotationFacing(Float4(direction.x, 0.0f, direction.z, 0.0f));
     const Quaternion &rotation = start->rotationd0;
     switch (unknown68->unknown1c18) {

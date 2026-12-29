@@ -8,6 +8,7 @@
 #include "tlg_game_member01367690.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object0136b4f0.h"
+#include "tlg_game_pair00777d30.h"
 #include "tlg_game_path00b0bbf0.h"
 #include "tlg_types.h"
 
@@ -26,6 +27,16 @@ struct Edges007a5270 { /* derived name */
     Array05943280<Element01367690> elements;
     PathPoint00b0bbf0 *edges; /* +0x18 */
     unsigned edgeCount; /* +0x20: the number of the edges, cleared by the reset (FUN_01367690) */
+
+    /* derived name: the same for a value and an object both read ahead of the edges, the value first
+     * (FUN_00797d40, 0x797db0 to 0x797dfa; FUN_00799560, 0x799598 on) */
+    int indexOfSupport(u64 value, const Object016b9108 *object) const
+    {
+        for (unsigned i = 0; i < edgeCount; ++i)
+            if (edges[(int)i].support.is(value, object))
+                return i;
+        return -1;
+    }
 
     /* derived names: the index of the edge whose support is what `object` holds and `value`, or -1:
      * the held object is read ahead of the edges, both behind the number's test (0x78eab3 to

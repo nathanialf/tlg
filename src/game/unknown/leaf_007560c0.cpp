@@ -47,8 +47,8 @@ void between(Float4 *out, const Float4 &a, const Float4 &b, float t) /* derived 
 void FUN_007560c0(Part00799560 &part, TrackerC00799560 &tracker, const Float4A &turn,
                   const Float4A &point, const Float4A &origin, float limit) /* derived name */
 {
-    for (unsigned i = 0; i < part.records.size(); ++i) {
-        PathPoint00b0bbf0 &record = part.records.at(i);
+    for (unsigned i = 0; i < part.way.edgeCount; ++i) {
+        PathPoint00b0bbf0 &record = part.way.edges[(int)i];
         const Float4A a = record.position.unaligned();
         const Float4A b = record.end.unaligned();
         const Float4 normal = record.normal;

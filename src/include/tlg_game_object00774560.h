@@ -35,6 +35,8 @@
 #include "tlg_game_vector.h"
 #include "tlg_game_vector00fdab40.h"
 
+class Object016a76f8; /* tlg_game_object013d35e0.h */
+
 /* derived names: a rotation scaled to unit length; the identity where its
  * squared length is no more than the epsilon squared (0x2edbe6fe, one ulp
  * under the float nearest 1e-10). In FUN_00764ff0 and twice in FUN_0077a2d0
@@ -268,11 +270,15 @@ struct alignas(16) TrackerC00799560 { /* derived name */
  * part, and FUN_00799560 hands that one in with the part); the rest is not
  * traced */
 struct Part00799560 { /* derived name */
-    u8 unknown0[0x8];
-    int id; /* +0x8: handed on in FUN_007a5aa0's request (0x7567e3) */
-    u8 unknownc[0x2c];
-    Array05943280<PathPoint00b0bbf0> records; /* +0x38 */
-    u8 unknown50[0xc];
+    u8 unknown0[0x4];
+    u32 unknown4; /* +0x4: bits 0x1 and 0x10 let the debug geometry be handed on (0x798ac9) */
+    int id;       /* +0x8: handed on in FUN_007a5aa0's request (0x7567e3) */
+    u8 unknownc[0x4];
+    float
+        unknown10; /* +0x10: the most a hit lies off the place FUN_00797d40 holds the body to (0x798d2f) */
+    u8 unknown14[0xc];
+    Edges007a5270 way; /* +0x20: handed on whole to FUN_007a5270 (0x798422), its edges at +0x38 */
+    u8 unknown48[0x14];
     float unknown5c;          /* +0x5c: the most a length counts in FUN_00755d60 (0x755f42) */
     TrackerC00799560 tracker; /* +0x60 */
     Float4A direction;        /* +0xd0: the tracked record's (0x75644e) */
@@ -591,6 +597,10 @@ struct Body0077bac0 : CharacterProxyExt { /* derived name */
     AtomicRef0045c470<Object016b85e0> unknown62e8;
     u8 unknown62f0[0x14];
     Name name6304; /* +0x6304: emptied by FUN_0076c070 */
+    u8 unknown6308[0xadd0 - 0x6308];
+    /* +0xadd0, +0xadd8: two debug geometries, those of Object016ac7c8 (tlg_game_object016ac7c8.h); the
+     * second is taken in FUN_00797d40 (0x798add) */
+    Object016a76f8 *unknownadd0[2];
 };
 
 /* derived names: the object at +0x58 of a pose: points at +0xe0 (FUN_00761f10)

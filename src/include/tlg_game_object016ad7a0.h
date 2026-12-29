@@ -18,6 +18,7 @@ class Object016ad7a0 : public Object00774560 /* derived name */
     Object016ad7a0(const Name &name); /* FUN_007970d0 */
     virtual ~Object016ad7a0();
     virtual void slot6(const Start00774760 *start); /* FUN_00797500 */
+    virtual void slot7(Start00774760 *pose);        /* FUN_00797d40 */
     virtual void slot14(Pose0077bac0 *pose);        /* FUN_00799350 */
     virtual void slot17(Pose0077bac0 *pose);        /* FUN_00799560 */
 
@@ -30,12 +31,13 @@ class Object016ad7a0 : public Object00774560 /* derived name */
     /* +0x100, +0x130: two links, each reset by the constructor's body */
     Link0079ab40 link100;
     Link0079ab40 link130;
-    int unknown160;   /* +0x160: zero from the constructor; 1 from slot 14 while the body is held */
-    int unknown164;   /* +0x164: zero from the constructor; not traced */
-    float unknown168; /* +0x168: 45.0 from the constructor; not traced */
-    float unknown16c; /* +0x16c: 0.001 from the constructor; not traced */
-    int unknown170;   /* +0x170: handed to the body's tracker at +0x4fe0 by slot 17 */
-    int unknown174;   /* +0x174: 1 from the constructor; not traced */
+    int unknown160; /* +0x160: zero from the constructor; 1 from slot 14 while the body is held */
+    float
+        unknown164; /* +0x164: zero from the constructor; the least angle slot 7 asks (0x7987d7) */
+    float unknown168;   /* +0x168: 45.0 from the constructor; the most (0x7987e0) */
+    float unknown16c;   /* +0x16c: 0.001 from the constructor; not traced */
+    int unknown170;     /* +0x170: handed to the body's tracker at +0x4fe0 by slot 17 */
+    int unknown174;     /* +0x174: 1 from the constructor; not traced */
     u8 unknown178[0x8]; /* the rest of the 0x180 bytes the creator allocates; not traced */
 };
 

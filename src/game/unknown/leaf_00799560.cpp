@@ -25,9 +25,9 @@ void Object016ad7a0::slot17(Pose0077bac0 *pose)
      * kept over the calls (-0x58, -0x60) */
     Part00799560 &part = body->part4f80;
     TrackerC00799560 &tracker = part.tracker;
-    const int index = indexOfPoint(part.records, link100.unknown0, link100.held8.get());
+    const int index = part.way.indexOfSupport(link100.unknown0, link100.held8.get());
     if (index != -1) {
-        PathPoint00b0bbf0 &record = part.records.at(index);
+        PathPoint00b0bbf0 &record = part.way.edges[index];
         Quaternion turn;
         FUN_013439c0(&turn.xyzw, &pose->rotationd0.xyzw, &body->rotation.xyzw);
         const Float4A point = pose->pointe0 + Vector0077bac0(unknown68->position);

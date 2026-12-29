@@ -19,7 +19,7 @@ void FUN_007563b0(Part00799560 *part, TrackerC00799560 *tracker, const Float4A &
     part->tracker = *tracker;
     if (!part->tracker.values.isSet)
         return;
-    const PathPoint00b0bbf0 &record = part->records.at(part->tracker.values.index);
+    const PathPoint00b0bbf0 &record = part->way.edges[part->tracker.values.index];
     part->direction = record.direction;
     Matrix01343890 frame;
     FUN_01343890(&frame, turn, point);
@@ -32,7 +32,7 @@ void FUN_007563b0(Part00799560 *part, TrackerC00799560 *tracker, const Float4A &
         request.upward = upward;
         request.point = tracker->unknown0;
         request.flags = part->id;
-        FUN_007a5aa0(part->records.begin(), &request);
+        FUN_007a5aa0(part->way.edges, &request);
         part->tracker.values.hasFound[0] = request.answered != 0;
         if (part->tracker.values.hasFound[0])
             part->tracker.values.found[0] = request.found;
@@ -43,7 +43,7 @@ void FUN_007563b0(Part00799560 *part, TrackerC00799560 *tracker, const Float4A &
         request.upward = !upward;
         request.point = tracker->unknown0;
         request.flags = part->id;
-        FUN_007a5aa0(part->records.begin(), &request);
+        FUN_007a5aa0(part->way.edges, &request);
         part->tracker.values.hasFound[1] = request.answered != 0;
         if (part->tracker.values.hasFound[1])
             part->tracker.values.found[1] = request.found;
