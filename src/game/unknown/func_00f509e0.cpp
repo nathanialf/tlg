@@ -919,9 +919,6 @@ JointFrame013eb0a0 FUN_00f520e0(const Joint013eb0a0 *joint, const Object016c7fb0
 
 /* derived name: slot 3 (FUN_00f37480): the animation the two names lead to is read at its end over the
  * model's joints, and the frames of the rig's joints there are kept. */
-// NONMATCHING: 1528 bytes for 1498, 250 of 307 instructions equal by the listing (round 3042F):
-// the frame is 0x88 for 0x78, 0x10 of it between the product and the frame read, and no
-// instruction uses it; the slots below it stand 0x10 lower.
 void Object016bef30::slot3(const Context00f37480 *context)
 {
     unknowne0 = 0;
@@ -929,12 +926,9 @@ void Object016bef30::slot3(const Context00f37480 *context)
     unknown50 = 0;
     unknown58 = 0;
     const Joint013eb0a0 *joint = context->joint;
-    static Name clipInfoName("PASetPredictClipInfo", false);
-    static Name clipName("PASetPredictClip", false);
-    Object016c7fb0 *animation;
-    if (!findAnimation(joint, clipInfoName, animation) &&
-        !findAnimation(joint, clipName, animation))
-        animation = FUN_013cfde0(joint, 0, 0u);
+    static Name D_5ace8b4("PASetPredictClipInfo", false);
+    static Name D_5ace8b8("PASetPredictClip", false);
+    Object016c7fb0 *animation = animationOf(joint, D_5ace8b4, D_5ace8b8);
     if (animation) {
         const float end = (float)(unsigned)animation->frames * (1.0f / 30.0f);
         Model0148a5e0 *model = FUN_00ca2f80(joint->object240);
@@ -944,12 +938,16 @@ void Object016bef30::slot3(const Context00f37480 *context)
         frame.position = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
         _mm_store_ps(&frame.rotation.x, VECTOR_W.v);
         placeAgainst(frame, joint);
-        /* derived names: the rig joints of the two sides, by index; the last two frames are joint 0's */
-        static const int joints150[4] = {10, 19};
-        static const int joints1d0[4] = {11, 20};
+        /* derived names: the rig's joints of the two sides; the last two frames are joint 0's */
+        static int RigJoints00f37480::*const joints150[4] = {
+            &RigJoints00f37480::joint10, &RigJoints00f37480::joint19, &RigJoints00f37480::joint0,
+            &RigJoints00f37480::joint0};
+        static int RigJoints00f37480::*const joints1d0[4] = {
+            &RigJoints00f37480::joint11, &RigJoints00f37480::joint20, &RigJoints00f37480::joint0,
+            &RigJoints00f37480::joint0};
         for (int i = 0; i < 4; ++i) {
-            frames150[i] = frameOf(transforms, joint->rigJoints->joints[joints150[i]]);
-            frames1d0[i] = frameOf(transforms, joint->rigJoints->joints[joints1d0[i]]);
+            frames150[i] = frameOf(transforms, joint->rigJoints->*joints150[i]);
+            frames1d0[i] = frameOf(transforms, joint->rigJoints->*joints1d0[i]);
         }
         FUN_00ebf3f0(transforms);
     }

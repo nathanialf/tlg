@@ -12,8 +12,7 @@
  * against the marker's own frames. The markers are read under the clip's lock. Returns 1 with the
  * marker and its clip in `hit`, else 0 (the callers hand three lists of one object in turn, 0xf375b2,
  * 0xf375d3, 0xf375f4) */
-int FUN_00f53bc0(MarkerHit00f53bc0 &hit, const Array05943280<Entry00588100> &entries,
-                 const Name &name)
+int FUN_00f53bc0(Object01367090 &hit, const Array05943280<Entry00588100> &entries, const Name &name)
 {
     const unsigned count = entries.size();
     for (unsigned i = 0; i < count; ++i) {
@@ -39,8 +38,8 @@ int FUN_00f53bc0(MarkerHit00f53bc0 &hit, const Array05943280<Entry00588100> &ent
         }
         __sync_fetch_and_sub(&clip->lock.count, 1);
         if (found) {
-            hit.marker.set(found);
-            hit.clip.set(static_cast<AnimationClip *>(entries.at(i).object.get()));
+            hit.first.set(found);
+            hit.second.set(static_cast<AnimationClip *>(entries.at(i).object.get()));
             return 1;
         }
     }

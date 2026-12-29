@@ -50,7 +50,17 @@ class Object016b9108;
  * that have none of their own */
 struct RigJoints00f37480 { /* derived name */
 
-    int joints[21]; /* +0x0 */
+    int joint0; /* +0x0 */
+    u8 unknown4[0x24];
+    int joint10; /* +0x28 */
+    int joint11; /* +0x2c */
+    int joint12; /* +0x30 */
+    u8 unknown34[0xc];
+    int joint16; /* +0x40 */
+    int joint17; /* +0x44 */
+    u8 unknown48[0x4];
+    int joint19; /* +0x4c */
+    int joint20; /* +0x50 */
 };
 
 /* derived names: a joint: its node at +0x40, its offset from the node's
