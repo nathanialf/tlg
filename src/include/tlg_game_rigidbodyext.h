@@ -212,6 +212,14 @@ class RigidBodyExt : public VolumeExt
         }
     }
 
+    void setLinearDamping(float value) /* derived name; 0x7721ae to 0x7721dd in FUN_007720f0 */
+    {
+        if (fabsf(linearDamping - value) > 0.0001f) {
+            linearDamping = value;
+            flags |= 2;
+        }
+    }
+
     void setAngularDamping(float value) /* derived name */
     {
         if (fabsf(angularDamping - value) > 0.0001f) {

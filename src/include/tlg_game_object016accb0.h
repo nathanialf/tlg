@@ -3,6 +3,7 @@
 #ifndef TLG_GAME_OBJECT016ACCB0_H
 #define TLG_GAME_OBJECT016ACCB0_H
 
+#include "tlg_game_constraint.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00774560.h"
@@ -19,9 +20,10 @@ class Object016accb0 : public Object00774560 /* derived name */
   public:
     Object016accb0(const Name &name); /* FUN_0076e4a0 */
     virtual ~Object016accb0();
-    virtual void slot7(Start00774760 *pose); /* FUN_007701b0 (func_00773e90.cpp) */
-    virtual void slot17(Pose0077bac0 *pose); /* FUN_00773aa0 (leaf_00773aa0.cpp) */
-    virtual void slot19(Pose0077bac0 *pose); /* FUN_00773d80 (func_00773e90.cpp) */
+    virtual void slot7(Start00774760 *pose);        /* FUN_007701b0 (func_00773e90.cpp) */
+    virtual void slot9(const Start00774760 *start); /* FUN_007720f0 (leaf_007720f0.cpp) */
+    virtual void slot17(Pose0077bac0 *pose);        /* FUN_00773aa0 (leaf_00773aa0.cpp) */
+    virtual void slot19(Pose0077bac0 *pose);        /* FUN_00773d80 (func_00773e90.cpp) */
 
   private:
     float unknownfc;  /* +0xfc: 0.1 from the constructor; not traced */
@@ -52,8 +54,10 @@ class Object016accb0 : public Object00774560 /* derived name */
     Ref00503fb0<Object016b9108> held180;
     /* +0x188: a counted reference, released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
-    Ref00503fb0<Object016b9108> held188;
-    u8 unknown190[0x10]; /* the rest of the 0x1a0 bytes the creator allocates; not traced */
+    Ref00503fb0<Constraint> held188;
+    float
+        unknown190; /* +0x190: put back into the body's float at +0xb8 of +0xc00 by slot 9 (0x772618) */
+    u8 unknown194[0xc]; /* the rest of the 0x1a0 bytes the creator allocates; not traced */
 };
 
 #endif
