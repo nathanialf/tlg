@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_axes_data.h"
 #include "tlg_game_path00b0bbf0.h"
 #include "tlg_game_point007560c0.h"
 #include "tlg_game_rotationaxis.h"
@@ -37,11 +38,6 @@ float FUN_0075cee0(const Float4A &rotation, const Float4A &direction); /* derive
  * first; how far `target` is, whole and laid flat; the height of `origin` over `place`; the
  * point's flags and support; the headings of the stretch's side, turned to where `place` is
  * (0x756e88 to 0x756eb6), and of the way to `target` */
-/* NONMATCHING: 1332 of 1332 bytes, 280 of 282 instructions aligned, 276 in place. Open: the order at
- * 0x756ebb to 0x756ee4: the base stores the turned axis, then takes its address and reads `rotation`
- * back; ours does those two first. Refuted, each measured: the offset by dot(), and as three
- * subtractions of the turned lanes; the inverse doubled once ahead of the lanes of rightOf() (254 in
- * place). */
 void FUN_00756a10(const Search00756a10 *self, Found00756a10 *out, u32 kind,
                   const PathPoint00b0bbf0 &point, const Float4A &origin, const Float4A &rotation,
                   const Float4 &place, const Float4 &target) /* derived name */
@@ -66,10 +62,7 @@ void FUN_00756a10(const Search00756a10 *self, Found00756a10 *out, u32 kind,
     /* the plane through `origin` across the x axis of the frame that faces along the side
      * (0x756c68 to 0x756e0c) */
     const Float4A across = rightOf(rotationFacing(point.side));
-    float acrossX = across.x;
-    float acrossY = across.y;
-    float acrossZ = across.z;
-    const float offset = -(acrossX * origin.x + acrossY * origin.y + acrossZ * origin.z);
+    const float offset = -(across.x * origin.x + across.y * origin.y + across.z * origin.z);
 
     out->origin = origin;
     out->nearEnd = nearEnd;
@@ -83,12 +76,11 @@ void FUN_00756a10(const Search00756a10 *self, Found00756a10 *out, u32 kind,
     out->flags = point.flags;
     out->unknown44 = kind;
     out->support = point.support.object.get();
-    if (acrossX * place.x + acrossY * place.y + acrossZ * place.z + offset < 0.0f) {
-        acrossX = -acrossX;
-        acrossY = -acrossY;
-        acrossZ = -acrossZ;
-    }
-    out->sideHeading = FUN_0075cee0(rotation, Float4A(acrossX, acrossY, acrossZ, 1.0f));
+    /* the axis turned to the side `place` is on (0x756e88 to 0x756ed3) */
+    out->sideHeading = FUN_0075cee0(
+        rotation, across.x * place.x + across.y * place.y + across.z * place.z + offset < 0.0f
+                      ? -across
+                      : across);
     out->length = length;
     out->heading = FUN_0075cee0(rotation, way);
 }
