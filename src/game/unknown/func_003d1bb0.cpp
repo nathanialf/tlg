@@ -40,8 +40,8 @@ Name D_57d1ad0(D_156814d);
  * mesh, and the angle is the one between the path's end and that way's start.
  * With the query's fourth argument, or bit 5 of "dispFlags", the points and
  * the answers are recorded in the generator. */
-// NONMATCHING: 23/1422 instructions in place, 7144 of 7126 bytes,
-// 929 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
+// NONMATCHING: 88/1422 instructions in place, 7128 of 7126 bytes,
+// 932 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
 // this file's VECTOR_EPSILON and VECTOR_ONE (0x57d1ab0, 0x57d1ac0).
 void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                   Query003c8210 *query) /* derived name */
@@ -128,8 +128,7 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                         const float reached = along - sqrtf(0.0f > under ? 0.0f : under);
                         Float4A place = from - way * reached;
                         const Float4A destinationDir = approach->destinationDir;
-                        const Float4A away = levelDirection(
-                            Float4A(place.x - position.x, 0.0f, place.z - position.z, place.w));
+                        const Float4A away = levelDirection(place - position);
                         float limit;
                         float angle;
                         if (approach->name98.index != 0 && approach->name9c.index == 0) {
@@ -149,10 +148,7 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                             if (recorded)
                                 generator->recorder.points.at(generator->recorder.points.size() - 1)
                                     .unknown20 |= 2;
-                            const float centreX = position.x - place.x;
-                            const float centreZ = position.z - place.z;
-                            const float centreSquared = centreX * centreX + centreZ * centreZ;
-                            const float centreDistance = sqrtf(centreSquared);
+                            const float centreDistance = distanceXZ(position, place);
                             int taken = centreDistance < limit;
                             Float4A direction = -way;
                             Object0134b370 route(place, approach->pos, 0);
@@ -161,10 +157,7 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                             FUN_00912740(condor->navmesh.get(), &route);
                             if (!taken && centreDistance - limit < 2.0f) {
                                 const float nearest = approach->minRadius;
-                                const Float4A centreDir =
-                                    levelDirection(Float4A(centreX, 0.0f, centreZ, position.w));
-                                const float startX = place.x;
-                                const float startZ = place.z;
+                                const Float4A centreDir = levelDirection(position - place);
                                 PathPoint0051b980 *at = point;
                                 while (at) {
                                     at = static_cast<PathPoint0051b980 *>(
@@ -187,9 +180,7 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                                         }
                                         break;
                                     }
-                                    const float aheadX = at->point.x - startX;
-                                    const float aheadZ = at->point.z - startZ;
-                                    if (centreDir.x * aheadX + centreDir.z * aheadZ >
+                                    if (dotProductXZ(centreDir, at->point - place) >
                                         centreDistance - approach->minRadius)
                                         break;
                                 }
@@ -223,10 +214,10 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
             const Float4A towards =
                 query->unknown8 ? FUN_0051e210(path, path->pointAtLength(path->FrontLen, offset),
                                                offset, path->FrontLen >= 0.0f)
-                                      .direction30
+                                      .direction30.unaligned()
                                 : FUN_0051e210(path, path->pointAtLength(-path->BackLen, offset),
                                                offset, -path->BackLen >= 0.0f)
-                                      .direction30;
+                                      .direction30.unaligned();
             Object0134b370 route(end, approach->destination, 0);
             FUN_00912740(condor->navmesh.get(), &route);
             /* set behind the search here (0x3c8d95 behind the call at
