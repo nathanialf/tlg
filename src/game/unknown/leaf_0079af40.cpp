@@ -16,9 +16,9 @@
  * place and the turned joint is the one at +0xd0. The turn is none or a half, or a quarter to either
  * side, by where the start faces and the body's int at +0x1c18 */
 // NONMATCHING: 2,166 bytes of the base's 2,148, 152 of its 415 instructions in place, the first
-// difference at 0x79af4d (the frame, 0x148 for 0x158); not equal: a 16-byte place of the base's frame
-// that holds the facing's w (0x79b2aa), the registers around it, and the order of two products
-// (0x79b5ac, 0x79b5d2)
+// difference at 0x79af4d (the frame, 0x148 for 0x158); not equal: a word of the base's frame that
+// holds the facing's w (0x79b2aa, 0x79b644; inferred: the last lane of a 16-byte object ours lacks),
+// the registers around it, and the order of two products (0x79b5ac, 0x79b5d2)
 void Object016ad930::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);
