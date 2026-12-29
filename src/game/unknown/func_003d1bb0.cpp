@@ -38,8 +38,8 @@ Name D_57d1ad0(D_156814d);
  * mesh, and the angle is the one between the path's end and that way's start.
  * With the query's fourth argument, or bit 5 of "dispFlags", the points and
  * the answers are recorded in the generator. */
-// NONMATCHING: before its last change 28/1422 instructions in place, 7432 of 7126 bytes,
-// 740 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
+// NONMATCHING: before its last change 26/1422 instructions in place, 7384 of 7126 bytes,
+// 837 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
 // this file's VECTOR_EPSILON and VECTOR_ONE (0x57d1ab0, 0x57d1ac0).
 void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                   Query003c8210 *query) /* derived name */
@@ -222,10 +222,10 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
             const Float4A towards =
                 query->unknown8 ? FUN_0051e210(path, path->pointAtLength(path->FrontLen, offset),
                                                offset, path->FrontLen >= 0.0f)
-                                      .direction30
+                                      .direction30.unaligned()
                                 : FUN_0051e210(path, path->pointAtLength(-path->BackLen, offset),
                                                offset, -path->BackLen >= 0.0f)
-                                      .direction30;
+                                      .direction30.unaligned();
             Object0134b370 route(end, approach->destination, 0);
             FUN_00912740(condor->navmesh.get(), &route);
             /* set behind the search here (0x3c8d95 behind the call at
@@ -245,10 +245,8 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                     acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f;
                 routeLength = distanceXZ(second, first);
                 if (recorded) {
-                    generator->recorder.points.push(
-                        Record003d1d90{Float4A(first.x, first.y, first.z, first.w), none, 0});
-                    generator->recorder.points.push(
-                        Record003d1d90{Float4A(second.x, second.y, second.z, second.w), none, 0});
+                    generator->recorder.points.push(Record003d1d90{first, none, 0});
+                    generator->recorder.points.push(Record003d1d90{second, none, 0});
                 }
             } else {
                 const Array01343a80<Vec4> &points = route.points();

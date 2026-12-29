@@ -538,15 +538,18 @@ inline void Object016c2e58::offsetByWalk()
     track250.unknownc0 = Float4A(period * walk.x, period * walk.y, period * walk.z, walk.w);
 }
 
-// NONMATCHING: written whole. 23232 bytes against 23647; 3539 of its 3832 instructions align
-// with the base's 3849, registers and frame slots hidden, 2065 of them equal in place,
-// registers and slots read (round 3080F, in a mini's link). The frame is 0x400 bytes, the
+// NONMATCHING: written whole. 23404 bytes against 23647; 3490 of its 3875 instructions align
+// with the base's 3849, registers and frame slots hidden, 2095 of them equal in place,
+// registers and slots read (round 3082F, in a mini's link). The frame is 0x400 bytes, the
 // base's 0x400. Open: the turned frame's rotation goes straight to its place at the three
 // pose sites, where the base copies it to a cell first (0x1287029, 0x1287282, 0x1287385); y's
 // square is negated and x's taken from it where a leg's reach is measured, where the base has
-// x's first (0x12860e5); the first joint's rotation is copied by its four lanes, where the base
-// reads it as two halves (0x128550d, 0x1285527); in 0x1282d77 to 0x1283220 83 of 184 aligned
-// instructions are equal in place, in 0x12835aa to 0x1284b2e 391 of 811.
+// x's first (0x12860e5); the feet's loop counts from the foot itself, where the base's counter
+// stands 0x104 bytes behind it (0x1284f5b), so 453 instructions align in 0x1284b30 to 0x1285b62,
+// 258 of them equal in place; the moved joint is read back as two halves, where the base has
+// one unaligned move (0x128588d); the axis's lanes are taken out ahead of the switch, where the
+// base has them behind it (0x1284daa); in 0x1282d77 to 0x1283220 93 of 192 aligned instructions
+// are equal in place, in 0x12835aa to 0x1284b2e 396 of 810.
 /* derived names: the track's three shares are walked to the record's (none
  * while the fade's state is 2), then its three at +0x8c to one, quicker while
  * it does not fade in; the first point of the first entry is laid on the plane
@@ -910,28 +913,30 @@ void Object016c2e58::FUN_01282210()
         const Frame016c1128 placed(foot.frame);
         const AxisValue01353470 front = axisX(placed.unknown10.xyzw);
         Vector4Loop up = foot.axis;
+        Frame016c1128 &first = foot.frames[0]; /* its address made once (0x1284dae) */
         switch (foot.isLimited) {
         case 0:
         case 3:
-            foot.frames[0].unknown0 = ends.unknown20;
+            first.unknown0 = ends.unknown20;
             break;
         case 1:
-            foot.frames[0].unknown0 = ends.unknown0;
+            first.unknown0 = ends.unknown0;
             break;
         case 2:
-            foot.frames[0].unknown0 = ends.unknown10;
+            first.unknown0 = ends.unknown10;
             break;
         }
         /* derived name: the foot's place, its three lanes read behind the switch (0x1284d8c,
          * 0x1284d96, 0x1284da0); the w is not in the bytes */
         const Float4A through(foot.frame.unknown0.x, foot.frame.unknown0.y, foot.frame.unknown0.z,
                               1.0f);
-        FUN_0128e5a0(&foot.frames[0].unknown0, up.floats(), through);
-        turnFrame(foot.frames[0].unknown10, front, up);
+        FUN_0128e5a0(&first.unknown0, up.floats(), through);
+        turnFrame(first.unknown10, front, up);
 
         /* the second: the foot's place, turned about its normal (0x1284f32 to 0x1285075) */
         foot.frames[1].unknown0 = Float4A(foot.place.floats().unaligned());
-        turnFrame(foot.frames[1].unknown10, front, foot.normal);
+        up = foot.normal;
+        turnFrame(foot.frames[1].unknown10, front, up);
 
         /* the two frames drawn, the colours' indexes without a trace in the bytes; then the second
          * brought a share of the way from the first, unless the share is over one, and drawn again
@@ -968,7 +973,8 @@ void Object016c2e58::FUN_01282210()
         float raised = 0.0f;
         if (set.isLimited != 0) {
             Frame016c1128 lowered(joint);
-            lowered = localOf(lowered, set.frames[0]);
+            lowered =
+                underRotation(offsetFrom(lowered, set.frames[0].unknown0), set.frames[0].unknown10);
             lowered.unknown0.y -= drop;
             place(lowered, set.frames[1], lowered);
             Float4A tip(tips[i]);
@@ -979,7 +985,7 @@ void Object016c2e58::FUN_01282210()
 
         /* the joint taken out of the first frame and into the second (0x1285861 to 0x1285b3e) */
         Frame016c1128 moved(joint);
-        moved = localOf(moved, set.frames[0]);
+        moved = underRotation(offsetFrom(moved, set.frames[0].unknown0), set.frames[0].unknown10);
         moved.unknown0.y += raised - drop;
         place(moved, set.frames[1], moved);
         kept = moved;
@@ -1093,7 +1099,10 @@ void Object016c2e58::FUN_01282210()
      * points laid by it from the places kept in its space (0x1286727 to 0x1286ae5) */
     const Frame016c1128 own = slopea90.frame(); /* a copy (0x1286727, 0x1286736) */
     recordbb0.frame = localOf(recordbb0.frame, own);
-    place(recordbb0.frame, slopea90.frame40, recordbb0.frame);
+    /* derived name: its two vectors read as four halves (0x1286868 to 0x1286880) */
+    const Frame016c1128 turned(Float4A(slopea90.frame40.unknown0),
+                               Float4A(slopea90.frame40.unknown10.xyzw));
+    place(recordbb0.frame, turned, recordbb0.frame);
     recordbb0.vectors.at(0).floats() = pointOutOf(
         recordbb0.frame.unknown0, recordbb0.frame.unknown10, recordbb0.unknown50.floats());
     recordbb0.vectors.at(1).floats() = pointOutOf(
