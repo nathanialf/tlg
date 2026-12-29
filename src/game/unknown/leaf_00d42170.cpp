@@ -101,6 +101,8 @@ int FUN_00d418a0(Object016b8b70 *self, const float &step) /* derived name */
 /* derived name: the same visit where the frame has no time (0xd392b9): nothing moves */
 // NONMATCHING: 169/171 (902 bytes): FUN_00c99f90's answer is spilled (0xd41e31) behind the load
 // at 0xd41e2d in the base, ahead of it here; nothing else differs
+// Round 3010F, in a mini, refuted: in updateObject(), the new object told by a value of its own
+// (918 B, 62/171); the object asked before the answer (the code did not move).
 int FUN_00d41de0(Object016b8b70 *self, const float &)
 {
     if (self->flags16 & 2)

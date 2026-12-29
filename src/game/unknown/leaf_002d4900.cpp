@@ -12,13 +12,11 @@ struct Object002d4900 { /* derived name */
 
 /* derived names: whether any of the words of a name's string between bars
  * (each made a name, interned as a copy; an empty word names nothing) is in
- * the string of the object's name at +0x20c */
-// NONMATCHING: the name's index is read from its reference here; the base has it by value in esi
-// (`mov eax, esi`), the link's argument promotion of a static of its callers' unit (FUN_002c6900,
-// FUN_002ca480, unwritten), as FUN_007f2e90 (leaf_007f2e90.cpp)
-int FUN_002d4900(const Object002d4900 *object, const Name &words) /* derived name */
+ * the string of the object's name at +0x20c. The words come as the name's
+ * index: the callers test it and hand it over (0x2c7410, 0x2cc361) */
+int FUN_002d4900(const Object002d4900 *object, unsigned words) /* derived name */
 {
-    const NameTableEntry017ac870 &entry = D_17ac870[words.index];
+    const NameTableEntry017ac870 &entry = D_17ac870[words];
     Tokenizer00cbf480 reader(entry.string0, entry.length14);
     while (FUN_00cbf480(&reader, '|')) {
         const Name word(Name::intern(reader.word));

@@ -60,6 +60,7 @@ void Object016b6bc8::FUN_00b72c10()
 // exchange. The search (an element pointer to the array's
 // end, the base's `shl rax, 3` byte count) and the rest are equal (round 960B). Class (S), a
 // compiler residual of the post-RA scheduler (round 1842C, FUN_008465b0's note, leaf_008461b0.cpp).
+// Round 3010F, in a mini, refuted: the work inside `if (!loaded)` (the code did not move).
 void Object016b6bc8::FUN_00b739c0(const Name &name)
 {
     Object016d0130 *loaded = 0;

@@ -39,6 +39,8 @@ struct Bone00beef20 {   /* derived name */
 // order (out, first, second, rest); loop strength reduction rewrites all four (out biased by 48) and
 // its new steps are already second, first, rest, out at instruction selection: the order is LSR's
 // (the order its fixups are rewritten in), not a scheduler's.
+// Round 3010F, in a mini, refuted: the four records read by one index (593 B, 2/134); the count
+// stepped last (the code did not move).
 void FUN_00beef20(Bone00beef20 *out, int count, const Key00beef20 *first, const Key00beef20 *second,
                   const Key00beef20 *rest, float weight) /* derived name */
 {

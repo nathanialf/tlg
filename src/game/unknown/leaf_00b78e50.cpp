@@ -18,6 +18,8 @@ extern Type059458a8 *D_5835a20;
 /* derived name: the creator of Object016b6d10 (the creator shape: the first argument is
  * not used): its bytes allocated, the creation lock taken, the type's record
  * left, and the object constructed in place (the base WaterSampler's constructor out of line, the rest inline) */
+// Round 3010F, in a mini, refuted: in Object016b6d10's constructor, the three thresholds set in
+// its body (586 B, 80/113).
 Object016b9108 *FUN_00b78e50(void *, const Name &name)
 {
     void *memory = operator new(sizeof(Object016b6d10));

@@ -25,10 +25,12 @@ int FUN_00dc0440(lua_State *s, int argument, int def);
 
 /* derived names: Lua's f_seek tables: the origins' names, a null-ended
  * list for luaL_checkoption, and the C library's origin of each (generated
- * from the base by tools/gen_data_inc.py, docs/DECISIONS.md D18, when
- * this function is matched; declared until then) */
+ * from the base by tools/gen_data_inc.py, docs/DECISIONS.md D18; the
+ * names' list declared, its content not claimed) */
 extern const char *D_57ac930[4];
-extern const int D_151f484[3];
+static const int D_151f484[3] = {
+#include "gen/D_151f484.inc"
+};
 
 /* derived name: the handle's stream moved, its position asked first; what
  * fseek gives. In line in its one caller: the origin is read before the

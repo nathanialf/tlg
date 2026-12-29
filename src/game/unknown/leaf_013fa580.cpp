@@ -18,6 +18,8 @@ template <class T> static inline const T &clamp013fa580(const T &value, const T 
 // edge into the copy, so the copy's loads are not PRE'd), and reset()
 // stores the current value and handle, then the previous ones (the two
 // handles one 16-byte store, the values two dwords).
+// Round 3010F, in a mini, refuted: `changed = 1` ahead of `time = 0.0f` (364 B, 7/84); the step
+// and its clamp as one statement (365 B, 36/84).
 void FUN_013fa580(Blend013fa580 *self, float step, float *out) /* derived name */
 {
     self->changed = 0;

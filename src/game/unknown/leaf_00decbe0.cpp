@@ -13,6 +13,8 @@ lua_State *FUN_00dc6a30(lua_State *state);
 // the base's, the C function's test first (`cmp eax, 0xa; je` at 0xdecbf8). Left, one compare: the base asks `cmp eax,
 // 1; jbe` (0xdecc00), the build `cmp eax, 2; jb`. With the function test held as an int value the compare is the base's
 // and the range test stands first
+// Refuted in the round before 3010F: the range as `type < 9 || type > 10`; a named `const bool
+// isFunction`.
 int FUN_00decbe0(lua_State *state) /* derived name */
 {
     const HksObject *function = state->base;

@@ -19,6 +19,7 @@
 // BURRSort): the scheduler-tie class. The base's order would follow from an instruction
 // before the store that uses 0.0f in that block; the base's block has none that emits code
 // (0xeeb037: `vxorps`, the store, the join at 0xeeb047).
+// Refuted in the round before 3010F: the time read in the compare itself with no local.
 void FUN_00eeaed0(Player00ef0800 *player, u32 group, f32 step) /* derived name */
 {
     Group00ef0800 *g = &player->groups[group];

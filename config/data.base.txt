@@ -358,3 +358,4 @@ D_1525560 src/game/unknown/leaf_01499360.cpp
 D_15574b0 src/game/unknown/leaf_012fd1f0.cpp
 D_15574c0 src/game/unknown/leaf_012fd1f0.cpp
 D_1522a70 src/game/sndx/sndx_sine.cpp
+D_151f484 src/game/unknown/leaf_00de9b40.cpp
