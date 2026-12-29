@@ -136,7 +136,7 @@ struct Object00b09fe0 { /* derived name */
  * the arc from z to it, as an axis and an angle, is held to the owner's rate over the step. With
  * bit 0x20 of the owner's flags the node's rotation, the direction and z are turned by the outcome
  * and the products not used, as in FUN_00b09d20 (0xb0a404 to 0xb0a45b). */
-// NONMATCHING: 1180 bytes against 1186, 189 of 244 instructions in place (round 2792C, a mini)
+// NONMATCHING: 1184 bytes against 1186, 191 of 244 instructions in place (round 2824C, a mini)
 void FUN_00b09fe0(Object00b09fe0 *self, Reference00b0a9f0 *reference) /* derived name */
 {
     const Owner00b0a9f0 *owner = reference->owner;
@@ -166,12 +166,15 @@ void FUN_00b09fe0(Object00b09fe0 *self, Reference00b0a9f0 *reference) /* derived
                  Float4A(-nodeRotation.x, -nodeRotation.y, -nodeRotation.z, nodeRotation.w));
     const Float4A forward(VECTOR_Z);
     const Float4A flat(local.x, 0.0f, local.z, 1.0f);
+    const float square = flat.x * flat.x + flat.y * flat.y + flat.z * flat.z;
+    const float beyond = square - VECTOR_EPSILON_SQ_VALUE; /* once, for both ways (0xb0a276) */
     Float4A direction;
     if (self->facesDown) {
-        const Float4A unit = unitDirection(flat);
-        direction = Float4A(-unit.x, -unit.y, -unit.z, unit.w);
+        const float scale = beyond > 0.0f ? 1.0f / sqrtf(square) : 0.0f;
+        direction = Float4A(-(scale * flat.x), -(scale * flat.y), -(scale * flat.z), flat.w);
     } else {
-        direction = unitDirection(flat);
+        const float scale = beyond > 0.0f ? 1.0f / sqrtf(square) : 0.0f;
+        direction = Float4A(scale * flat.x, scale * flat.y, scale * flat.z, flat.w);
     }
     Object00206a90 turn(Object0020d4b0(forward, direction).rotation.xyzw);
     Float4A axis;
@@ -293,6 +296,20 @@ static inline Float4A operator*(const Float4A &a, const Float4A &b)
     return Float4A(a.x * b.x, a.y * b.y, a.z * b.z, a.w);
 }
 
+/* derived name: a vector's x, y and z raised by another's in place, w not written (0xb0bb4b to
+ * 0xb0bb78), as leaf_0021d210.cpp's and func_01061fe0.cpp's; the right operand by value, as
+ * tlg_game_float4a_sums.h's sum takes it: the left one stands first in the addition */
+static inline Float4A &operator+=(Float4A &sum, Float4A by)
+{
+    const float x = sum.x + by.x;
+    const float y = sum.y + by.y;
+    const float z = sum.z + by.z;
+    sum.x = x;
+    sum.y = y;
+    sum.z = z;
+    return sum;
+}
+
 /* derived names: the object that carries what pushes a character: how fast the place kept follows
  * the sensor's, and that place */
 struct Object00b0b6c0 { /* derived name */
@@ -308,7 +325,7 @@ struct Object00b0b6c0 { /* derived name */
  * the lengths of the two, never past it. The outcome, by the limits' four floats and the step's
  * time, is turned back and added to the step's place. Where the sensor's float at +0x1b4 is no
  * greater than the limits' (0.2 without limits) the velocity kept is none (VECTOR_W). */
-// NONMATCHING: 1254 bytes against 1254, 199 of 268 instructions in place (round 2784C, a mini)
+// NONMATCHING: 1254 bytes against 1254, 207 of 268 instructions in place (round 2824C, a mini)
 void FUN_00b0b6c0(Object00b0b6c0 *self, Reference00b0a9f0 *reference) /* derived name */
 {
     Object016b85e0 *node = reference->owner->body;
@@ -348,5 +365,5 @@ void FUN_00b0b6c0(Object00b0b6c0 *self, Reference00b0a9f0 *reference) /* derived
     const Float4A moved = scale * next;
     Float4A push;
     FUN_01343bb0(&push, moved, rotation);
-    reference->position = reference->position + push;
+    reference->position += push;
 }
