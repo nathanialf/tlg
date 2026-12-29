@@ -3,6 +3,10 @@
 #include "tlg_sndx_speakers00f0cdd0.h"
 #include "tlg_types.h"
 
+const float D_1522a70[257] = {
+#include "gen/D_1522a70.inc"
+};
+
 /* derived name: the sine of `angle` (0x4000 a quarter turn), between the
  * table's steps. It has no address of its own: the link inlines it at every
  * call (FUN_00f0cca0's two, FUN_00f0cdd0's two, FUN_00f05cd0's two; D_1522a70's

@@ -19,7 +19,7 @@ Object016a7f18::Object016a7f18(const Name &name) : Object016a7ea8(name)
     unknown478 = 3.0f;
     unknown47c = 0.35f;
     for (unsigned i = 0; i < 0x10; ++i)
-        unknown4c0[i] = 0.0f;
+        unknown4c0[i] = 0;
     unknown500 = 0.25f;
     unknown504 = 0.0f;
     unknown508 = 0.0f;

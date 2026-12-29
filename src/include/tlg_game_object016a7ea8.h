@@ -16,7 +16,8 @@
 #include "tlg_game_object016b85e0.h"
 
 class Object016bdb18; /* tlg_game_object016bdb18.h */
-class Value002ae3c0;  /* derived name: the class the references at +0x350 are to, not traced */
+class PhysicsShape;   /* tlg_game_physicsshape.h */
+class Member013455b0; /* tlg_game_part0134af20.h */
 
 /* derived names: the holder an event points to at +0x20, its object at
  * +0x28 (FUN_002afe60) */
@@ -172,10 +173,15 @@ class Object016a7ea8 : public Object016b85e0 /* derived name */
      * (0x2c7aba, 0x2c7ad7) */
     void *points340;
     int count348;
-    int pathSpaceCheckNavMeshWidthFailure;      /* +0x34c */
-    RefArray0134f620<Value002ae3c0> objects350; /* +0x350 */
-    Array01343a80<void *> values368;            /* +0x368: 8-byte elements, not traced */
-    unsigned shapeCastFilter;                   /* +0x380 */
+    int pathSpaceCheckNavMeshWidthFailure; /* +0x34c */
+
+  public:
+    /* +0x350, +0x368: the shapes cast, each with its target (FUN_002d3d20) */
+    RefArray0134f620<PhysicsShape> objects350;
+    Array01343a80<void *> values368;
+    unsigned shapeCastFilter; /* +0x380 */
+
+  private:
     u8 unknown384[0xc];
     Object0134a810 shape390; /* +0x390 (vptr 0x16c7338) */
 };
@@ -257,23 +263,33 @@ class Object016a7f18 : public Object016a7ea8 /* derived name */
 
   private:
     u8 padding4b8[0x8];
-    float unknown4c0[0x10]; /* +0x4c0 */
-    float unknown500;       /* +0x500: 0.25 */
-    float unknown504;       /* +0x504 */
-    float unknown508;       /* +0x508 */
-    float unknown50c;       /* +0x50c: 25 */
-    int unknown510;         /* +0x510 */
-    int unknown514;         /* +0x514 */
-    int unknown518;         /* +0x518 */
+
+  public:
+    /* +0x4c0: the ones at +0x4f0 and +0x4f8 are set to 1 once the queries at
+     * +0x538 and +0x550 are queued (0x2d3fca, 0x2d4116) */
+    int unknown4c0[0x10];
+
+  private:
+    float unknown500; /* +0x500: 0.25 */
+    float unknown504; /* +0x504 */
+    float unknown508; /* +0x508 */
+    float unknown50c; /* +0x50c: 25 */
+    int unknown510;   /* +0x510 */
+    int unknown514;   /* +0x514 */
+    int unknown518;   /* +0x518 */
     u8 padding51c[0x4];
     Float4A vector520; /* +0x520: (0.5, 4, 0.5, 1) */
     int unknown530;    /* +0x530 */
     int unknown534;    /* +0x534 */
-    /* +0x538, +0x550: arrays of 8-byte elements (their blocks reallocated
-     * with an alignment of 8), emptied by the constructor */
-    Array01343a80<void *> block538;
-    Array01343a80<void *> block550;
-    int unknown568;   /* +0x568: 0x4000000 */
+
+  public:
+    /* +0x538, +0x550: queries, each put on the world's queue by
+     * FUN_002d3d20 (0x2d3ec7, 0x2d3ffa), emptied by the constructor */
+    Array01343a80<Member013455b0 *> block538;
+    Array01343a80<Member013455b0 *> block550;
+    int unknown568; /* +0x568: 0x4000000, the filter of the second ones' commands (0x2d400e) */
+
+  private:
     float unknown56c; /* +0x56c: 4 */
 };
 

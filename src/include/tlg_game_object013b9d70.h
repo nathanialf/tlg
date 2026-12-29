@@ -171,7 +171,11 @@ class Object016ba8e0 /* derived name */
 
   private:
     Mutex013847e0 mutex170; /* +0x170 */
-    int unknown188;         /* +0x188: cleared once the mutex is made (0xd5faa8) */
+
+  public:
+    /* +0x188: cleared once the mutex is made (0xd5faa8); its address is given
+     * to the task "Task:SoundMgr" (0xc4c536) */
+    int unknown188;
 };
 
 static_assert(sizeof(Object016ba8e0) == 0x190, "Object016ba8e0");

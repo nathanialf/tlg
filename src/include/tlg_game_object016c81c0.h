@@ -23,7 +23,8 @@
 class Object016c81c0;
 extern __thread Object016c81c0 *D_16dc0b8; /* derived name: the calling thread's current one */
 
-/* derived names: the class whose vtable is at 0x16c81c0
+/* derived names: the class whose vtable is at 0x16c81c0, registered as
+ * "Task" (0x98 bytes, FUN_00e10cd0 at 0xe16335)
  * (config/vtables.derived.base.txt, stored by its constructor 0xd68470 and
  * its destructor 0xd687e0), derived from Object016b9108 (0xd68470 first
  * calls that class's constructor 0xcb6310). 0x98 bytes: each creator below
@@ -53,6 +54,12 @@ class Object016c81c0 : public Object016b9108 /* derived name */
      * else the wait for the count to reach zero (the destructor's first
      * part) */
     void enter(); /* derived name */
+
+    /* 0xd68b80 (249 calls in FUN_001db8b0): a reference to a task this one
+     * is linked to kept once in array28 (the elements compared first, `cmp
+     * [rax+rcx*8], r12; je`), bit 0 of the flags at +0x20 set; nothing for
+     * a null one */
+    void add(Object016b9108 *object); /* derived name */
 
     /* done: the count at +0x78 down to zero, or to one in mode 3 (the mode
      * read first, 0xd6bdd0) */
@@ -92,9 +99,18 @@ class Object016c81c0 : public Object016b9108 /* derived name */
     /* +0x84 (the registered "taskFlags"): cleared by the constructor; flag 2
      * read by enter(), flags 1, 8 and 0x10 by FUN_00d6c040 */
     u32 flags84;
-    u32 unknown88[2]; /* +0x88: cleared by the constructor */
+    /* +0x88: cleared by the constructor; handed on as the word at +0x18 of its
+     * job's descriptor (0xd6c48a, tlg_game_job00d680b0.h) */
+    int *unknown88;
     /* +0x90: the next task of the manager's list it is on (0xd6c6df) */
     Object016c81c0 *next; /* derived name */
+
+  private:
+    void link(const Ref00503fb0<Object016b9108> &held) /* derived name */
+    {
+        if (!array28.contains(held))
+            new (array28.append()) Ref00503fb0<Object016b9108>(held);
+    }
 };
 
 /* derived names: the classes on Object016c81c0 that its creators build, each

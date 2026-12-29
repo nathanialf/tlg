@@ -44,7 +44,7 @@ bool hasAngle(const SpeakerPlace00f035f0 *places, u32 count, f32 angle); /* deri
 void sortSpeakers(Speaker00f0cdd0 *entries, u32 count);                  /* derived name */
 
 /* the first quarter of a sine: 256 steps and its end */
-extern const float D_1522a70[];
+extern const float D_1522a70[257];
 
 static const u32 kQuarter = 0x4000; /* derived name */
 

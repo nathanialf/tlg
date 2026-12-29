@@ -92,7 +92,7 @@ inline int addVolume(Object016abea0 *editor, lua_State *state) /* derived name *
 }
 
 /* a volume appended to the copies by its pointer, through a reference of its
- * own (as Object0135f9e0::add, 0x135f9e0, and Object00d68b80's, 0xd68b80) */
+ * own (as Object0135f9e0::add, 0x135f9e0, and Object016c81c0::add, 0xd68b80) */
 static void appendVolume(Array01343a80<AtomicRef0045c470<Object016b9108>> &copies,
                          Object016ac3a8 *volume) /* derived name */
 {
