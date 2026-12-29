@@ -3,6 +3,10 @@
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
 #include "tlg_game_clamp.h"
+#include "tlg_game_debugcolor013e8e90.h"
+#include "tlg_game_direction.h"
+#include "tlg_game_ease01401530.h"
+#include "tlg_game_footturn.h"
 #include "tlg_game_matrix010c25d0.h"
 #include "tlg_game_object00774560.h"
 #include "tlg_game_frames013fb310.h"
@@ -85,6 +89,83 @@ void Object016d79e8::FUN_01487be0(FadeModel013d4610 *model, int value9c, unsigne
     unknowna4 = valuea4;
     for (unsigned i = 0; i < count; ++i)
         sets28.at(i).frames.resize(frames);
+}
+
+/* derived names: a value and a point walked toward a target at a speed (leaf_0128e1e0.cpp,
+ * leaf_0128e2b0.cpp) */
+void FUN_0128e1e0(float *value, float target, float speed, float step);
+void FUN_0128e2b0(Vector4Loop *value, const Vector4Loop &target, float speed, float step);
+
+/* derived names (tlg_game_object016c2e58.h): both vectors are taken by value: their six lanes are
+ * read ahead of the first product, the normal's first (0x128d5fd to 0x128d61b) */
+inline float Foot016c2ed8::degreesFromAxis() const
+{
+    const Float4A standing(normal);
+    const Float4A upward(axis);
+    return degreesBetween(upward, standing);
+}
+
+inline Float4A Foot016c2ed8::axisOfReturn() const
+{
+    return axisBetween(normal, axis);
+}
+
+/* derived names: one step of a foot (slot 1): Foot016c0f58::FUN_01045f90 (func_01046bb0.cpp) over
+ * this file's constants, without that one's least height and its slower walk: the normal it stands
+ * on held within 12.5 degrees of its own axis (eased to 22.5) and turned back to the axis by its
+ * share; then the height and the normal walked toward them, quicker or slower by what the track
+ * does (its kind 4, 0x128da42) */
+void Foot016c2ed8::FUN_0128d040()
+{
+    drawNormal(*this, debugColor(0));
+    if (isLimited) {
+        /* the normal held softly to 12.5 degrees of the axis, as in the twin */
+        const Vector4Loop from(axis);
+        const Vector4Loop direction(normal);
+        Vector4Loop within(direction);
+        const float degrees = degreesBetween(direction, from);
+        if (degrees > 12.5f) {
+            const float eased = softLimit01403bc0(degrees, 12.5f, 22.5f);
+            Float4A about = axisBetween(from, direction);
+            const float scale = 1.0f / sqrtf(lengthSquared(about.x, about.y, about.z));
+            about = Float4A(about.x * scale, about.y * scale, about.z * scale, 0.0f);
+            Float4A turn;
+            turn = VECTOR_W.floats();
+            setTurn(turn, about, eased);
+            turnedBy(within, turn, from);
+        }
+        normal = within;
+    }
+    drawNormal(*this, debugColor(1));
+    if (upright >= 1e-5f) {
+        const float degrees = degreesFromAxis() * upright;
+        if (degrees >= 0.02f) {
+            const Float4A about = normalizedOr(axisOfReturn(), Float4A(VECTOR_Y.floats()));
+            Float4A turn;
+            turn = VECTOR_W.floats();
+            setTurn(turn, about, degrees);
+            FUN_0134b990(&turn, &normal.floats());
+        }
+    }
+    drawNormal(*this, debugColor(2));
+    if (track->isRestarted()) {
+        walkedHeight = place[1];
+        walked = normal;
+    }
+    const float speed = track->speedFor(isLimited, 4);
+    walkedHeight += track->offset().y;
+    FUN_0128e1e0(&walkedHeight, place[1], speed, track->step());
+    last = place;
+    place[1] = walkedHeight;
+    FUN_0128e2b0(&walked, normal, 9.0f, track->step());
+    const float scale =
+        1.0f / sqrtf(walked[0] * walked[0] + walked[1] * walked[1] + walked[2] * walked[2]);
+    const float x = scale * walked[0], y = scale * walked[1], z = scale * walked[2];
+    walked[0] = x;
+    walked[1] = y;
+    walked[2] = z;
+    normal = walked;
+    drawNormal(*this, debugColor(3));
 }
 
 /* derived name: FUN_011b0780 (func_011af640.cpp) with this file's VECTOR_W */

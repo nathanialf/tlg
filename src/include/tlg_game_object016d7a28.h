@@ -15,6 +15,7 @@
 #include "tlg_game_object016d7eb0.h"
 
 class Object016c0ed8; /* tlg_game_object016c0ed8.h */
+class Object016c2e58;
 
 /* derived names: the list of tlg_game_object013cf780.h with its own six
  * records at +0x30, as Object013e8670's four (tlg_game_object0140ccc0.h): its
@@ -172,20 +173,38 @@ class Object016d7a88 : public FadeTrack013e8390 /* derived name */
   public:
     Object016d7a88()
         : owner(0), control(0), unknown18(0), unknown20(_mm_setzero_ps()), unknown30(VECTOR_W.v),
-          unknown40(), value(0.0f), time(0.0f), duration(0.75f), restarted(0)
+          unknown40(), unknown50(), value(0.0f), time(0.0f), duration(0.75f), restarted(0)
     {
     }
 
     /* slot 3: one step of the sine fade (leaf_01486be0.cpp) */
     virtual void FUN_01486be0();
 
+    const Object016c2e58 *instance() const /* derived name (0x128d010) */
+    {
+        return owner;
+    }
+
+    int isRestarted() const /* derived name (0x128d9e3) */
+    {
+        return restarted;
+    }
+
+    float step() const /* derived name (0x128da91, 0x128dac7) */
+    {
+        return control->step;
+    }
+
   protected:
-    Owner013fca70 *owner;         /* +0x8: null from the constructor */
+    /* +0x8: null from the constructor; the object the track is a member of: FUN_01282210 reads its
+     * _disp_param_2d there (0x1282765) */
+    Object016c2e58 *owner;
     FadeControl013e7030 *control; /* +0x10: null from the constructor */
     int unknown18;                /* +0x18: zero from the constructor */
     Vec4 unknown20;               /* +0x20: zero from the constructor */
     Vec4 unknown30;               /* +0x30: VECTOR_W from the constructor */
-    u8 unknown40[0x20];           /* +0x40: zero from the constructor */
+    u8 unknown40[0x10];           /* +0x40: zero from the constructor */
+    float unknown50[4];           /* +0x50: zero from the constructor; a normal (0x12838b9) */
     float value;                  /* +0x60 */
     float time;                   /* +0x64 */
     float duration;               /* +0x68: 0.75 from the constructor */
@@ -200,6 +219,33 @@ class Object016d7a88 : public FadeTrack013e8390 /* derived name */
 class Track016d7a88 : public Object016d7a88 /* derived name */
 {
   public:
+    const Float4A &offset() const /* derived name (0x128da7d) */
+    {
+        return unknownc0;
+    }
+
+    /* compared with 4 by FUN_0128d040 (0x128da42) */
+    int kind() const /* derived name */
+    {
+        return unknown74;
+    }
+
+    /* derived names: Track016d54f8's two bodies: how quickly a foot is walked to its place
+     * (0x128da3a to 0x128da79) */
+    float speed(int quickKind) const /* derived name */
+    {
+        const float mixed = (1.0f - share()) * 8.0f + share() * 10.0f;
+        return kind() == quickKind ? 10.0f : mixed;
+    }
+
+    float speedFor(int isLimited, int quickKind) const /* derived name */
+    {
+        const float own = speed(quickKind);
+        if (!isLimited)
+            return 10.0f;
+        return own;
+    }
+
     /* derived names: Track016d54f8's two shares: its own (0x1485e34) and the one kept for the
      * other of the track's two sides (0x1485e1d to 0x1485e3c) */
     float share() const
@@ -229,6 +275,12 @@ class Track016d7a88 : public Object016d7a88 /* derived name */
     }
 
   private:
+    friend class Object016c2e58; /* its member, whose fields FUN_01282210 sets */
+
+    /* derived name: one of the shares from +0x80 walked toward its target, set to it where the
+     * track starts anew (leaf_01282210.cpp; three sites: 0x1282425, 0x1282485, 0x12824e5) */
+    void walkShare(float &share, float target);
+
     int unknown70;   /* +0x70: zero from the constructor */
     int unknown74;   /* +0x74: -1 from the constructor */
     int unknown78;   /* +0x78: -1 from the constructor */

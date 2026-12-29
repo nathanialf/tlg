@@ -9,10 +9,12 @@
 #include "tlg_game_block.h"
 #include "tlg_game_frame.h"
 #include "tlg_game_frames013fb310.h"
+#include "tlg_game_joint_chain.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
 #include "tlg_game_object016d7a28.h"
+#include "tlg_game_vector00fdab40.h"
 
 /* derived name: the frame record of func_0128dc30.cpp
  * (tlg_game_frames013fb310.h), its frames made with that file's VECTOR_W by
@@ -21,11 +23,58 @@ struct FrameRecord0128dc30 : FrameRecord013ef6b0 { /* derived name */
     FrameRecord0128dc30();
 };
 
+struct Target0128cf70; /* leaf_0128cf70.cpp */
+
 /* derived names: the 0x110-byte element of the array at +0xa70, its vtable at
- * 0x16c2ed8 (two from FUN_01287fd0, 0x1288b4c); the rest is not traced here
- * (slot 0 is in leaf_0128cf70.cpp) */
+ * 0x16c2ed8 (two from FUN_01287fd0, 0x1288b4c): Foot016c0f58
+ * (tlg_game_object016c0ed8.h) for this model, the same fields at the same
+ * places */
 struct Foot016c2ed8 { /* derived name */
-    u8 unknown0[0x110];
+
+    /* slot 0: the foot set from a frame (leaf_0128cf70.cpp) */
+    virtual void FUN_0128cf70(const JointFrame &source, const Target0128cf70 *target, int kind);
+
+    /* slot 1: one step of the foot (func_0128dc30.cpp) */
+    virtual void FUN_0128d040();
+
+    /* derived names: Foot016c0f58's: the normal's angle from the axis and the axis that turns it
+     * back (0x128d5fd to 0x128d694, the axis's own reads from 0x128d6a6) */
+    float degreesFromAxis() const;
+    Float4A axisOfReturn() const;
+
+    const Track016d7a88 *track; /* +0x8 */
+    JointFrame frame;           /* +0x10 */
+    Vector4Loop axis;           /* +0x30: the rotation's y axis (FUN_0128cf70) */
+    Vector4Loop unknown40;      /* +0x40: not traced */
+    float unknown50;            /* +0x50: not traced */
+    float upright;              /* +0x54: the share of the way back to the axis */
+    Vector4Loop place;          /* +0x60: its y the height walked to */
+    Vector4Loop normal;         /* +0x70 */
+    float walkedHeight;         /* +0x80: walked by FUN_0128e1e0 (0x128da96) */
+    Vector4Loop walked;         /* +0x90: walked by FUN_0128e2b0 (0x128dacc) */
+    int isLimited;              /* +0xa0: the normal held to the axis */
+    Frame016c1128 frames[2];    /* +0xb0: not traced */
+    u8 unknownf0[0x10];         /* +0xf0: not traced */
+    Vector4Loop last; /* +0x100: the place before the walk's height is taken (0x128daa6) */
+};
+
+static_assert(sizeof(Foot016c2ed8) == 0x110, "Foot016c2ed8: 0x110 bytes");
+
+/* derived names: what FUN_01282210 reads of the record at the model's +0x240, whose class is not
+ * traced: the two words kept in the track (0x1282252) and three parts 0x38 bytes apart, each with
+ * the float one of the track's shares is walked to (0x1282410, 0x1282470, 0x12824d0) */
+struct Record01282210 { /* derived name */
+
+    struct Part {    /* derived name */
+        float share; /* +0x0 */
+        u8 unknown4[0x34];
+    };
+
+    u8 unknown0[0x19c];
+    int unknown19c; /* +0x19c: the track's +0x74 */
+    int unknown1a0; /* +0x1a0: the track's +0x78 */
+    u8 unknown1a4[0x14];
+    Part parts[3]; /* +0x1b8 */
 };
 
 /* derived names: the class whose vtable is at 0x016c2e58
@@ -42,9 +91,18 @@ class Object016c2e58 : public Object00c1b7f0, public Object013cd320 /* derived n
     Object016c2e58(const Name &name);
     virtual ~Object016c2e58();
 
+    float landOffset() const /* derived name (0x128cf70's read of +0x1d8) */
+    {
+        return _ray_offs_land;
+    }
+
   private:
     /* called by FUN_01287fd0 (0x1289d04) */
     void FUN_01282210(); /* derived name */
+
+    /* derived name: the track's offset from the walk over the instance's period, as
+     * Object016c0ed8's (0x1282261 to 0x1282300; in line in FUN_01287fd0 too, 0x1289dc6) */
+    void offsetByWalk();
 
     u8 unknown194
         [0x24]; /* +0x194: in the tail padding of Object013cd320; zero from the constructor; not traced */
@@ -77,7 +135,9 @@ class Object016c2e58 : public Object00c1b7f0, public Object013cd320 /* derived n
     AtomicRef0045c470<Object016b9108> held; /* +0x220: a counted reference */
     void *unknown228;                       /* +0x228: null from the constructor; not traced */
     void *unknown230;                       /* +0x230: null from the constructor; not traced */
-    u8 unknown238[0x18];
+    u8 unknown238[0x8];
+    const Record01282210 *unknown240; /* +0x240 */
+    u8 unknown248[0x8];
     Track016d7a88 track250;                  /* +0x250 */
     Array01343a80<Foot016c2ed8> feeta70;     /* +0xa70: two from FUN_01287fd0 */
     Slope01281273 slopea90;                  /* +0xa90 */

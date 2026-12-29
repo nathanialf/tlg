@@ -33,8 +33,8 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor, Query003c82
  * its path generator answers with the third and fourth arguments. With a
  * fifth that is not 0 the five answers are the results; without it one
  * table of them. No results without the two objects. */
-// NONMATCHING: 251/283, 1,286 of 1,295 bytes (r935), the first text: its lines are not read one by one yet.
-// FUN_003c8210, which takes the query, has no text yet.
+// NONMATCHING: 253/283, 1270 of 1295 bytes (r940); the first instruction of the base without its like is
+// 0x31d197 (`xor r15d, r15d`).
 int FUN_0031d110(lua_State *state) /* derived name */
 {
     const int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);
@@ -44,11 +44,12 @@ int FUN_0031d110(lua_State *state) /* derived name */
     if (!object || !object->isKindOfInLine(D_5829020))
         return 0;
     Object016a8430 *condor = static_cast<Object016a8430 *>(object);
-    Object016b9108 *path = 0;
+    Object016b9108 *last = 0;
     ArgumentReader00c8c290 second(state, 1);
-    FUN_00c8c290(&second, &path);
-    if (!path || !path->isKindOfInLine(D_57dad78))
+    FUN_00c8c290(&second, &last);
+    if (!last || !last->isKindOfInLine(D_57dad78))
         return 0;
+    Object016ab1d8 *path = static_cast<Object016ab1d8 *>(last);
     s64 from = 0;
     ArgumentReader00c8c290 third(state, 2);
     FUN_00c8c990(&third, &from);
@@ -63,7 +64,7 @@ int FUN_0031d110(lua_State *state) /* derived name */
         FUN_00c8c990(&fifth, &apart);
     }
     Query003c8210 query;
-    query.path = static_cast<Object016ab1d8 *>(path);
+    query.path = path;
     query.unknown8 = from;
     query.unknownc = to;
     FUN_003c8210(Ref00503fb0<Holder00301740>(condor->CondorPathGen).get(), condor, &query);

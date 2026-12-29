@@ -1,12 +1,16 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_types.h"
 
 /* derived names: a copy of FUN_00fbcff0 (leaf_00fbcff0.cpp, where the walk
  * is described) over its own unit's constants: moves a value toward a target
  * at 60 frames a second by a rate read from the eleven-entry table D_15251c0
- * at a speed clamped to 0..10. Called only from its own unit. */
+ * at a speed clamped to 0..10. Called only from its own unit.
+ * NOINLINE (docs/DECISIONS.md D106): the base calls it at its four sites (0x1282439, 0x1282499 and
+ * 0x12824f6 in FUN_01282210, 0x128da96 in FUN_0128d040), and this build takes it in line at each
+ * without the mark, as its copy FUN_01047160. */
 extern const float D_15251c0[11]; /* derived: the rates by speed */
 
-void FUN_0128e1e0(float *value, float target, float speed, float step) /* derived name */
+NOINLINE void FUN_0128e1e0(float *value, float target, float speed, float step) /* derived name */
 {
     float distance = target - *value > 0.0f ? target - *value : *value - target;
     if (distance >= 1e-10f) {

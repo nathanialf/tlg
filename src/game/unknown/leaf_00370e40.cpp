@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include <algorithm>
 
+#include "tlg_game_made002d8aa0.h"
 #include "tlg_game_object016a8bc8.h"
 #include "tlg_game_object016a8430.h"
 #include "tlg_game_object016b85e0.h"
@@ -8,18 +9,8 @@
 #include "tlg_game_record057cb848.h"
 #include "tlg_game_slots00370c20.h"
 
-/* derived names: what FUN_002d8aa0 makes, its flags at +0x289 */
-struct Made002d8aa0 /* derived name */
-{
-    u8 unknown0[0x289];
-    u8 flags; /* +0x289 */
-};
-
 void FUN_002d6fc0(const Array05943280<Float4A> *path, Array05943280<Record002db4b0> *points,
                   int start); /* derived name (leaf_002d6fc0.cpp) */
-Made002d8aa0 *FUN_002d8aa0(const char *name, const char *kind, Object016a8430 *object,
-                           Array05943280<Record002db4b0> *forward,
-                           Array05943280<Record002db4b0> *backward, int mode); /* derived name */
 
 /* derived names: takes a numbered name from the owner's set (0 when none
  * is free); when that name has a string and the object a node holding a

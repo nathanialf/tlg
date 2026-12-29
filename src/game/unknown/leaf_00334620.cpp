@@ -19,10 +19,6 @@ Entry057cb848 *FUN_002c06a0(Record057cb848 *self, const char *string); /* derive
  * than the generator cuts less 1, the kind's entry has 1 more at +0x34 for
  * the check, put back behind it. One result when it was made: a table whose
  * "key" is that name. No results otherwise. */
-// NONMATCHING: 324/336, 1,563 of 1,557 bytes (r933). Four of the twelve are the thread variable's access,
-// which the base's linker relaxed. The other eight are the two names' releases (0x334b90 and 0x334bc8): the
-// base reads each index once, this build again behind the count's drop. Both names go to FUN_00370820, which
-// has no text yet: the link takes it to keep them.
 int FUN_00334620(lua_State *state) /* derived name */
 {
     const int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);

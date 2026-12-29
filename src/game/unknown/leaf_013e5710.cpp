@@ -7,30 +7,12 @@
 #include "tlg_game_object016ac7c8.h"
 #include "tlg_game_owner00f707b0.h"
 #include "tlg_game_walkoffset013e5710.h"
-
-/* the first record's action, 0x24 to 0x26, as leaf_00a8fd10.cpp's Entry00a8fd10 */
-inline bool Object013cd320::isDemoPlaying() const
-{
-    const Target0059d4e0 *target = body20->target380.get();
-    if (target == 0 || target->limitCount == 0)
-        return false;
-    const Limits0059d4e0 *first = target->limits[0];
-    return first && first->action >= 0x24 && first->action <= 0x26;
-}
+#include "tlg_game_walkoffsetstate013e5710.h"
 
 inline bool Object013cd320::isDemoOffsetOn() const
 {
     const Object016ac7c8 *proxy = static_cast<const Object016ac7c8 *>(componentd0);
     return proxy && proxy->demoOffset.unknown8;
-}
-
-inline int Object013cd320::isWalkOffsetOn() const
-{
-    if (isDemoPlaying()) {
-        const Object016ac7c8 *proxy = static_cast<const Object016ac7c8 *>(componentd0);
-        return proxy ? proxy->demoOffset.unknown8 != 0 : 0;
-    }
-    return static_cast<const CharacterSensorExt *>(componentc8)->move.recordC0.isDetect;
 }
 
 inline void Object013cd320::walkOffset(Float4A &out) const

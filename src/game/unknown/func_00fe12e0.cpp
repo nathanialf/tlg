@@ -108,10 +108,6 @@ extern const char D_15c5ed7[17];
  * FUN_00fdb570): Object00c1b7f0's and the part's constructors inlined, the
  * vptr, the members, then the name set and the pointers after it cleared
  * (FUN_00f6f220's form) */
-// NONMATCHING: 2197 bytes for 1717 (round 2176B). Every instruction is the base's but the two records at
-// +0x330 and +0x380: the base calls FUN_013e8590 for each (0xfdba1d, 0xfdba29), here the unit's inliner
-// takes it: its price is 215 against -O2's 225. The record's constructor lacks some 10 of price that
-// leave no byte in its own row.
 Object016c02b0::Object016c02b0(const Name &name)
     : Object00c1b7f0(name), unknown194(), _debug_disp_contact_ray(0), _debug_disp_pin(1)
 {

@@ -15,7 +15,7 @@
  * to the turn at +0xb0, is the one at +0xc0; the start's point moved by what lies between the tracked
  * place and the turned joint is the one at +0xd0. The turn is none or a half, or a quarter to either
  * side, by where the start faces and the body's int at +0x1c18 */
-// NONMATCHING: 2,166 bytes of the base's 2,148, 152 of its 415 instructions in place, the first
+// NONMATCHING: 2,166 bytes of the base's 2,148, 154 of its 415 instructions in place, the first
 // difference at 0x79af4d (the frame, 0x148 for 0x158); not equal: a word of the base's frame that
 // holds the facing's w (0x79b2aa, 0x79b644; inferred: the last lane of a 16-byte object ours lacks),
 // the registers around it, and the order of two products (0x79b5ac, 0x79b5d2)
@@ -42,7 +42,7 @@ void Object016ad930::slot6(const Start00774760 *start)
     Float4A sampling;
     _mm_store_ps(
         &sampling.x,
-        static_cast<const Float4Data &>(start->transforms[joint].transform.position).vector());
+        static_cast<const Float4Data &>((start->transforms + joint)->transform.position).vector());
     const Float4 place(tracker.unknown0.unaligned());
     FUN_0079b7b0(&point, place);
     const Part0079af40 &part = unknown68->part5120;

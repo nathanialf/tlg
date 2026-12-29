@@ -1,10 +1,12 @@
 #include "tlg_types.h"
 
+#include "tlg_game_joint_chain.h"
 #include "tlg_game_vector00fdab40.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
-/* derived names: two bodies held at a distance: each pose names the two frames its distances are taken between */
+/* derived names: two bodies held at a distance: each pose names the two frames its distances are
+ * taken between */
 struct StretchFrom014868f0 {
     Vector4Loop place;  /* +0x0 */
     Vector4Loop second; /* +0x10 */
@@ -17,16 +19,10 @@ struct StretchTo014868f0 {
 };
 
 struct StretchPose014868f0 {
-    Vector4Loop place;               /* +0x0 */
-    Vector4Loop rotation;            /* +0x10 */
+    JointFrame frame;                /* +0x0 */
     const StretchFrom014868f0 *from; /* +0x20 */
     u8 unknown28[0x10];
     const StretchTo014868f0 *to; /* +0x38 */
-};
-
-struct StretchFrame014868f0 {
-    Vector4Loop place;    /* +0x0 */
-    Vector4Loop rotation; /* +0x10 */
 };
 
 struct StretchClock014868f0 {
@@ -47,7 +43,7 @@ struct StretchState014868f0 {
 
 struct Stretch014868f0 {
     u8 unknown0[0x40];
-    StretchFrame014868f0 *frame; /* +0x40 */
+    JointFrame *frame; /* +0x40 */
     u8 unknown48[0x78];
     const StretchState014868f0 *state; /* +0xc0 */
     const StretchPose014868f0 *rest;   /* +0xc8 */
@@ -59,14 +55,17 @@ struct Stretch014868f0 {
 /* derived names: leaf_0128e2b0.cpp */
 void FUN_0128e2b0(Vector4Loop *value, const Vector4Loop &target, float speed, float step);
 
-// NONMATCHING: 896 bytes for 752, 188 instructions for 168, 16 in the listing's equal stretches (round 3000F, in
-// a mini's link).
-/* derived name: takes the pose's frame and moves it by an offset that follows how far the pose's two spans are
- * from the rest's: half of what is too long, a fifth of what is too short, at 8 downward and 6 upward */
+// NONMATCHING: 754 bytes for 744, 161 instructions for 160; 131 align with registers and frame
+// slots hidden (round 3056F, in a mini's link).
+/* derived name: takes the pose's frame and moves it by an offset that follows how far the
+ * pose's two
+ * spans are from the rest's: half of what is too long, a fifth of what is too short, at 8 downward
+ * and 6 upward */
 void FUN_014868f0(Stretch014868f0 *self)
 {
-    self->frame->place = self->pose->place;
-    self->frame->rotation = self->pose->rotation;
+    /* one address for its four uses (0x1486921) */
+    Vector4Loop &offset = self->offset;
+    *self->frame = self->pose->frame;
 
     const StretchFrom014868f0 *from = self->pose->from;
     const StretchTo014868f0 *to = self->pose->to;
@@ -95,19 +94,26 @@ void FUN_014868f0(Stretch014868f0 *self)
         sqrtf(restSecondX * restSecondX + restSecondY * restSecondY + restSecondZ * restSecondZ);
     const float secondPull = secondLonger * (secondLonger > 0.0f ? 0.5f : 0.2f) / secondLength;
 
+    /* first where the offset is walked to, then the walked offset: made zero ahead of the state's
+     * read (0x1486a73, 0x1486a7c), set lane by lane (0x1486b3a to 0x1486b49), given the offset
+     * behind the walk (0x1486b8a) */
+    Vector4Loop move(_mm_setzero_ps());
     const StretchState014868f0 *state = self->state;
     const float asked = state->unknown60 * state->unknown80;
     const float weight = asked < 0.0f ? 0.0f : (asked < 1.0f ? asked : 1.0f);
-    const Vector4Loop target(weight * (x * pull + secondX * secondPull),
-                             weight * (y * pull + secondY * secondPull),
-                             weight * (z * pull + secondZ * secondPull), 0.0f);
+    move.set(weight * (x * pull + secondX * secondPull), weight * (y * pull + secondY * secondPull),
+             weight * (z * pull + secondZ * secondPull), 0.0f);
     if (state->restarted)
-        self->offset = Vector4Loop(0.0f, 0.0f, 0.0f, 0.0f);
-    FUN_0128e2b0(&self->offset, target, target.v[1] < 0.0f ? 8.0f : 6.0f, state->clock->step);
+        offset = Vector4Loop(0.0f, 0.0f, 0.0f, 0.0f);
+    FUN_0128e2b0(&offset, move, move[1] < 0.0f ? 8.0f : 6.0f, state->clock->step);
+    move = offset;
 
-    const Vector4Loop offset = self->offset;
-    StretchFrame014868f0 *frame = self->frame;
-    frame->place.v[0] += offset.v[0];
-    frame->place.v[1] += offset.v[1];
-    frame->place.v[2] += offset.v[2];
+    /* the three sums are made before the first is stored (0x1486ba2 to 0x1486bb9) */
+    Float4A &position = self->frame->position;
+    const float placedX = move[0] + position.x;
+    const float placedY = move[1] + position.y;
+    const float placedZ = move[2] + position.z;
+    position.x = placedX;
+    position.y = placedY;
+    position.z = placedZ;
 }

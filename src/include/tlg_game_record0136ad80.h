@@ -37,7 +37,7 @@ struct Record0136ad80 { /* derived name */ /* field names derived */
     int found;       /* +0x30 */
     float unknown34; /* +0x34: the distance FUN_007a5d90 is asked with (0x78f338) */
     u8 unknown38[0x8];
-    Float4 point;  /* +0x40 */
+    Float4A point; /* +0x40 */
     int unknown50; /* +0x50: the sense FUN_007a5d90 is asked with (0x78f352) */
     u8 unknown54[0x4];
     Array01343a80<u32> values; /* +0x58 */

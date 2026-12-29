@@ -21,15 +21,22 @@ struct Entry057cb848 /* derived name */
 {
     u8 unknown0[0x24];
     Name name; /* +0x24 */
-    u8 unknown28[0xc];
+    u8 unknown28[0x4];
+    float unknown2c; /* +0x2c: FUN_00370820 gives a path's points this and +0x30, each less +0x80 */
+    float unknown30; /* +0x30 */
     float
         unknown34; /* +0x34: 1 more for one check of FUN_00334620's (0x334a14), put back behind it */
-    u8 unknown38[0x18];
+    float unknown38; /* +0x38 */
+    float unknown3c; /* +0x3c: over 0, the first path's in place of +0x2c (0x370996) */
+    float unknown40; /* +0x40: over 0, the first path's in place of +0x34 (0x370a2a) */
+    u8 unknown44[0xc];
     /* +0x50: the "turn" entry's: set while a surface's width ahead is
      * under 5.4 (FUN_00307100) */
     int blocked; /* derived name */
     u8 unknown54[0x10];
     int start; /* +0x64 */
+    u8 unknown68[0x18];
+    float unknown80; /* +0x80 */
 };
 
 struct Record057cb848 : Object016b85e0 /* derived name */
