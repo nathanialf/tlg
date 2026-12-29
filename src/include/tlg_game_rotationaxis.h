@@ -9,6 +9,16 @@
 
 #include "tlg_game_vector.h"
 
+/* derived name: what is beside a rotation, its x axis (0x756d32 to 0x756de8,
+ * FUN_00756a10) */
+static inline Float4A rightOf(Float4A q) /* derived name */
+{
+    const float inverse = 1.0f / (q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
+    const float twice = 2.0f * inverse;
+    return Float4A((q.x * q.x - q.y * q.y - q.z * q.z + q.w * q.w) * inverse,
+                   (q.x * q.y + q.z * q.w) * twice, (q.x * q.z - q.y * q.w) * twice, 1.0f);
+}
+
 /* derived name: what is in front for a rotation, its z axis. In line at
  * 0x41685a to 0x4168e5 and at 0x416b0a to 0x416b9a (FUN_00416810) */
 static inline Float4A frontOf(Float4A q)

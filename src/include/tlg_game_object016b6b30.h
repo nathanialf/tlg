@@ -22,6 +22,16 @@ struct PieceSprite00b65af0 : Sprite00b659c0 { /* derived name */
     virtual void release();
 };
 
+struct Piece00b66bf0; /* derived name */
+
+/* derived names: the nearest piece of another group FUN_00b668e0 finds for a
+ * piece, with the way to it (0xb66a62 to 0xb66a79) */
+struct Nearest00b668e0 {   /* derived name */
+    Piece00b66bf0 *piece;  /* +0x0 */
+    Point0139c660 way;     /* +0x8 */
+    float distanceSquared; /* +0x10: FLT_MAX with no piece (0xb636e6) */
+};
+
 /* derived names: a piece, the owner of a node at +0x128 (FUN_00a5ede0
  * restarts it with FUN_00b66bf0): 0x5b8 bytes, the stride of the 200 the
  * spells keep from +0x5d8 (FUN_00b619d0) */
@@ -38,12 +48,19 @@ struct Piece00b66bf0 { /* derived name */
     int unknown8;           /* +0x8 */
     float unknownc;         /* +0xc */
     Point0139c660 position; /* +0x10 */
-    u8 unknown18[0x20];
+    u8 unknown18[0x8];
+    Point0139c660 unknown20; /* +0x20: what the other pieces push it by is added (FUN_00b668e0) */
+    u8 unknown28[0x10];
     PieceSprite00b65af0 sprite38; /* +0x38 */
     u8 unknown118[0x10];
-    Node0139c910 node; /* +0x128 */
-    u8 unknown5a0[0x18];
+    Node0139c910 node;       /* +0x128 */
+    Nearest00b668e0 nearest; /* +0x5a0 */
 };
+
+/* two pieces against each other: their nodes joined when they are near, each
+ * the other's nearest when their groups differ, both pushed apart when they
+ * overlap (leaf_00b668e0.cpp) */
+void FUN_00b668e0(Piece00b66bf0 *piece, Piece00b66bf0 *other); /* derived name */
 
 /* derived names: two floats copied whole (one 8-byte store at 0xb66dda) */
 struct Pair05827ee0 { /* derived name */
@@ -179,6 +196,21 @@ class Object016b6b30 /* derived name */
      * (leaf_00b65b10.cpp) */
     void reset(); /* derived name */
 
+    /* 0x139c350: the pieces of a cell against each other and against those of
+     * the cells their reach touches, then drawn to the nearest one
+     * (leaf_0139c350.cpp) */
+    void FUN_0139c350(int cell); /* derived name */
+
+    /* derived name: the cell a point of the 1920 by 1080 screen lies in, the
+     * nearest one for a point off the screen (0x139c438 to 0x139c4af; also
+     * 0xa6015a to 0xa601a6 in FUN_00a5ede0) */
+    static int cellAt(float x, float y)
+    {
+        const int column = (int)x / 480;
+        const int row = (int)y / 270;
+        return (column < 0 ? 0 : column > 3 ? 3 : column) + (row < 0 ? 0 : row > 3 ? 3 : row) * 4;
+    }
+
   private:
     /* +0x8 to +0x74: the first values reset() gives them */
     bool unknown8;   /* +0x8 */
@@ -223,8 +255,9 @@ class Object016b6b30 /* derived name */
     /* +0x1b8: the receiver, drained where the spells end (0xb61f76) and its links taken out where
      * they stop (0xb6171c hands the reference itself on) */
     AtomicRef0045c470<Object016bdb18> held1b8;
-    /* +0x1c0: sixteen arrays reset() empties one after the other */
-    Array01343a80<u32> values1c0[16];
+    /* +0x1c0: the pieces of each cell of the grid (FUN_0139c350); reset()
+     * empties the sixteen one after the other */
+    Array01343a80<Piece00b66bf0 *> values1c0[16];
     Cell00a5e3a0 cells340[16]; /* +0x340 */
     Centre00a5e3a0 centre5c0;  /* +0x5c0 */
     u8 unknown5d4[0x4];

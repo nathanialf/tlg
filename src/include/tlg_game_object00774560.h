@@ -342,6 +342,23 @@ struct Item0079d640 : public Counted00c14bc0 { /* derived name */
 
 class Object016ac7c8;
 
+/* derived names: what the body holds at +0x6000 of the place it is drawn to, read by Object016ad9f8's
+ * slot 9 (FUN_0079ce90): two heights, a point and a velocity, each with the int that says it is set */
+struct Placement6000 { /* derived name */
+    int hasHeight10;   /* +0x0 (0x79d20b) */
+    u8 unknown4[0x8];
+    float heightc;  /* +0xc (0x79d13b) */
+    float height10; /* +0x10 (0x79d218) */
+    u8 unknown14[0x10];
+    int hasPoint; /* +0x24 (0x79d16a) */
+    u8 unknown28[0x8];
+    Float4A point; /* +0x30 (0x79d1be) */
+    u8 unknown40[0x10];
+    int hasVelocity; /* +0x50 (0x79d074) */
+    u8 unknown54[0xc];
+    Float4A velocity; /* +0x60 (0x79d087) */
+};
+
 /* the character itself, the class of the type "CustomProxyExt" (tlg_game_object016ac7c8.h), as its
  * dynamics read it. The registration names its parent, "CharacterProxyExt" (FUN_006e1f00, 0x70407e):
  * the node at +0x28, the "mass" at +0xd0 and the int at +0xd4 are that class's and its bases' */
@@ -370,7 +387,9 @@ struct Body0077bac0 : CharacterProxyExt { /* derived name */
         position = position + by;
     }
 
-    u8 unknowne4[0x660 - 0xe4];
+    u8 unknowne4[0x640 - 0xe4];
+    float unknown640; /* +0x640: the value Object016ad9f8's slot 9 eases (0x79d34c) */
+    u8 unknown644[0x1c];
     /* +0x660: a reference emptied by compare-and-swap (FUN_0076c070) */
     AtomicRef0045c470<Object016b9108> held660;
     u8 unknown668[0x10];
@@ -543,7 +562,9 @@ struct Body0077bac0 : CharacterProxyExt { /* derived name */
      * picked, -1 for none (Object016ad9f8's slot 17, FUN_0079d640) */
     Array05943280<AtomicRef0045c470<Item0079d640>> items5fe0;
     int current5ff8;
-    u8 unknown5ffc[0x284];
+    u8 unknown5ffc[0x4];
+    Placement6000 placement6000; /* +0x6000: read by Object016ad9f8's slot 9 (FUN_0079ce90) */
+    u8 unknown6070[0x210];
     int unknown6280; /* +0x6280: zero and the model below is not taken (FUN_007633f0, 0x7635ad) */
     u8 unknown6284[0x1c];
     AtomicRef0045c470<Object016b85e0>
@@ -568,7 +589,9 @@ struct Held00773d80 { /* derived name */
     u8 unknown0[0x58];
     float
         level; /* +0x58: what FUN_00b09040 eases toward where no marker names another (derived name) */
-    u8 unknown5c[0x34];
+    u8 unknown5c[0x14];
+    float unknown70; /* +0x70: what Object016ad9f8's slot 9 eases its value to (0x79cfb8) */
+    u8 unknown74[0x1c];
     int unknown90; /* +0x90: the flags an edge is walked with (0x793eae) */
     int unknown94; /* +0x94: the other flags (0x793eb4) */
     u8 unknown98[0x34];

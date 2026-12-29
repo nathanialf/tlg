@@ -76,7 +76,8 @@ static inline bool isAlone(const Object00481ec0 *holder,
  * claim is its own, or sends the target under the key 12 */
 /* NONMATCHING: 1263 of 1263 bytes, 278 of 282 instructions aligned, 277 in place. Open: 0xacb6de to
  * 0xacb6fe: the base tests the int at +0x3c, then 3.5, then 8.0; ours tests 8.0, 3.5, then the int.
- * FUN_00441cd0 is only declared in the measuring link. */
+ * FUN_00441cd0 is only declared in the measuring link.
+ * Refuted (round 2904S): isAlone() with one answer left by `break` (280 of 282 aligned). */
 void FUN_00acb430(Mode00acb430 *self, float) /* derived name */
 {
     SimpleSoldierAi2Ext *owner = self->unknown8->owner;

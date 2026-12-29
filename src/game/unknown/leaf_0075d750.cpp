@@ -14,7 +14,9 @@ extern Type00503fb0 *D_581b510; /* derived name: the "AreaFx" component's type *
 // NONMATCHING: 569 bytes for 569, 161 of 162 instructions in the base's order, 160 equal (round
 // 2890F, in a mini): the first store of nothing (0x75d7ea) stands one instruction late, behind the
 // component's test. `found` is of the root class: the hits then share the block that keeps the
-// component (0x75d96b, reached from 0x75d843 and 0x75d903)
+// component (0x75d96b, reached from 0x75d843 and 0x75d903). Refuted (round 2904S): the
+// component itself as the answer (503 bytes, 118 of 162 aligned). Refuted (round 2910S): the walk as
+// one `while` with the component declared in its test (the same 160 equal, the store still late).
 int FUN_0075d750(Object016b85e0 *node, const Array05943280<Name> *names,
                  int skipMarked) /* derived name */
 {

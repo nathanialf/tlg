@@ -83,7 +83,7 @@ void Object016b6b30::reset()
         }
         list.removeAll();
     }
-    for (Array01343a80<u32> &values : values1c0)
+    for (Array01343a80<Piece00b66bf0 *> &values : values1c0)
         values.removeAll();
     for (unsigned i = 0; i < 200; ++i)
         freePieces80.push(&pieces[i]);
