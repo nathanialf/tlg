@@ -29,8 +29,8 @@ void Object016ad480::slot6(const Start00774760 *start)
     unknown24.unknown3c = 16;
     unknown70->unknownc8 = 0;
     const int value = unknown68->unknownb08 & ~unknown150;
-    unknown68->unknownc00->setUnknown60(value);
-    unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
+    unknown68->bodyc00.get()->setTargetFilter(value);
+    unknown68->bodyc00.get()->setNonContactGroup(unknown68->unknownb0c);
     unknown68->unknownc50.set(0.0f, 0.0f, 0.0f, 1.0f);
     unknownb0.set(0.0f, 0.0f, 0.0f, 1.0f);
     unknown114 = -1.0f;

@@ -42,6 +42,6 @@ void Object016accb0::slot9(const Start00774760 *)
         FUN_00c5a160(held188.get());
         held188.clear();
         held180.clear();
-        unknown68->unknownc00->setUnknownb8(unknown190);
+        unknown68->bodyc00.get()->setMass(unknown190);
     }
 }

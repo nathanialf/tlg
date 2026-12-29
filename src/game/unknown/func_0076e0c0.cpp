@@ -70,7 +70,7 @@ void Object016acbe8::slot9(const Start00774760 *)
         held110.clear();
         unknown68->held660.clear();
     }
-    unknown68->unknownc00->setUnknownb8(unknown68->unknownbf4);
+    unknown68->bodyc00.get()->setMass(unknown68->unknownbf4);
     if (ConstraintType <= 2) {
         const unsigned number = both1e4 ? 2 : 1;
         for (unsigned i = 0; i < number; ++i) {
@@ -88,7 +88,7 @@ void Object016acbe8::slot9(const Start00774760 *)
     constraints.clear();
     /* bit 31, which slot 7 adds (0x76aad2), left out */
     const int value = unknown68->unknownb0c & 0x7fffffff;
-    unknown68->unknownc00->setUnknown64(value);
+    unknown68->bodyc00.get()->setNonContactGroup(value);
     unknown68->name6304.release();
 }
 

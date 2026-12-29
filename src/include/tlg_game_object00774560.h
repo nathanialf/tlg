@@ -440,7 +440,7 @@ struct Body0077bac0 : CharacterProxyExt { /* derived name */
     u8 unknownbb0[0x44];
     float unknownbf4; /* +0xbf4: the state's at +0xb8 (FUN_0076c070) */
     u8 unknownbf8[0x8];
-    State00774760 *unknownc00; /* +0xc00 */
+    Ref00503fb0<RigidBodyExt> bodyc00; /* +0xc00 */
     u8 unknownc08[0x8];
     Ref00503fb0<Object016ac7c8> heldc10; /* +0xc10: Object016ac990's at +0x120 (FUN_00764ef0) */
     u8 unknownc18[0x38];

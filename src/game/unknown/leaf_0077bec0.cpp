@@ -29,8 +29,8 @@ void Object016ad3b8::slot6(const Start00774760 *start)
     unknown24.requested = 1;
     unknown24.unknown24 = 1;
     unknown70->unknownc8 = 0;
-    unknown68->unknownc00->setUnknown60(0);
-    unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
+    unknown68->bodyc00.get()->setTargetFilter(0);
+    unknown68->bodyc00.get()->setNonContactGroup(unknown68->unknownb0c);
     if (!slot22())
         return;
     const Float4 direction(unknown68->unknown5700);

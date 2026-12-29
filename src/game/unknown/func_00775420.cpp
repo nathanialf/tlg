@@ -143,7 +143,7 @@ void Object016ac990::slot6(const Start00774760 *start)
     unknown24.unknown4 = 1;
     unknown24.unknown8 = 1;
     unknown24.unknown2c = 1;
-    unknown68->unknownc00->setUnknown60(0);
+    unknown68->bodyc00.get()->setTargetFilter(0);
     unknown68->total22c8 = 0.0f;
     FUN_007633f0(start);
 }
@@ -161,8 +161,8 @@ void Object016ad098::slot6(const Start00774760 *start)
 {
     Object00774560::slot6(start);
     unknown24.unknownc = 1;
-    unknown68->unknownc00->setUnknown60(0);
-    unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
+    unknown68->bodyc00.get()->setTargetFilter(0);
+    unknown68->bodyc00.get()->setNonContactGroup(unknown68->unknownb0c);
 }
 
 /* FUN_007792e0: slot 6 of the vtable at 0x16ad160 */
@@ -171,8 +171,8 @@ void Object016ad160::slot6(const Start00774760 *start)
     Object00774560::slot6(start);
     unknown24.unknown0 = 1;
     unknown24.unknownc = 1;
-    unknown68->unknownc00->setUnknown60(0);
-    unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
+    unknown68->bodyc00.get()->setTargetFilter(0);
+    unknown68->bodyc00.get()->setNonContactGroup(unknown68->unknownb0c);
 }
 
 /* FUN_00799ae0: slot 6 of the vtable at 0x16ad868: the point at +0x110
@@ -185,8 +185,8 @@ void Object016ad868::slot6(const Start00774760 *start)
     unknown24.unknown2c = 1;
     unknown24.requested = 1;
     const int value = unknown68->unknownb08;
-    unknown68->unknownc00->setUnknown60(value);
-    unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
+    unknown68->bodyc00.get()->setTargetFilter(value);
+    unknown68->bodyc00.get()->setNonContactGroup(unknown68->unknownb0c);
     unknown100 = 0;
     if (unknown68->unknown678 == 2)
         unknown110 = unknown68->unknown2120;
@@ -221,8 +221,8 @@ void Object016ad9f8::slot6(const Start00774760 *start)
     unknown24.unknown28 = 1;
     unknown24.unknown2c = 1;
     const int value = unknown68->unknownb08;
-    unknown68->unknownc00->setUnknown60(value);
-    unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
+    unknown68->bodyc00.get()->setTargetFilter(value);
+    unknown68->bodyc00.get()->setNonContactGroup(unknown68->unknownb0c);
     float high = 1.0f;
     float low = 1.0f;
     if (const Held00773d80 *mode = start->unknown58) {
@@ -259,8 +259,8 @@ void Object016adc50::slot6(const Start00774760 *start)
     unknown24.unknownc = 1;
     unknown24.unknown14 = 1;
     const int value = unknown68->unknownb08;
-    unknown68->unknownc00->setUnknown60(value);
-    unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
+    unknown68->bodyc00.get()->setTargetFilter(value);
+    unknown68->bodyc00.get()->setNonContactGroup(unknown68->unknownb0c);
 }
 
 /* Slot 20: a request of a rotation, a point and an offset queued to the mover of the node at the

@@ -27,9 +27,9 @@ void Object016acfd0::slot6(const Start00774760 *start)
     unknown70->unknown4[0] = 0.01f;
     unknown70->unknown4[1] = 0.4f;
     const int first = unknown68->unknownb08; /* derived name */
-    unknown68->unknownc00->setUnknown60(first);
+    unknown68->bodyc00.get()->setTargetFilter(first);
     const int second = unknown68->unknownb0c; /* derived name */
-    unknown68->unknownc00->setUnknown64(second);
+    unknown68->bodyc00.get()->setNonContactGroup(second);
     unknown100 = Float4A(0.0f, 1.0f, 0.0f, 0.0f);
     const Quaternion &rotation = start->rotationd0;
     const Float4A local =

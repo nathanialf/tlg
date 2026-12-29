@@ -31,14 +31,11 @@ void Object016ac990::FUN_00763d70(const Start00774760 *start)
                        static_cast<AnimationExt *>(unknown68->node->componentInLine(D_58b65c0))) {
             animation->unknown54 = unknown150;
         }
-        unknown68->unknownc00->setUnknown60(0);
-        unknown68->unknownc00->setUnknown64(unknown68->unknownc00->unknown64 & ~0x2000000);
-        RigidBodyExt *other = held120.get()->bodyc00.get(); /* derived name */
-        const unsigned group = other->nonContactGroup & ~0x2000000u;
-        if (other->nonContactGroup != group) {
-            other->nonContactGroup = group;
-            other->flags |= 4;
-        }
+        unknown68->bodyc00.get()->setTargetFilter(0);
+        unknown68->bodyc00.get()->setNonContactGroup(
+            unknown68->bodyc00.get()->getNonContactGroup() & ~0x2000000);
+        held120.get()->bodyc00.get()->setNonContactGroup(
+            held120.get()->bodyc00.get()->getNonContactGroup() & ~0x2000000);
     }
     held110.clear();
     held118.clear();

@@ -143,6 +143,22 @@ class VolumeExt : public PhysicsExt
         }
     }
 
+    /* derived name; FUN_007633f0 sets bit 25 of it for two bodies (0x763c3f,
+     * 0x763c5f), FUN_00763d70 clears it (0x763ea3, 0x763ec3) */
+    unsigned getNonContactGroup() const
+    {
+        return nonContactGroup;
+    }
+
+    /* derived name; the same of the group at +0x64 (Object0077bac0's overrides of slot 6) */
+    void setNonContactGroup(unsigned value)
+    {
+        if (nonContactGroup != value) {
+            nonContactGroup = value;
+            flags |= 4;
+        }
+    }
+
     unsigned selfFilter;   /* +0x5c: "selfFilter" */
     unsigned targetFilter; /* +0x60: "targetFilter"; a change sets flag 4 of `flags` (0x48f788) */
     /* +0x64: "nonContactGroup"; bit 28 is set by FUN_00abb6d0 and cleared

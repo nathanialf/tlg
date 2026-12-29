@@ -81,13 +81,10 @@ void Object016ac990::FUN_007633f0(const Start00774760 *start)
     }
     if (unknown104 == 1) {
         const int value = unknown68->unknownb08; /* derived name */
-        unknown68->unknownc00->setUnknown60(value);
-        unknown68->unknownc00->setUnknown64(unknown68->unknownc00->unknown64 | 0x2000000);
-        RigidBodyExt *other = held120.get()->bodyc00.get(); /* derived name */
-        const unsigned group = other->nonContactGroup | 0x2000000u;
-        if (other->nonContactGroup != group) {
-            other->nonContactGroup = group;
-            other->flags |= 4;
-        }
+        unknown68->bodyc00.get()->setTargetFilter(value);
+        unknown68->bodyc00.get()->setNonContactGroup(
+            unknown68->bodyc00.get()->getNonContactGroup() | 0x2000000);
+        held120.get()->bodyc00.get()->setNonContactGroup(
+            held120.get()->bodyc00.get()->getNonContactGroup() | 0x2000000);
     }
 }

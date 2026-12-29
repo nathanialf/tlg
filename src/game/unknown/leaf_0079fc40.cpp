@@ -44,8 +44,8 @@ void Object016adb88::slot6(const Start00774760 *start)
     held100 = unknown68->held5758;
     held108 = unknown68->held5760;
     const int value = unknown68->unknownb08; /* derived name */
-    unknown68->unknownc00->setUnknown60(value);
-    unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
+    unknown68->bodyc00.get()->setTargetFilter(value);
+    unknown68->bodyc00.get()->setNonContactGroup(unknown68->unknownb0c);
     const Float4A &own = start->rotationd0.xyzw;
     const Float4A nodeRotation = rotationOf(held100.get());
     unknownb0 = rotationY(180.0f).xyzw;

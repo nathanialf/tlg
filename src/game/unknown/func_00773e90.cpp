@@ -81,11 +81,11 @@ void Object016accb0::slot7(Start00774760 *pose)
     switch (unknown68->unknown1c18) {
     case 40:
     case 41:
-        unknown68->unknownc00->setUnknown60(0);
+        unknown68->bodyc00.get()->setTargetFilter(0);
         break;
     case 39: {
         const int value = unknown68->unknownb08 & ~unknown164[1];
-        unknown68->unknownc00->setUnknown60(value);
+        unknown68->bodyc00.get()->setTargetFilter(value);
         break;
     }
     }

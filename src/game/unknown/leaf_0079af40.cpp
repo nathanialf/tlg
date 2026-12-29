@@ -28,9 +28,9 @@ void Object016ad930::slot6(const Start00774760 *start)
     unknown24.requested = 1;
     unknown24.unknown24 = 1;
     unknown70->unknownc8 = 0;
-    unknown68->unknownc00->setUnknown60(0);
+    unknown68->bodyc00.get()->setTargetFilter(0);
     const int second = unknown68->unknownb0c; /* derived name */
-    unknown68->unknownc00->setUnknown64(second);
+    unknown68->bodyc00.get()->setNonContactGroup(second);
     Body0077bac0 *body = unknown68;
     const TrackerB0079c700 &tracker =
         start->unknown58 && start->unknown58->unknown120 == 1 ? body->trackerB2 : body->trackerB1;

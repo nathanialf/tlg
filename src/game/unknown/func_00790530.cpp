@@ -189,8 +189,8 @@ void Object016ad548::slot6(const Start00774760 *start)
     unknown70->unknown0 = 1.0f;
     unknown70->unknown4[0] = 0.01f;
     unknown70->unknown4[1] = 0.4f;
-    unknown68->unknownc00->setUnknown60(0);
-    unknown68->unknownc00->setUnknown64(unknown68->unknownb0c);
+    unknown68->bodyc00.get()->setTargetFilter(0);
+    unknown68->bodyc00.get()->setNonContactGroup(unknown68->unknownb0c);
     Object01367690 &walker = unknown68->walker53c0;
     if (slot22()) {
         const PathPoint00b0bbf0 &edge = walker.route.edges[walker.member1c0.unknown58];

@@ -25,9 +25,9 @@ void Object016ad7a0::slot6(const Start00774760 *start)
     unknown24.unknown2c = 1;
     unknown70->unknownc8 = 0;
     const int first = unknown68->unknownb08; /* derived name */
-    unknown68->unknownc00->setUnknown60(first);
+    unknown68->bodyc00.get()->setTargetFilter(first);
     const int second = unknown68->unknownb0c; /* derived name */
-    unknown68->unknownc00->setUnknown64(second);
+    unknown68->bodyc00.get()->setNonContactGroup(second);
     const Part00799560 &part = unknown68->part4f80;
     if (!part.tracker.values.isSet)
         return;
