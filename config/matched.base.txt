@@ -16494,3 +16494,5 @@ FUN_0101e3a0 src/game/unknown/leaf_0101e3a0.cpp _ZL12FUN_0101e3a0P7Float4ARKS_S2
 FUN_01299ff0 src/game/unknown/leaf_01299990.cpp _ZL12FUN_01299ff0P7Float4ARKS_S2_
 FUN_010d4ab0 src/game/unknown/leaf_010ce940.cpp _ZL12FUN_010d4ab0P7Float4ARKS_S2_
 FUN_012e0920 src/game/unknown/leaf_012da7b0.cpp _ZL12FUN_012e0920P7Float4ARKS_S2_
+FUN_0128e5a0 src/game/unknown/leaf_01282210.cpp _ZL12FUN_0128e5a0P7Float4ARKS_S2_
+FUN_01047520 src/game/unknown/leaf_01039fe0.cpp _ZL12FUN_01047520P7Float4ARKS_S2_

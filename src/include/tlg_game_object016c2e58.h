@@ -43,6 +43,9 @@ class Object016c2e58 : public Object00c1b7f0, public Object013cd320 /* derived n
     virtual ~Object016c2e58();
 
   private:
+    /* called by FUN_01287fd0 (0x1289d04) */
+    void FUN_01282210(); /* derived name */
+
     u8 unknown194
         [0x24]; /* +0x194: in the tail padding of Object013cd320; zero from the constructor; not traced */
 

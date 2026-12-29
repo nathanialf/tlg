@@ -501,6 +501,12 @@ class Object016d54f8 : public FadeTrack013e8390 /* derived name */
 class Track016d54f8 : public Object016d54f8 /* derived name */
 {
   public:
+    /* the rays to cast (+0xe0), filled by the owner (0x103c27b, 0x103c285) */
+    Object013f4200 &rays() /* derived name */
+    {
+        return liste0;
+    }
+
     /* the vector at +0xc0 by reference: FUN_01045f90 reads its y alone, a float in the sum's
      * operand (0x10469ed); the copy whose y FUN_01045bf0 keeps as an integer (0x1045d1c) is that
      * function's own */
@@ -962,6 +968,12 @@ class Slope01281273 /* derived name */
     void setReach(int foot, float reach) /* derived name (0x1037203, 0x1037211) */
     {
         unknown90[foot] = reach;
+    }
+
+    /* the first frame, copied whole by two callers (0x1283bff, 0x103c018) */
+    const Frame016c1128 &frame() const /* derived name */
+    {
+        return frame20;
     }
 
   private:

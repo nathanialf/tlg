@@ -36,6 +36,7 @@ static NOINLINE void FUN_012e0920(Float4A *point, const Float4A &normal,
 // (0x12da858); left out are the rest of the function, the second turned vector (+0x150, 0x12db590),
 // FUN_012de010's call (0x12db5e3), the fourth frame's copy and its difference (0x12db648, 0x12db7c9)
 // and what reads the two points behind the calls.
+// This text is 543 bytes against 12871, 7 of 2105 instructions equal.
 /* derived names: where a point fixed to a frame lies behind the plane set off
  * from the second frame along the x axis of the record's rotation, the second
  * and the first frame's positions are laid on a plane across that axis */
