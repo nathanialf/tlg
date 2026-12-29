@@ -11,6 +11,10 @@
 #include "tlg_game_name.h"
 #include "tlg_game_object016b9108.h"
 
+class Object016a8430;  /* tlg_game_object016a8430.h */
+struct Holder00301740; /* tlg_game_object016a8430.h */
+struct Query003c8210;  /* tlg_game_query003c8210.h */
+
 struct lua_State;
 class Object016b2930; /* tlg_game_object016b2930.h: "Ai2Ext" */
 
@@ -58,6 +62,9 @@ class Object016b2388 : public Object016b9108 /* derived name */
     friend class Object016b2930;
     /* FUN_00a7c0c0 reads the centre angle, the direction and the local directions */
     friend class Object016b2430;
+    /* the rest of a path to the ring reads the radii, the angle and the two action names */
+    friend void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
+                             Query003c8210 *query);
 
   private:
     u8 unknown24[0xc];

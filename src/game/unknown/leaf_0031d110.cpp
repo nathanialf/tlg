@@ -3,29 +3,10 @@
 #include "tlg_game_object016a8430.h"
 #include "tlg_game_object016ab1d8.h"
 #include "tlg_game_object016b9108.h"
+#include "tlg_game_query003c8210.h"
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
 #include "tlg_lua_bindings.h"
-
-/* derived names: what FUN_003c8210 is asked and what it answers, by the
- * fields FUN_0031d110 gives and reads; the answers' names are the keys of the
- * script's table (0x31d4a7 on) */
-struct Query003c8210 { /* derived name */
-
-    Query003c8210() : foundCross(0), connectAngle(0.0f), restLen(0.0f) {}
-
-    Object016ab1d8 *path; /* +0x0 */
-    int unknown8;         /* +0x8: the script's third argument */
-    int unknownc;         /* +0xc: its fourth, 0 without it */
-    int foundCross;       /* +0x10 */
-    Float4A crossPos;     /* +0x20 */
-    Float4A approachDir;  /* +0x30 */
-    float connectAngle;   /* +0x40 */
-    float restLen;        /* +0x44 */
-};
-
-/* derived name: the condor's path generator answers the query; not traced */
-void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor, Query003c8210 *query);
 
 /* the script C function "CondorCalcPathRest" (its address
  * taken at 0x222930): for a
@@ -33,7 +14,7 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor, Query003c82
  * its path generator answers with the third and fourth arguments. With a
  * fifth that is not 0 the five answers are the results; without it one
  * table of them. No results without the two objects. */
-// NONMATCHING: 180/283 instructions in place, 1298 of 1295 bytes; the first unequal instruction of the base is at 0x31d19d.
+// NONMATCHING: 180/283 instructions in place, 1298 of 1295 bytes; the first unequal instruction of the base is at 0x31d3dc.
 int FUN_0031d110(lua_State *state) /* derived name */
 {
     const int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);

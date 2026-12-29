@@ -116,6 +116,26 @@ struct WallSample003cc680 { /* derived name */
 int FUN_00ab2fb0(Array05943280<Float4A> *line, Object016ab1d8 *path, Array05943280<int> *out,
                  int *index, float length, float cutFrontLen, float totalBackLen, float interval);
 
+/* derived names: a point recorded for display, 0x30 bytes, appended by
+ * FUN_003c8210 (0x3c84ee and five more) through FUN_003d1d90: where it is,
+ * the direction there and the marks set later on the last one (1: a crossing
+ * there, 0x3c8aa5; 2: within the destination's angle, 0x3c9902) */
+struct Record003d1d90 { /* derived name */
+    Float4A unknown0;   /* +0x0 */
+    Float4A unknown10;  /* +0x10 */
+    int unknown20;      /* +0x20 */
+};
+
+/* derived names: what the path generator keeps of its last answer while the
+ * recording is asked for (FUN_003c8210, 0x3c976e to 0x3c97b2) */
+struct Recorder003c8210 {                 /* derived name */
+    Array05943280<Record003d1d90> points; /* +0x0 */
+    int foundCross;                       /* +0x18 */
+    Float4A crossPos;                     /* +0x20 */
+    Float4A approachDir;                  /* +0x30 */
+    float restLen;                        /* +0x40 */
+};
+
 /* derived names: a counted object: FUN_0031de50 copies the condor's
  * reference to it at +0x6d0 and drops the copy at once (the count at +0x8
  * raised unless released, then the release, its slot 2 called at the last
@@ -245,7 +265,9 @@ struct Holder00301740 : Counted00c14bc0 { /* derived name */
      * traced */
     Array05943280<int> array3ad0;
     int unknown3ae8;
-    u8 unknown3aec[0x3c50 - 0x3aec];
+    u8 unknown3aec[0x3b30 - 0x3aec];
+    Recorder003c8210 recorder; /* +0x3b30 */ /* derived name */
+    u8 unknown3b80[0x3c50 - 0x3b80];
 };
 
 static_assert(offsetof(Holder00301740, moveFront) == 0xfc, "Holder00301740::moveFront");
@@ -257,6 +279,9 @@ static_assert(offsetof(Holder00301740, curAnimZProgress) == 0x75c,
               "Holder00301740::curAnimZProgress");
 static_assert(offsetof(Holder00301740, kept) == 0x3500, "Holder00301740::kept");
 static_assert(offsetof(Holder00301740, unknown3ae8) == 0x3ae8, "Holder00301740::unknown3ae8");
+static_assert(offsetof(Holder00301740, recorder) == 0x3b30 &&
+                  offsetof(Recorder003c8210, crossPos) == 0x20 && sizeof(Recorder003c8210) == 0x50,
+              "Holder00301740::recorder");
 static_assert(sizeof(Holder00301740) == 0x3c50, "Holder00301740");
 
 /* derived names: the class whose vtable is at 0x16a8430

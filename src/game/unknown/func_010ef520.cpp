@@ -2,6 +2,7 @@
 #include "tlg_game_array.h"
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_name.h"
+#include "tlg_game_query01345900.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_object0140dc00.h"
 #include "tlg_game_object016c1520.h"
@@ -164,15 +165,6 @@ extern Holder013847b0 D_5823568;
 extern Mutex013847e0 D_5823570;
 extern int D_58235a8;
 
-/* derived names: what FUN_010ef7f0 is handed for an element of the run's
- * array (0x10ea40d: its pointer and count, a zero and its int at +0x14) */
-struct View010ef7f0 { /* derived name */
-    void *data;
-    int count;
-    int unknownc;
-    int unknown10;
-};
-
 void FUN_010ef7f0(View010ef7f0 *view); /* derived name: not traced */
 
 /* derived names: an object of Object016c1520 bound to the context's node in
@@ -244,7 +236,11 @@ static void run(Object016c1520 *object, Context016b4560 *context) /* derived nam
         for (int i = 0; i < count; ++i) {
             Element013cd320 &element = object->array108[i];
             if (element.unknown8) {
-                View010ef7f0 view = {element.unknown0, element.unknown8, 0, element.unknown14};
+                View010ef7f0 view;
+                view.data = element.unknown0;
+                view.count = element.unknown8;
+                view.unknownc = 0;
+                view.unknown10 = element.unknown14;
                 FUN_010ef7f0(&view);
             }
             if (object->array108[i].unknown20)

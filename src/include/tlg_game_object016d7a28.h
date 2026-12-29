@@ -264,8 +264,8 @@ class Track016d7a88 : public Object016d7a88 /* derived name */
           unknownc0(0.0f, 0.0f, 0.0f, 0.0f)
     {
         unknownd4[0] = unknownd4[1] = 0.0f;
-        unknown84 = unknown88 = 0.0f;
-        unknown90 = unknown94 = 0.0f;
+        unknown84[0] = unknown84[1] = 0.0f;
+        unknown90[0] = unknown90[1] = 0.0f;
         liste0.unknown10 = -1;
         liste0.unknown14 = 0x410002;
         liste0.unknown20 = 0;
@@ -281,16 +281,14 @@ class Track016d7a88 : public Object016d7a88 /* derived name */
      * track starts anew (leaf_01282210.cpp; three sites: 0x1282425, 0x1282485, 0x12824e5) */
     void walkShare(float &share, float target);
 
-    int unknown70;   /* +0x70: zero from the constructor */
-    int unknown74;   /* +0x74: -1 from the constructor */
-    int unknown78;   /* +0x78: -1 from the constructor */
-    int unknown7c;   /* +0x7c: zero from the constructor, 0 or 1 */
-    float unknown80; /* +0x80: zero from the constructor */
-    float unknown84; /* +0x84: zero from the constructor */
-    float unknown88; /* +0x88: zero from the constructor */
-    float unknown8c; /* +0x8c: 1.0 from the constructor */
-    float unknown90; /* +0x90: zero from the constructor */
-    float unknown94; /* +0x94: zero from the constructor */
+    int unknown70;      /* +0x70: zero from the constructor */
+    int unknown74;      /* +0x74: -1 from the constructor */
+    int unknown78;      /* +0x78: -1 from the constructor */
+    int unknown7c;      /* +0x7c: zero from the constructor, 0 or 1 */
+    float unknown80;    /* +0x80: zero from the constructor */
+    float unknown84[2]; /* +0x84: one for each foot (0x1285a99); zero from the constructor */
+    float unknown8c;    /* +0x8c: 1.0 from the constructor */
+    float unknown90[2]; /* +0x90: one for each foot (0x1285258); zero from the constructor */
     u8 unknown98[0x8];
     Float4A unknowna0;      /* +0xa0: the three vectors zero from the constructor */
     Float4A unknownb0;      /* +0xb0 */
@@ -992,6 +990,12 @@ class Track016d79e8 : public Object016d79e8 /* derived name */
      * FUN_013f4950, the same bytes */
     void FUN_01485df0(); /* derived name */
 
+    /* derived name: the place of a key's first frame (0x1284924 and 0x128493d read the fourth's) */
+    const Float4A &placeOf(int key) const
+    {
+        return sets28.at(key).frames.at(0).unknown0;
+    }
+
     Track016d7a88 *owner; /* +0x138: null from the constructor */
 };
 
@@ -1013,9 +1017,9 @@ class Slope01281273 /* derived name */
             unknown90[i] = 0.0f;
     }
 
-    void *track;     /* +0x0: null from the constructor */
-    void *unknown8;  /* +0x8: null from the constructor */
-    void *unknown10; /* +0x10: null from the constructor */
+    void *track;                    /* +0x0: null from the constructor */
+    FrameRecord013ef6b0 *unknown8;  /* +0x8: null from the constructor; the frames before */
+    FrameRecord013ef6b0 *unknown10; /* +0x10: null from the constructor; the frames after */
 
     void setReach(int foot, float reach) /* derived name (0x1037203, 0x1037211) */
     {
