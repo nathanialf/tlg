@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_record00639e80.h"
 
 /* derived names: four ints, 16-byte aligned (copied whole: `vmovaps`) */
 struct alignas(16) Int4_00639e80 { /* derived name */
@@ -13,12 +14,6 @@ struct Argument00639e80 { /* derived name */
     u8 unknownf0[0x20];   /* +0xf0 */
     u8 unknown110[0x2f0]; /* +0x110 */
     int unknown400;       /* +0x400 */
-};
-
-/* derived name: 0x2c bytes at +0x3100, cleared whole (its fields not
- * traced) */
-struct Record00639e80 { /* derived name */
-    u8 unknown0[0x2c];
 };
 
 /* derived names: the class whose vtable is at 0x16abfe8

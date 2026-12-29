@@ -129,9 +129,17 @@ class Grid0097bb30 : public Object016b9108 /* derived name */
     float narrowHillPitch;           /* +0x310 */
     float narrowHillCeilHeight;      /* +0x314 */
     float hillPitch;                 /* +0x318: under 0 the up hill's name is taken (0x112cb04) */
-    u8 unknown31c[0x16c];
+    u8 unknown31c[0x44];
+    Float4
+        world[4]; /* +0x360: its placement, four rows, the fourth the translation (FUN_009873b0) */
+    u8 unknown3a0[0xe8];
     int unknown488; /* +0x488: the number of a bit (0x977eac) */
-    u8 unknown48c[0x130];
+    u8 unknown48c[0x64];
+    /* +0x4f0 to +0x4f8: the points tried about a place, by rows (FUN_0097c020: 0x97c2a4, 0x97c2da) */
+    unsigned pointRows;    /* derived name */
+    unsigned pointColumns; /* +0x4f4: derived name */
+    Float4A *points;       /* +0x4f8: derived name */
+    u8 unknown500[0xbc];
     float adjustNeckCurrentTime; /* +0x5bc */
     u8 unknown5c0[0x4];
     float unknown5c4; /* +0x5c4 */

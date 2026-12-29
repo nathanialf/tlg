@@ -45,8 +45,8 @@ class Object016cb5f0 : public Object016cb3e8 /* derived name */
     {
     }
 
-  private:
-    Float4A unknown80; /* +0x80 */
+    u8 unknown7c[0x4]; /* +0x7c: not traced */
+    Float4 unknown80;  /* +0x80: read and written lane by lane (0x691c46, 0x699e81) */
     Float4A unknown90; /* +0x90 */
     float unknownA0;   /* +0xa0: 1.0 from the constructor */
     Float4A unknownB0; /* +0xb0 */

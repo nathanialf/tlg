@@ -5,22 +5,10 @@
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_object013b3a80.h"
 #include "tlg_game_pointrotation.h"
-#include "tlg_game_rotationlanes.h"
+#include "tlg_game_rotatedaxis.h"
 #include "tlg_game_vector.h"
 
 extern Float4A D_5822000; /* derived name: the first axis (leaf_009873b0.cpp) */
-
-/* derived name: a vector turned by a unit rotation: the rotation times the vector (0x97a33a to
- * 0x97a3ca), then times the conjugate, the last lane worked out too (to 0x97a465); the same for
- * the second (0x97a46a to 0x97a52b) */
-static inline Float4A rotatedAxis(const Float4A &rotation, const Float4A &v)
-{
-    const Float4A r(rotation);
-    return rotationProduct(
-        Float4A(r.w * v.x - r.z * v.y + r.y * v.z, r.z * v.x - r.x * v.z + r.w * v.y,
-                r.w * v.z + (r.x * v.y - r.y * v.x), -(r.x * v.x) - r.y * v.y - r.z * v.z),
-        Float4A(-r.x, -r.y, -r.z, r.w));
-}
 
 /* derived names: a rotation's front turned towards another's by at most 90 degrees a second (0x97a576):
  * within that step the wanted rotation is handed back whole (0x97a59b), else the front is turned about

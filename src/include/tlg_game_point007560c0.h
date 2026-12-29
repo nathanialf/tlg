@@ -38,4 +38,8 @@ const Float4 &nearer(const Float4 &a, const Float4 &b, const Float4 &c); /* deri
  * lerpPoint(), where each holds t first (0x75629e, 0x7562a2, 0x7562a6). */
 void between(Float4 *out, const Float4 &a, const Float4 &b, float t); /* derived name */
 
+/* derived name: the signed distance of a point to the segment a b at the height of c
+ * (leaf_00758090.cpp) */
+float FUN_00758090(const Float4 *a, const Float4 *b, const Float4 *c, float x, float y, float z);
+
 #endif

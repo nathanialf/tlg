@@ -20,6 +20,10 @@ struct Target009697f0 { /* derived name */
     int written168; /* +0x168: set once the word is written */
     u8 unknown16c[0x148];
     int mode2b4; /* +0x2b4 */
+    u8 unknown2b8[0x8];
+    int unknown2c0; /* +0x2c0 */
+    u8 unknown2c4[0x8];
+    int unknown2cc; /* +0x2cc */
 };
 
 /* derived names: a record of settings (FUN_00958ef0, FUN_009597e0 and
@@ -80,7 +84,8 @@ class Object009597e0 : public Object016ba190 /* derived name */
     virtual void slot12(); /* derived name; not traced */
     virtual int slot13();  /* derived name */
 
-    u8 unknownf8[0x58];
+    u32 unknownf8; /* +0xf8: the number of entries from its own on (0x92d5c7) */
+    u8 unknownfc[0x54];
     u32 unknown150; /* +0x150: the count FUN_009598b0 remakes +0x68 for */
     u8 unknown154[0x24];
     Record009597e0 *unknown178; /* +0x178 */
@@ -88,6 +93,8 @@ class Object009597e0 : public Object016ba190 /* derived name */
     u32 checkCount;             /* +0x188 */
     u8 unknown18c[0x68];
     u32 flags1f4; /* +0x1f4 */
+    u8 unknown1f8[0x4];
+    int unknown1fc; /* +0x1fc: the int at +0x1c of its entry (0x92d597) */
 
     Check009597e0 *checkAt(int index) const
     {

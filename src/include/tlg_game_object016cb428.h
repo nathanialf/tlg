@@ -6,6 +6,7 @@
 
 #include "tlg_types.h"
 #include "tlg_math.h"
+#include "tlg_game_record00639e80.h"
 
 /* derived names: objects of 0x80 bytes inside GameCamera, from +0x2820 to
  * +0x3140 (tlg_game_gamecamera.h), built in line by its constructor
@@ -27,21 +28,42 @@ struct Part016cb3e8 /* derived name */
 {
     explicit Part016cb3e8(int kind)
         : unknown10(0.0f, 0.0f, 0.0f, 0.0f), unknown20(0.0f, 0.0f, 0.0f, 0.0f),
-          unknown30(0.0f, 0.0f, 0.0f, 0.0f), unknown40(0.0f, 0.0f, 0.0f, 0.0f),
-          unknown50(0.0f, 0.0f, 0.0f, 0.0f), unknown60(0.0f, 0.0f, 0.0f, 0.0f), unknown70(0),
-          kind74(kind), unknown78(0)
+          unknown30(0.0f, 0.0f, 0.0f, 0.0f), unknown40(), unknown6c(0), unknown70(0), kind74(kind),
+          unknown78_0(0), unknown78_3(0)
     {
     }
 
-    Float4A unknown10; /* +0x10 of the object */
-    Float4A unknown20; /* +0x20 */
-    Float4A unknown30; /* +0x30 */
-    Float4A unknown40; /* +0x40 */
-    Float4A unknown50; /* +0x50 */
-    Float4A unknown60; /* +0x60 */
-    int unknown70;     /* +0x70 */
-    int kind74;        /* +0x74 */
-    int unknown78;     /* +0x78 */
+    /* derived name: takes a new place, without its height for the first kind
+     * and with its height alone for the second, in all three vectors, and
+     * starts again (0x699eb9, 0x69a2c9 and 0x69a35c in FUN_00699e30;
+     * 0x699ade in FUN_006996b0) */
+    void setPlace(const Float4A &place)
+    {
+        unknown10 = place;
+        switch (kind74) {
+        case 1:
+            unknown10.y = 0.0f;
+            break;
+        case 2:
+            unknown10.x = 0.0f;
+            unknown10.z = 0.0f;
+            break;
+        }
+        unknown20 = unknown10;
+        unknown30 = unknown10;
+        unknown40 = Record00639e80();
+        unknown78_0 = 3;
+    }
+
+    Float4A unknown10;        /* +0x10 of the object */
+    Float4A unknown20;        /* +0x20 */
+    Float4A unknown30;        /* +0x30 */
+    Record00639e80 unknown40; /* +0x40 */
+    int unknown6c;            /* +0x6c */
+    int unknown70;            /* +0x70 */
+    int kind74;               /* +0x74 */
+    unsigned unknown78_0 : 3; /* +0x78: 3 from setPlace() */
+    unsigned unknown78_3 : 29;
 };
 
 class Object016cb3e8 : public Part016cb3e8 /* derived name */

@@ -19,6 +19,10 @@ class PlayerAi2Instruction : public Object016b9108
 
   public:
     Float4A basePos; /* +0x60 */
+    u8 unknown70[0x40];
+    Float4A pointingPos; /* +0xb0 */
+    u8 unknownc0[0x10];
+    Float4A unknownd0; /* +0xd0: the same function's (0x69a357) */
 };
 
 static_assert(__builtin_offsetof(PlayerAi2Instruction, basePos) == 0x60,

@@ -1,15 +1,9 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_chain00757d30.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object01388080.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_math.h"
-
-/* derived names: a run of nodes, the chains' element (FUN_00757930 and its
- * siblings index chains[i]->nodes[j]) */
-struct Chain00757d30 {      /* derived name */
-    Object016b85e0 **nodes; /* +0x0 */
-    unsigned count;         /* +0x8 */
-};
 
 void FUN_00c59ef0(Object016b85e0 *node);                                   /* derived name */
 void FUN_00757f20(Float4Data *place, Object016b85e0 *node, unsigned slot); /* derived name */

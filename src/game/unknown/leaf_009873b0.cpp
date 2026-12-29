@@ -1,8 +1,11 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
 #include "tlg_math.h"
+#include "tlg_game_grid0097bb30.h"
 #include "tlg_game_name.h"
+#include "tlg_game_rotatedaxis.h"
 #include "tlg_game_vector.h"
+#include "tlg_libc.h"
 
 /* derived names: the span FUN_009f38d0 fills and FUN_01381b90 reads, 0x50
  * bytes on the caller's frame: two points (both the unit's VECTOR_W, copied
@@ -36,13 +39,6 @@ struct Span009873b0 { /* derived name */
     }
 };
 
-/* derived names: the object whose placement is the matrix at +0x360 (four
- * rows, the fourth the translation) */
-struct Object009873b0 { /* derived name */
-    u8 unknown0[0x360];
-    Float4 world[4]; /* +0x360 */
-};
-
 struct Source009873b0; /* derived name: the argument FUN_009f38d0 reads the span from */
 /* derived name: what FUN_009f38d0 writes besides the span, where it is asked to (tested as a pointer
  * at 0x9f41c1) */
@@ -73,11 +69,68 @@ Float4A D_5821f70(VECTOR_Z);
 
 void FUN_009f38d0(const Source009873b0 *source, Span009873b0 *span, Detail009f38d0 *detail,
                   float distance, Vector4 color); /* derived name */
-void FUN_01381b90(Object009873b0 *self, Float4A *point, Float4A *direction, float t,
+void FUN_01381b90(Grid0097bb30 *self, Float4A *point, Float4A *direction, float t,
                   const Span009873b0 *span);                     /* derived name */
 void FUN_0020c3b0(Float4A *rotation, float x, float y, float z); /* derived name */
-int FUN_0097c020(Object009873b0 *self, const Float4 &point, const Float4A &rotation,
-                 const Vector4 &color, int &index, float &time); /* derived name */
+
+/* derived name: whether a point lies on the grid (func_0113d440.cpp) */
+int FUN_0097bc20(Grid0097bb30 *grid, const Float4A *point, int unknown2, void *unknown3,
+                 void *unknown4);
+
+/* derived name: one over the length of a direction, zero where it is shorter than 1e-5 (as
+ * directionTo()'s: the limit's square folded in float, 0xaedbe6fe at 0x14d82c8); twice below */
+static inline float inverseLength(const Float4A &v)
+{
+    const float squared = v.x * v.x + v.y * v.y + v.z * v.z;
+    return squared - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(squared) : 0.0f;
+}
+
+/* derived names: the grid's points tried about a place: each point's lanes, scaled, laid along the
+ * three axes of the rotation's side (its x axis, the level way across it and the third one square to
+ * both), row by row; the first that does not lie on the grid is told by its index with what the test
+ * found there, and 0 returned; 1 when all of them do */
+// NONMATCHING: 20 of 223 instructions, 977 bytes of 963, in a mini of 20 units. The order the
+// rotated axis is summed (0x97c063 to 0x97c12c), the test of the column count (0x97c289 to
+// 0x97c29c), and the place's three steps: the base adds the side's product to the place first
+// (0x97c2cd to 0x97c359).
+int FUN_0097c020(Grid0097bb30 *self, const Float4A &point, const Float4A &rotation,
+                 const Vector4 &scale, int &index, float &found) /* derived name */
+{
+    const Float4A side = rotatedAxis(rotation, D_5822000);
+    const Float4A &up = VECTOR_Y.floats();
+    Float4A across(side.y * up.z - side.z * up.y, side.z * up.x - side.x * up.z,
+                   side.x * up.y - side.y * up.x, 0.0f);
+    const float inverseAcross = inverseLength(across);
+    across.x *= inverseAcross;
+    across.y *= inverseAcross;
+    across.z *= inverseAcross;
+    Float4A third(side.y * across.z - side.z * across.y, side.z * across.x - side.x * across.z,
+                  side.x * across.y - side.y * across.x, 0.0f);
+    const float inverseThird = inverseLength(third);
+    third.x *= inverseThird;
+    third.y *= inverseThird;
+    third.z *= inverseThird;
+    for (unsigned row = 0; row < self->pointRows; ++row) {
+        for (unsigned column = 0; column < self->pointColumns; ++column) {
+            Float4A place;
+            place = point;
+            const Float4A &offset = self->points[int(self->pointColumns * row + column)];
+            const float x = scale.floats().x * offset.x;
+            const float y = scale.floats().y * offset.y;
+            const float z = scale.floats().z * offset.z;
+            place.x = place.x + side.x * x - third.x * y + across.x * z;
+            place.y = place.y + side.y * x - third.y * y + across.y * z;
+            place.z = place.z + side.z * x - third.z * y + across.z * z;
+            float time = 0.0f;
+            if (FUN_0097bc20(self, &place, 0, 0, &time) != 1) {
+                index = self->pointColumns * row + column;
+                found = time;
+                return 0;
+            }
+        }
+    }
+    return 1;
+}
 
 /* derived name: the span the source gives, its start carried into the
  * object's world frame and drawn there, turned by the angles FUN_01381b90
@@ -86,15 +139,15 @@ int FUN_0097c020(Object009873b0 *self, const Float4 &point, const Float4A &rotat
 // untouched (the span's angle constant goes in ymm2 for that). The unit's
 // VECTOR_W is 0x5821f30 (stored by the initializer 0x98ba40 at 0x98babd; its
 // header_statics row is there).
-int FUN_009873b0(Object009873b0 *self, const Source009873b0 *source, float distance, Vector4 color)
+int FUN_009873b0(Grid0097bb30 *self, const Source009873b0 *source, float distance, Vector4 color)
 {
     Span009873b0 span;
     FUN_009f38d0(source, &span, 0, distance, color);
     const Float4 *m = self->world;
     const Float4 &from = span.from;
-    Float4 point(from.x * m[0].x + from.y * m[1].x + from.z * m[2].x + m[3].x,
-                 from.x * m[0].y + from.y * m[1].y + from.z * m[2].y + m[3].y,
-                 from.x * m[0].z + from.y * m[1].z + from.z * m[2].z + m[3].z, 1.0f);
+    Float4A point(from.x * m[0].x + from.y * m[1].x + from.z * m[2].x + m[3].x,
+                  from.x * m[0].y + from.y * m[1].y + from.z * m[2].y + m[3].y,
+                  from.x * m[0].z + from.y * m[1].z + from.z * m[2].z + m[3].z, 1.0f);
     int index = -1;
     float time = -1.0f;
     Float4A angles;

@@ -50,9 +50,6 @@ int FUN_009686b0(Object00968ef0 *self, float value) /* derived name */
     return 1;
 }
 
-int FUN_0092d4f0(Entry00968ef0 *entry, Node00968ef0 *node,
-                 u32 remaining); /* derived name: not traced */
-
 /* derived names: slot 10 (its pointer at 0x16b1268): with no entries 0;
  * else each entry in turn is handed to FUN_0092d4f0 with the node at +0x28
  * (null unless it is of the type D_58208d8 points to) and the number of

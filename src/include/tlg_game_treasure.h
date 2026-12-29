@@ -6,7 +6,7 @@
 
 #include "tlg_game_array.h"
 #include "tlg_game_name.h"
-#include "tlg_game_object016b1c18.h"
+#include "tlg_game_object057c9390.h"
 
 struct lua_State;
 
@@ -63,15 +63,9 @@ struct TreasureTable05827190 /* derived name */
 
 extern TreasureTable05827190 *D_5827190;
 
-/* the save record at +0x108 (tlg_game_object016b1c18.h): its perpetual
- * data holds the count of treasures ("treasurePoint") and the four arrays
- * of names from +0x38, each cleared by FUN_00a27850 */
-struct Treasures057c9390 { /* derived name: the game record's view here */
-    u8 unknown0[0x108];
-    Object016b1c18 *unknown108; /* +0x108 */
-};
-
-extern Treasures057c9390 *D_57c9390;
+/* The save record's perpetual data (+0x108 of the game record) holds the
+ * count of treasures ("treasurePoint") and the four arrays of names from
+ * +0x38, each cleared by FUN_00a27850. */
 
 /* derived name: whether the treasure state's names at +0x50 hold the name,
  * taken by value (the copy's `lock inc` before the state is read, then its

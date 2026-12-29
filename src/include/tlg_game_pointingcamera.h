@@ -52,6 +52,8 @@ class PointingCamera : public Object016c7d08
      * the parameters' radius, and +0x280 of +0x190 the point it gives
      * back (FUN_00691240 calls it after it has found +0x528) */
     void FUN_00691620();
+    /* derived name: goes to another step, 1 where it is taken */
+    int FUN_00699e30(int newStep);
 
     /* the parameters Init made, held by the root's reference */
     PointingCameraParam *param() const /* derived name */

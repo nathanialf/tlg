@@ -2,7 +2,7 @@
 #include "tlg_types.h"
 #include "tlg_game_name.h"
 #include "tlg_game_readlock.h"
-#include "tlg_game_object016b1c18.h"
+#include "tlg_game_object057c9390.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object01372e50.h"
 #include "tlg_game_characteranimationext.h"
@@ -78,27 +78,6 @@ struct Owner0088b4e0 {    /* derived name */
         return i < 0 ? 0 : &entries[i];
     }
 };
-
-/* the record at +0x100 of D_57c9390 the sliders read and write: values
- * from 0 to 1 (or 0 to 2), shown as percentages */
-struct Settings057c9390 { /* derived name */
-    u8 unknown0[0x40];
-    float unknown40;    /* +0x40 */
-    float unknown44;    /* +0x44 */
-    float unknown48;    /* +0x48 */
-    unsigned unknown4c; /* +0x4c */
-    float unknown50;    /* +0x50 */
-    float unknown54;    /* +0x54 */
-    float unknown58;    /* +0x58 */
-};
-
-struct Object057c9390 { /* derived name */
-    u8 unknown0[0x100];
-    Settings057c9390 *unknown100; /* +0x100 */
-    Object016b1c18 *unknown108;   /* +0x108: the save record (tlg_game_object016b1c18.h) */
-};
-
-extern Object057c9390 *D_57c9390;
 
 struct SetText008ac030;
 
@@ -888,14 +867,6 @@ struct Treasure008ad0f0Closure { /* derived name */
  * entry where the treasure is opened and the flag is set, the text of one
  * left otherwise; the entry at +0x10, where there is one, cleared while the
  * treasure is not opened; then the second half */
-// NONMATCHING: 220/222 single-unit at 848 bytes of 848 (round 1763E; round 2012C under D119 to D121,
-// whose rules took the order before the second setText): the base's blocks, frame, slots and
-// registers. Left, one order inside a block: before the third setText the base makes the name
-// table's address after the closure's setText is read (`mov rax, [r14+8]` 0x8ad374, `lea rdx` at
-// 0x8ad378, the `lock inc` at 0x8ad386 reading rdx), this build one instruction before it: the
-// post-RA order around a `lock inc`'s inputs (the class of FUN_008acb00's note). The texts are
-// chosen by a nested conditional (the base's two cmovs, `test r14b, r14b; cmove` then `test r13d,
-// r13d; cmovs`); `opened && selected` gives one merged branch condition and `xor dl, 1`.
 void FUN_008ad0f0(Treasure008ad0f0Closure *closure,
                   const Treasure008ad0f0 *treasure, /* derived name */
                   bool selected)
