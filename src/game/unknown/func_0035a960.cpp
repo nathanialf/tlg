@@ -19,8 +19,7 @@ Name D_57cf0c0(D_15ca420, false);
 extern Type00503fb0 *D_5945fa0; /* derived name: OverlapSensorExt's type (regs) */
 
 /* derived name: a rotation's angles (leaf_0134ab60.cpp) */
-void FUN_0134ab60(Float4A *angles, const Float4A *rotation);     /* derived name */
-void FUN_0020c3b0(Float4A *rotation, float x, float y, float z); /* derived name */
+void FUN_0134ab60(Float4A *angles, const Float4A *rotation); /* derived name */
 
 /* derived names: a volume with an OverlapSensorExt laid along an edge: put
  * half way between the edge's two nodes, turned from the z axis to the way

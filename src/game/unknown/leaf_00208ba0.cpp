@@ -374,8 +374,6 @@ void Object0021e350::FUN_0021e410(const Counted00c14bc0 *object,
 
 void FUN_013439c0(Float4A *out, const Float4A *a, const Float4A *b); /* derived name */
 
-void FUN_0020c3b0(Float4A *rotation, float x, float y, float z); /* derived name */
-
 /* derived name: the rotation of three angles in degrees, as leaf_003e8300.cpp has it: a value, whose
  * slot is its own and stands behind the products' it goes into (+0x200, 0x133cf6b). The base has the
  * three floats of a record, the call and the product also at 0x2b751a, 0x41c52d and 0x41f22e */

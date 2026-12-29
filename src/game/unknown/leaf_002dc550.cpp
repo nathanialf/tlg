@@ -11,8 +11,7 @@
 extern Type00503fb0 *D_57db6d8; /* derived name: CondorPaVariableExt's type */
 extern Name D_57cbb1c;          /* derived name: the slide's state (func_002dc830.cpp) */
 
-void FUN_0134ab60(Float4A *angles, const Float4A *rotation);     /* derived name */
-void FUN_0020c3b0(Float4A *rotation, float x, float y, float z); /* derived name */
+void FUN_0134ab60(Float4A *angles, const Float4A *rotation); /* derived name */
 
 /* derived names: the turn of a slide, pushed for the machine: while the
  * animation's base layer plays the state D_57cbb1c names, the rotation the
@@ -47,8 +46,7 @@ void Object016a8178::FUN_002dc550(Stacks00c09610 *stacks)
         const float ratio =
             animation->unknown4a28->time / (animation->customAnimationClip.get()->duration - 0.1f);
         const float part = ratio < 0.0f ? 0.0f : ratio < 1.0f ? ratio : 1.0f;
-        Quaternion turn;
-        FUN_0020c3b0(&turn.xyzw, 0.0f, part * lastReqRotAngle + unknown158, 0.0f);
+        const Quaternion turn(0.0f, part * lastReqRotAngle + unknown158, 0.0f);
         stacks->pushRotation(product(Quaternion(conjugate(rotation.xyzw)), turn).xyzw);
     } else {
         unknown158 = 0.0f;

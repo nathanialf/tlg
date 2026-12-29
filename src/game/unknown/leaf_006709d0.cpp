@@ -5,8 +5,6 @@
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
 
-void FUN_0020c3b0(Float4A *rotation, float x, float y, float z); /* derived name */
-
 static const float DEGREES = 180.0f / 3.14159265f; /* derived name: degrees in a radian */
 
 /* derived name: the rotation that turns the z axis to a direction of unit
@@ -17,8 +15,7 @@ static inline Float4A rotationAlong(const Float4A &direction)
     const float sine = -direction.y;
     const float pitch = asinf(sine < -1.0f ? -1.0f : (sine < 1.0f ? sine : 1.0f));
     const float heading = atan2f(direction.x, direction.z);
-    Quaternion rotation;
-    FUN_0020c3b0(&rotation.xyzw, pitch * DEGREES, heading * DEGREES, 0.0f);
+    const Quaternion rotation(pitch * DEGREES, heading * DEGREES, 0.0f);
     return rotation.xyzw;
 }
 

@@ -110,6 +110,13 @@ class Object016c7948 : public Object016b85e0 /* derived name */
         return PathEdge.size();
     }
 
+    /* the node at an index of PathNode (0x34e8a3 and 0x34e94a in
+     * FUN_0034e690, in line; FUN_0034e3d0 reads the same array at 0x34e514) */
+    Object016aea40 *node(int index) const /* derived name */
+    {
+        return PathNode.at(index).get();
+    }
+
     /* the edge at an index of PathEdge (FUN_0034c810, in line) */
     Object016aeab0 *edge(int index) const /* derived name */
     {

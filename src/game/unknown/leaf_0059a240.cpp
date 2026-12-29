@@ -2,8 +2,7 @@
 #include "tlg_device_thunk.h"
 #include "tlg_game_stacks00c09610.h"
 
-void FUN_0134ab60(Float4A *angles, const Float4A *rotation);     /* derived name */
-void FUN_0020c3b0(Float4A *rotation, float x, float y, float z); /* derived name */
+void FUN_0134ab60(Float4A *angles, const Float4A *rotation); /* derived name */
 
 /* derived names: the node FUN_0059a040 queues this call with: bits 0 to 2 of
  * the word at +0x2c scale the rotation's angles, bits 3 to 5 the vector's

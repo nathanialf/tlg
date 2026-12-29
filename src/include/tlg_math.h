@@ -195,6 +195,8 @@ struct alignas(16) Float4A { /* derived name */
     }
 };
 
+void FUN_0020c3b0(Float4A *rotation, float x, float y, float z); /* derived name */
+
 /* a rotation: its lanes x, y, z, then w, held in one aligned vector. A class
  * of its own beside the vector: a property's array of four floats has two
  * readers, the flag 0x20 choosing between them, where every other element
@@ -207,6 +209,13 @@ struct Quaternion {
     Quaternion() {}
 
     Quaternion(float x, float y, float z, float w) : xyzw(x, y, z, w) {}
+
+    /* the rotation of three angles in degrees (FUN_0034e690: made at -0xf0 by
+     * the call at 0x34ebcb, copied to -0xe0) */
+    Quaternion(float x, float y, float z)
+    {
+        FUN_0020c3b0(&xyzw, x, y, z);
+    }
 
     explicit Quaternion(const Float4A &o) : xyzw(o) {}
 

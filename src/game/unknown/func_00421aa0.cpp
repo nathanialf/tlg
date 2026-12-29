@@ -160,7 +160,6 @@ static Entry00421aa0 D_57d4010[] = {D_15c8db4, D_1597f15};
 Name D_57d40a4(D_156a58f, false);
 Name D_57d406c(D_159bc31, false);
 
-void FUN_0020c3b0(Float4A *rotation, float x, float y, float z);         /* derived name */
 void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* derived name */
 
 /* derived name: what is in front by three angles: the front of the rotation

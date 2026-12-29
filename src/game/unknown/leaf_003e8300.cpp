@@ -7,8 +7,6 @@
 #include "tlg_game_object016a9238.h"
 #include "tlg_math.h"
 
-void FUN_0020c3b0(Float4A *rotation, float x, float y, float z); /* derived name */
-
 /* derived name: the rotation of three angles, as FUN_003eadc0 makes it too
  * (0x3eb320, 0x3eb8bf) */
 static inline Float4A rotationOf(const Float4 &angles) /* derived name */

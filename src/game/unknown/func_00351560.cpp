@@ -3,6 +3,7 @@
 
 #include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_command003e4440.h"
+#include "tlg_game_direction.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016a8830.h"
 #include "tlg_game_object016aeab0.h"
@@ -99,8 +100,8 @@ int FUN_0034c810(lua_State *state) /* derived name */
             cosine = 1.0f;
         else if (cosine < -1.0f)
             cosine = -1.0f;
-        const float angle =
-            acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f;
+        const float angle = acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) *
+                            (180.0f / 3.14159265f);
         if (angle < best) {
             best = angle;
             nearest = edge;
@@ -119,6 +120,80 @@ int FUN_0034c810(lua_State *state) /* derived name */
     setTable(state);
     FUN_013aacc0(state, "edgeLen", 7);
     pushNumber(state, nearestLength);
+    setTable(state);
+    return 1;
+}
+
+/* derived names: a script C function: the place where a walk along a path
+ * starts: of the path its first argument names (a "CondorCmnPath" of two nodes
+ * or more), the node nearest to a point (second argument) and the way out of
+ * it, along the edge that begins there; pushes a table { index = the node's
+ * index, pos = its position, quat = the turn about y from the z axis to that
+ * way, with the angle in degrees the third argument adds } and returns 1, else
+ * returns 0 */
+int FUN_0034e690(lua_State *state) /* derived name */
+{
+    Name name;
+    ArgumentReader00c8c290 reader(state, 0);
+    FUN_00c91140(&reader, &name);
+    const Object016a8830 *path = findNamed<Object016a8830>(name, D_57ce900);
+    if (!path || path->nodeCount() < 2)
+        return 0;
+    Float4A point(0.0f, 0.0f, 0.0f, 0.0f);
+    ArgumentReader00c8c290 second(state, 1);
+    FUN_00c8edb0(&second, &point);
+    float turn = 0.0f;
+    ArgumentReader00c8c290 third(state, 2);
+    FUN_00c8d380(&third, &turn);
+    int nearest = 0;
+    unsigned i = 0;
+    float least = 0.0f;
+    for (; i < path->nodeCount(); ++i) {
+        const Float4A way = point - Float4A(path->node(i)->worldPosition());
+        const float distance = sqrtf(way.x * way.x + way.y * way.y + way.z * way.z);
+        if (distance < least || i == 0) {
+            least = distance;
+            nearest = i;
+        }
+    }
+    const Object016c7598 *node = static_cast<const Object016c7598 *>(path->node(nearest));
+    if (!node)
+        return 0;
+    const Object016aea40 *next = 0;
+    for (unsigned i = 0; i < node->edges.size(); ++i) {
+        const Object016aeab0 *edge = path->edge(node->edges.at(i));
+        if (edge && edge->first() == node) {
+            next = edge->second();
+            break;
+        }
+    }
+    if (!next)
+        return 0;
+    const Float4 place = node->worldPosition();
+    const Float4A position(place);
+    const Float4A nextPosition = next->unknown120;
+    FUN_00d91880(state, 0, 0);
+    FUN_013aacc0(state, "index", 5);
+    pushNumber(state, nearest);
+    setTable(state);
+    FUN_013aacc0(state, "pos", 3);
+    FUN_00c8aa70(state, &position);
+    setTable(state);
+    const Float4A way = nextPosition - Float4A(place);
+    const float squared = way.x * way.x + way.z * way.z;
+    const float scale = squared - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(squared) : 0.0f;
+    const float wayX = scale * way.x;
+    const float wayZ = scale * way.z;
+    const Float4A &front = VECTOR_Z.floats();
+    const float cosine = front.x * wayX + front.z * wayZ;
+    float angle =
+        acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * (180.0f / 3.14159265f) +
+        turn;
+    if (front.z * wayX - front.x * wayZ < 0.0f)
+        angle = -angle;
+    const Float4A rotation = Quaternion(0.0f, angle, 0.0f).xyzw;
+    FUN_013aacc0(state, "quat", 4);
+    FUN_00c8ab10(state, &rotation);
     setTable(state);
     return 1;
 }
