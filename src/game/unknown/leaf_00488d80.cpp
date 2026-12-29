@@ -27,11 +27,11 @@ bool Object00481ec0::FUN_00488d80(const Object016b9108 *object)
 }
 
 /* FUN_00488f70: false for no object */
-// NONMATCHING: 112/117 single-unit, 452 bytes against 456 (one compile). Left: the base reads the
-// held name again from the object for the assignment's compare (`cmp [rbx+0xd8], ecx` at 0x4890a5)
-// after the two stores, where the name read for the first test is used again here; the stores are
-// to other offsets of the same object, so the reload is not an alias: the first test's form is the
-// lead (a read the assignment cannot see)
+// NONMATCHING: 114 of 117 instructions, 452 bytes against 456 (round 2996D, a mini of 121 units; the single unit
+// has the same size). Left: the base reads the held name again from the object for the assignment (`cmp [rbx+0xd8],
+// ecx` at 0x4890a5) after the two stores, where the name read for the first test is used again here; the stores are
+// to other offsets of the same object. Refuted: the test as a member in another unit, in line at the link (r874: the
+// link joins the two loads)
 bool Object00481ec0::FUN_00488f70(const Object016b9108 *object, float value)
 {
     if (!object)

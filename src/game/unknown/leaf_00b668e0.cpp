@@ -10,10 +10,18 @@ extern float D_5834648;
 /* the free ends of the first node joined to the second's */
 void FUN_00b6b670(Node0139c910 *node, Node0139c910 *other); /* derived name */
 
-/* NONMATCHING: 765 bytes for 774, 122 of 159 instructions equal in an aligned listing. The first difference is at
- * 0xb66903: the way and its squared length stand in xmm3 and xmm2 in the base, in xmm2 and xmm3 here. The base forms
- * both nodes' addresses ahead of the group test (0xb6698f), here the first stands at the call, also where the two are
- * named ahead of the test; at 0xb66a2c the base tests the groups before the distance, here after it. */
+/* derived name: a squared distance that is not nothing and under a limit (0xb66a48 to 0xb66a56, and ahead of the
+ * nodes' join) */
+static inline bool isWithin(float distanceSquared, float limitSquared) /* derived name */
+{
+    return distanceSquared > 0.0f && distanceSquared < limitSquared;
+}
+
+/* NONMATCHING: 774 bytes for 774, 127 of 159 instructions equal in place. The first difference is at 0xb66903: the way
+ * and its squared length stand in xmm3 and xmm2 in the base, in xmm2 and xmm3 here. The call at 0xb669d9 is written
+ * twice: the base forms both nodes' addresses ahead of the group test (0xb6698f). One call behind a flag (also set as a
+ * constant in each arm), the nodes named ahead of the test and the group test nested around the distance test were
+ * measured and are not the base's. */
 void FUN_00b668e0(Piece00b66bf0 *piece, Piece00b66bf0 *other) /* derived name */
 {
     const Point0139c660 way(other->position.x - piece->position.x,
@@ -22,23 +30,22 @@ void FUN_00b668e0(Piece00b66bf0 *piece, Piece00b66bf0 *other) /* derived name */
 
     if (piece->node.unknowne0 > 0 && other->node.unknowne0 > 0) {
         static const float D_5835348 = D_5834644 * D_5834644;
-        if (distanceSquared > 0.0f && distanceSquared < D_5835348) {
-            bool meets = piece->node.unknown450 != other->node.unknown450;
-            if (!meets) {
+        if (isWithin(distanceSquared, D_5835348)) {
+            if (piece->node.unknown450 != other->node.unknown450) {
+                FUN_00b6b670(&piece->node, &other->node);
+            } else {
                 for (int i = 0; i < piece->node.linkCount; ++i) {
                     if (piece->node.linkedNodes[i] == &other->node) {
-                        meets = true;
+                        FUN_00b6b670(&piece->node, &other->node);
                         break;
                     }
                 }
             }
-            if (meets)
-                FUN_00b6b670(&piece->node, &other->node);
         }
 
         static const float D_5835358 = D_5834648 * D_5834648;
-        if (piece->node.unknown450 != other->node.unknown450 && distanceSquared > 0.0f &&
-            distanceSquared < D_5835358) {
+        if (piece->node.unknown450 != other->node.unknown450 &&
+            isWithin(distanceSquared, D_5835358)) {
             if (distanceSquared < piece->nearest.distanceSquared) {
                 piece->nearest.piece = other;
                 piece->nearest.distanceSquared = distanceSquared;

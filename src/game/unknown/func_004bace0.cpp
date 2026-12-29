@@ -105,6 +105,7 @@ static Entry004bace0 D_57d8570[] = {{D_156f3c2, false}, {D_156f3d1, false}, {D_1
 // NONMATCHING: 115/117, 464 bytes as the base (round 2022S, two compiles: find() over at(int) gave a
 // movsxd, indexOf() the base's unsigned index): only the names' table address (`lea rdx`, the copy's
 // release) is placed before the result's `test ecx, ecx` in the base (0x4ba28d), after it here
+// Refuted (round 2992D): the found index compared under the lock
 bool FUN_004ba110(Owner00481010 *owner)
 {
     const Name name = owner->name4e8;
@@ -125,6 +126,7 @@ bool FUN_004ba110(Owner00481010 *owner)
  * 0x4ba0d4) */
 // NONMATCHING: 189/192, 773 bytes as the base (one compile): only the result's 0, stored to its
 // slot before the lock's 1 and 0 are made here, after them in the base (0x4ba37e)
+// Refuted (round 2992D): `result` declared behind lock()
 int FUN_004ba2e0(Owner00481010 *owner)
 {
     const Name name = owner->name4e8;

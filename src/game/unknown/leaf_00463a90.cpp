@@ -3,6 +3,7 @@
 
 #include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_direction.h"
+#include "tlg_game_distancexz.h"
 #include "tlg_game_links002e1b30.h"
 #include "tlg_game_object016aa1b0.h"
 #include "tlg_game_object016b2d48.h"
@@ -26,14 +27,6 @@ extern Name D_57d6b8c;             /* derived name */
 
 void FUN_004a6bf0(const Name &first, const Name &second, const Name &third); /* derived name */
 void FUN_0045b650(const Object016b9108 *object);                             /* derived name */
-
-/* the distance over the ground */
-static inline float distanceXZ(const Float4A &a, const Float4A &b) /* derived name */
-{
-    const float x = a.x - b.x;
-    const float z = a.z - b.z;
-    return sqrtf(x * x + z * z);
-}
 
 static inline float distanceSquared(const Float4A &a, const Float4A &b) /* derived name */
 {

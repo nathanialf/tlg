@@ -19,6 +19,7 @@ extern Type00503fb0 *D_57d8258;
 // the same object for the source orders x, y, z and x, z, y (float arithmetic: the order is not the
 // source's): the link's IR holds the base's order, the code generation sorts the three loads by offset
 // (round 2204C)
+// Refuted (round 2994D, r869): the ground part summed into a value of its own ahead of the height: the same object
 Object016b9108 *FUN_0045cb70(Component00469b70 *component, unsigned name) /* derived name */
 {
     Part00469b70 *part = component->part;

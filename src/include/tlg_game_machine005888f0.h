@@ -159,6 +159,15 @@ struct Machine005888f0 { /* derived name */
     NameTable<Entry0057f6b0, 32> groups; /* +0x5b8: a table for each group (0x57f6e6) */
 };
 
+/* derived name: the object of the machine's last entry, held while it is handed over (0x58e48f to
+ * 0x58e548; the same in FUN_0058e710, 0x58e755 on, and in
+ * FUN_005a5080, 0x5a5139 to 0x5a51f7) */
+static inline Ref00503fb0<Object016b9108> lastClip(const Machine005888f0 *machine)
+{
+    const unsigned count = machine->entries.size();
+    return Ref00503fb0<Object016b9108>(count ? machine->entries.at(count - 1).object.get() : 0);
+}
+
 static_assert(__builtin_offsetof(Machine005888f0, stack) == 0x288, "Machine005888f0: +0x288");
 static_assert(__builtin_offsetof(Machine005888f0, mode) == 0x320, "Machine005888f0: +0x320");
 static_assert(__builtin_offsetof(Machine005888f0, scopes) == 0x2a0, "Machine005888f0: +0x2a0");

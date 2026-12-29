@@ -1,5 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_command003e4440.h"
+#include "tlg_game_distancexz.h"
 #include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
@@ -12,15 +13,6 @@ extern Type00503fb0 *D_57d4a68; /* derived name: the soldier component's type */
  * defines them) */
 extern Name D_57d57f0;
 extern Name D_57d57f4;
-
-/* derived name: the distance of two points on the ground plane (the script
- * function "Ai2GetDistanceXZ", FUN_002a50a0, works out the same) */
-static inline float distanceXZ(const Float4A &a, const Float4A &b)
-{
-    const float dx = a.x - b.x;
-    const float dz = a.z - b.z;
-    return sqrtf(dx * dx + dz * dz);
-}
 
 /* the script C function "Soldier_RequestAction" (FUN_002212a0 registers it):
  * for a node of the type D_5939080 points to (or one derived from it) with a

@@ -6,6 +6,7 @@
 #include "tlg_game_names057d5190.h"
 #include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_direction.h"
+#include "tlg_game_distancexz.h"
 #include "tlg_game_findnode.h"
 #include "tlg_game_heading.h"
 #include "tlg_game_links002e1b30.h"
@@ -600,13 +601,6 @@ static inline float distance(const Float4A &a, const Float4A &b) /* derived name
     const float y = a.y - b.y;
     const float z = a.z - b.z;
     return sqrtf(x * x + y * y + z * z);
-}
-
-static inline float distanceXZ(const Float4A &a, const Float4A &b) /* derived name */
-{
-    const float x = a.x - b.x;
-    const float z = a.z - b.z;
-    return sqrtf(x * x + z * z);
 }
 
 /* the kind of the target while it was taken, else -1 */

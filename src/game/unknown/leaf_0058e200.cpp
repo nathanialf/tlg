@@ -41,14 +41,6 @@ struct Node0058e200 {
     float duration;    /* +0x30 */
 };
 
-/* derived name: the object of the machine's last entry, held while it is handed over (0x58e48f to
- * 0x58e548; the same in FUN_0058e710, 0x58e755 on) */
-static inline Ref00503fb0<Object016b9108> lastClip(const Machine005888f0 *machine)
-{
-    const unsigned count = machine->entries.size();
-    return Ref00503fb0<Object016b9108>(count ? machine->entries.at(count - 1).object.get() : 0);
-}
-
 /* FUN_0058e200: a handler: the node's value made ready at the first call, the child dispatched and a call
  * of FUN_0058e710 queued with it, then the value brought up to the machine's last clip. Returns 0 */
 // NONMATCHING: 152 of 358 instructions, 1234 of 1286 bytes. The base writes the

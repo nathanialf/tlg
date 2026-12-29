@@ -18,7 +18,7 @@ class Object016ad9f8 : public Object00774560 /* derived name */
     Object016ad9f8(const Name &name); /* FUN_0079c900 */
     virtual ~Object016ad9f8();
     virtual void slot6(const Start00774760 *start); /* FUN_0079cbe0 (func_00775420.cpp) */
-    virtual void slot9(const Start00774760 *start); /* FUN_0079ce90 */
+    virtual void slot7(Start00774760 *start);       /* FUN_0079ce90 */
     virtual void slot14(Pose0077bac0 *pose);        /* FUN_0079d4a0 */
     virtual void slot17(Pose0077bac0 *pose);        /* FUN_0079d640 */
 
@@ -37,7 +37,7 @@ class Object016ad9f8 : public Object00774560 /* derived name */
     float unknown140;   /* +0x140: 1.0 from the constructor; not traced */
     float unknown144;   /* +0x144: zero from the constructor; the length again from slot 6 */
     float unknown148;   /* +0x148: zero from the constructor; not traced */
-    /* +0x14c to +0x154: zero from slot 6 (FUN_0079cbe0); slot 9 eases +0x154 from the first to the
+    /* +0x14c to +0x154: zero from slot 6 (FUN_0079cbe0); slot 7 eases +0x154 from the first to the
      * second over the length at +0x144, the time gone at +0x148 (0x79d2f8 to 0x79d343) */
     float unknown14c;
     float unknown150;
