@@ -38,9 +38,9 @@ float FUN_0075cee0(const Float4A &rotation, const Float4A &direction); /* derive
  * first; how far `target` is, whole and laid flat; the height of `origin` over `place`; the
  * point's flags and support; the headings of the stretch's side, turned to where `place` is
  * (0x756e88 to 0x756eb6), and of the way to `target` */
-/* NONMATCHING: 1377 of 1332 bytes, 185 of 282 instructions aligned. Open: 0x756b55 to 0x756c80 (the two
- * roots), the places of `facing` and `way` in the frame (turned), and 0x756dac to 0x756ebb (ours
- * stores `normal` ahead of its test as well). */
+/* NONMATCHING: 1334 of 1332 bytes, 205 of 282 instructions aligned, 123 in place. Open: the steps of
+ * the two roots (0x756c24 to 0x756c80), the places of `facing` and `way` in the frame (turned), and
+ * the flags' two reads (0x756e69: the base reads the search's first). */
 void FUN_00756a10(const Search00756a10 *self, Found00756a10 *out, u32 kind,
                   const PathPoint00b0bbf0 &point, const Float4A &origin, const Float4A &rotation,
                   const Float4 &place, const Float4 &target) /* derived name */
@@ -57,8 +57,10 @@ void FUN_00756a10(const Search00756a10 *self, Found00756a10 *out, u32 kind,
     const float length = distance(farEnd, nearEnd.x, nearEnd.y, nearEnd.z);
 
     const Float4A way(target.x - origin.x, target.y - origin.y, target.z - origin.z, target.w);
-    const float flat = sqrtf(way.x * way.x + way.z * way.z);
-    const float whole = sqrtf(way.x * way.x + way.y * way.y + way.z * way.z);
+    const float flatSquare = way.x * way.x + way.z * way.z;
+    const float wholeSquare = flatSquare + way.y * way.y;
+    const float flat = sqrtf(flatSquare);
+    const float whole = sqrtf(wholeSquare);
 
     /* the frame that faces along the side, laid flat (0x756c68 to 0x756d26) */
     const float square = point.side.x * point.side.x + point.side.z * point.side.z;
@@ -79,11 +81,12 @@ void FUN_00756a10(const Search00756a10 *self, Found00756a10 *out, u32 kind,
     const Float4A &turn = facing.xyzw;
     const float inverse =
         1.0f / (turn.x * turn.x + turn.y * turn.y + turn.z * turn.z + turn.w * turn.w);
-    Float4A normal((turn.x * turn.x - turn.y * turn.y - turn.z * turn.z + turn.w * turn.w) *
-                       inverse,
-                   2.0f * (turn.x * turn.y + turn.z * turn.w) * inverse,
-                   2.0f * (turn.x * turn.z - turn.y * turn.w) * inverse, 1.0f);
-    const float offset = -(normal.x * origin.x + normal.y * origin.y + normal.z * origin.z);
+    float acrossX =
+        (turn.x * turn.x - turn.y * turn.y - turn.z * turn.z + turn.w * turn.w) * inverse;
+    const float twice = 2.0f * inverse;
+    float acrossY = (turn.x * turn.y + turn.z * turn.w) * twice;
+    float acrossZ = (turn.x * turn.z - turn.y * turn.w) * twice;
+    const float offset = -(acrossX * origin.x + acrossY * origin.y + acrossZ * origin.z);
 
     out->origin = origin;
     out->nearEnd = nearEnd;
@@ -97,9 +100,12 @@ void FUN_00756a10(const Search00756a10 *self, Found00756a10 *out, u32 kind,
     out->flags = point.flags;
     out->unknown44 = kind;
     out->support = point.support.object.get();
-    if (normal.x * place.x + normal.y * place.y + normal.z * place.z + offset < 0.0f)
-        normal = Float4A(-normal.x, -normal.y, -normal.z, 1.0f);
-    out->sideHeading = FUN_0075cee0(rotation, normal);
+    if (acrossX * place.x + acrossY * place.y + acrossZ * place.z + offset < 0.0f) {
+        acrossX = -acrossX;
+        acrossY = -acrossY;
+        acrossZ = -acrossZ;
+    }
+    out->sideHeading = FUN_0075cee0(rotation, Float4A(acrossX, acrossY, acrossZ, 1.0f));
     out->length = length;
     out->heading = FUN_0075cee0(rotation, way);
 }

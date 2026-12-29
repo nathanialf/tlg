@@ -21,6 +21,7 @@ void FUN_013b0460(CommandQueue05938c40 *queue,
 // at 0xce5200 the base takes `xor eax, eax; mov ecx, 1` before the reload of the spilled lock
 // address `mov rdx, [rbp-0x78]`, here the reload first: the post-RA scheduler's residual that
 // docs/DECISIONS-2.md D121 leaves ("the reload of a spilled lock address against xor eax, eax").
+// Round 3002F (a mini): only the unlock's reload differs, rdx in the base (0xce5368), rsi here; the bodies named through the queue at each use, without the reference, give the same bytes.
 void FUN_00ce50e0(Task00ce9460<PhysicsExt> *task, unsigned begin, unsigned end) /* derived name */
 {
     unsigned ahead = begin + 8;

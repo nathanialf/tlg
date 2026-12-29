@@ -74,10 +74,9 @@ static inline bool isAlone(const Object00481ec0 *holder,
  * target is given the code 44. One not asked for the state 0 calls (the code
  * 91) between 3.5 and 8 from the target when no other stands before it and the
  * claim is its own, or sends the target under the key 12 */
-/* NONMATCHING: 1263 of 1263 bytes, 280 of 282 instructions aligned, 263 in place. Open: in isAlone()
- * the base stores the count at 0xacb786 and reads it back at 0xacb797, both beside the call; ours
- * stores it at 0xacb73d and reads it back behind the branch. FUN_00441cd0 is only declared in the
- * measuring link. */
+/* NONMATCHING: 1263 of 1263 bytes, 278 of 282 instructions aligned, 277 in place. Open: 0xacb6de to
+ * 0xacb6fe: the base tests the int at +0x3c, then 3.5, then 8.0; ours tests 8.0, 3.5, then the int.
+ * FUN_00441cd0 is only declared in the measuring link. */
 void FUN_00acb430(Mode00acb430 *self, float) /* derived name */
 {
     SimpleSoldierAi2Ext *owner = self->unknown8->owner;
@@ -119,16 +118,14 @@ void FUN_00acb430(Mode00acb430 *self, float) /* derived name */
         const int weapon = soldier->unknown368;
         if (soldier->isFree()) {
             Object00481ec0 *holder = D_57c9390->world38->soldiers900;
+            const bool inReach = length > 3.5f && length <= 8.0f;
             if (weapon != 10 && soldier->time4a4 < holder->time44 && !soldier->part388->unknown40 &&
-                soldier->part388->unknown3c <= 1) {
-                const bool inReach = length > 3.5f && length <= 8.0f;
-                if (inReach && (target->recognitionFlags & 2) && isAlone(holder, soldier) &&
-                    holder->FUN_00488d80(soldier)) {
-                    Part0043c0c0_348 *part = soldier->unknown348;
-                    part->time38 = D_57c9390->world38->soldiers900->time44;
-                    FUN_0043c0c0(soldier, 91);
-                    settled = true;
-                }
+                soldier->part388->unknown3c <= 1 && inReach && (target->recognitionFlags & 2) &&
+                isAlone(holder, soldier) && holder->FUN_00488d80(soldier)) {
+                Part0043c0c0_348 *part = soldier->unknown348;
+                part->time38 = D_57c9390->world38->soldiers900->time44;
+                FUN_0043c0c0(soldier, 91);
+                settled = true;
             }
         }
     }

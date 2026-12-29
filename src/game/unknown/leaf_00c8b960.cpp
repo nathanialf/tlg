@@ -34,6 +34,7 @@ static inline Object016b9108 *makeOccluder(Object05945a38 *objects, const Name &
 // [store 0; load type; lea] (the IR's order) and leaves it as [load; lea; store]: the lea has height 1
 // (rdx is live into the shared tail), the store 0. The base's [load; store; lea] needs the store to
 // have a successor in its region (a later access of the temporary before the call) or the lea none.
+// Round 3002F (a mini): the occluder chosen in one conditional expression, the empty name living to its end, gives the same bytes.
 int FUN_00c8b960(lua_State *state)
 {
     Name name;
