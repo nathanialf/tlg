@@ -1,5 +1,6 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_libc.h"
+#include "tlg_sndx_text.h"
 #include "tlg_types.h"
 
 /* derived names: one argument of a parsed command, 40 bytes: its kind at
@@ -275,19 +276,6 @@ static inline const char *argumentText(Argument00f0f040 *argument) /* derived na
     }
 }
 
-/* derived name: a text copied into 16 bytes, cut to 15 characters */
-static inline void copyText(char *to, const char *from) /* derived name */
-{
-    to[15] = 0;
-    u64 length = 0;
-    while (*from && length != 15) {
-        *to++ = *from++;
-        ++length;
-    }
-    if (length != 15)
-        *to = 0;
-}
-
 /* derived name: FUN_00f0f1a0 for a text of up to 15 characters, empty when
  * the evaluation gives none or there is no text */
 void FUN_00f0fa90(void *owner, const char *text, char *out, u64 *length) /* derived name */
@@ -299,13 +287,13 @@ void FUN_00f0fa90(void *owner, const char *text, char *out, u64 *length) /* deri
             const char *value = "";
             if (parsed.count != 0)
                 value = argumentText(parsed.top());
-            copyText(out, value);
+            copyName(out, value, 16);
         }
     } else {
         if (length)
             *length = 0;
         if (out)
-            copyText(out, "");
+            copyName(out, "", 16);
     }
 }
 

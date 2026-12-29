@@ -1,6 +1,7 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_libc.h"
 #include "tlg_sndx_arena.h"
+#include "tlg_sndx_text.h"
 #include "tlg_types.h"
 
 /* derived names: a setting of the list FUN_00ed3380 reads (leaf_00ed3380.cpp):
@@ -24,21 +25,6 @@ const char *FUN_00ed47f0(const char *text, char *token, size_t size,
 
 static const int kErrorSyntax = -8; /* derived name */
 
-/* derived name: at most size - 1 characters of `from`, the copy ended by a
- * terminator (the last byte one in any case) */
-static inline void copyString(char *to, const char *from, size_t size) /* derived name */
-{
-    if (size)
-        to[size - 1] = 0;
-    size_t n = size - 1;
-    while (n && *from) {
-        *to++ = *from++;
-        --n;
-    }
-    if (n)
-        *to = 0;
-}
-
 /* derived name: a copy of the text in the arena; null without one */
 static inline char *arenaString(SndxArena *arena, const char *text) /* derived name */
 {
@@ -49,14 +35,14 @@ static inline char *arenaString(SndxArena *arena, const char *text) /* derived n
         ++length;
     char *copy = static_cast<char *>(takeBytes(arena, length + 1, 1));
     if (copy)
-        copyString(copy, text, length + 1);
+        copyName(copy, text, length + 1);
     return copy;
 }
 
 /* derived name: the runtime's default settings read into the arena: a list
  * of key and value pairs, each pair put first; -8 for a key without an `=`
  * after it, else 0 with the list stored through `settings` when given */
-// NONMATCHING: 792 bytes for 870 (3 compiles; the takes' alignment 8 for the list and its pairs, 1 for the
+// NONMATCHING: 843 bytes for 870 with the header's copy, 792 before it (3 compiles; the takes' alignment 8 for the list and its pairs, 1 for the
 // strings, from the base's `cmp [align], 0; mov [align], 1`). The base keeps the arena's cursor and
 // alignment addresses as values made on both paths of the list's take (`lea r14, [r12+8]` and `lea rax,
 // [r12+0x18]` also where the arena is null, the second spilled to rbp-0x40): a GVN PRE of the loop's field

@@ -11,6 +11,7 @@
 #include "tlg_sndx_player.h"
 #include "tlg_sndx_racks00ebf6b0.h"
 #include "tlg_sndx_record05a8e170.h"
+#include "tlg_sndx_text.h"
 #include "tlg_sndx_trace.h"
 
 /* derived names: an arena that lays out blocks in two passes: with no
@@ -524,32 +525,6 @@ int FUN_00efba20(Object00efb0a0 *object, u32 index, Patch00efba20 *patch, size_t
 extern const char D_15251ec[];   /* "" */
 extern const char D_15c1afb[33]; /* "Unknown Buss/FX patch name (%s)\n" */
 
-/* derived name: at most size - 1 characters of `from`, the copy ended by a
- * terminator (the last byte one in any case); the characters' test first,
- * the room's after each copy */
-static inline void copyName(char *to, const char *from, size_t size) /* derived name */
-{
-    to[size - 1] = 0;
-    size_t n = size - 1;
-    for (; *from; ++from) {
-        *to++ = *from;
-        if (--n == 0)
-            break;
-    }
-    if (n)
-        *to = 0;
-}
-
-/* derived name: whether two strings are the same (sndx/leaf_00ed3380.cpp) */
-static inline bool sameString(const char *a, const char *b) /* derived name */
-{
-    while (*a && *a == *b && *b) {
-        ++a;
-        ++b;
-    }
-    return *a == *b;
-}
-
 /* derived name: applies a patch to a half of the record; `handle` is the
  * half's resource (sndx_buss_fx.c) */
 int FUN_00ec18b0(u32 half, const Patch00efba20 *patch, u32 handle); /* derived name */
@@ -559,7 +534,8 @@ int FUN_00ec18b0(u32 half, const Patch00efba20 *patch, u32 handle); /* derived n
  * the half `half` applied to it: its size asked, the patch read into the
  * stack, and its name kept as the second name of the scope's slot; the
  * resource's object let go */
-// NONMATCHING: 620 bytes for 667, 181 instructions for 188 in the mini
+// NONMATCHING: 636 bytes for 667, 185 instructions for 188 in the mini: registers and spills. The base keeps the
+// patch on the stack from the entry on (0xec0c78) and the guard's address in rbx (0xec0c71)
 int FUN_00ec0c60(u32 half, u32 patch, const char *name) /* derived name */
 {
     Record05a8df90 *record = D_5a8df90;
@@ -600,14 +576,6 @@ release:
  * reports an unknown name) of the second half's resource: its size asked,
  * the patch read into the stack, and its name given to both names of the
  * scope's slot; the resource's object let go */
-// NONMATCHING: 163 lines for 168, four compiles (round 1500D): every block is the base's but the copies'
-// counter and the registers. The base counts the copied characters apart from the pointer (two induction
-// values, `mov rdi, rcx; lea rcx, [rdi+1]`) and tests the count again where both exits meet (`cmp rdi, 0x3e`
-// at 0xec1028), so its terminator store is shared with the empty name's; here one counter and the count's exit
-// jumps past the store. Next lead: copyName with its own counter beside the pointer (`if (copied++ == size - 2)
-// break;` in the body, `if (copied != size - 1) *to = 0;` after). Registers: the result in ecx here, r9d in the
-// base, and the guard, record and patch in a different rotation of r12 to r15; FUN_00ec1170's dead second
-// argument is set single-unit (`mov esi, 0`), as in its other callers
 int FUN_00ec0f00(u32 patch, const char *name) /* derived name */
 {
     Record05a8df90 *record = D_5a8df90;

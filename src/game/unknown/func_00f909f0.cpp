@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_aimslot00fef530.h"
 #include "tlg_game_array.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d3e80.h"
@@ -291,26 +292,6 @@ int Results013da830::FUN_013da3f0()
     return 1;
 }
 
-/* derived name: the rotation that looks along the direction with its up
- * toward `up` (FUN_00f52470's matrix read back as a quaternion, w not
- * negative), or this file's VECTOR_W when the matrix cannot be made. Its
- * matrix shares the getters' slot (rbp-0x70 at 0xf8fa1e and 0xf8fb31): a
- * local of its own scope; three sites, one tail (0xf8fb24) */
-static inline void lookAlong(Float4A &rotation, const Float4A &up, int axes,
-                             const Float4 &direction) /* derived name */
-{
-    Matrix010c25d0 matrix;
-    if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, direction.x, direction.y, direction.z, axes)) {
-        Float4A q;
-        FUN_013cee80(&q.x, &matrix);
-        makeWPositive(q);
-        rotation = q;
-    } else {
-        const Float4A unit(VECTOR_W);
-        rotation.set(unit.x, unit.y, unit.z, unit.w);
-    }
-}
-
 /* derived names: FUN_00f8f970 (called by FUN_00f8d0c0): `out` put at the
  * point and turned to look along the direction, its up the z axis of the
  * other frame's rotation, or with mode 1 of the frame's (its x axis when the
@@ -332,11 +313,11 @@ void FUN_00f8f970(JointFrame013eb0a0 *out, int mode, const Float4A *position,
         const AxisValue01353470 front = axisZ(frame->rotation);
         if (fabsf(front.x * direction->x + front.y * direction->y + front.z * direction->z) >
             0.5f) {
-            lookAlong(out->rotation, axisX(frame->rotation), 0x10, *direction);
+            look(out->rotation, axisX(frame->rotation), *direction, 0x10);
         } else {
-            lookAlong(out->rotation, axisZ(frame->rotation), 0x12, *direction);
+            look(out->rotation, axisZ(frame->rotation), *direction, 0x12);
         }
     } else {
-        lookAlong(out->rotation, axisZ(other->rotation), 0x12, *direction);
+        look(out->rotation, axisZ(other->rotation), *direction, 0x12);
     }
 }

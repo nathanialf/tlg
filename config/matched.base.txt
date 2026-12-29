@@ -16526,3 +16526,5 @@ FUN_01349750 src/game/unknown/leaf_01349750.cpp _Z12FUN_01349750P13Array05943280
 FUN_0128d040 src/game/unknown/func_0128dc30.cpp _ZN12Foot016c2ed812FUN_0128d040Ev
 FUN_00334620 src/game/unknown/leaf_00334620.cpp _Z12FUN_00334620P9lua_State
 FUN_00314310 src/game/unknown/leaf_00314310.cpp _Z12FUN_00314310P9lua_State
+FUN_00ed3380 src/game/sndx/leaf_00ed3380.cpp _Z12FUN_00ed3380P16Settings00ed3380PKcS2_Pc
+FUN_00ec0f00 src/game/unknown/leaf_00ebf620.cpp _Z12FUN_00ec0f00jPKc

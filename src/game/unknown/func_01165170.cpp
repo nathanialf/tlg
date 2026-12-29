@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_aimslot00fef530.h"
 #include "tlg_game_array.h"
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_name.h"
@@ -626,23 +627,6 @@ void Object016d6060::FUN_0143ec70(int side)
     record.unknown80 = distance(record.frames[2].unknown0, record.frames[1].unknown0);
 }
 
-/* derived name: the rotation that looks along the direction with its up
- * toward `up`, or this file's VECTOR_W when the matrix cannot be made
- * (func_00f909f0.cpp's) */
-static inline void lookAlong(Float4A &rotation, const Float4A &up, int axes,
-                             const Float4A &direction) /* derived name */
-{
-    Matrix010c25d0 matrix;
-    if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, direction.x, direction.y, direction.z, axes)) {
-        Vector4Loop q;
-        matrix.getRotation(q);
-        _mm_store_ps(&rotation.x, q.vector());
-    } else {
-        const Float4A unit(VECTOR_W);
-        rotation.set(unit.x, unit.y, unit.z, unit.w);
-    }
-}
-
 /* FUN_01164b90: the context's rotation turned by the third member's looks
  * from the point given toward the context's point; its z axis is given the
  * height it had before the turn, the lean of the context's owner added, and
@@ -681,7 +665,7 @@ void Whole016d5fb0::FUN_01164b90(const Float4A &point)
         side.x *= scale;
         side.y = up.y;
         side.z *= scale;
-        lookAlong(frame.unknown10.xyzw, side, 2, toward);
+        look(frame.unknown10.xyzw, side, Float4(toward), 2);
     }
 
     const Lean01164b90 *lean = context->owner->lean; /* derived name */

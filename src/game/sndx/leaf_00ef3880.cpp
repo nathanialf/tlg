@@ -1,6 +1,7 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (docs/TARGETS.md) and matched before their translation unit is known. */
 #include "tlg_sndx_sample00ef3880.h"
 #include "tlg_libc.h"
+#include "tlg_sndx_text.h"
 
 /* derived names: the runtime's tokenizer (leaf_00ed2db0.cpp) and whether a
  * text fits a pattern (leaf_00ed1fc0.cpp) */
@@ -12,31 +13,6 @@ extern const char D_15c3d20[]; /* ",|" */
 extern const char D_15c3d23[]; /* "~" */
 extern const char D_15251ec[]; /* "" */
 extern const char D_15c3b7a[]; /* " \t" */
-
-/* derived name: at most size - 1 characters of `from`, the copy ended by a
- * terminator (the last byte one in any case; leaf_00ec3630.cpp) */
-static inline void copyString(char *to, const char *from, size_t size) /* derived name */
-{
-    if (size)
-        to[size - 1] = 0;
-    size_t n = size - 1;
-    while (n && *from) {
-        *to++ = *from++;
-        --n;
-    }
-    if (n)
-        *to = 0;
-}
-
-/* derived name: whether two strings are the same (leaf_00ed3380.cpp) */
-static inline bool sameString(const char *a, const char *b) /* derived name */
-{
-    while (*a && *a == *b && *b) {
-        ++a;
-        ++b;
-    }
-    return *a == *b;
-}
 
 /* derived name: the sample's markers, null when it has none */
 static inline const Marker00ef3e20 *markersOf(const Sample00ef3880 *sample) /* derived name */
@@ -71,10 +47,10 @@ static inline bool passesRange(const Sample00ef3880 *sample, const char *range, 
     char second[0x100];
     const char *rest = FUN_00ed2db0(range, first, sizeof(first), D_15c3d23, D_15c3b7a);
     if (!first[0])
-        copyString(first, "", sizeof(first));
+        copyName(first, "", sizeof(first));
     FUN_00ed2db0(rest, second, sizeof(second), D_15251ec, D_15c3b7a);
     if (!second[0])
-        copyString(second, "", sizeof(second));
+        copyName(second, "", sizeof(second));
     const int a = findMarker(sample, first);
     if (a < 0)
         return false;
@@ -111,7 +87,7 @@ bool FUN_00ef3880(const Sample00ef3880 *sample, const char *list, u32 from, u32 
     char item[0x100];
     const char *rest = FUN_00ed2db0(list, item, sizeof(item), D_15c3d20, D_15c3b7a);
     if (!item[0])
-        copyString(item, "", sizeof(item));
+        copyName(item, "", sizeof(item));
     while (*rest || item[0]) {
         bool range = false;
         for (const char *p = item; *p; ++p) {
@@ -133,7 +109,7 @@ bool FUN_00ef3880(const Sample00ef3880 *sample, const char *list, u32 from, u32 
         }
         rest = FUN_00ed2db0(rest, item, sizeof(item), D_15c3d20, D_15c3b7a);
         if (!item[0])
-            copyString(item, "", sizeof(item));
+            copyName(item, "", sizeof(item));
     }
     return false;
 }

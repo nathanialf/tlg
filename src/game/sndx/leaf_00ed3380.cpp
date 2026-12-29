@@ -1,6 +1,7 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_types.h"
 #include "tlg_sndx_arena.h"
+#include "tlg_sndx_text.h"
 
 /* derived names: a setting of a list read by FUN_00ec4540: linked at +0x0,
  * its key at +0x8, its value at +0x10 and how often it was read at +0x18 */
@@ -14,16 +15,6 @@ struct Setting00ed3380 {   /* derived name */
 struct Settings00ed3380 {   /* derived name */
     Setting00ed3380 *first; /* +0x0 */
 };
-
-/* derived name: whether two strings are the same */
-static inline bool sameString(const char *a, const char *b) /* derived name */
-{
-    while (*a && *a == *b && *b) {
-        ++a;
-        ++b;
-    }
-    return *a == *b;
-}
 
 /* derived name: the setting of the key, counted as read; null when there
  * is none */
@@ -131,37 +122,15 @@ void FUN_00ed3190(void *config, const char *key, u32 fallback, u32 *value) /* de
     }
 }
 
-/* derived name: a value copied as a name of at most seven characters, the
- * last byte always cleared */
-static inline void copyName(char *name, const char *value) /* derived name */
-{
-    if (name)
-        name[7] = 0;
-    unsigned long length = 0;
-    if (*value) {
-        do {
-            *name++ = *value;
-            if (length++ == 6)
-                break;
-        } while (*++value);
-    }
-    if (length != 7)
-        *name = 0;
-}
-
-// NONMATCHING: FUN_00ed3380 (48 of 79, 250 bytes for 245; round 2212E, 3 compiles): every block of both copies is
-// the base's. Left: the end's address, which the base makes from the count after the step (`lea rdx, [rdi+1]` at
-// the loop's head, `add rcx, rdx` at 0xed342e and 0xed346e) and the build from the count before it (`lea rcx,
-// [rcx+rdx+1]`), and the registers that follow. Lead: the end written through the name plus the count.
 /* derived name: the value of a key (the default when the list has none)
  * copied as a name of at most seven characters */
 void FUN_00ed3380(Settings00ed3380 *settings, const char *key, const char *fallback,
                   char *name) /* derived name */
 {
     if (Setting00ed3380 *setting = findSetting(settings, key))
-        copyName(name, setting->value);
+        copyName(name, setting->value, 8);
     else
-        copyName(name, fallback);
+        copyName(name, fallback, 8);
 }
 
 /* derived name: `bytes` of the arena, zeroed: null while it only measures */

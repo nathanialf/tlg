@@ -374,20 +374,6 @@ void FUN_0128e3b0(const Foot016c2ed8 *self, int first, const Float4A &colour, in
 /* derived name: a point turned back by a rotation */
 Float4A *FUN_0135b050(const Quaternion *rotation, Float4A *point);
 
-/* derived name: a rotation made from a front and an axis, the identity where none is made
- * (0x1284e2a, 0x1284f85) */
-static inline void turnFrame(Quaternion &rotation, const Float4A &front, Vector4Loop up)
-{
-    Matrix010c25d0 matrix;
-    if (FUN_00f52470(&matrix, &front, 0.0f, 0.0f, 0.0f, up.v[0], up.v[1], up.v[2], 0x10)) {
-        Vector4Loop turned;
-        matrix.getRotation(turned);
-        _mm_store_ps(&rotation.xyzw.x, turned.vector());
-    } else {
-        rotation.xyzw = Float4A(VECTOR_W);
-    }
-}
-
 /* derived name: the angle between two directions of any length, in degrees, none where one
  * has no length (0x12839ec, 0x1286529) */
 static inline float degreesApart(const Float4 &a, const Float4 &b)
@@ -572,8 +558,7 @@ inline void Track016d7a88::walkSharesTo(float share, float behind, float ahead)
 {
     if (restarted) {
         unknownd0 = 0.0f;
-        unknownd4[0] = 0.0f;
-        unknownd4[1] = 0.0f;
+        memset(unknownd4, 0, sizeof(unknownd4)); /* one store of both (0x1283b0f) */
     }
     Vector4Loop sides;
     sides.set(unknownd0, unknownd4[0], unknownd4[1], 1.0f);
@@ -758,9 +743,9 @@ inline void Object016c2e58::raiseSlope()
     slopea90.frame40.unknown0.y = height;
 }
 
-// NONMATCHING: written whole. 22944 bytes against 23647; 3555 of its 3817 instructions align
-// with the base's 3849, registers and frame slots hidden, 1842 of them equal in place,
-// registers and slots read (round 3098F's third and fourth sends). Its frame is 0x400 bytes, the
+// NONMATCHING: written whole. 22944 bytes against 23647; 3557 of its 3817 instructions align
+// with the base's 3849, registers and frame slots hidden, 1843 of them equal in place,
+// registers and slots read (round 3104F's fourth send). Its frame is 0x400 bytes, the
 // base's. The rays' four values (0x1283ca9, 0x1283cb7, 0x1283cc5) are the base's highest cells
 // under the canary, from 0x3a0; here they stand from 0x360, under 0x20 bytes at 0x3c0. Open
 // from earlier rounds and not read again: x's square and y's where a leg's reach is measured
@@ -1074,12 +1059,12 @@ void Object016c2e58::FUN_01282210()
         const Float4A through(foot.frame.unknown0.x, foot.frame.unknown0.y, foot.frame.unknown0.z,
                               1.0f);
         FUN_0128e5a0(&first.unknown0, up.floats(), through);
-        turnFrame(first.unknown10, front, up);
+        look(first.unknown10.xyzw, front, Float4(up.floats()), 0x10);
 
         /* the second: the foot's place, turned about its normal (0x1284f32 to 0x1285075) */
         foot.frames[1].unknown0 = Float4A(foot.place.floats().unaligned());
         up.floats() = foot.normal.floats().unaligned();
-        turnFrame(foot.frames[1].unknown10, front, up);
+        look(foot.frames[1].unknown10.xyzw, front, Float4(up.floats()), 0x10);
 
         /* the two frames drawn, the colours' indexes without a trace in the bytes; then the second
          * brought a share of the way from the first, unless the share is over one, and drawn again

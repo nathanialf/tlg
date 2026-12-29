@@ -3,6 +3,7 @@
 #include "tlg_sndx_block05a8e0d8.h"
 #include "tlg_sndx_instance.h"
 #include "tlg_sndx_lock.h"
+#include "tlg_sndx_text.h"
 #include "tlg_sndx_variable.h"
 #include "tlg_types.h"
 
@@ -214,16 +215,6 @@ static inline f32 parseNumber(const char *text) /* derived name */
         }
     }
     return sign * value;
-}
-
-/* derived name: whether two strings are the same (leaf_00ed3380.cpp's) */
-static inline bool sameString(const char *a, const char *b) /* derived name */
-{
-    while (*a && *a == *b && *b) {
-        ++a;
-        ++b;
-    }
-    return *a == *b;
 }
 
 /* derived name: a variable written in a scope (in the block's own without

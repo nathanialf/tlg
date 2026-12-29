@@ -1,6 +1,7 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_sndx_cursor00ef8a70.h"
 #include "tlg_libc.h"
+#include "tlg_sndx_text.h"
 
 /* derived names: the runtime's tokenizer (leaf_00ec3c00.cpp) and whether
  * the cursor's marker of the name is one it read past (called only here) */
@@ -11,21 +12,6 @@ bool FUN_00ef41a0(const Cursor00ef8a70 *cursor, const char *name);
 extern const char D_15c3d96[]; /* "$" */
 extern const char D_15251ec[]; /* "" */
 extern const char D_15c3b7a[]; /* " \t" */
-
-/* derived name: at most size - 1 characters of `from`, the copy ended by a
- * terminator (the last byte one in any case; leaf_00ec3630.cpp) */
-static inline void copyString(char *to, const char *from, size_t size) /* derived name */
-{
-    if (size)
-        to[size - 1] = 0;
-    size_t n = size - 1;
-    while (n && *from) {
-        *to++ = *from++;
-        --n;
-    }
-    if (n)
-        *to = 0;
-}
 
 /* derived name: where a marker at `at` is heard: the step ahead, kept in
  * the loop when the marker is in it, and held within the sample */
@@ -92,10 +78,10 @@ int FUN_00ef3e20(const Cursor00ef8a70 *cursor, const char *spec, u32 index,
         char second[0x100];
         const char *rest = FUN_00ed2db0(spec, first, sizeof(first), D_15c3d96, D_15c3b7a);
         if (!first[0])
-            copyString(first, "", sizeof(first));
+            copyName(first, "", sizeof(first));
         FUN_00ed2db0(rest, second, sizeof(second), D_15251ec, D_15c3b7a);
         if (!second[0])
-            copyString(second, "", sizeof(second));
+            copyName(second, "", sizeof(second));
         if (first[0] && !FUN_00ef41a0(cursor, first))
             return 0;
         bool passed = first[0] != 0;

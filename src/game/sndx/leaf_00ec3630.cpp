@@ -1,5 +1,6 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_libc.h"
+#include "tlg_sndx_text.h"
 #include "tlg_types.h"
 
 struct RecordHalf05a8df90;
@@ -13,21 +14,6 @@ extern const char D_14ccdc0[2]; /* "=" */
 const char *FUN_00ed2db0(const char *string, char *token, size_t size, const char *delimiters,
                          const char *whitespace);
 int FUN_00ec1250(RecordHalf05a8df90 *half, u32 scope, u32 index, const char *name, f32 value);
-
-/* derived name: at most size - 1 characters of `from`, the copy ended by a
- * terminator (the last byte one in any case; leaf_00ed43a0.cpp) */
-static inline void copyString(char *to, const char *from, size_t size) /* derived name */
-{
-    if (size)
-        to[size - 1] = 0;
-    size_t n = size - 1;
-    while (n && *from) {
-        *to++ = *from++;
-        --n;
-    }
-    if (n)
-        *to = 0;
-}
 
 /* derived name: the number the text starts with (blanks skipped, a sign,
  * digits and a fraction; 0 for an empty text; the sign read as
@@ -77,15 +63,15 @@ void FUN_00ec3630(RecordHalf05a8df90 *half, u32 scope, u32 index, const char *se
     char name[0x40];
     const char *rest = FUN_00ed2db0(settings, setting, sizeof(setting), D_15c3b7a, D_15c3b7a);
     if (!setting[0])
-        copyString(setting, "", sizeof(setting));
+        copyName(setting, "", sizeof(setting));
     while (*rest || setting[0]) {
         const char *p = FUN_00ed2db0(setting, name, sizeof(name), D_14ccdc0, D_15c3b7a);
         if (!name[0])
-            copyString(name, "", sizeof(name));
+            copyName(name, "", sizeof(name));
         FUN_00ed2db0(p, value, sizeof(value), D_15c3b7a, D_15c3b7a);
         FUN_00ec1250(half, scope, index, name, sndxParseFloat(value));
         rest = FUN_00ed2db0(rest, setting, sizeof(setting), D_15c3b7a, D_15c3b7a);
         if (!setting[0])
-            copyString(setting, "", sizeof(setting));
+            copyName(setting, "", sizeof(setting));
     }
 }
