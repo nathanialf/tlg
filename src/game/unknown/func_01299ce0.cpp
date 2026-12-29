@@ -34,10 +34,8 @@ extern const char D_15ca246[20];
  * vptr, the fields after the part, then the name set and the pointers
  * after it cleared (FUN_00f6f220's form) */
 Object016c2fc0::Object016c2fc0(const Name &name)
-    : Object00c1b7f0(name), unknown194(), unknown1d8(1), unknown240(0),
-      unknown260(_mm_setzero_ps()), unknown270(VECTOR_W.v), unknown280(_mm_setzero_ps()),
-      unknown290(VECTOR_W.v), unknown2a8(0), unknown2b0(0), unknown2d0(_mm_setzero_ps()),
-      unknown2e0(VECTOR_W.v), unknown2f0(_mm_setzero_ps()), unknown300(VECTOR_W.v), unknown318(0)
+    : Object00c1b7f0(name), unknown194(), unknown1d8(1), unknown240(0), unknown260(), unknown280(),
+      unknown2a8(0), unknown2b0(0), unknown2d0(), unknown2f0(), unknown318(0)
 {
     unknown1e0 = false;
     unknown1e4 = -1;

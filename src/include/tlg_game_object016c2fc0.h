@@ -4,6 +4,7 @@
 #define TLG_GAME_OBJECT016C2FC0_H
 
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_frame.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
 
@@ -57,21 +58,19 @@ class Object016c2fc0 : public Object00c1b7f0, public Object013cd320 /* derived n
   private:
     void *unknown210; /* +0x210: null from the constructor; not traced */
     void *unknown218; /* +0x218: null from the constructor; not traced */
-    u8 unknown220[0x20];
+    u8 unknown220[0x14];
+    int unknown234; /* +0x234: the joint FUN_012964f0 reads (0x1296a9d); not traced */
+    u8 unknown238[0x8];
     void *unknown240; /* +0x240: null from the constructor; not traced */
     u8 unknown248[0x18];
-    Vec4 unknown260; /* +0x260: zero from the constructor; not traced */
-    Vec4 unknown270; /* +0x270: VECTOR_W from the constructor; not traced */
-    Vec4 unknown280; /* +0x280: zero from the constructor; not traced */
-    Vec4 unknown290; /* +0x290: VECTOR_W from the constructor; not traced */
+    Frame016c1128 unknown260; /* +0x260: a joint's frame, read in FUN_012964f0 */
+    Frame016c1128 unknown280; /* +0x280: a joint's frame, read in FUN_012964f0 */
     u8 unknown2a0[0x8];
     int unknown2a8;   /* +0x2a8: zero from the constructor; not traced */
     void *unknown2b0; /* +0x2b0: null from the constructor; not traced */
     u8 unknown2b8[0x18];
-    Vec4 unknown2d0; /* +0x2d0: zero from the constructor; not traced */
-    Vec4 unknown2e0; /* +0x2e0: VECTOR_W from the constructor; not traced */
-    Vec4 unknown2f0; /* +0x2f0: zero from the constructor; not traced */
-    Vec4 unknown300; /* +0x300: VECTOR_W from the constructor; not traced */
+    Frame016c1128 unknown2d0; /* +0x2d0: a joint's frame, read in FUN_012964f0 */
+    Frame016c1128 unknown2f0; /* +0x2f0: a joint's frame, read in FUN_012964f0 */
     u8 unknown310[0x8];
     int unknown318; /* +0x318: zero from the constructor; not traced */
 };

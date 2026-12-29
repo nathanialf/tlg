@@ -23,7 +23,10 @@ struct FadeEntry01015800 : FadeEntry013d2490 { /* derived name */
 struct FadeModel01006780 : FadeModelBase013d4610 { /* derived name */
     u8 unknown1c0[0x70];
     const Node013eb0a0 *node; /* +0x230 */
-    u8 unknown238[0xa8];
+    u8 unknown238[0x68];
+    /* +0x2a0: a point FUN_0100e910 reads (0x100e9ca) */
+    Float4A unknown2a0;
+    u8 unknown2b0[0x30];
     Frame016c1128 frame2e0; /* +0x2e0 */
 };
 
@@ -65,6 +68,22 @@ class Object016d51e0 /* derived name */
     float fadeIn;  /* +0x64: the fade-in's length */
     float fadeOut; /* +0x68: the fade-out's length */
     int unknown6c; /* +0x6c: cleared by the update */
+};
+
+/* derived names: the class whose vtable is at 0x16c0bc0
+ * (config/vtables.derived.base.txt; made by FUN_01006780 after
+ * Object016d51e0's constructor), derived from Object016d51e0 with a Name at
+ * +0x70. Its complete destructor FUN_013eeff0 (leaf_013ef1a0.cpp) releases
+ * the Name, then runs the base's destructor; FUN_013ef0d0, slot 1, is the
+ * deleting one. */
+class Object016c0bc0 : public Object016d51e0 /* derived name */
+{
+  public:
+    virtual ~Object016c0bc0();
+    virtual void slot4(); /* derived name: FUN_0100e910 (leaf_01015a70.cpp) */
+
+  private:
+    Name unknown70; /* +0x70 */
 };
 
 #endif
