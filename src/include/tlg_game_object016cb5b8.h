@@ -86,7 +86,6 @@ class Object016cb5b8 : public Object016b9108 /* derived name */
 
     virtual ~Object016cb5b8() {}
 
-  private:
     float Common_collRadius;                  /* +0x24 */
     PointingCameraBase Base_Pointing;         /* +0x28 */
     PointingCameraBase Base_PointingOnCondor; /* +0x78 */

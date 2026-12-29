@@ -8,6 +8,9 @@
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object016c7d08.h"
 
+/* leaf_00613130.cpp: the point the cameras look at, with an offset */
+Float4A FUN_00613130(Cameras057c9390 *cameras, const Float4A &offset); /* derived name */
+
 /* FollowCamera (the class's name from its messages "FollowCamera(%s)::Init"
  * and "FollowCamera(%s)::Term"; derived names otherwise), its vtable at
  * 0x16abf70 (config/vtables.derived.base.txt, stored by FUN_0061c160, whose
@@ -42,6 +45,17 @@ class FollowCamera : public Object016c7d08
     virtual void slot8(const Source0061aeb0 *source);  /* FUN_0061c4b0; not traced */
     virtual void slot10(const Source0061aeb0 *source); /* FUN_0061ca10 (func_0061cd20.cpp) */
     virtual void slot11(Object016b85e0 *node);         /* 0x1af750: empty */
+
+    /* derived name: the point the camera follows, its target's own or the
+     * cameras' without one (0x61ca36 to 0x61ca86 in slot 10, the call in
+     * slot 8 at 0x61c512) */
+    Float4A followed()
+    {
+        if (const Object016b85e0 *node = target.get())
+            return Float4A(node->unknown1c0.x, node->unknown1c0.y, node->unknown1c0.z,
+                           node->unknown1c0.w);
+        return FUN_00613130(cameras(), Float4A(0.0f));
+    }
 
     /* the names are the registration's (leaf_005fb1d0.cpp) but for the frame */
     Ref00503fb0<Object016b85e0> target; /* +0x60: released by the destructor */

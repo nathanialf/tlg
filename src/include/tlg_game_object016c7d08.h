@@ -51,7 +51,12 @@ struct Cameras057c9390 { /* derived name */
     /* +0x98: a scene node; a camera that is terminated takes the node's
      * component of the type D_581b510 points to out of it (FUN_00635fb0) */
     Object016b85e0 *node98;
-    u8 unknowna0[0xe0];
+    u8 unknowna0[0x10];
+    /* derived names: where the camera in use stands and how it is turned
+     * (0x691573, 0x691594 in FUN_00691240) */
+    Float4A placeb0;       /* +0xb0 */
+    Quaternion rotationc0; /* +0xc0 */
+    u8 unknownd0[0xb0];
     /* +0x180: while it is above 0 the GameCamera's debug drawing traces the
      * rod's root (0x63a952); not traced */
     float unknown180;
@@ -67,7 +72,11 @@ struct Cameras057c9390 { /* derived name */
     Object016b85e0 *objects1e8[3];
     u8 unknown200[0x10];
     Object016b85e0 *target210; /* +0x210: the node a FixCamera follows (FUN_0061bd60) */
-    u8 unknown218[0x58];
+    u8 unknown218[0x18];
+    /* +0x230: set while the camera asks for the second of the objects above
+     * (0x699b9d); not traced */
+    Object016b85e0 *unknown230;
+    u8 unknown238[0x38];
     Float4A sysDof;     /* +0x270: registered */
     Float4A sysBop;     /* +0x280: registered */
     float sysBlurScale; /* +0x290: registered */

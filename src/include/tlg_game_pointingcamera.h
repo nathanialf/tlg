@@ -9,18 +9,10 @@
 #include "tlg_game_object0135e680.h"
 #include "tlg_game_object016c7d08.h"
 #include "tlg_game_object016cb428.h"
+#include "tlg_game_object016cb5b8.h"
 #include "tlg_game_object016cb5f0.h"
-#include "tlg_game_playerai2instruction.h"
-
-/* "PointingCameraParam" (FUN_00685ef0 registers it at 0x6903b3, the type
- * D_5813f48, 0x2e0 bytes): "Common_collRadius" at +0x24, the first of its
- * fields; the others are not traced. PointingCamera's Init makes one
- * (leaf_006910d0.cpp). */
-class PointingCameraParam : public Object016b9108
-{
-  public:
-    float Common_collRadius; /* +0x24 */
-};
+#include "tlg_game_object016d0300.h"
+#include "tlg_game_object016a9838.h"
 
 /* PointingCamera (the class's name from its messages
  * "PointingCamera(%s)::Init" and "PointingCamera(%s)::Term"; derived names
@@ -42,8 +34,8 @@ class PointingCamera : public Object016c7d08
     virtual void Init();                               /* slot 5: FUN_006910d0 */
     virtual void slot6();                              /* FUN_00691220: empty */
     virtual void slot7(const Source0061aeb0 *source);  /* FUN_00691230: empty */
-    virtual void slot8(const Source0061aeb0 *source);  /* FUN_00691240; not traced */
-    virtual void slot10(const Source0061aeb0 *source); /* FUN_006996b0; not traced */
+    virtual void slot8(const Source0061aeb0 *source);  /* FUN_00691240: the update */
+    virtual void slot10(const Source0061aeb0 *source); /* FUN_006996b0: the start */
     virtual void slot11(Object016b85e0 *node);         /* FUN_00699e20; not traced */
     virtual void slot12();                             /* FUN_0069af80; not traced */
 
@@ -52,20 +44,21 @@ class PointingCamera : public Object016c7d08
      * the parameters' radius, and +0x280 of +0x190 the point it gives
      * back (FUN_00691240 calls it after it has found +0x528) */
     void FUN_00691620();
+    void FUN_00691910(); /* the step's work (FUN_00691240); not written */
     /* derived name: goes to another step, 1 where it is taken */
     int FUN_00699e30(int newStep);
 
     /* the parameters Init made, held by the root's reference */
-    PointingCameraParam *param() const /* derived name */
+    Object016cb5b8 *param() const /* derived name */
     {
-        return static_cast<PointingCameraParam *>(held60.get());
+        return static_cast<Object016cb5b8 *>(held60.get());
     }
 
     AtomicRef0045c470<Object016b9108> held60; /* +0x60: "PointingCameraParam" */
-    u8 unknown68[0x8];
-    Ref00503fb0<Object016b9108> held70; /* +0x70 */
-    Ref00503fb0<Object016b9108> held78; /* +0x78 */
-    Ref00503fb0<Object016b9108> held80; /* +0x80 */
+    const PointingCameraBase *base68;         /* +0x68: the mode's parameters */
+    Ref00503fb0<Object016d0338> interpCurve;  /* +0x70: registered */
+    Ref00503fb0<Object016d0338> zoomInCurve;  /* +0x78: registered */
+    Ref00503fb0<Object016d0338> zoomOutCurve; /* +0x80: registered */
     u8 unknown88[0x8];
     Object016cb3e8 object90;             /* +0x90 */
     Object016cb448 object110;            /* +0x110 */
@@ -97,8 +90,8 @@ class PointingCamera : public Object016c7d08
     Float4A unknown500;                  /* +0x500 */
     u64 unknown510;                      /* +0x510 */
     u8 unknown518[0x10];
-    PlayerAi2Instruction *instruction528; /* +0x528: the player's (FUN_00691240) */
-    Object016cb358 members530[3];         /* +0x530 */
+    Object016a9838 *instruction528; /* +0x528: the player's (FUN_00691240) */
+    Object016cb358 members530[3];   /* +0x530 */
 };
 
 #endif

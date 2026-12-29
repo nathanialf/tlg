@@ -14,9 +14,9 @@ extern Type00503fb0 *D_5813f48;
  * exchange): the name's temporary ends inside it, so its release is gone
  * once the call is known not to change it (as Value00d48670's,
  * tlg_game_object016ba510.h) */
-static inline PointingCameraParam *makeParam() /* derived name */
+static inline Object016cb5b8 *makeParam() /* derived name */
 {
-    return static_cast<PointingCameraParam *>(FUN_00cbc5a0(D_5945a38, D_5813f48, Name(), 0));
+    return static_cast<Object016cb5b8 *>(FUN_00cbc5a0(D_5945a38, D_5813f48, Name(), 0));
 }
 
 extern const char D_158d664[]; /* "PointingCamera(%s)::Term\n" */

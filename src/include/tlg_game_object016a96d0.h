@@ -107,10 +107,9 @@ class Object016a96d0 : public Object016b2930 /* derived name */
     /* +0x570 to +0x5a0: references the constructor sets by compare-and-swap
      * (`lock cmpxchg [r15], rcx` at 0x3fbdf6), six of them made, the one at
      * +0x598 taken from the world */
-    AtomicRef0045c470<Object016a9838> instruction570; /* +0x570: "PlayerAI_instruction" */
-
   public:
-    AtomicRef0045c470<Object016a9870> held578; /* +0x578: "PlayerAi2ParamManager" */
+    AtomicRef0045c470<Object016a9838> instruction570; /* +0x570: "PlayerAI_instruction" */
+    AtomicRef0045c470<Object016a9870> held578;        /* +0x578: "PlayerAi2ParamManager" */
 
   private:
     AtomicRef0045c470<Value016a96d0_580> held580; /* +0x580 */

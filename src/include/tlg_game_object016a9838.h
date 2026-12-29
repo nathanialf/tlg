@@ -125,6 +125,7 @@ class Object016a9838 : public Object016b9108 /* derived name */
     void selectNext();                            /* derived name */
     int searchFrom(const Condor0041c7c0 &condor); /* derived name */
 
+  public:
     u8 unknown24[0x4];
     Object016b85e0 *
         node28; /* +0x28: the node whose row at +0x70 FUN_0041c7c0 measures headings from (0x41ea31) */

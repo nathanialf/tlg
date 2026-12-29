@@ -5,6 +5,7 @@
 
 #include "tlg_math.h"
 #include "tlg_simd.h"
+#include "tlg_game_frame0063399a.h"
 #include "tlg_game_object016cb428.h"
 #include "tlg_game_rotation.h"
 
@@ -35,9 +36,7 @@ class Object016cb5f0 : public Object016cb3e8 /* derived name */
     /* the unit's VECTOR_W copied into the seven vectors at +0xf0 and the
      * rotation after them */
     Object016cb5f0()
-        : unknown80(0.0f, 0.0f, 0.0f, 0.0f), unknown90(0.0f, 0.0f, 0.0f, 0.0f), unknownA0(1.0f),
-          unknownB0(0.0f, 0.0f, 0.0f, 0.0f), unknownC0(0.0f, 0.0f, 0.0f, 0.0f), unknownD0(1.0f),
-          unknownE0(0.0f, 0.0f, 0.0f, 0.0f), unknownF0(alignedLanes(VECTOR_W)),
+        : unknownE0(0.0f, 0.0f, 0.0f, 0.0f), unknownF0(alignedLanes(VECTOR_W)),
           unknown100(alignedLanes(VECTOR_W)), unknown110(alignedLanes(VECTOR_W)),
           unknown120(alignedLanes(VECTOR_W)), unknown130(alignedLanes(VECTOR_W)),
           unknown140(alignedLanes(VECTOR_W)), unknown150(alignedLanes(VECTOR_W)),
@@ -46,14 +45,11 @@ class Object016cb5f0 : public Object016cb3e8 /* derived name */
     }
 
     u8 unknown7c[0x4]; /* +0x7c: not traced */
-    Float4 unknown80;  /* +0x80: read and written lane by lane (0x691c46, 0x699e81) */
-    Float4A unknown90; /* +0x90 */
-    float unknownA0;   /* +0xa0: 1.0 from the constructor */
-    Float4A unknownB0; /* +0xb0 */
-    Float4A unknownC0; /* +0xc0 */
-    float unknownD0;   /* +0xd0: 1.0 from the constructor */
-    u8 paddingD4[0xc];
-    Float4 unknownE0; /* +0xe0: `vmovups`, four-byte aligned */
+    /* the rod to the camera's place, its angles read lane by lane (0x691c46,
+     * 0x699e81), and a second copy of it (0x699a52 to 0x699a79) */
+    Frame0063399a frame80; /* +0x80 */
+    Frame0063399a frameB0; /* +0xb0 */
+    Float4 unknownE0;      /* +0xe0: `vmovups`, four-byte aligned */
 
   public:
     /* each VECTOR_W, lane by lane; the first the point PointingCamera's

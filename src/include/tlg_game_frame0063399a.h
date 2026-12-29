@@ -20,7 +20,6 @@ struct Frame0063399a { /* derived name */
     Float4A unknown0;  /* +0x0: the rod's two angles in radians in x and y (FUN_00638080) */
     Float4A unknown10; /* +0x10: the rod's root (FUN_0063a7c0) */
     float unknown20;   /* +0x20: the rod's length (FUN_00638080, FUN_0061ca10) */
-    u8 unknown24[0xc];
 };
 
 #endif
