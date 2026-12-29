@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_axes_data.h"
 #include "tlg_game_clamp.h"
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
@@ -54,12 +55,6 @@ static inline Float4A operator*(const Vector0077bac0 &ratio, const Float4A &v)
 static inline Float4A magnitude(const Float4A &v)
 {
     return Float4A(magnitude(v.x), magnitude(v.y), magnitude(v.z), v.w);
-}
-
-/* derived name: the vector the other way, its w kept, as leaf_00a66790.cpp's */
-static inline Float4A operator-(const Float4A &v)
-{
-    return Float4A(-v.x, -v.y, -v.z, v.w);
 }
 
 /* derived name: a point's x, y and z each kept between those of two others,

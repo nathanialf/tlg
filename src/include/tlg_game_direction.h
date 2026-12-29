@@ -92,4 +92,20 @@ static inline Float4A normalizedOr(const Float4A &v, const Float4A &otherwise)
     return Float4A(unit.x, unit.y, unit.z, v[3]);
 }
 
+/* the direction from one point to another, laid flat and made of unit length in
+ * place, as the script's Ai2GetNormalizeXZ does it (FUN_002a4ed0): w is stored
+ * by the difference, ahead of the length (0x43e465, 0x43e5c3 in FUN_0043c7b0;
+ * 0x3c8dec in FUN_003c8210), read for its division behind it (0x43e500,
+ * 0x43e65d; 0x3c8ec3) and not written again */
+static inline Float4A directionXZ(const Float4A &from, const Float4A &to) /* derived name */
+{
+    Float4A direction = to - from;
+    direction.y = 0.0f;
+    const Float4A unit = normalized(direction);
+    direction.x = unit.x;
+    direction.y = unit.y;
+    direction.z = unit.z;
+    return direction;
+}
+
 #endif

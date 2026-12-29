@@ -323,7 +323,10 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0xc28: a physics shape, a sphere or a capsule by its type (0x7233a6, 0x72336e): what the
      * step looks along its raise with. Who holds it is not traced */
     Object016b9108 *unknownc28;
-    u8 unknownc30[0x40];
+    u8 unknownc30[0x20];
+    /* +0xc50: (0, 0, 0, 1) from Object016ad480's slot 6 (FUN_00785d40) */
+    Float4A unknownc50;
+    u8 unknownc60[0x10];
     /* +0xc70: what looks for the way of the capture collider (FUN_00b08b70, 0xb08ca3), and the bits its
      * filter leaves out of the body's (+0xe60, 0xb08d33) */
     Object016cb318 colliderDetector; /* derived name */
@@ -473,7 +476,10 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     float groundRayStartTo;      /* derived name */
     float groundRayStartCurrent; /* derived name */
     float groundRayStartTime;    /* derived name */
-    u8 unknown2604[0xa4];
+    u8 unknown2604[0x98];
+    Name name269c; /* +0x269c: the held node's attribute is found by it (0x79f611); set by the
+                    * constructor (0x705aa7, 0x705ab2) */
+    u8 unknown26a0[0x8];
     /* +0x26a8, +0x26ac: "General_EventIdVolumeEnter", "General_EventIdVolumeLeave": the kinds of the
      * two messages of the second queue that name a volume (the type D_581cb60): one lists it below
      * (0x7217ea), the other takes it off (0x7218a0) */
@@ -525,21 +531,46 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     int unknown4120;
     u8 unknown4124[0x50c];
     int unknown4630;
-    u8 unknown4634[0x94c];
+    u8 unknown4634[0x92c];
+    /* +0x4f60: the up of the hit FUN_0077b4f0 makes of a point */
+    Float4A unknown4f60;
+    u8 unknown4f70[0x10];
     int unknown4f80;
-    u8 unknown4f84[0xfc];
+    u8 unknown4f84[0xdc];
+    /* +0x5060: a copy of the point FUN_00799350 sets */
+    Float4A unknown5060;
+    u8 unknown5070[0x10];
     int unknown5080;
-    u8 unknown5084[0x9c];
+    u8 unknown5084[0x5c];
+    /* +0x50e0: its first word is cleared by FUN_00777cb0 (0x777cda) */
+    TrackerA00777cb0 trackerA;
     int unknown5120;
-    u8 unknown5124[0x22c];
+    u8 unknown5124[0x5c];
+    /* +0x5180: FUN_0079af40 takes its address (0x79b095) */
+    TrackerB0079c700 trackerB1;
+    u8 unknown51e0[0x170];
     int unknown5350;
     u8 unknown5354[0x6c];
     int unknown53c0;
     u8 unknown53c4[0x2dc];
     int unknown56a0;
-    u8 unknown56a4[0x8c];
+    u8 unknown56a4[0x1c];
+    /* +0x56c0: the point FUN_0077c1b0 puts the body by (0x77c295 to 0x77c2ab) */
+    Float4A unknown56c0;
+    u8 unknown56d0[0x30];
+    /* +0x5700: a direction, four floats read whole without the vector's alignment (`vmovdqu` at
+     * 0x77c001, FUN_0077bec0, and 0x77c2cb, FUN_0077c1b0) */
+    Float4 unknown5700;
+    u8 unknown5710[0x20];
     int unknown5730;
-    u8 unknown5734[0x9c];
+    u8 unknown5734[0x24];
+    /* +0x5758: a counted reference to a node (0x79ff03, FUN_0079fdd0); FUN_00733dc0 hands on its
+     * address (0x7343ef) */
+    Ref00503fb0<Object016b85e0> held5758;
+    /* +0x5760: a counted reference to an object (0x79ffc3, FUN_0079fdd0); the constructor clears the
+     * two references by one store (0x709c19) */
+    Ref00503fb0<Object016b9108> held5760;
+    u8 unknown5768[0x68];
     int unknown57d0;
     u8 unknown57d4[0x2bc];
     int unknown5a90;
@@ -579,7 +610,16 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     int unknown6220;
     u8 unknown6224[0x48];
     int unknown626c;
-    u8 unknown6270[0x98];
+    u8 unknown6270[0x30];
+    /* +0x62a0: the model a joint is looked for in (0x7635ba, FUN_007633f0) */
+    AtomicRef0045c470<Object016b85e0> held62a0;
+    u8 unknown62a8[0x38];
+    /* +0x62e0: a counted reference another thread may replace (0x7652a0, FUN_00765280) */
+    AtomicRef0045c470<Object016b85e0> unknown62e0;
+    /* +0x62e8: the second such reference (0x765356, FUN_00765280) */
+    AtomicRef0045c470<Object016b85e0> unknown62e8;
+    u8 unknown62f0[0x14];
+    Name name6304;    /* +0x6304: emptied by FUN_0076c070 (0x76c915) */
     Name namedObject; /* +0x6308: the name the last such message gave (0x721975 to 0x7219d2) */
     u8 unknown630c[0x4];
     int unknown6310; /* +0x6310: the sensors' flags (0x71beac) */

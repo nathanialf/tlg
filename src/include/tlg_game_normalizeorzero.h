@@ -23,7 +23,7 @@ template <class V> static inline V select(const V &a, const V &b, bool second)
 
 /* derived name: a vector made of unit length in place, zero where it is shorter
  * than 0.00001, its w kept, and the length it had. It squares all three lanes:
- * the sites lay the vector flat first, as directionXZ() of func_0045f8f0.cpp
+ * the sites lay the vector flat first, as directionXZ() of tlg_game_direction.h
  * does ahead of normalized() (FUN_00753b90 at 0x753fa1; FUN_007525d0 twice, 0x7527e3
  * and 0x75287d). The lengths, the quotient and the zero are
  * temporaries of the two choices, as normalized()'s are (rbp-0x40, rbp-0x50 and

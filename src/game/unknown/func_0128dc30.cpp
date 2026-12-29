@@ -538,9 +538,9 @@ inline void Object016c2e58::offsetByWalk()
     track250.unknownc0 = Float4A(period * walk.x, period * walk.y, period * walk.z, walk.w);
 }
 
-// NONMATCHING: written whole. 23404 bytes against 23647; 3490 of its 3875 instructions align
-// with the base's 3849, registers and frame slots hidden, 2095 of them equal in place,
-// registers and slots read (round 3082F, in a mini's link). The frame is 0x400 bytes, the
+// NONMATCHING: written whole. 23404 bytes against 23647; 3494 of its 3875 instructions align
+// with the base's 3849, registers and frame slots hidden, 2110 of them equal in place,
+// registers and slots read (round 3086F, in a mini's link). The frame is 0x400 bytes, the
 // base's 0x400. Open: the turned frame's rotation goes straight to its place at the three
 // pose sites, where the base copies it to a cell first (0x1287029, 0x1287282, 0x1287385); y's
 // square is negated and x's taken from it where a leg's reach is measured, where the base has
@@ -549,7 +549,7 @@ inline void Object016c2e58::offsetByWalk()
 // 258 of them equal in place; the moved joint is read back as two halves, where the base has
 // one unaligned move (0x128588d); the axis's lanes are taken out ahead of the switch, where the
 // base has them behind it (0x1284daa); in 0x1282d77 to 0x1283220 93 of 192 aligned instructions
-// are equal in place, in 0x12835aa to 0x1284b2e 396 of 810.
+// are equal in place, in 0x12835aa to 0x1284b2e 411 of 814.
 /* derived names: the track's three shares are walked to the record's (none
  * while the fade's state is 2), then its three at +0x8c to one, quicker while
  * it does not fade in; the first point of the first entry is laid on the plane
@@ -709,8 +709,14 @@ void Object016c2e58::FUN_01282210()
         if (apart > 0.1f) {
             const float degrees = degreesApart(moving, Float4(x, y, z, 0.0f));
             const float part = partBetween(apart, 0.1f, 0.4f);
-            ahead = (degrees < 90.0f ? 1.0f - degrees / 90.0f : 0.0f) * (part * share);
-            behind = ((degrees < 90.0f ? 90.0f : degrees) - 90.0f) / 90.0f * (part * share);
+            float under = 0.0f;
+            float over = 0.0f;
+            if (degrees < 90.0f)
+                under = 1.0f - degrees / 90.0f;
+            else
+                over = (degrees - 90.0f) / 90.0f;
+            behind = over * (part * share);
+            ahead = under * (part * share);
         }
     }
 
@@ -935,7 +941,7 @@ void Object016c2e58::FUN_01282210()
 
         /* the second: the foot's place, turned about its normal (0x1284f32 to 0x1285075) */
         foot.frames[1].unknown0 = Float4A(foot.place.floats().unaligned());
-        up = foot.normal;
+        up.floats() = foot.normal.floats().unaligned();
         turnFrame(foot.frames[1].unknown10, front, up);
 
         /* the two frames drawn, the colours' indexes without a trace in the bytes; then the second
