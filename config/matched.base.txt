@@ -16492,3 +16492,5 @@ FUN_00699e30 src/game/unknown/leaf_00699e30.cpp _ZN14PointingCamera12FUN_00699e3
 FUN_01015a70 src/game/unknown/leaf_01015a70.cpp _ZL12FUN_01015a70P7Float4ARKS_S_
 FUN_0101e3a0 src/game/unknown/leaf_0101e3a0.cpp _ZL12FUN_0101e3a0P7Float4ARKS_S2_
 FUN_01299ff0 src/game/unknown/leaf_01299990.cpp _ZL12FUN_01299ff0P7Float4ARKS_S2_
+FUN_010d4ab0 src/game/unknown/leaf_010ce940.cpp _ZL12FUN_010d4ab0P7Float4ARKS_S2_
+FUN_012e0920 src/game/unknown/leaf_012da7b0.cpp _ZL12FUN_012e0920P7Float4ARKS_S2_

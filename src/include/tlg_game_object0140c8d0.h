@@ -32,6 +32,9 @@ class Object0140c8d0 /* derived name */
   public:
     ~Object0140c8d0();
 
+    void FUN_010ce940(); /* derived name */
+    void FUN_012da7b0(); /* derived name */
+
   private:
     u8 unknown0[0x10];
     Record0140c1c0 record10;  /* +0x10 */

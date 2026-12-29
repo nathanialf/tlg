@@ -49,7 +49,8 @@ struct Record0140c1c0 { /* derived name */
     int unknown90;                              /* +0x90 */
     Frame016c1128 framea0;                      /* +0xa0 */
     Array01343a80<Frame016c1128> framesc0;      /* +0xc0: four */
-    u8 unknownd8[0xc];                          /* +0xd8: not stored */
+    const Frame016c1128 *framed8;               /* +0xd8: not stored; read (0x10cf692) */
+    u8 unknowne0[4];                            /* +0xe0: not stored */
     int unknowne4;                              /* +0xe4 */
     int unknowne8;                              /* +0xe8 */
     void *unknownf0[5];                         /* +0xf0: 0x28 bytes cleared, widths not traced */
@@ -57,7 +58,9 @@ struct Record0140c1c0 { /* derived name */
     Float4A unknown130;                         /* +0x130: VECTOR_Y, lane by lane */
     Vec4 unknown140;                            /* +0x140: zero */
     Float4A unknown150;                         /* +0x150: VECTOR_Y, lane by lane */
-    u8 unknown160[0x10];                        /* +0x160: not stored */
+    u8 unknown160[4];                           /* +0x160: not stored */
+    float unknown164;                           /* +0x164: not stored; read (0x10cf866) */
+    u8 unknown168[8];                           /* +0x168: not stored */
     float unknown170;                           /* +0x170: its store not merged with the next two */
     int unknown174;                             /* +0x174 */
     int unknown178;                             /* +0x178 */
