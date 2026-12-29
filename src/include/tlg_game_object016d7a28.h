@@ -187,6 +187,9 @@ class Object016d79a8 : public Object016d7a50 /* derived name */
   private:
     friend class Object016c2e58; /* its member, whose keys FUN_01282210 places */
 
+    /* derived name: its two keys settled and kept (func_0128dc30.cpp; 0x1286f58 to 0x12873a9) */
+    void settleKeys();
+
     Vector4Loop unknowne0; /* +0xe0: zero from the constructor; walked by FUN_0128e2b0 */
 };
 
@@ -325,6 +328,11 @@ class Track016d7a88 : public Object016d7a88 /* derived name */
     /* derived name: one of the shares from +0x80 walked toward its target, set to it where the
      * track starts anew (func_0128dc30.cpp; three sites: 0x1282425, 0x1282485, 0x12824e5) */
     void walkShare(float target, float &share);
+
+    /* derived names: three shares kept together, the track's own and its two sides', walked to one
+     * (0x1282612 to 0x1282765) and to three asked for (0x1283aea to 0x1283be5) (func_0128dc30.cpp) */
+    void walkSharesToOne();
+    void walkSharesTo(float share, float behind, float ahead);
 
     int unknown70;           /* +0x70: zero from the constructor */
     WalkKinds01282252 kinds; /* +0x74: both -1 from the constructor */

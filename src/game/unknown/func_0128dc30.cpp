@@ -504,13 +504,21 @@ static inline void moveBy(Frame016c1128 &frame, const Frame016c1128 &local)
     FUN_00616e70(&frame.unknown10.xyzw, &local.unknown10.xyzw);
 }
 
-/* derived names: a frame kept in another's space, main's two steps for the track classes' keys
- * (leaf_013e7680.cpp): the turned frame's rotation alone is copied before the kept frame is stored
- * (0x1287029, 0x1287282, 0x1287385) */
-static inline void keepUnder(Frame016c1128 &kept, const Frame016c1128 &frame,
-                             const Frame016c1128 &parent)
+/* key 1 is taken out of key 0, key 0 moved twice and key 1 placed under it again (0x1286f58 to
+ * 0x1287179); then the two are kept in the second frame of their sets, key 1 in the pose's frame,
+ * key 0 in key 1 (0x1287184 to 0x12873a9). One site: the three turned frames lie apart (0x340,
+ * 0x320, 0x300) in places used outside it again */
+inline void Object016d79a8::settleKeys()
 {
-    kept = underRotation(offsetFrom(frame, parent.unknown0), parent.unknown10);
+    frames40.at(1) = underRotation(offsetFrom(frames40.at(1), frames40.at(0).unknown0),
+                                   frames40.at(0).unknown10);
+    FUN_014868f0();
+    FUN_014868f0();
+    place(frames40.at(1), frames40.at(0), frames40.at(1));
+
+    kept(1, 1) = underRotation(offsetFrom(frames40.at(1), frame60.unknown0), frame60.unknown10);
+    kept(0, 1) = underRotation(offsetFrom(frames40.at(0), frames40.at(1).unknown0),
+                               frames40.at(1).unknown10);
 }
 
 /* derived name: the point halfway between two, with the first's w (0x1283442, 0x1283550) */
@@ -530,6 +538,50 @@ inline void Track016d7a88::walkShare(float target, float &share)
         share = target;
 }
 
+inline void Track016d7a88::walkSharesToOne()
+{
+    Vector4Loop whole(_mm_setzero_ps());
+    whole[0] = 1.0f;
+    whole[1] = 1.0f;
+    whole[2] = 1.0f;
+    if (restarted) {
+        if (unknown7c == 1) {
+            unknown8c = 1.0f;
+            unknown90[0] = 1.0f;
+            unknown90[1] = 1.0f;
+        } else {
+            unknown8c = 0.0f;
+            unknown90[0] = 0.0f;
+            unknown90[1] = 0.0f;
+        }
+    }
+    /* derived name: the speed the shares are walked at (0x12826e4 to 0x12826fb) */
+    const float speed = control->direction == 1 ? 8.0f : 10.0f;
+    Vector4Loop shares;
+    shares.set(unknown8c, unknown90[0], unknown90[1], 1.0f);
+    FUN_0128e2b0(&shares, whole, speed, step());
+    unknown8c = shares[0];
+    unknown90[0] = shares[1];
+    unknown90[1] = shares[2];
+}
+
+inline void Track016d7a88::walkSharesTo(float share, float behind, float ahead)
+{
+    if (restarted) {
+        unknownd0 = 0.0f;
+        unknownd4[0] = 0.0f;
+        unknownd4[1] = 0.0f;
+    }
+    Vector4Loop sides;
+    sides.set(unknownd0, unknownd4[0], unknownd4[1], 1.0f);
+    Vector4Loop asked;
+    asked.set(share, behind, ahead, 1.0f);
+    FUN_0128e2b0(&sides, asked, 8.5f, step());
+    unknownd0 = sides[0];
+    unknownd4[0] = sides[1];
+    unknownd4[1] = sides[2];
+}
+
 inline void Object016c2e58::offsetByWalk()
 {
     Float4A walk;
@@ -538,18 +590,70 @@ inline void Object016c2e58::offsetByWalk()
     track250.unknownc0 = Float4A(period * walk.x, period * walk.y, period * walk.z, walk.w);
 }
 
-// NONMATCHING: written whole. 23404 bytes against 23647; 3494 of its 3875 instructions align
-// with the base's 3849, registers and frame slots hidden, 2110 of them equal in place,
-// registers and slots read (round 3086F, in a mini's link). The frame is 0x400 bytes, the
-// base's 0x400. Open: the turned frame's rotation goes straight to its place at the three
-// pose sites, where the base copies it to a cell first (0x1287029, 0x1287282, 0x1287385); y's
-// square is negated and x's taken from it where a leg's reach is measured, where the base has
-// x's first (0x12860e5); the feet's loop counts from the foot itself, where the base's counter
-// stands 0x104 bytes behind it (0x1284f5b), so 453 instructions align in 0x1284b30 to 0x1285b62,
-// 258 of them equal in place; the moved joint is read back as two halves, where the base has
-// one unaligned move (0x128588d); the axis's lanes are taken out ahead of the switch, where the
-// base has them behind it (0x1284daa); in 0x1282d77 to 0x1283220 93 of 192 aligned instructions
-// are equal in place, in 0x12835aa to 0x1284b2e 411 of 814.
+inline void Object016c2e58::sidesOfWay(const Frame016c1128 &slope, float &share, float &behind,
+                                       float &ahead)
+{
+    /* derived names: how far and which way the track moves over the slope, in the slope's own
+     * frame: none under one unit, all from two and a half (0x12836a2 to 0x12836c3) */
+    const Entry01288cff *ends = &entriesc20.at(0);
+    Float4 moving(directionInto(slope, track250.unknowna0).unaligned());
+    const float *up = track250.unknown50;
+    Float4A across;
+    FUN_0128ea60(across, moving, up[0], up[1], up[2]);
+    moving = across.unaligned();
+    const float length = sqrtf(moving.x * moving.x + moving.y * moving.y + moving.z * moving.z);
+    share = partBetween(length, 1.0f, 2.5f);
+    if (fabsf(length) > 1e-10f) {
+        const float scale = 1.0f / length;
+        moving.x *= scale;
+        moving.y *= scale;
+        moving.z *= scale;
+    }
+
+    /* the two entries' first points, without what lies along the normal (0x1283738 to 0x12838f6) */
+    Float4 first(pointInto(slope, ends[0].unknown0).unaligned());
+    Float4 last(pointInto(slope, ends[1].unknown0).unaligned());
+    FUN_0128ea60(across, first, up[0], up[1], up[2]);
+    first = across.unaligned();
+    Float4A acrossLast;
+    FUN_0128ea60(acrossLast, last, up[0], up[1], up[2]);
+    last = acrossLast.unaligned();
+
+    /* the share goes to the side the last point lies on, by the angle from the way moved: ahead
+     * under 90 degrees, behind over them (0x1283ab4 to 0x1283adc) */
+    ahead = 0.0f;
+    behind = 0.0f;
+    if (share > 1e-10f) {
+        const float x = last.x - first.x;
+        const float y = last.y - first.y;
+        const float z = last.z - first.z;
+        const float apart = sqrtf(x * x + y * y + z * z);
+        if (apart > 0.1f) {
+            const float degrees = degreesApart(moving, Float4(x, y, z, 0.0f));
+            const float part = partBetween(apart, 0.1f, 0.4f);
+            float under = 0.0f;
+            float over = 0.0f;
+            if (degrees < 90.0f)
+                under = 1.0f - degrees / 90.0f;
+            else
+                over = (degrees - 90.0f) / 90.0f;
+            behind = over * (part * share);
+            ahead = under * (part * share);
+        }
+    }
+}
+
+// NONMATCHING: written whole. 23619 bytes against 23647; 3497 of its 3882 instructions align
+// with the base's 3849, registers and frame slots hidden, 1986 of them equal in place,
+// registers and slots read (round 3088F, in a mini's link). The frame is 0x400 bytes, as the
+// base's, its cells in another order: three frames that share a cell in ours have their own in
+// the base (0x1283c1a, 0x1284289, 0x1284722). Open too: y's square is negated and x's taken from
+// it where a leg's reach is measured, where the base has x's first (0x12860e5); the feet's loop
+// counts from the foot itself, where the base's counter stands 0x104 bytes behind it (0x1284f5b),
+// so 460 instructions align in 0x1284b30 to 0x1285b62, 220 of them equal in place; the moved
+// joint is read back as two halves, where the base has one unaligned move (0x128588d); the axis's
+// lanes are taken out ahead of the switch, where the base has them behind it (0x1284daa); in
+// 0x12835aa to 0x1284b2e 347 of 800 aligned instructions are equal in place.
 /* derived names: the track's three shares are walked to the record's (none
  * while the fade's state is 2), then its three at +0x8c to one, quicker while
  * it does not fade in; the first point of the first entry is laid on the plane
@@ -598,29 +702,7 @@ void Object016c2e58::FUN_01282210()
         track250.unknownb0 = now;
     }
 
-    Vector4Loop whole(_mm_setzero_ps());
-    whole[0] = 1.0f;
-    whole[1] = 1.0f;
-    whole[2] = 1.0f;
-    if (track250.restarted) {
-        if (track250.unknown7c == 1) {
-            track250.unknown8c = 1.0f;
-            track250.unknown90[0] = 1.0f;
-            track250.unknown90[1] = 1.0f;
-        } else {
-            track250.unknown8c = 0.0f;
-            track250.unknown90[0] = 0.0f;
-            track250.unknown90[1] = 0.0f;
-        }
-    }
-    /* derived name: the speed the shares are walked at (0x12826e4 to 0x12826fb) */
-    const float speed = track250.control->direction == 1 ? 8.0f : 10.0f;
-    Vector4Loop shares;
-    shares.set(track250.unknown8c, track250.unknown90[0], track250.unknown90[1], 1.0f);
-    FUN_0128e2b0(&shares, whole, speed, track250.step());
-    track250.unknown8c = shares[0];
-    track250.unknown90[0] = shares[1];
-    track250.unknown90[1] = shares[2];
+    track250.walkSharesToOne();
 
     /* three values written on the screen; the colours' indexes leave no trace (0x1282765 to
      * 0x12829b0) */
@@ -670,70 +752,14 @@ void Object016c2e58::FUN_01282210()
                                             recordb40.frames.at(1).unknown10, tracke70.placeOf(3));
     entriesc20.at(1).unknown20 = halfway(entriesc20.at(1).unknown0, entriesc20.at(1).unknown10);
 
-    /* derived names: how far and which way the track moves over the slope, in the slope's own
-     * frame: none under one unit, all from two and a half (0x12836a2 to 0x12836c3) */
+    float share; /* derived name */
+    float behind;
+    float ahead;
     const Frame016c1128 slope = slopea90.frame();
-    const Entry01288cff *ends = &entriesc20.at(0);
-    Float4 moving(directionInto(slope, track250.unknowna0).unaligned());
-    const float *up = track250.unknown50;
-    Float4A across;
-    FUN_0128ea60(across, moving, up[0], up[1], up[2]);
-    moving = across.unaligned();
-    const float length = sqrtf(moving.x * moving.x + moving.y * moving.y + moving.z * moving.z);
-    const float share = partBetween(length, 1.0f, 2.5f);
-    if (fabsf(length) > 1e-10f) {
-        const float scale = 1.0f / length;
-        moving.x *= scale;
-        moving.y *= scale;
-        moving.z *= scale;
-    }
-
-    /* the two entries' first points, without what lies along the normal (0x1283738 to 0x12838f6) */
-    Float4 first(pointInto(slope, ends[0].unknown0).unaligned());
-    Float4 last(pointInto(slope, ends[1].unknown0).unaligned());
-    FUN_0128ea60(across, first, up[0], up[1], up[2]);
-    first = across.unaligned();
-    Float4A acrossLast;
-    FUN_0128ea60(acrossLast, last, up[0], up[1], up[2]);
-    last = acrossLast.unaligned();
-
-    /* the share goes to the side the last point lies on, by the angle from the way moved: ahead
-     * under 90 degrees, behind over them (0x1283ab4 to 0x1283adc) */
-    float ahead = 0.0f;
-    float behind = 0.0f;
-    if (share > 1e-10f) {
-        const float x = last.x - first.x;
-        const float y = last.y - first.y;
-        const float z = last.z - first.z;
-        const float apart = sqrtf(x * x + y * y + z * z);
-        if (apart > 0.1f) {
-            const float degrees = degreesApart(moving, Float4(x, y, z, 0.0f));
-            const float part = partBetween(apart, 0.1f, 0.4f);
-            float under = 0.0f;
-            float over = 0.0f;
-            if (degrees < 90.0f)
-                under = 1.0f - degrees / 90.0f;
-            else
-                over = (degrees - 90.0f) / 90.0f;
-            behind = over * (part * share);
-            ahead = under * (part * share);
-        }
-    }
+    sidesOfWay(slope, share, behind, ahead);
 
     /* the track's own share and its two sides' walked there (0x1283aea to 0x1283be5) */
-    if (track250.restarted) {
-        track250.unknownd0 = 0.0f;
-        track250.unknownd4[0] = 0.0f;
-        track250.unknownd4[1] = 0.0f;
-    }
-    Vector4Loop sides;
-    sides.set(track250.unknownd0, track250.unknownd4[0], track250.unknownd4[1], 1.0f);
-    Vector4Loop asked;
-    asked.set(share, behind, ahead, 1.0f);
-    FUN_0128e2b0(&sides, asked, 8.5f, track250.step());
-    track250.unknownd0 = sides[0];
-    track250.unknownd4[0] = sides[1];
-    track250.unknownd4[1] = sides[2];
+    track250.walkSharesTo(share, behind, ahead);
 
     if (track250.control->state == 1) {
         const Frame016c1128 frame = slopea90.frame();
@@ -1126,17 +1152,7 @@ void Object016c2e58::FUN_01282210()
     place(pose.frames40.at(1), pose.frame60, pose.kept(1, 0));
     place(pose.frames40.at(0), pose.frames40.at(1), pose.kept(0, 0));
 
-    /* key 1 taken out of key 0, key 0 moved twice, key 1 placed under it again (0x1286f58 to
-     * 0x1287179) */
-    keepUnder(pose.frames40.at(1), pose.frames40.at(1), pose.frames40.at(0));
-    pose.FUN_014868f0();
-    pose.FUN_014868f0();
-    place(pose.frames40.at(1), pose.frames40.at(0), pose.frames40.at(1));
-
-    /* the two keys kept in the second frame of their sets: key 1 in the pose's frame, key 0 in
-     * key 1 (0x1287184 to 0x12873a9) */
-    keepUnder(pose.kept(1, 1), pose.frames40.at(1), pose.frame60);
-    keepUnder(pose.kept(0, 1), pose.frames40.at(0), pose.frames40.at(1));
+    pose.settleKeys();
 
     /* each leg moved with the pose's first key so that its foot reaches its frame, the calls
      * through the table but one (0x12873af to 0x12876bb) */

@@ -40,8 +40,8 @@ Name D_57d1ad0(D_156814d);
  * mesh, and the angle is the one between the path's end and that way's start.
  * With the query's fourth argument, or bit 5 of "dispFlags", the points and
  * the answers are recorded in the generator. */
-// NONMATCHING: before its last change 16/1422 instructions in place, 7300 of 7126 bytes,
-// 836 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
+// NONMATCHING: before its last change 10/1422 instructions in place, 7253 of 7126 bytes,
+// 841 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
 // this file's VECTOR_EPSILON and VECTOR_ONE (0x57d1ab0, 0x57d1ac0).
 void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                   Query003c8210 *query) /* derived name */
@@ -159,8 +159,7 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                             route.unknown50 = Float4A(0.1f, 10.0f, 0.1f, 1.0f);
                             route.unknown60 = Float4A(0.1f, 10.0f, 0.1f, 1.0f);
                             FUN_00912740(condor->navmesh.get(), &route);
-                            const bool nearby = centreDistance - limit < 2.0f && !taken;
-                            if (nearby) {
+                            if (!taken && centreDistance - limit < 2.0f) {
                                 const float nearest = approach->minRadius;
                                 const Float4A centreDir =
                                     levelDirection(Float4A(centreX, 0.0f, centreZ, position.w));
@@ -181,11 +180,11 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                                             taken = 1;
                                         } else if (distance <= approach->radius) {
                                             const float less = approach->radius - distance;
+                                            direction = at->direction30;
                                             place = Float4A(at->point.x - at->direction30.x * less,
                                                             at->point.y - at->direction30.y * less,
                                                             at->point.z - at->direction30.z * less,
                                                             at->point.w);
-                                            direction = at->direction30;
                                             taken = 1;
                                         }
                                         break;

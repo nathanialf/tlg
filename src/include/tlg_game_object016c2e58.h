@@ -106,6 +106,10 @@ class Object016c2e58 : public Object00c1b7f0, public Object013cd320 /* derived n
      * Object016c0ed8's (0x1282261 to 0x1282300; in line in FUN_01287fd0 too, 0x1289dc6) */
     void offsetByWalk();
 
+    /* derived name: how far the track moves over the slope and which side its last point lies on
+     * (func_0128dc30.cpp; 0x12835b4 to 0x1283ae8) */
+    void sidesOfWay(const Frame016c1128 &slope, float &share, float &behind, float &ahead);
+
     u8 unknown194
         [0x24]; /* +0x194: in the tail padding of Object013cd320; zero from the constructor; not traced */
 
