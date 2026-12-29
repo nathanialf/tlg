@@ -37,6 +37,7 @@ static inline Object016b85e0 *childWithRecord(const Object016b85e0 *node)
 // longer range first and found is 588 slots against the count's 590; the base's is two slots longer or its rivals
 // shorter (the class of FUN_00468c40, FUN_0075e810 and FUN_00ad78e0). The second loop's result is declared after its
 // index: the base asks the count before it (0x469f51, then 0x469f57), the order of the two phis in the loop's header
+// Round 2998D (r880): the component as `object ? ... : 0`, tested behind, gives the same code, 145 of 155.
 int FUN_00469d40(lua_State *state) /* derived name */
 {
     Object016b85e0 *found = 0;

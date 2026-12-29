@@ -32,6 +32,7 @@ class Owner005f2910 : public Object016b9108 /* derived name */
 // stay calls): the ring's tail only, the base computes `lea edi, [rsi+1]` (the walked index plus one,
 // in the mask's freed register) before the 16-bit mask's store, this build stores the mask first and
 // reuses ecx; the tail class of leaf_00e66290.cpp and leaf_00c10210.cpp (round 1075D, 3 compiles)
+// Round 2998D (r878): the next index named ahead of the mask gives 132 of 141 (its `lea` stands at 0x5f2b16).
 int FUN_005f2910(lua_State *state) /* derived name */
 {
     Object016b9108 *first = 0;

@@ -19,7 +19,9 @@ void FUN_0135f4d0(Object016cb318 *self) /* derived name */
 /* derived name (tlg_game_object0135e680.h) */
 template <> const Result0134af20 &Object016cb318::result() const
 {
-    return unknown1c4 ? statea0.path10.entries30.at(pick1d4.index) : state10.part10.result30;
+    if (!unknown1c4)
+        return state10.part10.result30;
+    return statea0.path10.entries30.at(pick1d4.index);
 }
 
 template <> Result0134af20 &Object016cb318::result()

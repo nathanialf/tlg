@@ -78,6 +78,7 @@ void Markers004bb990::FUN_004bb990(const Name &name, const Name &name8, const Fl
 // pair (0xa126cb, 0xa126cf), and there this compiler gives the base's order. The name's release forms its entry's
 // address again (0x4bbe83) here as in the base: pushOwned() costs the unit stage 225 of a limit of 225, stays a call
 // there and comes in line at the link, behind the unit stage's one value for the released index
+// Round 2998D (r879): push() for pushOwned() gives 457 bytes, 8 of 126.
 void Markers004bb990::FUN_004bbcf0(const Name &name, unsigned hash)
 {
     u64 bit = 0;

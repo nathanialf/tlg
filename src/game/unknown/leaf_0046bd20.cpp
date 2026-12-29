@@ -73,6 +73,7 @@ static inline void pushBooleanInt(lua_State *state, int b)
 // bytes. The state
 // is read by the switch itself: a local for it joins the two arms' widening (505 bytes). pushBooleanInt
 // is written for this call: a row needs a push of tlg_hks.h that takes the int
+// Round 2998D (r880): the first component as `object ? ... : 0`, tested behind, gives the same code, 130 of 142.
 int FUN_0046bd20(lua_State *state) /* derived name */
 {
     int result = 0;

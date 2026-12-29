@@ -36,20 +36,22 @@ struct Corner010d21a0 { /* derived name */
  * same source in another unit (both units hold the same two names). */
 // NONMATCHING: 96/100 at the base's 450 bytes in a mini with func_00f509e0.cpp (round 1920C). The two
 // points made relative by relativeTo (defined in func_00f509e0.cpp, inlined by the link) give the base's
-// entry, loads and subtractions in its order; the rotation taken as the four-float vector class (the
+// entry, loads and subtractions in its order; the rotation taken as four aligned floats (the
 // unit's VECTOR_W stored whole first, getRotation's quaternion copied whole, the failed arm's two 64-bit
 // loads) gives its size and every copy. Left: the up point's w (`mov [rbp-0x94], eax`) is stored before
 // the rotation's `vmovaps` here and after it and the two zero arguments in the base; the DAG keeps the
 // stores in IR order (no combiner alias analysis on X86, DAGCombiner.cpp:11326), so the base's IR stores
 // w after the rotation. Lead: the source construct that sets the up point's w after the rotation store.
-void FUN_012de010(Vector4Loop &rotation, const Corner010d21a0 &corner) /* derived name */
+void FUN_012de010(Float4A &rotation, const Corner010d21a0 &corner) /* derived name */
 {
     const Float4A to = relativeTo(corner.front, corner.origin.x, corner.origin.y, corner.origin.z);
     const Float4A up = relativeTo(corner.up, corner.origin.x, corner.origin.y, corner.origin.z);
-    _mm_store_ps(rotation.v, VECTOR_W.v);
+    _mm_store_ps(&rotation.x, VECTOR_W.v);
     Matrix010c25d0 matrix;
     if (FUN_00f52470(&matrix, &up, 0.0f, 0.0f, 0.0f, to.x, to.y, to.z, 1)) {
-        matrix.getRotation(rotation);
+        Vector4Loop turn;
+        matrix.getRotation(turn);
+        _mm_store_ps(&rotation.x, turn.vector());
     } else {
         const Float4A w(VECTOR_W);
         rotation.set(w.x, w.y, w.z, w.w);
@@ -143,18 +145,18 @@ void FUN_012e0330(Float4 &out, const Float4A &from, const Float4A &to) /* derive
 
 void FUN_012ddba0(Grip010d2370 *grip, u8 *unknown54); /* derived name */
 
-// NONMATCHING: 62 of 166 instructions aligned, 25 in place, 794 bytes for 777 (round 2996F, in a mini of
-// 56 units). Left: the base loads the axis's three lanes as floats (0x12de23b), ours two of them as integers;
-// the axis stands at [rbp-0x40] and the rotation at [rbp-0x50] in the base, the other way round in ours.
+// NONMATCHING: 86 of 166 instructions aligned, 27 in place, 794 bytes for 777 (round 3026F, in a mini of
+// 61 units). The rotation and the axis lie where the base has them (0x12de219, 0x12de225). Left: the base loads
+// the axis's three lanes as floats (0x12de240), ours two of them as integers.
 /* derived name: the two ends of a short line through the edge's front point and through its middle, along
  * the y axis of the edge's rotation: 0.45 above (0.6 at the front for kind 17) and 0.3 below. The colour is
  * made and not read (0x12de40c). FUN_010d2370 is its bytes in another unit. */
 void FUN_012de1e0(Grip010d2370 *grip, Points010d2370 &above, Points010d2370 &below)
 {
     FUN_012ddba0(grip, grip->unknown54);
-    Vector4Loop rotation;
+    Float4A rotation;
     FUN_012de010(rotation, *grip->corner);
-    const Float4A &up = axisY(rotation.floats());
+    const Float4A &up = axisY(rotation);
 
     if (grip->owner->model->state->kind == 17) {
         const Float4A &front = grip->corner->front;

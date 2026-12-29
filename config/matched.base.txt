@@ -16506,3 +16506,5 @@ FUN_00b00c20 src/game/unknown/leaf_00b00c20.cpp _Z12FUN_00b00c20jP13Array0594328
 FUN_00da2410 src/game/unknown/func_00da1080.cpp _Z12FUN_00da2410P14Parser00d9f400
 FUN_002d4900 src/game/unknown/leaf_002d4900.cpp _Z12FUN_002d4900PK14Object002d4900j
 FUN_00b668e0 src/game/unknown/leaf_00b668e0.cpp _Z12FUN_00b668e0P13Piece00b66bf0S0_
+FUN_002a7a00 src/game/unknown/leaf_002a7a00.cpp _ZN14Object016a7c907requestERK7Float4AS2_fiii
+FUN_00614eb0 src/game/unknown/leaf_00614eb0.cpp _Z12FUN_00614eb0PK13Owner00614eb0PK16Detector0135e680I18PhysicsShapeSphereE

@@ -28,6 +28,7 @@ static inline float dot(const Float4A &a, const Float4A &b) /* derived name */
 // NONMATCHING: 1281 bytes, 280/290, registers alone, in a mini of 417 units (round 2446S, run r1): the component's
 // walk holds its answer in rax and the count in ecx in the base (0x3d6278 to 0x3d62c4), the other way round here: the
 // two live ranges have the same size here, where the answer's is the longer one in the base.
+// Round 2998D (r876, a list of 125 units): componentInLine() gives the same 280 of 290.
 int FUN_003d6020(lua_State *state) /* derived name */
 {
     const int count = argumentCount(state);
