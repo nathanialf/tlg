@@ -16505,3 +16505,4 @@ FUN_0061ca10 src/game/unknown/func_0061cd20.cpp _ZN12FollowCamera6slot10EPK14Sou
 FUN_00b00c20 src/game/unknown/leaf_00b00c20.cpp _Z12FUN_00b00c20jP13Array05943280IP14Object00b00c20E
 FUN_00da2410 src/game/unknown/func_00da1080.cpp _Z12FUN_00da2410P14Parser00d9f400
 FUN_002d4900 src/game/unknown/leaf_002d4900.cpp _Z12FUN_002d4900PK14Object002d4900j
+FUN_00b668e0 src/game/unknown/leaf_00b668e0.cpp _Z12FUN_00b668e0P13Piece00b66bf0S0_

@@ -18,13 +18,12 @@ static void meetPieces(Piece00b66bf0 *piece, const Array01343a80<Piece00b66bf0 *
         FUN_00b668e0(piece, others.at(i));
 }
 
-/* NONMATCHING: 769 bytes for 781, 75 of 197 instructions equal in place. The loops stand as in the base up to
- * 0x139c42c. The first difference is cellAt(): the base tests the column's coordinate against the last cell's end
- * (0x139c482), this text the quotient against 3. The start of the inner loop as a named value and the counter
- * advanced as the piece is taken each left two counters where the base has one. Named quotients in cellAt() with
- * the upper tests on the coordinates were measured too and are not the base's. The base has the branch on the
- * column and none on the row (0x139c466, 0x139c49e, 0x139c4ac), this text the branch on the row, also where cellAt()
- * takes the row first (785 bytes). */
+/* NONMATCHING: 785 bytes for 781, 82 of 197 instructions equal in place, 148 aligned. The row of cellAt() is
+ * the base's (0x139c490 to 0x139c4ac). Its column's division stands ahead of the test against the last
+ * cell's end in the base (0x139c468 to 0x139c480, the test at 0x139c482, 3 taken by a cmovg) and behind it
+ * here, where the test is a branch. Measured and not the base's: the two clamps as conditional
+ * expressions, named quotients with the upper tests on the coordinates, the row taken first, the start of
+ * the inner loop as a named value, the counter advanced as the piece is taken. */
 void Object016b6b30::FUN_0139c350(int cell) /* derived name */
 {
     const Array01343a80<Piece00b66bf0 *> &pieces = values1c0[cell];

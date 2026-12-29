@@ -30,6 +30,17 @@ struct Nearest00b668e0 {   /* derived name */
     Piece00b66bf0 *piece;  /* +0x0 */
     Point0139c660 way;     /* +0x8 */
     float distanceSquared; /* +0x10: FLT_MAX with no piece (0xb636e6) */
+
+    /* derived name: a piece kept when it is nearer than the one held (0xb66a58 to 0xb66a79, and the other way
+     * round 0xb66a83 to 0xb66abb) */
+    void keepNearer(Piece00b66bf0 *other, const Point0139c660 &toward, float squared)
+    {
+        if (squared < distanceSquared) {
+            piece = other;
+            distanceSquared = squared;
+            way = toward;
+        }
+    }
 };
 
 /* derived names: a piece, the owner of a node at +0x128 (FUN_00a5ede0
@@ -206,9 +217,17 @@ class Object016b6b30 /* derived name */
      * 0xa6015a to 0xa601a6 in FUN_00a5ede0) */
     static int cellAt(float x, float y)
     {
-        const int column = (int)x / 480;
-        const int row = (int)y / 270;
-        return (column < 0 ? 0 : column > 3 ? 3 : column) + (row < 0 ? 0 : row > 3 ? 3 : row) * 4;
+        int column = (int)x / 480;
+        int row = (int)y / 270;
+        if (column < 0)
+            column = 0;
+        else if (column > 3)
+            column = 3;
+        if (row < 0)
+            row = 0;
+        else if (row > 3)
+            row = 3;
+        return column + row * 4;
     }
 
   private:

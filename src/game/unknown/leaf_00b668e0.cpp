@@ -17,11 +17,6 @@ static inline bool isWithin(float distanceSquared, float limitSquared) /* derive
     return distanceSquared > 0.0f && distanceSquared < limitSquared;
 }
 
-/* NONMATCHING: 774 bytes for 774, 127 of 159 instructions equal in place. The first difference is at 0xb66903: the way
- * and its squared length stand in xmm3 and xmm2 in the base, in xmm2 and xmm3 here. The call at 0xb669d9 is written
- * twice: the base forms both nodes' addresses ahead of the group test (0xb6698f). One call behind a flag (also set as a
- * constant in each arm), the nodes named ahead of the test and the group test nested around the distance test were
- * measured and are not the base's. */
 void FUN_00b668e0(Piece00b66bf0 *piece, Piece00b66bf0 *other) /* derived name */
 {
     const Point0139c660 way(other->position.x - piece->position.x,
@@ -46,21 +41,13 @@ void FUN_00b668e0(Piece00b66bf0 *piece, Piece00b66bf0 *other) /* derived name */
         static const float D_5835358 = D_5834648 * D_5834648;
         if (piece->node.unknown450 != other->node.unknown450 &&
             isWithin(distanceSquared, D_5835358)) {
-            if (distanceSquared < piece->nearest.distanceSquared) {
-                piece->nearest.piece = other;
-                piece->nearest.distanceSquared = distanceSquared;
-                piece->nearest.way = way;
-            }
-            if (distanceSquared < other->nearest.distanceSquared) {
-                other->nearest.piece = piece;
-                other->nearest.distanceSquared = distanceSquared;
-                other->nearest.way = Point0139c660(-way.x, -way.y);
-            }
+            piece->nearest.keepNearer(other, way, distanceSquared);
+            other->nearest.keepNearer(piece, Point0139c660(-way.x, -way.y), distanceSquared);
         }
     }
 
     if (distanceSquared > 0.0f) {
-        const float reach = piece->node.unknown468 + other->node.unknown468;
+        const float reach = other->node.unknown468 + piece->node.unknown468;
         const float reachSquared = reach * reach;
         if (distanceSquared < reachSquared) {
             const Point0139c660 apart(other->position.x - piece->position.x,

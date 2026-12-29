@@ -56,49 +56,6 @@ void FUN_012de010(Vector4Loop &rotation, const Corner010d21a0 &corner) /* derive
     }
 }
 
-void FUN_012ddba0(const Grip010d2370 *grip, const u8 *unknown54); /* derived name */
-
-/* NONMATCHING: 798 bytes for 777, 5 of 166 instructions equal in place. FUN_010d2370 has the same 167 instructions
- * in another unit, the addresses apart. The base hands one rotation to both calls (0x12de220, 0x12de22c); here its
- * lanes are copied between them. The lower point is stored in each arm in the base (0x12de2da, 0x12de37b); stored
- * once behind them the text is 733 bytes. The palette is made at the end and none of its entries is read (0x12de40c
- * to 0x12de4c5): which entry was asked for, and what was drawn in it, the bytes do not show. The axis as a local
- * that FUN_013533f0 writes directly was measured and is not the base's. */
-void FUN_012de1e0(const Grip010d2370 *grip, Points010d2370 *above, /* derived name */
-                  Points010d2370 *below)
-{
-    FUN_012ddba0(grip, grip->unknown54);
-
-    Vector4Loop rotation;
-    FUN_012de010(rotation, *grip->corner);
-    const AxisValue01353470 axis =
-        axisY(Float4A(rotation[0], rotation[1], rotation[2], rotation[3]));
-
-    if (grip->owner->model->state->kind == 0x11) {
-        const Float4A &front = grip->corner->front;
-        above->points[0] = Float4A(front.x + axis.x * 0.6f, front.y + axis.y * 0.6f,
-                                   front.z + axis.z * 0.6f, front.w);
-        below->points[0] = Float4A(front.x - axis.x * 0.3f, front.y - axis.y * 0.3f,
-                                   front.z - axis.z * 0.3f, front.w);
-    } else {
-        const Float4A &front = grip->corner->front;
-        above->points[0] = Float4A(front.x + axis.x * 0.45f, front.y + axis.y * 0.45f,
-                                   front.z + axis.z * 0.45f, front.w);
-        below->points[0] = Float4A(front.x - axis.x * 0.3f, front.y - axis.y * 0.3f,
-                                   front.z - axis.z * 0.3f, front.w);
-    }
-
-    const Corner010d21a0 &corner = *grip->corner;
-    const Float4A middle((corner.origin.x + corner.front.x) * 0.5f,
-                         (corner.origin.y + corner.front.y) * 0.5f,
-                         (corner.origin.z + corner.front.z) * 0.5f, corner.origin.w);
-    above->points[1] = Float4A(middle.x + axis.x * 0.45f, middle.y + axis.y * 0.45f,
-                               middle.z + axis.z * 0.45f, middle.w);
-    below->points[1] = Float4A(middle.x - axis.x * 0.3f, middle.y - axis.y * 0.3f,
-                               middle.z - axis.z * 0.3f, middle.w);
-    drawAxis(axis, debugColor(0));
-}
-
 /* derived names: FUN_012de4f0 calls this three times, once an angle of the
  * record's (index 0, 1, 2) */
 void Record01490c60::FUN_012df6f0(unsigned index, Float4A &forward, Float4A &side,

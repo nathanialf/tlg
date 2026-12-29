@@ -11,13 +11,14 @@
  * is over, then drawn to the place the body holds by its state: a height (42), a point (43), a second
  * height (44); in state 45 the velocity is dropped and the value at +0x640 of the body eased. The
  * velocity takes the fall's step behind that, its y no higher than +0x124.
- * NONMATCHING: 1362 of 1367 bytes. Open, by address: 1.0 loaded at 0x79cfc8 and kept in xmm10 up to the
- * choice at 0x79d329; the velocity's products (0x79cff2 to 0x79d049: the step times the sum, then what is
- * left, in x and y; what is left times the sum, then the step, in z; here what is left times the step is
- * made once), and by it the registers from 0x79d07d to 0x79d295; the step read in both arms (0x79d2bf,
- * 0x79d2e9) and the length again behind the time's store (0x79d309); +0x150 not read again behind the
- * division (0x79d318). Refuted: the joint's index as an int; the way of the step made whole, each lane
- * multiplied as it is summed (the products stay); the moves of states 43 and 44 by the link's
+ * NONMATCHING: 1355 of 1367 bytes. Open, by address: the velocity's products in x and y (0x79d023 to
+ * 0x79d02f: the sum times the step, then what is left times that; here what is left times the step is made
+ * once for both, z is the base's), and by it the order of the sums from 0x79cfd8, the value's register
+ * (xmm1, here xmm11) and the registers up to 0x79d295; the step read in each arm (0x79d2bf, 0x79d2e9) and
+ * the length read again behind the time's store (0x79d309), here read in the second arm. Refuted: the
+ * joint's index as an int; the way of the step made whole, each lane multiplied as it is summed; the
+ * grouping of the products written lane by lane; the whole way less its share; the time moved on by a
+ * statement in each arm (the first arm adds nothing); the moves of states 43 and 44 by the link's
  * operator+(const Vector0077bac0 &, Float4A) (the way stays first at 0x79d1e2). */
 void Object016ad9f8::slot7(Start00774760 *start)
 {
@@ -41,10 +42,10 @@ void Object016ad9f8::slot7(Start00774760 *start)
     const float left = 1.0f - share;
     const Vector0077bac0 velocity(unknown130 + unknown110.x, unknown134 + unknown110.y,
                                   unknown138 + unknown110.z);
-    unknown68->position =
-        Float4A(start->point90.x + left * (velocity.x * start->unknown4),
-                start->point90.y + left * (velocity.y * start->unknown4),
-                start->point90.z + left * (velocity.z * start->unknown4), start->point90.w);
+    const Vector0077bac0 way(velocity.x * start->unknown4, velocity.y * start->unknown4,
+                             velocity.z * start->unknown4);
+    unknown68->position = Float4A(start->point90.x + left * way.x, start->point90.y + left * way.y,
+                                  start->point90.z + left * way.z, start->point90.w);
     if (placement.hasVelocity)
         unknown68->move(start->unknown4 * placement.velocity);
 
@@ -78,16 +79,17 @@ void Object016ad9f8::slot7(Start00774760 *start)
         break;
     case 45: {
         unknown110 = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+        float &time = unknown148;
         if (absolute(unknown150 - value) > 0.00001f) {
             unknown144 = length;
-            unknown148 = 0.0f;
+            time = 0.0f;
             unknown14c = unknown154;
             unknown150 = value;
         }
-        unknown148 += start->unknown4;
-        const float eased =
-            unknown144 != 0.0f ? clampBetween(unknown148 / unknown144, 0.0f, 1.0f) : 1.0f;
-        unknown154 = unknown14c + (unknown150 - unknown14c) * eased;
+        time += start->unknown4;
+        const float to = unknown150;
+        const float eased = unknown144 != 0.0f ? clampBetween(time / unknown144, 0.0f, 1.0f) : 1.0f;
+        unknown154 = unknown14c + (to - unknown14c) * eased;
         body->unknown640 = unknown154;
         break;
     }
