@@ -3,6 +3,7 @@
 #include "tlg_game_component002a45c0.h"
 #include "tlg_game_component0045b950.h"
 #include "tlg_game_joints0148a5e0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 
 extern const Name D_57d548c; /* derived name: the joint's name */
 extern const Name D_57d52a0; /* derived name: the key of a child's record */
@@ -19,7 +20,7 @@ extern const Name D_57d5490; /* derived name: the record's name looked for */
 // empty at the link, left by `continue`, keeps the second number here too (and
 // makes FUN_0045f4e0 equal); the child then becomes a select ahead of the return (`cmove r15, rbx`),
 // which the base does not have. What that local was is not known: the base shows no trace of it.
-Object016b85e0 *FUN_0045b950(const Component0045b950 *component) /* derived name */
+Object016b85e0 *FUN_0045b950(const SimpleSoldierAi2Ext *component) /* derived name */
 {
     if (component->skeleton.model) {
         const s16 index = component->skeleton.jointIndex(D_57d548c);

@@ -27,6 +27,7 @@
 #include "tlg_game_object016d4d28.h"
 #include "tlg_game_axis01353470.h"
 #include "tlg_game_unit_x.h"
+#include "tlg_game_object016bef30.h"
 
 /* derived names: FUN_00f509e0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -909,4 +910,48 @@ int FUN_00f54500(Float4A *vector, float (*curve)(float, float, float), float end
     const AxisValue01353470 turned = axisX(turn);
     vector->set(length * turned.x, length * turned.y, length * turned.z, turned.w);
     return 1;
+}
+
+/* derived name: the joint's frame an animation leads to at a time, over the block's transforms:
+ * filled through the first argument (0xf376f4 and its copy 0x1201bd4) */
+JointFrame013eb0a0 FUN_00f520e0(const Joint013eb0a0 *joint, const Object016c7fb0 *animation,
+                                const Transforms00beee10 *transforms, float time);
+
+/* derived name: slot 3 (FUN_00f37480): the animation the two names lead to is read at its end over the
+ * model's joints, and the frames of the rig's joints there are kept. */
+// NONMATCHING: 1528 bytes for 1498, 250 of 307 instructions equal by the listing (round 3042F):
+// the frame is 0x88 for 0x78, 0x10 of it between the product and the frame read, and no
+// instruction uses it; the slots below it stand 0x10 lower.
+void Object016bef30::slot3(const Context00f37480 *context)
+{
+    unknowne0 = 0;
+    unknowne4 = 0;
+    unknown50 = 0;
+    unknown58 = 0;
+    const Joint013eb0a0 *joint = context->joint;
+    static Name clipInfoName("PASetPredictClipInfo", false);
+    static Name clipName("PASetPredictClip", false);
+    Object016c7fb0 *animation;
+    if (!findAnimation(joint, clipInfoName, animation) &&
+        !findAnimation(joint, clipName, animation))
+        animation = FUN_013cfde0(joint, 0, 0u);
+    if (animation) {
+        const float end = (float)(unsigned)animation->frames * (1.0f / 30.0f);
+        Model0148a5e0 *model = FUN_00ca2f80(joint->object240);
+        Transforms00beee10 *transforms = FUN_00beee10(0, model->joints.size(), 0);
+        FUN_00be2bd0(animation, model);
+        JointFrame013eb0a0 frame = FUN_00f520e0(joint, animation, transforms, end);
+        frame.position = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+        _mm_store_ps(&frame.rotation.x, VECTOR_W.v);
+        placeAgainst(frame, joint);
+        /* derived names: the rig joints of the two sides, by index; the last two frames are joint 0's */
+        static const int joints150[4] = {10, 19};
+        static const int joints1d0[4] = {11, 20};
+        for (int i = 0; i < 4; ++i) {
+            frames150[i] = frameOf(transforms, joint->rigJoints->joints[joints150[i]]);
+            frames1d0[i] = frameOf(transforms, joint->rigJoints->joints[joints1d0[i]]);
+        }
+        FUN_00ebf3f0(transforms);
+    }
+    unknown20 = 0;
 }

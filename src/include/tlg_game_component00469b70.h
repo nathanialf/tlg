@@ -9,53 +9,8 @@
 #include "tlg_game_counted004b5ff0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00abc3b0.h"
 #include "tlg_game_object016b85e0.h"
-
-/* derived names: a slot of the part at +0x378, 0x28 bytes (leaf_00ad11a0.cpp's
- * Slot057d4a68_378): its index, the object it holds and its state, 2 once
- * ended */
-struct Slot00469b70 { /* derived name */
-    int index;        /* +0x0 */
-    u8 unknown4[0xc];
-    AtomicRef0045c470<SoldierTargetInfo> held10; /* +0x10 */
-    u8 unknown18[0x4];
-    int order1c; /* +0x1c: the lower of two running slots is the current one (FUN_00f3bf40) */
-    u8 unknown20[0x4];
-    int state24; /* +0x24: non-zero while in use, 2 once ended */
-};
-
-/* derived names: the part at +0x378 of the component (leaf_00ad11a0.cpp's
- * Part057d4a68_378): the two slots and the slot that ended last */
-struct Part00469b70 { /* derived name */
-    u8 unknown0[0x50];
-    Slot00469b70 slots[2]; /* +0x50 */
-    Slot00469b70 *ended;   /* +0xa0 */
-
-    /* the index of the slot that ended last, -1 for none or one not ended */
-    int endedIndex() const /* derived name */
-    {
-        return ended && ended->state24 == 2 ? ended->index : -1;
-    }
-
-    /* the index of the current slot: the one that ended last, else the
-     * running slot of the two, the second when only it runs or when its
-     * order is not above the first's; -1 for none (FUN_00f3bf40: `cmp edx,
-     * [rcx+0x94]; jle`) */
-    int currentIndex() const /* derived name */
-    {
-        if (ended)
-            return ended->index;
-        int index = -1;
-        int order = -1;
-        if (slots[0].state24) {
-            index = slots[0].index;
-            order = slots[0].order1c;
-        }
-        if (slots[1].state24 && (index == -1 || order > slots[1].order1c))
-            index = slots[1].index;
-        return index;
-    }
-};
 
 /* derived names: the record at +0x390 of the component, its kind at +0x10
  * (10: a weapon given to it is not put under a named holder, FUN_00467c20) */
@@ -75,7 +30,7 @@ struct Component00469b70 : Object01343880 { /* derived name */
     AtomicRef0045c470<Object016b9108> unknown358; /* +0x358 */
     Object016b85e0 *unknown360;                   /* +0x360 */
     u8 unknown368[0x10];
-    Part00469b70 *part; /* +0x378 */
+    Object00abc3b0 *part; /* +0x378 */
     u8 unknown380[0x10];
     Record00469b70 *unknown390; /* +0x390 */
     u8 unknown398[0x47c - 0x398];
@@ -95,8 +50,6 @@ struct Component00469b70 : Object01343880 { /* derived name */
 };
 
 static_assert(__builtin_offsetof(Component00469b70, unknown47c) == 0x47c, "the field's offset");
-static_assert(sizeof(Slot00469b70) == 0x28 && __builtin_offsetof(Slot00469b70, order1c) == 0x1c,
-              "Slot00469b70::order1c");
 
 /* the object FUN_0045c470 sets the component's reference to: a class of its
  * own over the counted one (the pointer is converted before the exchange:

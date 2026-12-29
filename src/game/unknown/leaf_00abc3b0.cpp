@@ -6,6 +6,6 @@
  * both slots emptied */
 Object00abc3b0::Object00abc3b0(Object016a9a38 *owner) : owner(owner), count(0), ended(0)
 {
-    slot50.reset();
-    slot78.reset();
+    slots[0].reset();
+    slots[1].reset();
 }

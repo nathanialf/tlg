@@ -4,6 +4,7 @@
 #include "tlg_hks.h"
 #include "tlg_hks_string.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 
 /* derived names: the script C function "Soldier_IsWaitingForDelete"
  * (FUN_002212a0 registers it through FUN_00c89b70, lea at 0x222ffa): reads
@@ -13,15 +14,6 @@
  * component of the type D_57d4a68 points to, pushes whether the first such
  * component's int at +0x47c (FUN_0046f290 makes it 5) is not 0, else the
  * string "not exist"; returns 1. The C function's own name is unknown. */
-
-/* derived names: the component of the type D_57d4a68 points to, as far as
- * this function reads it: an int at +0x47c */
-struct Component004683a0 : Object01343880 { /* derived name */
-    u8 unknown34[0x448];
-    /* +0x47c: how it died, 0 while it lives (leaf_00ad11a0.cpp's deadType). volatile:
-     * every read is made, FUN_00ac2b90 reads it twice with nothing between (0xac2bcf) */
-    volatile int unknown47c;
-};
 
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
@@ -36,8 +28,8 @@ int FUN_004683a0(lua_State *state) /* derived name */
     if (object && object->isKindOf(D_5939080)) {
         Object016b85e0 *node = static_cast<Object016b85e0 *>(object);
         if (node->unknown24 & 1) {
-            Component004683a0 *component =
-                static_cast<Component004683a0 *>(node->findComponent(D_57d4a68));
+            SimpleSoldierAi2Ext *component =
+                static_cast<SimpleSoldierAi2Ext *>(node->findComponent(D_57d4a68));
             if (component) {
                 if (component->unknown47c != 0)
                     pushBoolean(state, true);

@@ -3,6 +3,7 @@
 #include "tlg_game_node.h"
 #include "tlg_hks.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 
 /* derived names: the script C function "Soldier_SetArmorMaterial"
  * (FUN_002212a0 registers it through FUN_00c89b70, lea at 0x222fe4): reads
@@ -14,21 +15,6 @@
  * the byte at +0x205 of the game's settings is too, or when the flag is
  * clear and the record's int at +0x48 is 4; returns 0 (no results). The C
  * function's own name is unknown. */
-
-/* derived names: the record at +0x390 of the component */
-struct Record00468240 { /* derived name */
-    u8 unknown0[0x31];
-    bool unknown31; /* +0x31 */
-    u8 unknown32[0x16];
-    int unknown48; /* +0x48 */
-};
-
-/* derived names: the component of the type D_57d4a68 points to, as far as
- * this function reads it: the record at +0x390 */
-struct Component00468240 : Object01343880 { /* derived name */
-    u8 unknown34[0x35c];
-    Record00468240 *unknown390; /* +0x390 */
-};
 
 /* derived names: the object the pointer at 0x57c9390 holds, its settings
  * reached through +0x38 and +0x900: bit 0 of the byte at +0x205 */
@@ -60,10 +46,10 @@ int FUN_00468240(lua_State *state) /* derived name */
     ArgumentReader00c8c290 reader(state);
     FUN_00c8c290(&reader, &object);
     if (object && object->isKindOf(D_5939080)) {
-        Component00468240 *component = static_cast<Component00468240 *>(
+        SimpleSoldierAi2Ext *component = static_cast<SimpleSoldierAi2Ext *>(
             static_cast<Object016b85e0 *>(object)->findComponent(D_57d4a68));
         if (component) {
-            if (Record00468240 *record = component->unknown390) {
+            if (State004590c0 *record = component->state390) {
                 bool setting = D_57c9390->unknown38->unknown900->flags205 & 1;
                 if ((setting && record->unknown31) ||
                     (!record->unknown31 && record->unknown48 == 4))

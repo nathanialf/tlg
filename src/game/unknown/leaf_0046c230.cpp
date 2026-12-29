@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 
 /* derived names: a script C function: called with one boolean argument it
  * sets the flag at +0x175 of the mission (the object at +0x900 of the
@@ -25,11 +26,6 @@ struct Game0046c230 { /* derived name */
     Member0046c230 *unknown38; /* +0x38 */
 };
 
-struct Component0046c230 : Object01343880 { /* derived name */
-    u8 unknown34[0x460];
-    bool unknown494; /* +0x494 */
-};
-
 extern Game0046c230 *D_57c9390; /* derived name */
 extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 
@@ -42,8 +38,8 @@ int FUN_0046c230(lua_State *state) /* derived name */
     }
     bool found = false;
     Object016b9108 *object = nodeArgument(state);
-    Component0046c230 *component =
-        object ? static_cast<Component0046c230 *>(
+    SimpleSoldierAi2Ext *component =
+        object ? static_cast<SimpleSoldierAi2Ext *>(
                      static_cast<Object016b85e0 *>(object)->component(D_57d4a68))
                : 0;
     if (component) {

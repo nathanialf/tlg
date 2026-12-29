@@ -4,6 +4,7 @@
 #include "tlg_hks.h"
 #include "tlg_game_object016b1c18.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_trophysetting.h"
 
 /* derived names: the script C function "Soldier_TROPHY_IncCount_PulseDefeat"
@@ -14,13 +15,6 @@
  * D_57d4a68 points to has its int at +0x480 set, the pulse defeats are
  * counted as leaf_00ad11a0.cpp's FUN_00ad2d70 counts them; returns 0 (no
  * results). The C function's own name is unknown. */
-
-/* derived names: the component of the type D_57d4a68 points to, as far as
- * this function reads it: an int at +0x480 (FUN_00ace7a0 acts for 1 to 5) */
-struct Component0046fe50 : Object01343880 { /* derived name */
-    u8 unknown34[0x44c];
-    int unknown480; /* +0x480 */
-};
 
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x108];
@@ -49,7 +43,7 @@ int FUN_0046fe50(lua_State *state) /* derived name */
     ArgumentReader00c8c290 reader(state);
     FUN_00c8c290(&reader, &object);
     if (object && object->isKindOf(D_5939080)) {
-        Component0046fe50 *component = static_cast<Component0046fe50 *>(
+        SimpleSoldierAi2Ext *component = static_cast<SimpleSoldierAi2Ext *>(
             static_cast<Object016b85e0 *>(object)->findComponent(D_57d4a68));
         if (component && component->unknown480 != 0)
             return 0;

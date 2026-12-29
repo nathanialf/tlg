@@ -3,6 +3,7 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_hks_string.h"
 
 /* derived names: a script C function: with two arguments or more, the
@@ -14,18 +15,11 @@
  * +0x205 and 1 without), no record 0; the name of the mode (the table at
  * 0x16a9f30 for 0 to 4, else D_57d7148) is pushed as a string, "A" for the
  * empty name. Returns 1. */
-struct Record00467f40 { /* derived name */
-    u8 unknown0[0x31];
-    bool unknown31; /* +0x31 */
-    u8 unknown32[0x16];
-    int unknown48; /* +0x48 */
-};
-
 /* a node of the records' table: the key a name's index, 64 chains picked by
  * its low six bits */
 struct RecordNode00467f40 {   /* derived name */
     unsigned key;             /* +0x0 */
-    Record00467f40 *record;   /* +0x8 */
+    State004590c0 *record;    /* +0x8 */
     RecordNode00467f40 *next; /* +0x10 */
 };
 
@@ -35,7 +29,7 @@ struct Settings00467f40 { /* derived name */
     u8 unknown70[0x195];
     u8 flags205; /* +0x205 */
 
-    Record00467f40 *record(const Name &name) const /* derived name */
+    State004590c0 *record(const Name &name) const /* derived name */
     {
         for (RecordNode00467f40 *node = chains[name.index & 0x3f]; node; node = node->next)
             if (node->key == name.index)
@@ -43,7 +37,7 @@ struct Settings00467f40 { /* derived name */
         return 0;
     }
 
-    int mode(const Record00467f40 *record) const /* derived name */
+    int mode(const State004590c0 *record) const /* derived name */
     {
         if (flags205 & 1) {
             if (record->unknown31)
@@ -67,11 +61,6 @@ struct Game00467f40 { /* derived name */
     World00467f40 *world; /* +0x38 */
 };
 
-struct Component00467f40 : Object01343880 { /* derived name */
-    u8 unknown34[0x358];
-    Record00467f40 *record; /* +0x390 */
-};
-
 extern Game00467f40 *D_57c9390;
 extern Type00503fb0 *D_57d4a68;        /* derived name: the component's type */
 extern Name D_57d71b8;                 /* derived name: the default record's name */
@@ -88,15 +77,15 @@ int FUN_00467f40(lua_State *state) /* derived name */
     if (argumentCount(state) >= 2) {
         Name name = nameArgument(state, 2);
         Settings00467f40 *settings = D_57c9390->world->settings;
-        if (Record00467f40 *record = settings->record(name))
+        if (State004590c0 *record = settings->record(name))
             mode = settings->mode(record);
-        else if (Record00467f40 *fallback = settings->record(D_57d71b8))
+        else if (State004590c0 *fallback = settings->record(D_57d71b8))
             mode = settings->mode(fallback);
     } else if (Object016b9108 *object = nodeArgument(state)) {
-        Component00467f40 *component = static_cast<Component00467f40 *>(
+        SimpleSoldierAi2Ext *component = static_cast<SimpleSoldierAi2Ext *>(
             static_cast<Object016b85e0 *>(object)->component(D_57d4a68));
-        if (component && component->record)
-            mode = D_57c9390->world->settings->mode(component->record);
+        if (component && component->state390)
+            mode = D_57c9390->world->settings->mode(component->state390);
     }
     const Name &modeName = (unsigned)mode <= 4 ? *D_16a9f30[mode] : D_57d7148;
     pushString(state, modeName.length() ? modeName.string() : D_15bf4e6);

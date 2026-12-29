@@ -387,7 +387,8 @@ struct SimpleSoldierAi2Ext : Object01343880 {
     u8 unknown48d;
     bool unknown48e; /* +0x48e */
     bool unknown48f; /* +0x48f */
-    u8 unknown490[0x5];
+    u8 unknown490[0x4];
+    bool unknown494; /* +0x494: set by a script (leaf_0046c230.cpp), tested at 0xad237a */
     bool unknown495; /* +0x495: set by a script (leaf_0046c3e0.cpp) */
     u8 unknown496[0x2];
     bool unknown498; /* +0x498 */

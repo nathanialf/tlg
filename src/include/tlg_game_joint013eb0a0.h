@@ -42,20 +42,38 @@ struct Weights00ff2bf0 { /* derived name */
     float unknown948; /* +0x948 */
 };
 
+struct Machine005888f0; /* tlg_game_machine005888f0.h */
+class Object016b9108;
+
+/* derived names: the skeleton's joints a rig places its limbs by, as far as FUN_00f37480 (0xf3780e
+ * to 0xf3799e) and FUN_01201960 (0x1201cee to 0x1201e7e) read them: the first for the frames
+ * that have none of their own */
+struct RigJoints00f37480 { /* derived name */
+
+    int joints[21]; /* +0x0 */
+};
+
 /* derived names: a joint: its node at +0x40, its offset from the node's
  * position at +0x80 and its own rotation at +0x90 */
 struct Joint013eb0a0 { /* derived name */
     u8 unknown0[0x40];
     Node013eb0a0 *node; /* +0x40 */
-    u8 unknown48[0x38];
+    u8 unknown48[0x18];
+    Machine005888f0 *machine; /* +0x60: its lists of clips (0xf375a7) */
+    u8 unknown68[0x18];
     Vec4 offset;         /* +0x80 */
     Quaternion rotation; /* +0x90 */
-    u8 unknowna0[0x1d0];
+    u8 unknowna0[0x1a0];
+    Object016b9108 *object240; /* +0x240: the model of FUN_00f37480 is its (0xf3769d) */
+    Object016b9108 *object248; /* +0x248: and FUN_01201960's this one's (0x1201b7d) */
+    u8 unknown250[0x20];
     const Weights00ff2bf0 *weights270; /* +0x270 */
     u8 unknown278[0x8];
     const Settings012444b0 *settings; /* +0x280 (FUN_012444b0) */
     u8 unknown288[0x18];
     Setting00fb3150 *unknown2a0; /* +0x2a0 */
+    u8 unknown2a8[0x30];
+    const RigJoints00f37480 *rigJoints; /* +0x2d8 */
 };
 
 /* derived names: the frame returned for a joint: a position and a

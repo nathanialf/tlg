@@ -3,6 +3,7 @@
 #include "tlg_game_node.h"
 #include "tlg_hks.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 
 /* derived names: the script C function "Soldier_ForceYoroke" (FUN_002212a0
  * registers it through FUN_00c89b70, lea at 0x2234f6): reads its first
@@ -12,13 +13,6 @@
  * first such component's int at +0xa54 is set to the second argument's
  * number, truncated; returns 0 (no results). The C function's own name is
  * unknown. */
-
-/* derived names: the component of the type D_57d4a68 points to, as far as
- * this function writes it: an int at +0xa54 */
-struct Component0046f510 : Object01343880 { /* derived name */
-    u8 unknown34[0xa20];
-    int unknowna54; /* +0xa54 */
-};
 
 extern Type00503fb0 *D_5939080; /* derived name: the node's type */
 extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
@@ -31,10 +25,10 @@ int FUN_0046f510(lua_State *state) /* derived name */
     ArgumentReader00c8c290 reader(state);
     FUN_00c8c290(&reader, &object);
     if (object && object->isKindOf(D_5939080)) {
-        Component0046f510 *component = static_cast<Component0046f510 *>(
+        SimpleSoldierAi2Ext *component = static_cast<SimpleSoldierAi2Ext *>(
             static_cast<Object016b85e0 *>(object)->findComponent(D_57d4a68));
         if (component)
-            component->unknowna54 = (int)toNumber(state, 2);
+            component->askedSide = (int)toNumber(state, 2);
     }
     return 0;
 }

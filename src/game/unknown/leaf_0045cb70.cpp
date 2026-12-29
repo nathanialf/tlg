@@ -22,11 +22,11 @@ extern Type00503fb0 *D_57d8258;
 // Refuted (round 2994D, r869): the ground part summed into a value of its own ahead of the height: the same object
 Object016b9108 *FUN_0045cb70(Component00469b70 *component, unsigned name) /* derived name */
 {
-    Part00469b70 *part = component->part;
+    Object00abc3b0 *part = component->part;
     const int index = part->endedIndex();
     SoldierTargetInfo *held = 0;
     for (int i = 0; i < 2; ++i) {
-        Slot00469b70 &slot = part->slots[i];
+        Slot00abc3b0 &slot = part->slots[i];
         if (slot.state24 && slot.index == index && (held = slot.held10.get()))
             break;
     }

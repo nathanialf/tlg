@@ -5,6 +5,7 @@
 #define TLG_GAME_OBJECT00ABC3B0_H
 
 #include "tlg_types.h"
+#include "tlg_game_counted004b5ff0.h"
 #include "tlg_game_node.h"
 
 class Object016a9a38;
@@ -23,16 +24,16 @@ struct Slot00abc3b0 /* derived name */
         kind = 0;
         time18 = 0;
         held10.clear();
-        unknown1c = 0;
+        order1c = 0;
         unknown20 = 0;
         state24 = 0;
     }
 
-    int index;                                /* +0x0: -1 when empty (derived name) */
-    const SlotKind00abc3b0 *kind;             /* +0x8 (derived name) */
-    AtomicRef0045c470<Object016b9108> held10; /* +0x10 */
-    float time18;                             /* +0x18: a float (`vmovss` at 0xabcdae) */
-    int unknown1c;
+    int index;                                   /* +0x0: -1 when empty (derived name) */
+    const SlotKind00abc3b0 *kind;                /* +0x8 (derived name) */
+    AtomicRef0045c470<SoldierTargetInfo> held10; /* +0x10 */
+    float time18;                                /* +0x18: a float (`vmovss` at 0xabcdae) */
+    int order1c;    /* +0x1c: the lower of two running slots is the current one (FUN_00f3bf40) */
     bool unknown20; /* +0x20: set once the kind's start test fails */
     int state24;    /* +0x24 (derived name) */
 };
@@ -69,14 +70,44 @@ class Object00abc3b0 /* derived name */
         return result;
     }
 
+    /* the index of the slot that ended last, -1 for none or one not ended */
+    int endedIndex() const /* derived name */
+    {
+        return ended && ended->state24 == 2 ? ended->index : -1;
+    }
+
+    /* the index of the current slot: the one that ended last, else the
+     * running slot of the two, the second when only it runs or when its
+     * order is not above the first's; -1 for none (FUN_00f3bf40: `cmp edx,
+     * [rcx+0x94]; jle`) */
+    int currentIndex() const /* derived name */
+    {
+        if (ended)
+            return ended->index;
+        int index = -1;
+        int order = -1;
+        if (slots[0].state24) {
+            index = slots[0].index;
+            order = slots[0].order1c;
+        }
+        if (slots[1].state24 && (index == -1 || order > slots[1].order1c))
+            index = slots[1].index;
+        return index;
+    }
+
     Object016a9a38 *owner;    /* +0x0 */
     Entry00abc5b0 entries[4]; /* +0x8 */
     int count;                /* +0x48 */
     u8 unknown4c[0x4];
-    Slot00abc3b0 slot50;                     /* +0x50 */
-    Slot00abc3b0 slot78;                     /* +0x78 */
+    Slot00abc3b0 slots[2];                   /* +0x50 */
     Slot00abc3b0 *ended;                     /* +0xa0 */
     Ref00503fb0<Object016b9108> referenceA8; /* +0xa8 */
 };
+
+static_assert(sizeof(Slot00abc3b0) == 0x28 && __builtin_offsetof(Slot00abc3b0, order1c) == 0x1c,
+              "Slot00abc3b0");
+static_assert(__builtin_offsetof(Object00abc3b0, slots) == 0x50 &&
+                  __builtin_offsetof(Object00abc3b0, ended) == 0xa0,
+              "Object00abc3b0");
 
 #endif

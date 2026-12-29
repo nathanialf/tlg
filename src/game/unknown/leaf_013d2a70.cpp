@@ -1,47 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_array.h"
-#include "tlg_game_name.h"
-#include "tlg_game_object013d30f0.h"
-#include "tlg_simd.h"
-
-/* derived names: the class whose vtable is at 0x16bef30
- * (config/vtables.derived.base.txt, stored by FUN_00f36c00 and FUN_013d2cb0):
- * thirteen slots. Its fields are traced where the destructor tears them
- * down and the constructor FUN_00f36c00 makes them: four names at +0x10 and
- * a fifth at +0x24, three arrays of 16-byte vectors at +0xf0 (the
- * constructor sizes them 5, 2 and 2), and the object of the vtable at
- * 0x16d3750 at +0x260. The rest is not traced. */
-class Object016bef30 /* derived name */
-{
-  public:
-    virtual ~Object016bef30();
-    virtual void slot2();  /* derived name: 0x1af750; not traced */
-    virtual void slot3();  /* derived name: 0xf37480; not traced */
-    virtual void slot4();  /* derived name: 0x1af750; not traced */
-    virtual void slot5();  /* derived name: 0x1af750; not traced */
-    virtual void slot6();  /* derived name: 0x1af750; not traced */
-    virtual void slot7();  /* derived name: 0xf385a0; not traced */
-    virtual void slot8();  /* derived name: 0xf39850; not traced */
-    virtual void slot9();  /* derived name: 0x7fac0; not traced */
-    virtual void slot10(); /* derived name: 0x13d26f0; not traced */
-    virtual void slot11(); /* derived name: 0x42d0; not traced */
-    virtual void slot12(); /* derived name: 0x13d1b30; not traced */
-
-  private:
-    void *owner8; /* +0x8: the constructor's argument */
-    Name name10;  /* +0x10 */
-    Name name14;  /* +0x14 */
-    Name name18;  /* +0x18 */
-    Name name1c;  /* +0x1c */
-    int unknown20;
-    Name name24; /* +0x24 */
-    u8 unknown28[0xc8];
-    Array05943280<Vec4> vectorsF0;  /* +0xf0 */
-    Array05943280<Vec4> vectors108; /* +0x108 */
-    Array05943280<Vec4> vectors120; /* +0x120 */
-    u8 unknown138[0x128];
-    Object013d30f0 member260; /* +0x260 */
-};
+#include "tlg_game_object016bef30.h"
 
 /* derived name: FUN_013d2cb0, the base-object destructor (D2): the body is
  * empty; the members are destroyed last to first (the member at +0x260 and
