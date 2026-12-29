@@ -40,8 +40,8 @@ Name D_57d1ad0(D_156814d);
  * mesh, and the angle is the one between the path's end and that way's start.
  * With the query's fourth argument, or bit 5 of "dispFlags", the points and
  * the answers are recorded in the generator. */
-// NONMATCHING: 13/1422 instructions in place, 7196 of 7126 bytes,
-// 906 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
+// NONMATCHING: 23/1422 instructions in place, 7148 of 7126 bytes,
+// 915 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
 // this file's VECTOR_EPSILON and VECTOR_ONE (0x57d1ab0, 0x57d1ac0).
 void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                   Query003c8210 *query) /* derived name */
@@ -108,10 +108,10 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                     const bool turned = inside && backwards;
                     const Float4A from = (turned ? next : point)->point;
                     const Float4A to = (turned ? point : next)->point;
-                    if (recorded) {
-                        generator->recorder.points.push(
-                            Record003d1d90{next->point, next->direction30, 0});
-                    }
+                    const Float4A at = next->point;
+                    const Float4A heading = next->direction30;
+                    if (recorded)
+                        generator->recorder.points.push(Record003d1d90{at, heading, 0});
                     const float fromX = from.x - position.x;
                     const float fromZ = from.z - position.z;
                     const float fromSquared = fromX * fromX + fromZ * fromZ;
