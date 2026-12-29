@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_gameobjectext.h"
 #include "tlg_game_object016ad548.h"
 
@@ -24,9 +25,9 @@ void Object016ad548::slot17(Pose0077bac0 *pose)
     rotation.xyzw = pose->rotationd0.xyzw.unaligned();
     const Float4A offset = pose->pointe0;
     Quaternion turn;
-    FUN_013439c0(&turn.xyzw, &rotation.xyzw, &unknown68->rotation.xyzw);
+    FUN_013439c0(&turn.xyzw, &rotation.xyzw, &unknown68->rotDelta.xyzw);
     /* the point twice in the frame (-0x60 and -0x70, 0x790308 to 0x790329) */
-    const Float4A point = offset + Vector0077bac0(unknown68->position);
+    const Float4A point = offset + Vector0077bac0(unknown68->posDelta);
     const Float4A last = point;
     const Target00777cb0 *held = link100.held8.get();
     const int index = unknown68->walker53c0.route.indexOfEdge(link100.unknown0, link100.held8);
@@ -44,7 +45,7 @@ void Object016ad548::slot17(Pose0077bac0 *pose)
     /* the body is read again behind the name (0x790414) and behind the store
      * (0x7904d3) */
     int active = 1;
-    if (unknown68->walker53c0.flags2 & 0x10) {
+    if (unknown68->walker53c0.sensorFlags & 0x100000) {
         const Object0136b4f0 &sides = unknown68->walker53c0.sides30;
         active = sides.sides[0].active() || sides.sides[1].active();
     }

@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_edgesense.h"
 #include "tlg_game_lanedistance.h"
 #include "tlg_game_object016ad930.h"
@@ -25,11 +26,11 @@
 // slots of the frame changed for each other (0x79bbfe, 0x79bc1d)
 void Object016ad930::slot8(Start00774760 *pose)
 {
-    unknown68->rotation.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
-    unknown68->position = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+    unknown68->rotDelta.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+    unknown68->posDelta = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
     if (!slot22())
         return;
-    Body0077bac0 *body = unknown68;
+    CustomProxyExt *body = unknown68;
     const Float4A &turn = pose->rotation60; /* derived name */
     const Part0079af40 &part = body->part5120;
     const u64 value = link100.unknown0;
@@ -60,7 +61,7 @@ void Object016ad930::slot8(Start00774760 *pose)
     unknown160 = 0;
     if (edge.flags & id) {
         const Float4A &before = pose->rotationd0.xyzw;
-        if (body->unknown1c18 == 22) {
+        if (body->State == 22) {
             const int along = leadsAhead(edge, before);
             Record0136ad80 record;
             record.edge = index;
@@ -81,7 +82,7 @@ void Object016ad930::slot8(Start00774760 *pose)
         /* derived name: the way a holder stands off to there */
         const Float4 off = FUN_007a5f70(part.way.edges, index, unknown164, 0, part.unknown5c, gone);
         const Float4A facing = rotationFacing(off);
-        switch (unknown68->unknown1c18) {
+        switch (unknown68->State) {
         case 23:
         case 24:
             rotateBy(unknownb0, turn);
@@ -103,8 +104,8 @@ void Object016ad930::slot8(Start00774760 *pose)
         const Float4A place(faded.x + target.x - offset.x - pose->pointe0.x,
                             faded.y + target.y - offset.y - pose->pointe0.y,
                             faded.z + target.z - offset.z - pose->pointe0.z, target.w);
-        unknown68->rotation.xyzw = result;
-        unknown68->position = place;
+        unknown68->rotDelta.xyzw = result;
+        unknown68->posDelta = place;
     }
     const PathPoint00b0bbf0 &stood = part.way.edges[index];
     unknown70->hit.reset();

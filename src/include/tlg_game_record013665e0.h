@@ -10,7 +10,7 @@
 #include "tlg_game_object016a7620.h"
 #include "tlg_math.h"
 
-/* derived names: a record of the character (Object016ac7c8 +0x1330): FUN_013665e0 empties it, handed
+/* derived names: a record of the character (CustomProxyExt +0x1330): FUN_013665e0 empties it, handed
  * the member's address (0x704b14, 0x71b2c7 to 0x71b34d). The character's functions read its vectors
  * one by one, each its own field: +0x40 and +0x50 at 0x71fb6e, +0x70 to +0xa0 at 0x721a94, +0x90 and
  * +0xb0 at 0x762b34, +0xd0 and +0xe0 at 0x71fd57, +0x130 at 0x74cc9d. INFERRED: the type of every

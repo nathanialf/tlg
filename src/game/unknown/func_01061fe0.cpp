@@ -1686,8 +1686,8 @@ void Object01052d30::FUN_010532f0(FadeState016c1040 *state)
                 easeInOutSine((held - twistStartAngle) / (twistEndAngle - twistStartAngle));
             Object016b85e0 *const node = model->unknown230;
             if (node) {
-                const Object016ac7c8 *const character =
-                    static_cast<const Object016ac7c8 *>(node->component(D_5814e08));
+                const CustomProxyExt *const character =
+                    static_cast<const CustomProxyExt *>(node->component(D_5814e08));
                 if (character) {
                     float amount = eased * reach.unknown20;
                     /* a wall on the member's side, nearer than half a metre, turns the body too

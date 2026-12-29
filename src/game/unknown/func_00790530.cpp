@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_gameobjectext.h"
 #include "tlg_game_matrix010c25d0.h"
 #include "tlg_game_matrix01343890.h"
@@ -42,7 +43,7 @@ void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q); /* deri
  * writes no answer (0x7753f6) and reads x, y and z of the point (0x775117 to 0x775124) and two dwords
  * of the body (0x775329, 0x775330) */
 void FUN_00774fd0(Object0136b4f0 *sides, const Float4A &rotation, const Float4A &point,
-                  const Body0077bac0 *body); /* derived name */
+                  const CustomProxyExt *body); /* derived name */
 
 Object01343880 *FUN_0075d110(Object016b85e0 *node, const Name &name, int active); /* derived name */
 
@@ -215,8 +216,8 @@ void Object016ad548::slot6(const Start00774760 *start)
     /* taken ahead of the record (0x78e752, 0x78e772), read for the request (0x78e7b1) */
     const Edges007a5270 &route = walker.route;
     bool counted = true;
-    if (unknown68->unknown1c18 == 25)
-        counted = unknown68->unknown678 == 3 && 0.00001f < unknown68->position.y;
+    if (unknown68->State == 25)
+        counted = unknown68->PreviousFrameDynamicsState == 3 && 0.00001f < unknown68->posDelta.y;
     /* the plane through the start's point, as FUN_0078ef00 makes its own (0x78f67b to 0x78f6e6): the
      * point's three lanes are read together (0x78e4fd to 0x78e50f), and so are the side's (0x78e542
      * to 0x78e550) */
@@ -243,7 +244,7 @@ void Object016ad548::slot6(const Start00774760 *start)
     }
     const u32 all = static_cast<u32>(length / step);
     unknown130 = steps < all ? steps : all;
-    if (unknown68->unknown1c14 == 7 && static_cast<int>(unknown130 - 1) < 0) {
+    if (unknown68->PreviousFrameState == 7 && static_cast<int>(unknown130 - 1) < 0) {
         Record0136ad80 record;
         /* the record's own type, as FUN_0078ef00 keeps its flag (made at 0x78e7ff, ahead of the
          * second test at 0x78e801) */
@@ -284,7 +285,7 @@ void Object016ad548::slot6(const Start00774760 *start)
     Float4 rotation;
     FUN_00790760(&rotation, edge.side, reference.x, reference.y, reference.z,
                  walker.member1c0.unknown30);
-    const int state = unknown68->unknown1c18;
+    const int state = unknown68->State;
     switch (state) {
     case 26:
     case 27:
@@ -349,8 +350,8 @@ void Object016ad548::slot6(const Start00774760 *start)
 // 0x78f4bb)
 void Object016ad548::slot9(const Start00774760 *step)
 {
-    unknown68->rotation.xyzw = Float4A(VECTOR_W);
-    unknown68->position = Float4A(VECTOR_W);
+    unknown68->rotDelta.xyzw = Float4A(VECTOR_W);
+    unknown68->posDelta = Float4A(VECTOR_W);
     if (!slot22())
         return;
     /* the step's members that are handed on by address, and the held object, are taken ahead of the
@@ -366,8 +367,8 @@ void Object016ad548::slot9(const Start00774760 *step)
     const int index = walker.route.indexOfEdge(link100.unknown0, link100.held8);
     if (index == -1)
         return;
-    unknown68->rotation.xyzw = step->rotation80;
-    unknown68->position = step->point90;
+    unknown68->rotDelta.xyzw = step->rotation80;
+    unknown68->posDelta = step->point90;
     const PathPoint00b0bbf0 &edge = walker.route.edges[index];
     const float distance = link100.distance;
     /* made in the record's scope (0x78f224) and not given back with it: the record's slot, the point's
@@ -437,7 +438,7 @@ void Object016ad548::slot9(const Start00774760 *step)
         FUN_00790760(&rotation.unaligned(), found.side, reference.x, reference.y, reference.z, up);
         /* the object's rotation is taken behind the condition, on each way to the choice (0x78f44d,
          * 0x78f486), stored once (0x78f4a8) and kept in a register for the products (0x78f5de) */
-        const bool half = unknown68->unknown1c18 == 25 && !(held->unknown14c & 1);
+        const bool half = unknown68->State == 25 && !(held->unknown14c & 1);
         Float4A &own = unknownb0;
         if (half)
             own = rotationY(180.0f).xyzw;
@@ -517,12 +518,12 @@ void Object016ad548::slot9(const Start00774760 *step)
             product(Float4A(-step->rotationd0.xyzw.x, -step->rotationd0.xyzw.y,
                             -step->rotationd0.xyzw.z, step->rotationd0.xyzw.w),
                     facing);
-        unknown68->position = position;
-        unknown68->rotation.xyzw = leftOver;
+        unknown68->posDelta = position;
+        unknown68->rotDelta.xyzw = leftOver;
         trackMember(step);
-        const Float4A at(unknown68->position.x + step->pointe0.x,
-                         unknown68->position.y + step->pointe0.y,
-                         unknown68->position.z + step->pointe0.z, step->pointe0.w);
+        const Float4A at(unknown68->posDelta.x + step->pointe0.x,
+                         unknown68->posDelta.y + step->pointe0.y,
+                         unknown68->posDelta.z + step->pointe0.z, step->pointe0.w);
         unknown70->hit.reset();
         unknown70->hit.found = 1;
         unknown70->hit.point = at;

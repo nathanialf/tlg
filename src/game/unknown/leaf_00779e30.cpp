@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016ad228.h"
 #include "tlg_game_point007560c0.h"
 #include "tlg_game_pointrotation.h"
@@ -27,18 +28,18 @@ void Object016ad228::slot7(Start00774760 *pose)
         _mm_store_ps(&target.x, stands.vector()); /* taken whole (0x779eb4, 0x779ec0) */
         const Float4A looksFrom = rotation;       /* derived name */
         const Float4A goal = target;              /* derived name */
-        unknown68->rotation.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
-        unknown68->position = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+        unknown68->rotDelta.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+        unknown68->posDelta = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
         { /* the body's turn: its slots are used again behind it (0x77a08d, 0x77a0a7, 0x77a0ae) */
             const Float4A blend = FUN_0136b280(); /* derived name (0x779f14) */
             const Float4A looks = product(product(looksFrom, blend), unknownb0);
             const Float4A turn = product(Float4A(-own.x, -own.y, -own.z, own.w), looks);
-            unknown68->rotation.xyzw = turn; /* the body read behind the product (0x779fb5) */
+            unknown68->rotDelta.xyzw = turn; /* the body read behind the product (0x779fb5) */
         }
         { /* the body's place: the record below stands on its first slot (0x77a08d, 0x77a1b1) */
             const s16 joint = pose->skeleton.jointIndex(namefc); /* widened at its use (0x77a0a3) */
             const Entry00c14000 *transforms = pose->transforms;
-            const Float4A whole = product(own, unknown68->rotation.xyzw);
+            const Float4A whole = product(own, unknown68->rotDelta.xyzw);
             const Float4A point(transforms[joint].transform.position.unaligned());
             const Float4A turned = turnedPoint(point, whole);
             /* derived name: what is left of the offset (0x77a0cf to 0x77a124), then the point it moves */
@@ -47,7 +48,7 @@ void Object016ad228::slot7(Start00774760 *pose)
             place.x += goal.x; /* the point off the frame (0x77a108, 0x77a128, 0x77a130) */
             place.y += goal.y;
             place.z += goal.z;
-            unknown68->position =
+            unknown68->posDelta =
                 Float4A(place.x - turned.x - pose->pointe0.x, place.y - turned.y - pose->pointe0.y,
                         place.z - turned.z - pose->pointe0.z, goal.w);
             unknown100 = point;

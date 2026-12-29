@@ -54,7 +54,7 @@ class Object016ac990 : public Object00774560 /* derived name */
     AtomicRef0045c470<Object016b85e0> held118;
     /* +0x120: a counted reference, empty from the constructor, released by
      * the destructor; slot 14 turns and moves the body by it */
-    AtomicRef0045c470<Object016ac7c8> held120;
+    AtomicRef0045c470<CustomProxyExt> held120;
     u8 unknown128[0x8];
     /* +0x130, +0x140: a rotation and an offset slot 14 takes off the held
      * object's (FUN_00764ff0); not traced */

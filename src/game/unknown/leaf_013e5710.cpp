@@ -11,7 +11,7 @@
 
 inline bool Object013cd320::isDemoOffsetOn() const
 {
-    const Object016ac7c8 *proxy = static_cast<const Object016ac7c8 *>(componentd0);
+    const CustomProxyExt *proxy = static_cast<const CustomProxyExt *>(componentd0);
     return proxy && proxy->demoOffset.unknown8;
 }
 
@@ -19,7 +19,7 @@ inline void Object013cd320::walkOffset(Float4A &out) const
 {
     if (isDemoPlaying()) {
         if (isDemoOffsetOn()) {
-            const Object016ac7c8 *proxy = static_cast<const Object016ac7c8 *>(componentd0);
+            const CustomProxyExt *proxy = static_cast<const CustomProxyExt *>(componentd0);
             const float rate = owner28->rateOf(name30)->values.rate;
             out.set(rate * proxy->demoOffset.unknown290.x, rate * proxy->demoOffset.unknown290.y,
                     rate * proxy->demoOffset.unknown290.z, proxy->demoOffset.unknown290.w);

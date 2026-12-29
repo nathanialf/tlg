@@ -272,9 +272,10 @@ struct alignas(16) TrackerC00799560 { /* derived name */
  * part, and FUN_00799560 hands that one in with the part); the rest is not
  * traced */
 struct Part00799560 { /* derived name */
-    u8 unknown0[0x4];
-    u32 unknown4; /* +0x4: bits 0x1 and 0x10 let the debug geometry be handed on (0x798ac9) */
-    int id;       /* +0x8: handed on in FUN_007a5aa0's request (0x7567e3) */
+    /* +0x0: what the character's step leaves of its sensorAvailableFlags (FUN_00719c40) */
+    int sensorFlags; /* derived name */
+    u32 unknown4;    /* +0x4: bits 0x1 and 0x10 let the debug geometry be handed on (0x798ac9) */
+    int id;          /* +0x8: handed on in FUN_007a5aa0's request (0x7567e3) */
     u8 unknownc[0x4];
     float
         unknown10; /* +0x10: the most a hit lies off the place FUN_00797d40 holds the body to (0x798d2f) */
@@ -289,7 +290,9 @@ struct Part00799560 { /* derived name */
 /* derived names: the body's part at +0x5120: a path's points at +0x38 (0x79b0b8) and the most a
  * length counts along them (0x79b1b6), as the part at +0x4f80 begins; the rest is not traced */
 struct Part0079af40 { /* derived name */
-    u8 unknown0[0x8];
+    /* +0x0: what the character's step leaves of its sensorAvailableFlags (FUN_00719c40) */
+    int sensorFlags; /* derived name */
+    u8 unknown4[0x4];
     int id; /* +0x8 */
     u8 unknownc[0x14];
     Edges007a5270 way; /* +0x20: its edges at +0x38, their number at +0x40 */
@@ -307,227 +310,7 @@ struct Group00773aa0 {        /* derived name */
     int count;                /* +0x8 */
 };
 
-class Object016ac7c8;
-
-/* the character itself, the class of the type "CustomProxyExt" (tlg_game_object016ac7c8.h), as its
- * dynamics read it. The registration names its parent, "CharacterProxyExt" (FUN_006e1f00, 0x70407e):
- * the node at +0x28, the "mass" at +0xd0 and the int at +0xd4 are that class's and its bases' */
-struct Body0077bac0 : CharacterProxyExt { /* derived name */
-
-    /* the rotation turned by another, handed as the vector inside: its
-     * address is formed at the call, before the body's own (`lea rdx,
-     * [r14+0x160]` before `lea rsi, [r12+0xb90]` at 0x79d4fa, 0x76512f) */
-    void turn(const Float4A &by) /* derived name */
-    {
-        Quaternion product;
-        FUN_013439c0(&product.xyzw, &rotation.xyzw, &by);
-        rotation = product;
-    }
-
-    /* by a point, its x, y and z read where they stand: the step's position, stored whole in the
-     * record (0x7209e4 to 0x720aa3) and read lane by lane by each slot 14 (FUN_0077bac0) */
-    void move(const Float4A &by) /* derived name */
-    {
-        position = Float4A(position.x + by.x, position.y + by.y, position.z + by.z, position.w);
-    }
-
-    /* the point moved by a vector, its w left as it is */
-    void move(const Vector0077bac0 &by) /* derived name */
-    {
-        position = position + by;
-    }
-
-    u8 unknowne4[0x640 - 0xe4];
-    float unknown640; /* +0x640: the value Object016ad9f8's slot 9 eases (0x79d34c) */
-    u8 unknown644[0x1c];
-    /* +0x660: a reference emptied by compare-and-swap (FUN_0076c070) */
-    AtomicRef0045c470<Object016b9108> held660;
-    u8 unknown668[0x10];
-    int unknown678; /* +0x678: a kind: 2 read by Object016ad868's slot 6, 2, 3 and 24 by Object016ad9f8's */
-    u8 unknown67c[0x458];
-    int unknownad4; /* +0xad4: bit 0 has the animation follow another's (0x763de4) */
-    /* +0xad8: "CustomProxyFlags" (registered): its bit 9 read by Object016ad480's slot 6
-     * (FUN_00785d40) */
-    int CustomProxyFlags;
-    u8 unknownadc[0x4];
-    /* +0xae0: bit 8 lets DynamicsAerial's slot 7 add the inherited velocity
-     * to the root motion (0x7624f3) */
-    int unknownae0;
-    /* +0xae4: bit 8 lets Object016acb20's slot 19 turn the step into the frame of its up (0x7677e6) */
-    int leftOut; /* derived name, Object016ac7c8's */
-    u8 unknownae8[0x10];
-    /* +0xaf8, +0xafc, +0xb00: flags Object016ad480's slot 6 joins to those at +0x3928 (FUN_00785d40) */
-    int unknownaf8;
-    int unknownafc;
-    int unknownb00;
-    u8 unknownb04[0x4];
-    int unknownb08; /* +0xb08: masked by Object016accb0's int at +0x168 in its slot 7 */
-    /* +0xb0c: the state's at +0x64 (the overrides of slot 6 in
-     * func_00775420.cpp); Object016acbe8's slot 7 hands it over with bit 31
-     * set (0x76aad2), its slot 9 without it */
-    int unknownb0c;
-    u8 unknownb10[0x80];
-    Quaternion rotation; /* +0xb90 */
-    /* +0xba0: a point; slot 14 moves its x, y and z (follow(), the w left
-     * as it is), FUN_0079d4a0 sets it whole from +0x13c0, one aligned copy */
-    Float4A position;
-    u8 unknownbb0[0x44];
-    float unknownbf4; /* +0xbf4: the state's at +0xb8 (FUN_0076c070) */
-    u8 unknownbf8[0x8];
-    Ref00503fb0<RigidBodyExt> bodyc00; /* +0xc00 */
-    u8 unknownc08[0x8];
-    AtomicRef0045c470<Object016ac7c8>
-        heldc10; /* +0xc10: Object016ac990's at +0x120 (FUN_00764ef0) */
-    u8 unknownc18[0x38];
-    Float4A unknownc50; /* +0xc50: (0, 0, 0, 1) from Object016ad480's slot 6 (FUN_00785d40) */
-    u8 unknownc60[0x6d0];
-    int unknown1330; /* +0x1330: while it is not zero slot 14 leaves the body where it put it back (FUN_0079d4a0) */
-    u8 unknown1334[0x5c];
-    /* +0x1390, +0x13a0, +0x13d0, +0x13f0: copied out with +0x1330, +0x13c0
-     * and +0x13e0 by Object016ad480's slot 11 (FUN_0078b710); not traced */
-    Float4A unknown1390;
-    Float4A unknown13a0;
-    u8 unknown13b0[0x10];
-    Float4A unknown13c0; /* +0x13c0: the point the body is put back to */
-    Float4A unknown13d0;
-    Float4A unknown13e0; /* +0x13e0: the rotation the body is put back to */
-    Float4A unknown13f0;
-    u8 unknown1400[0x40];
-    Vector0077bac0 unknown1440; /* +0x1440: taken off the pose's position by FUN_00799350 */
-    u8 unknown144c[0x84];
-    /* +0x14d0: while its int at +0x8 is zero slot 20 queues nothing; the mover of its node's
-     * parent takes slot 20's requests, the node's point at +0x120 their base (FUN_00774950).
-     * Its vector at +0x290 is handed on by FUN_007786b0 while it is longer than 5e-5 */
-    Object00214e10 unknown14d0;
-    u8 unknown1790[0x310];
-    Object016b7e70
-        joints1aa0; /* +0x1aa0: the joints' placements, handed to FUN_00c14490 (0x762267) */
-    u8 unknown1af8[0x14];
-    int unknown1b0c; /* +0x1b0c: copied to +0x3c of the object by FUN_007950a0 */
-    u8 unknown1b10[0x104];
-    /* +0x1c14: 7 where FUN_0078e160 asks the walker's elements for the edge to
-     * count its steps on (0x78e73d) */
-    int unknown1c14;
-    /* +0x1c18: 39, 40 or 41 choose where Object016accb0's slot 7 takes the
-     * rotation from (FUN_007701b0) */
-    int unknown1c18;
-    u8 unknown1c1c[0x4c4];
-    /* +0x20e0: while it is set, Object016ad868's slot 17 turns its direction
-     * toward +0x2100 and copies it to +0x2110 (FUN_0079a690) */
-    int unknown20e0;
-    u8 unknown20e4[0x4];
-    /* +0x20e8: while it is set, slot 17 stores an offset at +0x2130
-     * (FUN_0079a690, FUN_00762bd0) */
-    int unknown20e8;
-    u8 unknown20ec[0x14];
-    Float4A unknown2100; /* +0x2100 */
-    Float4A unknown2110; /* +0x2110 */
-    Float4A unknown2120; /* +0x2120: a point Object016ad868's slot 6 copies (FUN_00799ae0) */
-    Float4A offset2130;  /* +0x2130: a point less the context's position */
-    u8 unknown2140[0x30];
-    Result013685a0
-        result2170; /* +0x2170: copied whole into the hit of the object at +0x70 when found (0x77c502 to 0x77c555) */
-    u8 unknown21e0[0xe8];
-    /* +0x22c8: a total that starts from zero again when a step of the other
-     * sign is added (FUN_0079a690, FUN_007790f0) */
-    float total22c8;
-    u8 unknown22cc[0xc4];
-    Vector0077bac0
-        unknown2390; /* +0x2390: the offsets of slot 20's requests added up (FUN_00774950) */
-    u8 unknown239c[0x300];
-    Name name269c; /* +0x269c: the held node's attribute is found by it (0x79f611) */
-    u8 unknown26a0[0x1288];
-    int unknown3928; /* +0x3928: flags Object016ad480's slot 6 copies (FUN_00785d40) */
-    u8 unknown392c[0xd04];
-    Object007540e0 edges4630; /* +0x4630: its path at +0x46d0 */
-    u8 unknown4ae0[0x480];
-    Float4A unknown4f60; /* +0x4f60: the up of the hit FUN_0077b4f0 makes of a point */
-    u8 unknown4f70[0x10];
-    Part00799560 part4f80; /* +0x4f80 */
-    Float4A unknown5060;   /* +0x5060: a copy of the point FUN_00799350 sets */
-    u8 unknown5070[0x70];
-    TrackerA00777cb0 trackerA;  /* +0x50e0 */
-    Part0079af40 part5120;      /* +0x5120: walked by Object016ad930's slot 6 */
-    TrackerB0079c700 trackerB1; /* +0x5180 */
-    TrackerB0079c700 trackerB2; /* +0x51e0 */
-    u8 unknown5240[0x53c0 - 0x5240];
-    Object01367690 walker53c0; /* +0x53c0: walked by Object016ad548's slot 17 (FUN_00790260) */
-    u8 unknown56a0[0x20];
-    Float4A
-        unknown56c0; /* +0x56c0: the point FUN_0077c1b0 puts the body by (0x77c295 to 0x77c2ab) */
-    u8 unknown56d0[0x30];
-    /* +0x5700: a direction, four floats read whole without the vector's
-     * alignment (`vmovdqu` at 0x77c001, FUN_0077bec0) */
-    Float4 unknown5700;
-    u8 unknown5710[0x5758 - 0x5710];
-    /* +0x5758, +0x5760: counted references Object016adb88's slot 6 takes
-     * over into its own at +0x100 and +0x108 (0x79ff03, 0x79ffc3): a node,
-     * by its rotation at +0x140, and an object */
-    Ref00503fb0<Object016b85e0> held5758;
-    Ref00503fb0<Object016b9108> held5760;
-    u8 unknown5768[0x57d4 - 0x5768];
-    int unknown57d4; /* +0x57d4: its bit 0 has FUN_0076d6d0 turn a direction it does not use */
-    u8 unknown57d8[0x58fc - 0x57d8];
-    int unknown58fc; /* +0x58fc: cleared by Object016acbe8's slot 15 (FUN_0076cd70) */
-    u8 unknown5900[0x198];
-    int unknown5a98; /* +0x5a98: zero and the pair below is not taken (FUN_007633f0, 0x763603) */
-    u8 unknown5a9c[0x1c];
-    /* +0x5ab8, +0x5ac0: the pair of nodes FUN_007251f0 sets (tlg_game_object016ac7c8.h); FUN_007633f0
-     * holds the first and hangs on the second (0x763633, 0x763827) */
-    AtomicRef0045c470<Object016b85e0> unknown5ab8;
-    AtomicRef0045c470<Object016b85e0> unknown5ac0;
-    u8 unknown5ac8[0x12a];
-    u8 flags5bf2; /* +0x5bf2: bit 0x10 makes FUN_00773aa0 ask the object at +0x5c70 */
-    u8 unknown5bf3[0x25];
-    /* +0x5c18: the groups Object016accb0's int at +0x10c picks among
-     * (FUN_00773aa0, FUN_00773e40), their count at +0x5c20 */
-    Group00773aa0 **groups5c18;
-    unsigned groupCount5c20;
-    u8 unknown5c24[0x4c];
-    Object0136b4f0 unknown5c70; /* +0x5c70: read by FUN_0136b4f0 */
-    u8 unknown5df0[0x68];
-    /* +0x5e58 to +0x5ea8: set from Object016accb0's fields by its slot 17
-     * (FUN_00773aa0) */
-    int first5e58; /* +0x5e58: whether the member picked is the group's first */
-    int last5e5c;  /* +0x5e5c: whether it is the group's last */
-    int unknown5e60;
-    float unknown5e64;
-    float unknown5e68;
-    float unknown5e6c;
-    u8 unknown5e70[0x14];
-    Name name5e84;
-    Name name5e88;
-    u8 unknown5e8c[0x4];
-    /* +0x5e90: the member picked, a counted reference another thread may
-     * replace */
-    AtomicRef0045c470<Object016b9108> member5e90;
-    u8 unknown5e98[0x8];
-    int unknown5ea0; /* +0x5ea0: 1, or whether a side of +0x5c70 is active when bit 0x10 of +0x5bf2 is set */
-    int unknown5ea4; /* +0x5ea4: FUN_0136b4f0's flags of +0x5c70 */
-    float unknown5ea8;
-    u8 unknown5eac[0x5f50 - 0x5eac];
-    Part007595d0 part5f50; /* +0x5f50: handed to FUN_007595d0 by Object016ad9f8's slot 17 */
-    u8 unknown6090[0x1f0];
-    int unknown6280; /* +0x6280: zero and the model below is not taken (FUN_007633f0, 0x7635ad) */
-    u8 unknown6284[0x1c];
-    AtomicRef0045c470<Object016b85e0>
-        held62a0; /* +0x62a0: the model a joint is looked for in (0x7635ba) */
-    u8 unknown62a8[0x28];
-    /* +0x62d0: the int at +0x3e0 of the component Object016ac990's slot 17
-     * finds (FUN_00765280) */
-    int unknown62d0;
-    u8 unknown62d4[0xc];
-    /* +0x62e0, +0x62e8: counted references another thread may replace,
-     * set from Object016ac990's at +0x110 and +0x118 by its slot 17 */
-    AtomicRef0045c470<Object016b85e0> unknown62e0;
-    AtomicRef0045c470<Object016b85e0> unknown62e8;
-    u8 unknown62f0[0x14];
-    Name name6304; /* +0x6304: emptied by FUN_0076c070 */
-    u8 unknown6308[0xadd0 - 0x6308];
-    /* +0xadd0, +0xadd8: two debug geometries, those of Object016ac7c8 (tlg_game_object016ac7c8.h); the
-     * second is taken in FUN_00797d40 (0x798add) */
-    Object016a76f8 *unknownadd0[2];
-};
+class CustomProxyExt;
 
 /* derived names: the object at +0x58 of a pose: points at +0xe0 (FUN_00761f10)
  * and +0x110 (Object016accb0's slot 19), four-byte aligned (`vmovups`); the
@@ -574,15 +357,15 @@ struct Held00773d80 { /* derived name */
 
 /* the character's step; its class is made of what this header declares, so it can only be named here
  * (tlg_game_object016ac7c8.h) */
-class Object016ac7c8;
+class CustomProxyExt;
 struct CharacterAnimationExt; /* tlg_game_characteranimationext.h */
 struct Start00774760;         /* derived name */
-void FUN_007755e0(Start00774760 *self, Object016ac7c8 *character, float elapsed); /* derived name */
-void FUN_0072bd40(Object016ac7c8 *self, CustomAnimationClip *clip);               /* derived name */
+void FUN_007755e0(Start00774760 *self, CustomProxyExt *character, float elapsed); /* derived name */
+void FUN_0072bd40(CustomProxyExt *self, CustomAnimationClip *clip);               /* derived name */
 
 /* derived name: the list of parameters the association names, in the group named as the clip, else in
  * the character's own list (leaf_0072d250.cpp) */
-Object016b9108 *FUN_0072d250(Object016ac7c8 *self, const CustomAnimationClip *clip,
+Object016b9108 *FUN_0072d250(CustomProxyExt *self, const CustomAnimationClip *clip,
                              const PhysicsAssociationData *association);
 
 /* derived names: a character's step as FUN_007755e0 sets it up (its last store is at +0x120): the
@@ -596,7 +379,7 @@ Object016b9108 *FUN_0072d250(Object016ac7c8 *self, const CustomAnimationClip *cl
  * typed twice too (slot 6's int at +0x13c and scales at +0x140, slot 19's members below +0x124) */
 struct Start00774760 { /* derived name */
 
-    Start00774760(Object016ac7c8 *character, float elapsed)
+    Start00774760(CustomProxyExt *character, float elapsed)
     {
         FUN_007755e0(this, character, elapsed);
     }
@@ -650,7 +433,7 @@ struct Start00774760 { /* derived name */
  * INFERRED: that the assignments stand in the constructor, from that order. The constructor reads
  * the character: tlg_game_step007755e0.h has it */
 struct Pose0077bac0 : Start00774760 { /* derived name */
-    Pose0077bac0(Object016ac7c8 *character, float elapsed);
+    Pose0077bac0(CustomProxyExt *character, float elapsed);
 
     /* +0x128: the messages for the object at +0xb38 of the character (0x721060) */
     Array01343a80<Ref00503fb0<Object016a7620>> messages128;
@@ -678,7 +461,7 @@ static_assert(sizeof(Pose0077bac0) == 0x230 && offsetof(Pose0077bac0, node30) ==
               "Pose0077bac0");
 
 /* derived names: what the dynamics leave the character about its way, at +0x70 of the class below; the
- * character holds it at +0x560 (Object016ac7c8): its array at +0xb0 is what the step appends to at
+ * character holds it at +0x560 (CustomProxyExt): its array at +0xb0 is what the step appends to at
  * +0x610 (0x724042), its int and point at +0xc8 and +0xd0 what slot 21 is handed (0x723f82, 0x723f89),
  * its reference at +0x100 the detectors' owner at +0x660. +0x0 is the part of a landing's height made
  * in one step, the first two at +0x4 the heights it is used between (0x7232b6 to 0x7232f7). Handed to
@@ -853,30 +636,17 @@ class Object00774560 : public Object016b9108 /* derived name */
      * (FUN_0077bac0) and the start of Object016ace40's (FUN_00777b10, whose
      * second product reuses this one's slot: the temporary of an inlined
      * call ends with it) */
-    void follow(const Pose0077bac0 *pose) /* derived name */
-    {
-        unknown68->turn(pose->rotation.xyzw);
-        unknown68->move(pose->position);
-    }
+    inline void follow(const Pose0077bac0 *pose); /* derived name */
 
     /* the body at +0x68 put back to its point and rotation at +0x13c0 and
      * +0x13e0, then, unless its int at +0x1330 is set, turned and moved by
      * the pose (FUN_0079d4a0, FUN_007950a0, FUN_007a0710; the body read
      * again for each statement: `mov rax, [rbx+0x68]` before each copy) */
-    void followFromHome(const Pose0077bac0 *pose) /* derived name */
-    {
-        goHome();
-        if (!unknown68->unknown1330)
-            follow(pose);
-    }
+    inline void followFromHome(const Pose0077bac0 *pose); /* derived name */
 
     /* the body at +0x68 put back to its point and rotation at +0x13c0 and
      * +0x13e0 (also the start of FUN_00762b30) */
-    void goHome() /* derived name */
-    {
-        unknown68->position = unknown68->unknown13c0;
-        unknown68->rotation.xyzw = unknown68->unknown13e0;
-    }
+    inline void goHome(); /* derived name */
 
   public:
     /* +0x24: the character's step reads three of its ints from outside the class, of the dynamics in
@@ -885,7 +655,7 @@ class Object00774560 : public Object016b9108 /* derived name */
 
   protected:
     u8 unknown64[0x4];
-    Body0077bac0 *unknown68;   /* +0x68 */
+    CustomProxyExt *unknown68; /* +0x68 */
     Object0136b6f0 *unknown70; /* +0x70 */
     float ElapsedTime;         /* +0x78: "ElapsedTime"; zero from the constructor */
     /* +0x7c: zero from this constructor, and again in the body of FUN_00763020's
@@ -943,14 +713,7 @@ class Object00774560 : public Object016b9108 /* derived name */
     int unknownf8;
 };
 
-static_assert(sizeof(Values00799560) == 0x3c && __builtin_offsetof(Part00799560, tracker) == 0x60 &&
-                  __builtin_offsetof(Part00799560, direction) == 0xd0 &&
-                  __builtin_offsetof(Body0077bac0, unknown5060) == 0x5060,
+static_assert(sizeof(Values00799560) == 0x3c && __builtin_offsetof(Part00799560, tracker) == 0x60,
               "Part00799560");
-static_assert(__builtin_offsetof(Body0077bac0, unknown20e0) == 0x20e0 &&
-                  __builtin_offsetof(Body0077bac0, offset2130) == 0x2130 &&
-                  __builtin_offsetof(Body0077bac0, total22c8) == 0x22c8 &&
-                  __builtin_offsetof(Body0077bac0, unknown2390) == 0x2390,
-              "Body0077bac0");
 
 #endif

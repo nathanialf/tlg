@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016accb0.h"
 #include "tlg_game_object01343880.h"
 #include "tlg_game_object016b85e0.h"
@@ -15,8 +16,8 @@ void Object016accb0::slot9(const Start00774760 *)
 {
     if (!slot22())
         return;
-    const Body0077bac0 *body = unknown68;
-    const Group00773aa0 *group = body->groups5c18[unknown10c];
+    const CustomProxyExt *body = unknown68;
+    const Group00773aa0 *group = body->chainSensor.pointers.at(unknown10c);
     if (unknown164[2] != -1 && !(unknown154[0] < 0.0f)) {
         Object016b85e0 *member = static_cast<Object016b85e0 *>(group->members[unknown164[2]]);
         static_cast<RigidBodyExt *>(member->component(D_5946a58))->setLinearDamping(unknown154[0]);

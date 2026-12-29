@@ -7,6 +7,6 @@
 void Object016ac990::slot9(const Start00774760 *start)
 {
     if (unknown108 != 0)
-        unknown68->heldc10 = held120;
+        unknown68->unknownc10 = held120;
     FUN_00763d70(start);
 }

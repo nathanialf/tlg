@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_object00774560.h"
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016acfd0.h"
 #include "tlg_math.h"
 #include "tlg_types.h"

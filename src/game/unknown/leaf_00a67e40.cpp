@@ -73,7 +73,7 @@ void FUN_00a67e40(Box00a67e40 *box, const Record0020c3c0 *area) /* derived name 
 }
 
 /* derived names: what of the areas is drawn, and for which of them. 0x68
- * bytes: Object016ac7c8 holds two (+0x4278 and +0x42f0, each behind the
+ * bytes: CustomProxyExt holds two (+0x4278 and +0x42f0, each behind the
  * pointer to its areas' owner); its constructor clears the ten pointers and
  * the last word and sets the five indices to -1 (0x707fc4 to 0x707ffc). A
  * pointer is the component the draw goes to, null for no draw (set by the

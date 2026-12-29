@@ -10,13 +10,13 @@ extern const Type00503fb0 *D_5946918; /* derived name: the snooper's type */
 extern Vector4 D_5816ca0;
 extern Vector4 D_5816cb0;
 
-void FUN_00733470(Object016ac7c8 *self); /* derived name */
+void FUN_00733470(CustomProxyExt *self); /* derived name */
 
 /* derived name: the character put back: its node taken from what it hangs under to the world with the turn
  * and the place it has there, the node's snooper asked to suspend; then the moves of the step, both
  * collections and the animation followed emptied, and what FUN_00733470 puts back. Called where the step
  * is left (0x7249c5) and by two of the dynamics (FUN_007656f0, FUN_00778080) */
-void FUN_007196a0(Object016ac7c8 *self)
+void FUN_007196a0(CustomProxyExt *self)
 {
     if (Object016b85e0 *holder = self->node) {
         Object016b85e0 *world = D_5938c40->world.get();

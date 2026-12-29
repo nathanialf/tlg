@@ -62,7 +62,7 @@ void Object016ac990::FUN_007633f0(const Start00774760 *start)
     Object016b85e0 *node = modelNode(held118.get());
     if (!node)
         return;
-    Object016ac7c8 *character = static_cast<Object016ac7c8 *>(node->component(D_5814e08));
+    CustomProxyExt *character = static_cast<CustomProxyExt *>(node->component(D_5814e08));
     if (!character)
         return;
     held120.set(character);

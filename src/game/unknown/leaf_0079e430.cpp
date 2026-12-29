@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_front0042da30.h"
 #include "tlg_game_heading.h"
 #include "tlg_game_mover0059d4e0.h"
@@ -22,8 +23,8 @@ void Object016adac0::slot7(Start00774760 *pose)
         const Held00773d80 *held = pose->unknown58;
         const Float4A rotation(node->unknown140.xyzw.unaligned());
         const Float4A target(node->unknown120.unaligned());
-        unknown68->rotation.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
-        unknown68->position = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+        unknown68->rotDelta.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+        unknown68->posDelta = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
         const Float4A &own = pose->rotationd0.xyzw; /* its address made at 0x79e959 */
         { /* the body's turn: its slots are used again behind it (0x79ea25, 0x79ea49, 0x79ea4d) */
             const Float4A frame(unknown3c0.get()->unknown140.xyzw.unaligned());
@@ -49,19 +50,19 @@ void Object016adac0::slot7(Start00774760 *pose)
             const Float4A turn(
                 Object0020d4b0(Float4A(0.0f, 0.0f, 1.0f, 0.0f), ahead).rotation.xyzw);
             const float weight = level != 0.0f ? part : 1.0f; /* 0x79e718 to 0x79e74e */
-            unknown68->rotation.xyzw = slerp(Float4A(0.0f, 0.0f, 0.0f, 1.0f), turn, weight);
+            unknown68->rotDelta.xyzw = slerp(Float4A(0.0f, 0.0f, 0.0f, 1.0f), turn, weight);
         }
         const Entry00c14000 *transforms = pose->transforms;
         const u32 joint = pose->skeleton.jointIndex(namefc);
-        const Float4A whole = product(own, unknown68->rotation.xyzw);
-        const Float4A body = pose->pointe0 + Vector0077bac0(unknown68->position);
+        const Float4A whole = product(own, unknown68->rotDelta.xyzw);
+        const Float4A body = pose->pointe0 + Vector0077bac0(unknown68->posDelta);
         const Float4A stands(transforms[joint].transform.position.unaligned()); /* derived name */
         const Float4A offset = turnedPoint(stands, whole);
         const Float4A place = body + Vector0077bac0(offset);
         unknown68->move(0.25f * (Vector0077bac0(target) - Vector0077bac0(place)));
         if (unknown100.unknown8)
             unknown100.FUN_00215b90(rotation, target);
-        if (unknown68->result2170.found)
-            unknown70->hit = unknown68->result2170;
+        if (unknown68->sensors.recordC0.hit90.found)
+            unknown70->hit = unknown68->sensors.recordC0.hit90;
     }
 }

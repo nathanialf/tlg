@@ -1151,10 +1151,10 @@ void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
                         !planes10c0[0].unknown24 && !planes10c0[1].unknown24 && !isGiven;
                     if (!stays)
                         track270.setOffset(
-                            static_cast<const Object016ac7c8 *>(componentd0)->posDelta);
+                            static_cast<const CustomProxyExt *>(componentd0)->posDelta);
                 } else if (isGiven) {
                     /* 0x1039367: the word itself, tested where the walk's three fail */
-                    track270.setOffset(static_cast<const Object016ac7c8 *>(componentd0)->posDelta);
+                    track270.setOffset(static_cast<const CustomProxyExt *>(componentd0)->posDelta);
                 }
             }
 

@@ -11,7 +11,7 @@
  * are turned and moved one after the other, the w the turned point's own; the two queries go on the
  * world's queue as one command (0x775377 to 0x7753ce) with two ints of the owner */
 void FUN_00774fd0(Record00774db0 *ray, const Quaternion &rotation, const Float4A &place,
-                  Object016ac7c8 *owner)
+                  CustomProxyExt *owner)
 {
     Object016c70f8 command;
     command.entries = ray->queries;

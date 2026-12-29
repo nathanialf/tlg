@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016ad7a0.h"
 
 /* derived names: FUN_00755d60 and FUN_007563b0, not traced: the body's part
@@ -20,7 +21,7 @@ void FUN_007563b0(Part00799560 *part, TrackerC00799560 *tracker, const Float4A &
  * at +0x58 */
 void Object016ad7a0::slot17(Pose0077bac0 *pose)
 {
-    Body0077bac0 *body = unknown68;
+    CustomProxyExt *body = unknown68;
     /* both addresses are made ahead of the search (0x7995ad, 0x7995b4) and
      * kept over the calls (-0x58, -0x60) */
     Part00799560 &part = body->part4f80;
@@ -29,8 +30,8 @@ void Object016ad7a0::slot17(Pose0077bac0 *pose)
     if (index != -1) {
         PathPoint00b0bbf0 &record = part.way.edges[index];
         Quaternion turn;
-        FUN_013439c0(&turn.xyzw, &pose->rotationd0.xyzw, &body->rotation.xyzw);
-        const Float4A point = pose->pointe0 + Vector0077bac0(unknown68->position);
+        FUN_013439c0(&turn.xyzw, &pose->rotationd0.xyzw, &body->rotDelta.xyzw);
+        const Float4A point = pose->pointe0 + Vector0077bac0(unknown68->posDelta);
         FUN_00755d60(&part, &tracker, index, &record, link100.unknown20, turn.xyzw, point,
                      link100.unknown20);
         FUN_007563b0(&part, &tracker, turn.xyzw, point);

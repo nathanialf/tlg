@@ -30,7 +30,7 @@ struct VolumeSetting0072c040 /* derived name */
     Vector4Loop position; /* +0x20 */
 };
 
-/* derived names: an entry of the table of 32 buckets at +0x1070 of Object016ac7c8, emptied by
+/* derived names: an entry of the table of 32 buckets at +0x1070 of CustomProxyExt, emptied by
  * FUN_0072c040 and FUN_00712f40 through NameTable's clear (the free list at +0x1178, the count at
  * +0x1188), which calls this destructor for each entry (0x72c0e7) and links the entry by +0x40 */
 struct Entry01366fb0 { /* derived name */

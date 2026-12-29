@@ -5,7 +5,7 @@
 
 /* derived names: whether an object of the character's table has the name given
  * (FUN_007204d0, FUN_00742080): the object's own name, not the entry's */
-int Object016ac7c8::FUN_0072cf70(const Name &name) const /* derived name */
+int CustomProxyExt::FUN_0072cf70(const Name &name) const /* derived name */
 {
     NamedObjects0072cf70 objects(namedObjects);
     for (objects.advance(); objects.current(); objects.advance())

@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016ad7a0.h"
 #include "tlg_game_quaternion.h"
 #include "tlg_game_rotation.h"
@@ -41,7 +42,7 @@ void Object016ad7a0::slot6(const Start00774760 *start)
     FUN_007a5d90(&direction.x, &part.way.edges[0], index, 1, 0, part.unknown5c, distance);
     const Float4A facing = rotationFacing(Float4(direction.x, 0.0f, direction.z, 0.0f));
     const Quaternion &rotation = start->rotationd0;
-    switch (unknown68->unknown1c18) {
+    switch (unknown68->State) {
     case 17: {
         const Float4A side =
             rightOf(rotationFacing(Float4(point.direction.x, 0.0f, point.direction.z, 0.0f)));

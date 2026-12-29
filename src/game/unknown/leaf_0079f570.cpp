@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016adac0.h"
 #include "tlg_game_object016ce0b0.h"
 #include "tlg_game_pointrotation.h"
@@ -21,8 +22,8 @@ void Object016adac0::slot19(Pose0077bac0 *pose)
     if (!slot22())
         return;
     Vector0077bac0 moved(0.0f, 0.0f, 0.0f);
-    if (unknown68->unknown1330)
-        moved = Vector0077bac0(unknown68->unknown13d0.unaligned());
+    if (unknown68->record1330.state)
+        moved = Vector0077bac0(unknown68->record1330.unknowna0.unaligned());
     /* its address is made here, ahead of the pose's point's read, and kept to the product's call
      * (0x79f5e2, 0x79f618, 0x79f86a) */
     const Float4A &standing = pose->rotationd0.xyzw;
@@ -61,5 +62,5 @@ void Object016adac0::slot19(Pose0077bac0 *pose)
     request.unknown44 = 2;
     unknown70->arrayb0.add(request);
     unknown24.requested = 1;
-    unknown68->unknown2390 = unknown68->unknown2390 + Vector0077bac0(step);
+    unknown68->addRequested(Vector0077bac0(step));
 }

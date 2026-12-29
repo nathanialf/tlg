@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016ad2f0.h"
 #include "tlg_game_rotation.h"
 
@@ -33,7 +34,7 @@ Object016ad2f0::~Object016ad2f0() {}
  * at +0x84. The hit at +0x70 is made of the point. */
 void Object016ad2f0::slot7(Start00774760 *pose)
 {
-    const Body0077bac0 *body = unknown68;
+    const CustomProxyExt *body = unknown68;
     const int index = indexOfPoint(body->edges4630.path, held100.unknown0, held100.held.get());
     if (index == -1)
         return;
@@ -62,8 +63,8 @@ void Object016ad2f0::slot7(Start00774760 *pose)
     const Vector0077bac0 offset =
         Vector0077bac0(place) - Vector0077bac0(turned) - Vector0077bac0(pose->pointe0);
     const float fraction = unknown84;
-    unknown68->rotation.xyzw = result;
-    unknown68->position =
+    unknown68->rotDelta.xyzw = result;
+    unknown68->posDelta =
         Float4A(offset.x * fraction, offset.y * fraction, offset.z * fraction, place.w);
     unknown70->hit.reset();
     unknown70->hit.found = 1;

@@ -4,7 +4,7 @@
 /* derived names: slot 10 of the vtable at 0x16ac7c8: the array emptied (its
  * block given back) and the object at +0xb38 appended; the array's count
  * returned. */
-unsigned Object016ac7c8::FUN_00724a90(Array05943280<Object016b9108 *> &objects) const
+unsigned CustomProxyExt::FUN_00724a90(Array05943280<Object016b9108 *> &objects) const
 {
     objects.clear();
     objects.push(object());

@@ -22,7 +22,7 @@ inline bool Object013cd320::isDemoPlaying() const
 inline int Object013cd320::isWalkOffsetOn() const
 {
     if (isDemoPlaying()) {
-        const Object016ac7c8 *proxy = static_cast<const Object016ac7c8 *>(componentd0);
+        const CustomProxyExt *proxy = static_cast<const CustomProxyExt *>(componentd0);
         return proxy ? proxy->demoOffset.unknown8 != 0 : 0;
     }
     return static_cast<const CharacterSensorExt *>(componentc8)->move.recordC0.isDetect;

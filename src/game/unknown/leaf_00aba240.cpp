@@ -48,11 +48,11 @@ static bool isBlocked(const Object016b85e0 *from, const Float4A &offset, const O
 int FUN_00aba240(Object016b85e0 *node, const Object00aabe40 *interest) /* derived name */
 {
     const CharacterSensorExt *sensor;
-    const Object016ac7c8 *character;
+    const CustomProxyExt *character;
     const Object016b85e0 *place;
     if (node) {
         sensor = static_cast<const CharacterSensorExt *>(node->component(D_5814678));
-        character = static_cast<const Object016ac7c8 *>(node->component(D_5814e08));
+        character = static_cast<const CustomProxyExt *>(node->component(D_5814e08));
         if (character) {
             place = character->entity();
             if (sensor && place && sensor->holds(D_582ab90) &&

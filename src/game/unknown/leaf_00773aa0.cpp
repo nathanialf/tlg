@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016accb0.h"
 
 /* derived name: the class's own step before slot 17 hands its fields to
@@ -17,23 +18,23 @@ void Object016accb0::slot17(Pose0077bac0 *pose)
     if (!slot22())
         return;
     FUN_0076f970(this, pose);
-    Body0077bac0 *body = unknown68;
-    const Group00773aa0 *group = body->groups5c18[unknown10c];
+    CustomProxyExt *body = unknown68;
+    const Group00773aa0 *group = body->chainSensor.pointers.at(unknown10c);
     Object016b9108 *member = group->members[unknown130];
-    body->first5e58 = unknown130 == 0;
-    body->last5e5c = unknown130 == group->count - 1;
-    body->unknown5e60 = unknown144;
-    body->unknown5e6c = unknown134[1];
-    body->unknown5e64 = unknown134[2];
-    body->unknown5e68 = unknown134[3];
-    body->name5e84 = name148;
-    body->name5e88 = name14c;
-    body->member5e90.set(member);
-    const Object0136b4f0 &object = body->unknown5c70;
+    body->chainSensor.record220.unknown40[2] = unknown130 == 0;
+    body->chainSensor.record220.unknown40[3] = unknown130 == group->count - 1;
+    body->chainSensor.record220.unknown50 = unknown144;
+    body->chainSensor.record220.unknown5c = unknown134[1];
+    body->chainSensor.record220.distance54 = unknown134[2];
+    body->chainSensor.record220.distance58 = unknown134[3];
+    body->chainSensor.record220.name74 = name148;
+    body->chainSensor.record220.name78 = name14c;
+    body->chainSensor.record220.held80.set(member);
+    const Object0136b4f0 &object = body->chainSensor.object80;
     int active = 1;
-    if (body->flags5bf2 & 0x10)
+    if (body->chainSensor.unknown0 & 0x100000)
         active = object.sides[0].active() || object.sides[1].active();
-    body->unknown5ea0 = active;
-    body->unknown5ea4 = FUN_0136b4f0(&object);
-    body->unknown5ea8 = unknown154[3];
+    body->chainSensor.record220.unknown90 = active;
+    body->chainSensor.record220.unknown94 = FUN_0136b4f0(&object);
+    body->chainSensor.record220.distance98 = unknown154[3];
 }

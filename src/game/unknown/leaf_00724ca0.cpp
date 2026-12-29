@@ -3,7 +3,7 @@
 
 /* derived name: the character's dynamics whose type has a name
  * (FUN_007d7490 pushes it to the script), null for none */
-Object00774560 *Object016ac7c8::FUN_00724ca0(const char *name)
+Object00774560 *CustomProxyExt::FUN_00724ca0(const char *name)
 {
     AtomicRef0045c470<Object00774560> found;
     if (!dynamics.find(name, &found))

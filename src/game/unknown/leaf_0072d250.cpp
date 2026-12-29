@@ -25,14 +25,14 @@ static inline Object016b9108 *findList(const Object016cb9c8 *list,
 
 /* derived name: the list the association names in the character's ImpactRigidBodyParams
  * (func_0072d3d0.cpp). Its witness is its answer zeroed twice, `xor eax, eax` at 0x72d349 and `mov eax, 0` at 0x72d359 */
-Object016b9108 *findImpactList(const Object016ac7c8 *self,
+Object016b9108 *findImpactList(const CustomProxyExt *self,
                                const PhysicsAssociationData *association);
 
 /* derived name: the list the association names in the group named as the clip,
  * else in the character's ImpactRigidBodyParams, whose array holds lists and
  * groups (Object016cba00, each holding a list); null when there is none. Its
  * caller is FUN_0072d3d0. */
-Object016b9108 *FUN_0072d250(Object016ac7c8 *self, const CustomAnimationClip *clip,
+Object016b9108 *FUN_0072d250(CustomProxyExt *self, const CustomAnimationClip *clip,
                              const PhysicsAssociationData *association) /* derived name */
 {
     if (clip && association) {

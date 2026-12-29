@@ -46,7 +46,7 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* derived names: an entry of the table of 32 buckets at +0x1ed8 of Object016ac7c8, as FUN_00719c40
+/* derived names: an entry of the table of 32 buckets at +0x1ed8 of CustomProxyExt, as FUN_00719c40
  * empties it in line (0x71b802 to 0x71b8bd): the hash, the name, an array of its own that it
  * deletes (the array's destructor, FUN_0134f620, then operator delete, ahead of the name's
  * release), the next entry at +0x10. The shape is tlg_game_namelists01347f20.h's entry over
@@ -66,7 +66,7 @@ struct MarkerEntry00719c40 /* derived name */
 };
 
 /* derived names: a body of the character's impacts, the joint it stands at and the joint's index, and
- * the entry of the table at +0xed8 of Object016ac7c8 that holds them under the joint's name
+ * the entry of the table at +0xed8 of CustomProxyExt that holds them under the joint's name
  * (FUN_0072d3d0: the pair's destructor called at 0x72d598 and 0x72db2b, the index at +0x10 of it) */
 struct ImpactObjects0072d3d0 /* derived name */
 {
@@ -100,12 +100,12 @@ struct Landing007204d0 { /* derived name */
 };
 
 /* derived names: a level eased toward a target over a tenth of a second, at +0x508 of
- * Object016ac7c8 (FUN_00b09040, func_00b0bd60.cpp, which FUN_00719c40 calls with it at 0x71c0d9):
+ * CustomProxyExt (FUN_00b09040, func_00b0bd60.cpp, which FUN_00719c40 calls with it at 0x71c0d9):
  * the character it reads the markers of, the ease's length and clock, the level it left from, the
  * one it goes to and the one it is at. 0x1c bytes of members */
 struct Ease00b09040 /* derived name */
 {
-    Object016ac7c8 *owner; /* +0x0 */
+    CustomProxyExt *owner; /* +0x0 */
     float duration;        /* +0x8 */
     float time;            /* +0xc */
     float from;            /* +0x10 */
@@ -127,7 +127,7 @@ void FUN_00b09040(Ease00b09040 *self, const Start00774760 *step); /* derived nam
  * another object's, one it allocates. Its constructor and its destructor
  * (slot 0, 23,170 bytes) are not written; of its fields only the ones slots
  * 7 and 10 and the step read are traced. */
-class Object016ac7c8;
+class CustomProxyExt;
 
 /* derived names: a ray in two parts and the queries of both, seven of them made by the character's
  * constructor (0x705354 and on). The first three members carry the names registered behind
@@ -151,13 +151,13 @@ static_assert(sizeof(Record00774db0) == 0x190, "Record00774db0");
 /* derived name: the ray cast from the place, turned by the rotation. INFERRED from its calls (0x71ce66,
  * 0x71d0ed) and its head (0x774fe8 to 0x774ff2): four pointers, the last the character */
 void FUN_00774fd0(Record00774db0 *ray, const Quaternion &rotation, const Float4A &place,
-                  Object016ac7c8 *owner);
+                  CustomProxyExt *owner);
 
-class Object016ac7c8 : public CharacterProxyExt /* derived name */
+class CustomProxyExt : public CharacterProxyExt
 {
   public:
-    Object016ac7c8(const Name &name); /* 0x704230, its row named after it (D15) */
-    virtual ~Object016ac7c8();
+    CustomProxyExt(const Name &name); /* 0x704230, its row named after it (D15) */
+    virtual ~CustomProxyExt();
 
     /* slot 7 (FUN_00719ab0): named as the base's slot is */
     virtual void FUN_001af750();
@@ -204,6 +204,40 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * (leaf_00724ca0.cpp) */
     Object00774560 *FUN_00724ca0(const char *name); /* derived name */
 
+    /* the rotation turned by another, handed as the vector inside: its
+     * address is formed at the call, before the body's own (`lea rdx,
+     * [r14+0x160]` before `lea rsi, [r12+0xb90]` at 0x79d4fa, 0x76512f) */
+    void turn(const Float4A &by) /* derived name */
+    {
+        Quaternion product;
+        FUN_013439c0(&product.xyzw, &rotDelta.xyzw, &by);
+        rotDelta = product;
+    }
+
+    /* by a point, its x, y and z read where they stand: the step's position, stored whole in the
+     * record (0x7209e4 to 0x720aa3) and read lane by lane by each slot 14 (FUN_0077bac0) */
+    void move(const Float4A &by) /* derived name */
+    {
+        posDelta = Float4A(posDelta.x + by.x, posDelta.y + by.y, posDelta.z + by.z, posDelta.w);
+    }
+
+    /* the point moved by a vector, its w left as it is */
+    void move(const Vector0077bac0 &by) /* derived name */
+    {
+        posDelta = posDelta + by;
+    }
+
+    /* one more of slot 20's requests added to what they come to, its w left as it is (0x767981 to
+     * 0x7679a9, 0x79f9a0 to 0x79f9c8) */
+    void addRequested(const Vector0077bac0 &by) /* derived name */
+    {
+        Float4 &sum = sensors.wall.point90;
+        const Vector0077bac0 total = Vector0077bac0(sum.x, sum.y, sum.z) + by;
+        sum.x = total.x;
+        sum.y = total.y;
+        sum.z = total.z;
+    }
+
     u8 unknowne4[0x4];
     /* +0xe8: the commands the character's controller names (0x722e79 to 0x722ec5) */
     CommandTable0135f060 commands; /* derived name */
@@ -217,7 +251,7 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Float4A commandsPosition;    /* derived name */
     /* +0x560: what the dynamics leave about the way (0x723e79 hands it whole to FUN_00725d60). Its
      * reference, +0x660, is handed to both fall detectors as their segment's owner (0x721cae, 0x721e57);
-     * Body0077bac0's held660 (tlg_game_object00774560.h) */
+     * CustomProxyExt's held660 (tlg_game_object00774560.h) */
     Object0136b6f0 limits; /* derived name */
     /* to 0x6b0: two arrays last, the one at +0x680 of the character's 26
      * dynamics ("DynamicsCharacter" and the classes registered under it),
@@ -265,7 +299,13 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     int rayFilterSelf;
     int rayFilterTarget;       /* +0xaf8: "rayFilterTarget" */
     int groundRayFilterTarget; /* +0xafc: "groundRayFilterTarget" */
-    u8 unknownb00[0x18];
+    int unknownb00; /* +0xb00: a flag Object016ad480's slot 6 joins to those at +0x3928 (FUN_00785d40) */
+    u8 unknownb04[0x4];
+    int unknownb08; /* +0xb08: masked by Object016accb0's int at +0x168 in its slot 7 */
+    /* +0xb0c: the state's at +0x64 (the overrides of slot 6 in func_00775420.cpp); Object016acbe8's
+     * slot 7 hands it over with bit 31 set (0x76aad2), its slot 9 without it */
+    int unknownb0c;
+    u8 unknownb10[0x8];
     /* +0xb18, +0xb1c: registered names: what FUN_0072d3d0 sets a body's selfFilter and targetFilter to
      * (0x72e528 to 0x72e54a) */
     unsigned impactRigidBodyFilterSelf;
@@ -316,7 +356,7 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     /* +0xc10: a counted reference FUN_00719c40 empties behind the record's reset: exchanged with
      * null, then let go (0x71b352 to 0x71b3d6). Its class is that of Object016ac990's at +0x120,
      * which FUN_00764ef0 copies here (0x764f2d) */
-    AtomicRef0045c470<Object016ac7c8> unknownc10;
+    AtomicRef0045c470<CustomProxyExt> unknownc10;
     u8 unknownc18[0x8];
     float ColliderRigidBodyShapeInterpolateDefaultTime; /* +0xc20: registered name */
     u8 unknownc24[0x4];
@@ -372,7 +412,7 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * with a w of 1 (the constant at 0x14e4800): a box made empty; whether it is empty is asked
      * by its x alone (0x71c86f to 0x71c885), and its eight corners are turned (0x71c89c on) */
     Box013398d0 box1310; /* derived name */
-    /* +0x1330: emptied by FUN_013665e0 (0x71b34d). Body0077bac0 holds fields of its offsets
+    /* +0x1330: emptied by FUN_013665e0 (0x71b34d). CustomProxyExt holds fields of its offsets
      * (tlg_game_object00774560.h) */
     Record013665e0 record1330;              /* derived name */
     Ref00503fb0<Object016b85e0> entity1490; /* derived name; +0x1490: "Entity" */
@@ -525,18 +565,19 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
      * typed yet (the registered Chain_HeightDiff and Entity stand at +0x4f80 and +0x5120; their
      * types were not read) */
     int unknown3920;
-    u8 unknown3924[0x36c];
+    u8 unknown3924[0x4];
+    int unknown3928; /* +0x3928: flags Object016ad480's slot 6 copies (FUN_00785d40) */
+    u8 unknown392c[0x364];
     int unknown3c90;
     u8 unknown3c94[0x48c];
     int unknown4120;
     u8 unknown4124[0x50c];
-    int unknown4630;
-    u8 unknown4634[0x92c];
+    Object007540e0 edges4630; /* +0x4630: its path at +0x46d0 */
+    u8 unknown4ae0[0x480];
     /* +0x4f60: the up of the hit FUN_0077b4f0 makes of a point */
     Float4A unknown4f60;
     u8 unknown4f70[0x10];
-    int unknown4f80;
-    u8 unknown4f84[0xdc];
+    Part00799560 part4f80; /* +0x4f80 */
     /* +0x5060: a copy of the point FUN_00799350 sets */
     Float4A unknown5060;
     u8 unknown5070[0x10];
@@ -544,15 +585,15 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     u8 unknown5084[0x5c];
     /* +0x50e0: its first word is cleared by FUN_00777cb0 (0x777cda) */
     TrackerA00777cb0 trackerA;
-    int unknown5120;
-    u8 unknown5124[0x5c];
+    Part0079af40 part5120; /* +0x5120: walked by Object016ad930's slot 6 */
     /* +0x5180: FUN_0079af40 takes its address (0x79b095) */
     TrackerB0079c700 trackerB1;
-    u8 unknown51e0[0x170];
+    /* +0x51e0: the second of the two */
+    TrackerB0079c700 trackerB2;
+    u8 unknown5240[0x110];
     int unknown5350;
     u8 unknown5354[0x6c];
-    int unknown53c0;
-    u8 unknown53c4[0x2dc];
+    Object01367690 walker53c0; /* +0x53c0: walked by Object016ad548's slot 17 (FUN_00790260) */
     int unknown56a0;
     u8 unknown56a4[0x1c];
     /* +0x56c0: the point FUN_0077c1b0 puts the body by (0x77c295 to 0x77c2ab) */
@@ -572,9 +613,14 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Ref00503fb0<Object016b9108> held5760;
     u8 unknown5768[0x68];
     int unknown57d0;
-    u8 unknown57d4[0x2bc];
+    int unknown57d4; /* +0x57d4: its bit 0 has FUN_0076d6d0 turn a direction it does not use */
+    u8 unknown57d8[0x124];
+    int unknown58fc; /* +0x58fc: cleared by Object016acbe8's slot 15 (FUN_0076cd70) */
+    u8 unknown5900[0x190];
     int unknown5a90;
-    u8 unknown5a94[0x1c];
+    u8 unknown5a94[0x4];
+    int unknown5a98; /* +0x5a98: zero and the pair below is not taken (FUN_007633f0, 0x763603) */
+    u8 unknown5a9c[0x14];
     int unknown5ab0; /* +0x5ab0: 1 once the three below are set (FUN_007251f0) */
     u8 unknown5ab4[0x4];
     /* +0x5ab8, +0x5ac0, +0x5ac8: a pair of nodes and a name FUN_007251f0
@@ -610,10 +656,14 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     int unknown6220;
     u8 unknown6224[0x48];
     int unknown626c;
-    u8 unknown6270[0x30];
+    u8 unknown6270[0x10];
+    int unknown6280; /* +0x6280: zero and the model below is not taken (FUN_007633f0, 0x7635ad) */
+    u8 unknown6284[0x1c];
     /* +0x62a0: the model a joint is looked for in (0x7635ba, FUN_007633f0) */
     AtomicRef0045c470<Object016b85e0> held62a0;
-    u8 unknown62a8[0x38];
+    u8 unknown62a8[0x28];
+    int unknown62d0; /* +0x62d0: the int at +0x3e0 of the component Object016ac990's slot 17 finds (FUN_00765280) */
+    u8 unknown62d4[0xc];
     /* +0x62e0: a counted reference another thread may replace (0x7652a0, FUN_00765280) */
     AtomicRef0045c470<Object016b85e0> unknown62e0;
     /* +0x62e8: the second such reference (0x765356, FUN_00765280) */
@@ -682,82 +732,119 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Object016a76f8 *unknownadd0[2];
 };
 
-static_assert(offsetof(Object016ac7c8, commands) == 0xe8 &&
-                  offsetof(Object016ac7c8, commandsRotation) == 0x540 &&
-                  offsetof(Object016ac7c8, areasNotLandedOn) == 0x63c0 &&
-                  offsetof(Object016ac7c8, landings) == 0xa640 &&
-                  offsetof(Object016ac7c8, nextLanding) == 0xadc0 &&
-                  offsetof(Object016ac7c8, limits) == 0x560 &&
-                  offsetof(Object016ac7c8, dynamicsChanged) == 0x670 &&
-                  offsetof(Object016ac7c8, leftOut) == 0xae4 &&
-                  offsetof(Object016ac7c8, dynamics) == 0x6b0 &&
-                  offsetof(Object016ac7c8, lockad0) == 0xad0 &&
-                  offsetof(Object016ac7c8, CustomProxyFlags) == 0xad8 &&
-                  offsetof(Object016ac7c8, rayFilterTarget) == 0xaf8 &&
-                  offsetof(Object016ac7c8, OverlapSensorExt) == 0xb38 &&
-                  offsetof(Object016ac7c8, unknownb40) == 0xb40 &&
-                  offsetof(Object016ac7c8, rotDelta) == 0xb90 &&
-                  offsetof(Object016ac7c8, Entity) == 0xbf8 &&
-                  offsetof(Object016ac7c8, unknownc10) == 0xc10 &&
-                  offsetof(Object016ac7c8, unknownc28) == 0xc28 &&
-                  offsetof(Object016ac7c8, bodye80) == 0xe80 &&
-                  offsetof(Object016ac7c8, volumeSettings) == 0x1070 &&
-                  offsetof(Object016ac7c8, namedObjects) == 0x1190 &&
-                  offsetof(Object016ac7c8, body12c0) == 0x12c0 &&
-                  offsetof(Object016ac7c8, box1310) == 0x1310 &&
-                  offsetof(Object016ac7c8, record1330) == 0x1330 &&
-                  offsetof(Object016ac7c8, entity1490) == 0x1490 &&
-                  offsetof(Object016ac7c8, shapeRadiusScale) == 0x28f0 &&
-                  offsetof(Object016ac7c8, fallJoint) == 0x6350 &&
-                  offsetof(Object016ac7c8, groundRay) == 0x66b0 &&
-                  offsetof(Object016ac7c8, placeRay) == 0x6810 &&
-                  offsetof(Object016ac7c8, unknown14d0) == 0x14d0 &&
-                  offsetof(Object016ac7c8, groundVelocity) == 0x1a60 &&
-                  offsetof(Object016ac7c8, onLand) == 0x1b0c &&
-                  offsetof(Object016ac7c8, result1b20) == 0x1b20 &&
-                  offsetof(Object016ac7c8, unknown1b90) == 0x1b90 &&
-                  offsetof(Object016ac7c8, WindImpulseReceiveRdNodeNames) == 0x1c90 &&
-                  offsetof(Object016ac7c8, windReceiverName) == 0x26cc &&
-                  offsetof(Object016ac7c8, windReceiver) == 0x6388 &&
-                  offsetof(Object016ac7c8, unknown1c00) == 0x1c00 &&
-                  offsetof(Object016ac7c8, sensors) == 0x2020 &&
-                  offsetof(Object016ac7c8, landingHits) == 0x2590 &&
-                  offsetof(Object016ac7c8, namedObjectKind) == 0x26c0 &&
-                  offsetof(Object016ac7c8, fallDetector) == 0x2700 &&
-                  offsetof(Object016ac7c8, secondFallDetector) == 0x2900 &&
-                  offsetof(Object016ac7c8, preProcessPosDelta) == 0xbc0 &&
-                  offsetof(Object016ac7c8, condorLandingHits) == 0x2598 &&
-                  offsetof(Object016ac7c8, condorLandingDetector) == 0x34f0 &&
-                  offsetof(Object016ac7c8, General_CondorLandingPlaceSensorFrontDistance) ==
+static_assert(offsetof(CustomProxyExt, commands) == 0xe8 &&
+                  offsetof(CustomProxyExt, commandsRotation) == 0x540 &&
+                  offsetof(CustomProxyExt, areasNotLandedOn) == 0x63c0 &&
+                  offsetof(CustomProxyExt, landings) == 0xa640 &&
+                  offsetof(CustomProxyExt, nextLanding) == 0xadc0 &&
+                  offsetof(CustomProxyExt, limits) == 0x560 &&
+                  offsetof(CustomProxyExt, dynamicsChanged) == 0x670 &&
+                  offsetof(CustomProxyExt, leftOut) == 0xae4 &&
+                  offsetof(CustomProxyExt, dynamics) == 0x6b0 &&
+                  offsetof(CustomProxyExt, lockad0) == 0xad0 &&
+                  offsetof(CustomProxyExt, CustomProxyFlags) == 0xad8 &&
+                  offsetof(CustomProxyExt, rayFilterTarget) == 0xaf8 &&
+                  offsetof(CustomProxyExt, OverlapSensorExt) == 0xb38 &&
+                  offsetof(CustomProxyExt, unknownb40) == 0xb40 &&
+                  offsetof(CustomProxyExt, rotDelta) == 0xb90 &&
+                  offsetof(CustomProxyExt, Entity) == 0xbf8 &&
+                  offsetof(CustomProxyExt, unknownc10) == 0xc10 &&
+                  offsetof(CustomProxyExt, unknownc28) == 0xc28 &&
+                  offsetof(CustomProxyExt, bodye80) == 0xe80 &&
+                  offsetof(CustomProxyExt, volumeSettings) == 0x1070 &&
+                  offsetof(CustomProxyExt, namedObjects) == 0x1190 &&
+                  offsetof(CustomProxyExt, body12c0) == 0x12c0 &&
+                  offsetof(CustomProxyExt, box1310) == 0x1310 &&
+                  offsetof(CustomProxyExt, record1330) == 0x1330 &&
+                  offsetof(CustomProxyExt, entity1490) == 0x1490 &&
+                  offsetof(CustomProxyExt, shapeRadiusScale) == 0x28f0 &&
+                  offsetof(CustomProxyExt, fallJoint) == 0x6350 &&
+                  offsetof(CustomProxyExt, groundRay) == 0x66b0 &&
+                  offsetof(CustomProxyExt, placeRay) == 0x6810 &&
+                  offsetof(CustomProxyExt, unknown14d0) == 0x14d0 &&
+                  offsetof(CustomProxyExt, groundVelocity) == 0x1a60 &&
+                  offsetof(CustomProxyExt, onLand) == 0x1b0c &&
+                  offsetof(CustomProxyExt, result1b20) == 0x1b20 &&
+                  offsetof(CustomProxyExt, unknown1b90) == 0x1b90 &&
+                  offsetof(CustomProxyExt, WindImpulseReceiveRdNodeNames) == 0x1c90 &&
+                  offsetof(CustomProxyExt, windReceiverName) == 0x26cc &&
+                  offsetof(CustomProxyExt, windReceiver) == 0x6388 &&
+                  offsetof(CustomProxyExt, unknown1c00) == 0x1c00 &&
+                  offsetof(CustomProxyExt, sensors) == 0x2020 &&
+                  offsetof(CustomProxyExt, landingHits) == 0x2590 &&
+                  offsetof(CustomProxyExt, namedObjectKind) == 0x26c0 &&
+                  offsetof(CustomProxyExt, fallDetector) == 0x2700 &&
+                  offsetof(CustomProxyExt, secondFallDetector) == 0x2900 &&
+                  offsetof(CustomProxyExt, preProcessPosDelta) == 0xbc0 &&
+                  offsetof(CustomProxyExt, condorLandingHits) == 0x2598 &&
+                  offsetof(CustomProxyExt, condorLandingDetector) == 0x34f0 &&
+                  offsetof(CustomProxyExt, General_CondorLandingPlaceSensorFrontDistance) ==
                       0x38d0 &&
-                  offsetof(Object016ac7c8, volumes) == 0x38e8 &&
-                  offsetof(Object016ac7c8, unknown5ab0) == 0x5ab0 &&
-                  offsetof(Object016ac7c8, second) == 0x5b50 &&
-                  offsetof(Object016ac7c8, chainSensor) == 0x5bf0 &&
-                  offsetof(Object016ac7c8, part5f50) == 0x5f50 &&
-                  offsetof(Object016ac7c8, IsResetRequest) == 0x6334 &&
-                  offsetof(Object016ac7c8, lastElapsed) == 0x634c &&
-                  offsetof(Object016ac7c8, flagKind) == 0x6358 &&
-                  offsetof(Object016ac7c8, namedObject) == 0x6308 &&
-                  offsetof(Object016ac7c8, flagged) == 0x6374 && sizeof(Object016ac7c8) == 0xade0,
-              "Object016ac7c8");
-static_assert(offsetof(Object016ac7c8, penetrationHistory) == 0x9360 &&
-                  offsetof(Object016ac7c8, penetrationMargin) == 0xa630 &&
-                  offsetof(Object016ac7c8, unknownadd0) == 0xadd0,
-              "Object016ac7c8 penetration history");
-static_assert(offsetof(Object016ac7c8, transitContext) == 0x1c20 &&
-                  offsetof(Object016ac7c8, stepFlags) == 0x2010 &&
-                  offsetof(Object016ac7c8, IsAllowShapeParameterUpdate) == 0x6330,
-              "Object016ac7c8 transit context");
+                  offsetof(CustomProxyExt, volumes) == 0x38e8 &&
+                  offsetof(CustomProxyExt, unknown5ab0) == 0x5ab0 &&
+                  offsetof(CustomProxyExt, second) == 0x5b50 &&
+                  offsetof(CustomProxyExt, chainSensor) == 0x5bf0 &&
+                  offsetof(CustomProxyExt, part5f50) == 0x5f50 &&
+                  offsetof(CustomProxyExt, IsResetRequest) == 0x6334 &&
+                  offsetof(CustomProxyExt, lastElapsed) == 0x634c &&
+                  offsetof(CustomProxyExt, flagKind) == 0x6358 &&
+                  offsetof(CustomProxyExt, namedObject) == 0x6308 &&
+                  offsetof(CustomProxyExt, flagged) == 0x6374 && sizeof(CustomProxyExt) == 0xade0,
+              "CustomProxyExt");
+static_assert(offsetof(CustomProxyExt, penetrationHistory) == 0x9360 &&
+                  offsetof(CustomProxyExt, penetrationMargin) == 0xa630 &&
+                  offsetof(CustomProxyExt, unknownadd0) == 0xadd0,
+              "CustomProxyExt penetration history");
+static_assert(offsetof(CustomProxyExt, transitContext) == 0x1c20 &&
+                  offsetof(CustomProxyExt, stepFlags) == 0x2010 &&
+                  offsetof(CustomProxyExt, IsAllowShapeParameterUpdate) == 0x6330,
+              "CustomProxyExt transit context");
 
 /* derived names: one of the character's rigid bodies entered in a snooper's array under its lock
  * unless it is there (FUN_007267f0 the one at +0xe80, FUN_00b00e00 the one at +0x1498, FUN_00b01ae0
  * the ones at +0xc00 and +0x12c0), or taken out of it (FUN_00726a70, FUN_00b01080):
  * leaf_007267f0.cpp */
-void FUN_007267f0(Object016ac7c8 *owner, Object00cf14d0 *snooper);
-void FUN_00726a70(Object016ac7c8 *owner, Object00cf14d0 *snooper);
-void FUN_00b00e00(Object016ac7c8 *owner, Object00cf14d0 *snooper);
-void FUN_00b01080(Object016ac7c8 *owner, Object00cf14d0 *snooper);
-void FUN_00b01ae0(Object016ac7c8 *owner, Object00cf14d0 *snooper);
+void FUN_007267f0(CustomProxyExt *owner, Object00cf14d0 *snooper);
+void FUN_00726a70(CustomProxyExt *owner, Object00cf14d0 *snooper);
+void FUN_00b00e00(CustomProxyExt *owner, Object00cf14d0 *snooper);
+void FUN_00b01080(CustomProxyExt *owner, Object00cf14d0 *snooper);
+void FUN_00b01ae0(CustomProxyExt *owner, Object00cf14d0 *snooper);
+
+/* the home functions of the character's dynamics (tlg_game_object00774560.h), which read the record */
+inline void Object00774560::follow(const Pose0077bac0 *pose)
+{
+    unknown68->turn(pose->rotation.xyzw);
+    unknown68->move(pose->position);
+}
+
+inline void Object00774560::goHome()
+{
+    unknown68->posDelta = unknown68->record1330.unknown90;
+    unknown68->rotDelta.xyzw = unknown68->record1330.unknownb0;
+}
+
+inline void Object00774560::followFromHome(const Pose0077bac0 *pose)
+{
+    goHome();
+    if (!unknown68->record1330.state)
+        follow(pose);
+}
+
+static_assert(sizeof(CustomProxyExt) == 0xade0 &&
+                  __builtin_offsetof(CustomProxyExt, rotDelta) == 0xb90 &&
+                  __builtin_offsetof(CustomProxyExt, record1330) == 0x1330 &&
+                  __builtin_offsetof(CustomProxyExt, sensors) == 0x2020 &&
+                  __builtin_offsetof(CustomProxyExt, unknown3928) == 0x3928 &&
+                  __builtin_offsetof(CustomProxyExt, edges4630) == 0x4630 &&
+                  __builtin_offsetof(CustomProxyExt, part4f80) == 0x4f80 &&
+                  __builtin_offsetof(CustomProxyExt, unknown5060) == 0x5060 &&
+                  __builtin_offsetof(CustomProxyExt, part5120) == 0x5120 &&
+                  __builtin_offsetof(CustomProxyExt, walker53c0) == 0x53c0 &&
+                  __builtin_offsetof(CustomProxyExt, unknown58fc) == 0x58fc &&
+                  __builtin_offsetof(CustomProxyExt, unknown5a98) == 0x5a98 &&
+                  __builtin_offsetof(CustomProxyExt, chainSensor.object80) == 0x5c70 &&
+                  __builtin_offsetof(CustomProxyExt, part5f50) == 0x5f50 &&
+                  __builtin_offsetof(CustomProxyExt, unknown62d0) == 0x62d0,
+              "CustomProxyExt");
 
 #endif

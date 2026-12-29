@@ -22,7 +22,7 @@ void Record013625c0::reset()
     point20 = Float4A(D_5814c80);
     point30 = Float4A(D_5814c80);
     for (int i = 0; i < 4; ++i)
-        unknown40[i] = 0.0f;
+        unknown40[i] = 0;
     unknown50 = 0;
     distance54 = FLT_MAX;
     distance58 = FLT_MAX;

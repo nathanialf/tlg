@@ -51,7 +51,7 @@ struct Side0136b4f0 { /* derived name */
 };
 
 /* derived names: the object at +0x5c70 of the callers' (FUN_00773aa0 and
- * three others: Body0077bac0, tlg_game_object00774560.h) and at +0x53f0 of
+ * three others: CustomProxyExt, tlg_game_object00774560.h) and at +0x53f0 of
  * FUN_00790260's (tlg_game_object01367690.h), its sides at +0x20 */
 struct Object0136b4f0 { /* derived name */
     u8 unknown0[0x20];

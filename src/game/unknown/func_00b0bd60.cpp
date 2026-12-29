@@ -27,7 +27,7 @@ Name D_58313e0(D_15ab62b, false);
 /* derived names: FUN_00b09040 eases a level toward a target over a tenth of
  * a second. The target is the level of the object the step holds at +0x58,
  * or, where the character's markers have the name D_58312ac
- * (Object016ac7c8's markersByName, the table of 32 buckets at +0x1ed8), the
+ * (CustomProxyExt's markersByName, the table of 32 buckets at +0x1ed8), the
  * first such marker's "eventArg" read as a number (the empty name 0); a
  * target that moves by more than 1e-5 restarts the ease from the current
  * level. Called by FUN_00719c40 with the member at +0x508 of the character

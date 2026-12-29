@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_libc.h"
 
 #include "tlg_game_direction.h"
@@ -31,28 +32,28 @@ static inline int signOf(float value)
  * which starts from zero again when the two differ in sign */
 void Object016ad868::slot17(Pose0077bac0 *pose)
 {
-    Body0077bac0 *body = unknown68;
-    if (body->unknown20e8) {
+    CustomProxyExt *body = unknown68;
+    if (body->sensors.recordC0.isDetectLanding) {
         Float4A offset = unknown110;
         offset.x -= pose->standing.x;
         offset.y -= pose->standing.y;
         offset.z -= pose->standing.z;
-        body->offset2130 = offset;
+        body->sensors.recordC0.point50 = offset;
         unknown100 = 1;
     }
-    if (body->unknown20e0) {
-        const Float4A target = body->unknown2100;
+    if (body->sensors.recordC0.isDetect) {
+        const Float4A target = body->sensors.recordC0.point20;
         const float rate = unknown134;
         const Float4A direction = unknown140;
         unknown140 = lerpPoint(target, direction, rate);
         makeUnitOrZero(unknown140);
-        body->unknown2110 = unknown140;
+        body->sensors.recordC0.point30 = unknown140;
     } else if (Object016b85e0 *node = pose->node30) {
         if (RigidBodyExt *rigidBody = static_cast<RigidBodyExt *>(node->component(D_5946a58))) {
             const float step = pose->unknown4 * rigidBody->velocity.y;
-            if (signOf(body->total22c8) != signOf(step))
-                body->total22c8 = 0.0f;
-            body->total22c8 += step;
+            if (signOf(body->sensors.recordC0.unknown1e8) != signOf(step))
+                body->sensors.recordC0.unknown1e8 = 0.0f;
+            body->sensors.recordC0.unknown1e8 += step;
         }
     }
 }

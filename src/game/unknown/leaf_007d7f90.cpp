@@ -18,7 +18,7 @@ extern Type00503fb0 *D_5817c20; /* the registered type of DynamicsHang (leaf_007
  * FUN_007d8880 (leaf_007d8880.cpp). The frame shows its locals as it does there: the two points
  * (0x7d80d4, 0x7d810d; there 0x7d8962, 0x7d8992) lie ahead of the object (0x7d7fab; there
  * 0x7d8898), which the script function sets before them. */
-static void pickHangMeshSection(const Object016ac7c8 *character)
+static void pickHangMeshSection(const CustomProxyExt *character)
 {
     Object00774560 *dynamics = character->dynamicsList.at(4).get();
     const Object016ad480 *hang =
@@ -60,7 +60,7 @@ int FUN_007d7f90(lua_State *state) /* derived name */
     FUN_00c8c290(&reader, &object);
     if (!object || !isA(object, D_5814e08))
         return 0;
-    const Object016ac7c8 *character = castCharacter(object);
+    const CustomProxyExt *character = castCharacter(object);
     pickHangMeshSection(character);
     return 0;
 }

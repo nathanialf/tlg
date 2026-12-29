@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016ad480.h"
 
 /* derived name: not traced; the tail of Object016ad480's slot 6 */
@@ -41,8 +42,8 @@ void Object016ad480::slot6(const Start00774760 *start)
     unknown714 = -1;
     unknown218 = 0;
     unknown23c = 0;
-    Body0077bac0 *body = unknown68;
-    switch (body->unknown1c18) {
+    CustomProxyExt *body = unknown68;
+    switch (body->State) {
     case 3:
     case 4:
     case 5:
@@ -57,9 +58,9 @@ void Object016ad480::slot6(const Start00774760 *start)
         if (start->unknown58->unknown13c)
             unknown21c = body->unknown3928;
         else
-            unknown21c = body->unknown3928 |
-                         ((body->CustomProxyFlags & 0x200) ? (body->unknownafc | body->unknownb00)
-                                                           : body->unknownaf8);
+            unknown21c = body->unknown3928 | ((body->CustomProxyFlags & 0x200)
+                                                  ? (body->groundRayFilterTarget | body->unknownb00)
+                                                  : body->rayFilterTarget);
         break;
     case 8:
         unknown204 = 1;

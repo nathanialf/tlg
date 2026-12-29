@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016ad930.h"
 #include "tlg_game_pointrotation.h"
 #include "tlg_game_pose0102fae0.h"
@@ -31,7 +32,7 @@ void Object016ad930::slot6(const Start00774760 *start)
     unknown68->bodyc00.get()->setTargetFilter(0);
     const int second = unknown68->unknownb0c; /* derived name */
     unknown68->bodyc00.get()->setNonContactGroup(second);
-    Body0077bac0 *body = unknown68;
+    CustomProxyExt *body = unknown68;
     const TrackerB0079c700 &tracker =
         start->unknown58 && start->unknown58->unknown120 == 1 ? body->trackerB2 : body->trackerB1;
     if (!tracker.unknown30)
@@ -52,7 +53,7 @@ void Object016ad930::slot6(const Start00774760 *start)
     Float4A turned;
     FUN_01343bb0(&turned, sampling, rotation.xyzw);
     const Vector0077bac0 tracked(place.x, place.y, place.z);
-    switch (unknown68->unknown1c18) {
+    switch (unknown68->State) {
     case 24:
         unknownb0 =
             rotationY(dot(rightOf(facing), frontOf(rotation)) >= 0.0f ? 90.0f : -90.0f).xyzw;

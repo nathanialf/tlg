@@ -17,7 +17,7 @@ static inline Quaternion conjugate(const Float4A &q) /* derived name */
 void Object016ac990::slot14(Pose0077bac0 *pose)
 {
     goHome();
-    if (unknown68->unknown1330 || !held118.get())
+    if (unknown68->record1330.state || !held118.get())
         return;
     if (held120.get()) {
         Quaternion turn;

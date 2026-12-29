@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016ace40.h"
 
 /* derived name: the constructor (tlg_game_object016ace40.h): its base
@@ -33,8 +34,8 @@ void Object016ace40::slot14(Pose0077bac0 *pose)
     if (slot22()) {
         follow(pose);
         Quaternion turn;
-        FUN_013439c0(&turn.xyzw, &pose->rotationd0.xyzw, &unknown68->rotation.xyzw);
-        link100.unknown20 = pose->pointe0 + Vector0077bac0(unknown68->position) +
+        FUN_013439c0(&turn.xyzw, &pose->rotationd0.xyzw, &unknown68->rotDelta.xyzw);
+        link100.unknown20 = pose->pointe0 + Vector0077bac0(unknown68->posDelta) +
                             Vector0077bac0(turnedPoint(link130.unknown20, turn.xyzw));
     }
 }

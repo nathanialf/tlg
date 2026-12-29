@@ -13,7 +13,7 @@
  * point met (0xb08e71 to 0xb08ef2) and the queue told of the collider's body (0xb08f03 to 0xb08fed) */
 // NONMATCHING: 1231 bytes against 1231, 233 of 234 instructions in place (round 2788C, a mini): the
 // fraction of the point met is read behind x's two lanes (0xb08e2d), here behind y's
-void FUN_00b08b70(Object016ac7c8 *self, Pose0077bac0 *step) /* derived name */
+void FUN_00b08b70(CustomProxyExt *self, Pose0077bac0 *step) /* derived name */
 {
     if (self->ColliderFlags & 0x200 || !self->unknown12b0)
         return;

@@ -23,7 +23,7 @@
 // 0x727327); this build holds them in r12 and r13 and copies nothing. Refuted: isKindOf or isA in the
 // conversions (.538, .572: the own type's match is not sent on alone); set() in line in the unit (the
 // same registers).
-void FUN_00726d00(Object016ac7c8 *self, const CustomAnimationClip *clip,
+void FUN_00726d00(CustomProxyExt *self, const CustomAnimationClip *clip,
                   Array01343a80<Object016cb958 *> *found, NameTable<BodyParams00726d00, 16> *byName)
 {
     if (!self->ImpactRigidBodyParams.get())

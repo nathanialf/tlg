@@ -4,6 +4,7 @@
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object00774560.h"
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object00c14000.h"
 #include "tlg_game_object016ac8c8.h"
 #include "tlg_game_record0136a480.h"
@@ -114,8 +115,8 @@ void Object016ac8c8::slot7(Start00774760 *pose)
     Vector0077bac0 ratio = whole + weight * (Vector0077bac0(inheritVelocityRatio) - whole);
     if (!IsTransitEnter) {
         PreviousInnerState = InnerState;
-        InnerState = innerStateOf(unknown68->unknown1c18, pose);
-        unknown68->rotation.xyzw = Float4A(VECTOR_W);
+        InnerState = innerStateOf(unknown68->State, pose);
+        unknown68->rotDelta.xyzw = Float4A(VECTOR_W);
     }
     Float4A offset(VECTOR_W);
     /* The rotation's part is a block of its own: the slots of its named objects
@@ -126,14 +127,14 @@ void Object016ac8c8::slot7(Start00774760 *pose)
      * opposites have slots of their own at -0x90 to -0x98. An inline function
      * ends the temporaries too (measured: frame 0x138 for 0x158) */
     {
-        const Float4A current = product(own, unknown68->rotation.xyzw);
+        const Float4A current = product(own, unknown68->rotDelta.xyzw);
         const Float4A facing = uprighted(current);
         const Float4A left = FUN_0136b280();
         const Float4A rotation = product(product(facing, left), unknownb0);
         const Float4A result = product(Float4A(-own.x, -own.y, -own.z, own.w), rotation);
-        unknown68->rotation.xyzw = result;
+        unknown68->rotDelta.xyzw = result;
         if (joint != -1 && IsTransitioning) {
-            const Entry00c14000 &placement = currentPlacement(&unknown68->joints1aa0, joint);
+            const Entry00c14000 &placement = currentPlacement(&unknown68->unknown1aa0, joint);
             const Float4A place =
                 turnedPoint(placement.transform.position, own) + Vector0077bac0(pose->pointe0);
             const Float4Data &at = pose->transforms[joint].transform.position;
@@ -151,16 +152,16 @@ void Object016ac8c8::slot7(Start00774760 *pose)
     if (InnerState == 0) {
         unknown68->turn(by);
         if (PreviousInnerState == 1) {
-            inheritVelocity = unknown68->position / elapsed;
+            inheritVelocity = unknown68->posDelta / elapsed;
             inheritVelocityRatio = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
             ratio = Vector0077bac0(inheritVelocityRatio);
         }
-        unknown68->position = point;
+        unknown68->posDelta = point;
         if (unknown68->unknownae0 & 8)
             unknown68->move(Vector0077bac0(elapsed * ratio.x * inheritVelocity.x,
                                            elapsed * ratio.y * inheritVelocity.y,
                                            elapsed * ratio.z * inheritVelocity.z));
-        unknown24.LandUpperVelocityTest = unknown68->position.y >= 0.0f;
+        unknown24.LandUpperVelocityTest = unknown68->posDelta.y >= 0.0f;
     } else if (InnerState == 1) {
         /* the ratio copied before the first call, lane by lane as integers
          * (0x7623bd to 0x7623ca), where state 0 reads the first as floats */
@@ -168,7 +169,7 @@ void Object016ac8c8::slot7(Start00774760 *pose)
         unknown68->turn(by);
         if (PreviousInnerState != 1) {
             if (PreviousInnerState == 0) {
-                inheritVelocity = unknown68->position / elapsed;
+                inheritVelocity = unknown68->posDelta / elapsed;
                 inheritVelocityRatio = Float4A(1.0f, 1.0f, 1.0f, 1.0f);
                 scale = Vector0077bac0(inheritVelocityRatio);
             }
@@ -197,15 +198,15 @@ void Object016ac8c8::slot7(Start00774760 *pose)
         brakeTime = brake;
         brakeVelocity = threshold;
         velocity = scale * inheritVelocity + Vector0077bac0(fallVelocity);
-        unknown68->position = elapsed * velocity;
+        unknown68->posDelta = elapsed * velocity;
         const Float4A most = elapsed * magnitude(limit);
-        const Float4A facing = product(own, unknown68->rotation.xyzw);
-        Float4A &position = unknown68->position;
+        const Float4A facing = product(own, unknown68->rotDelta.xyzw);
+        Float4A &position = unknown68->posDelta;
         position = limitedIn(facing, position, most);
         fallTime += elapsed;
         unknown24.LandUpperVelocityTest = 0;
     }
-    rootPosition = unknown68->position;
+    rootPosition = unknown68->posDelta;
     unknown68->move(Vector0077bac0(offset));
 }
 

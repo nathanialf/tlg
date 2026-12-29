@@ -78,15 +78,16 @@ struct GroundAngles01364830 { /* derived name */
 struct Record01364830 { /* derived name */
     Record01364830();   /* in FUN_01360fd0 (func_006dbd70.cpp) */
 
-    int isDetect;                             /* +0x0: registered "Ground_IsDetect" */
-    int isDetectForward;                      /* +0x4: "Ground_IsDetectForward" */
-    int isDetectLanding;                      /* +0x8: "Ground_IsDetectLanding" */
-    float heightDiff;                         /* +0xc: "Ground_HeightDiff" */
-    Float4A point10;                          /* +0x10 */
-    Float4A point20;                          /* +0x20 */
-    Float4A point30;                          /* +0x30 */
-    Float4 point40;                           /* +0x40 */
-    Float4 point50;                           /* +0x50 */
+    int isDetect;        /* +0x0: registered "Ground_IsDetect" */
+    int isDetectForward; /* +0x4: "Ground_IsDetectForward" */
+    int isDetectLanding; /* +0x8: "Ground_IsDetectLanding" */
+    float heightDiff;    /* +0xc: "Ground_HeightDiff" */
+    Float4A point10;     /* +0x10 */
+    Float4A point20;     /* +0x20 */
+    Float4A point30;     /* +0x30 */
+    /* +0x40, +0x50: aligned moves through the character (0x74cd46, 0x7619d5, 0x799c06, 0x79a682) */
+    Float4A point40;
+    Float4A point50;
     GroundAngles01364830 groundAngles;        /* +0x60 (derived name): cleared whole by reset */
     AtomicRef0045c470<Object016b9108> held70; /* +0x70 */
     AtomicRef0045c470<Object016b9108> held78; /* +0x78 */
@@ -289,7 +290,7 @@ struct VolumeSensor { /* derived name */
 };
 
 /* derived names: the member at +0x2020 of the objects FUN_00732d20 and
- * FUN_00742080 reset and of Object016ac7c8 (0x7052a5), and twice in
+ * FUN_00742080 reset and of CustomProxyExt (0x7052a5), and twice in
  * CharacterSensorExt (Object016ac670: 0x6d2d93, 0x6d45b6), whose
  * registration names its fields: seven records, each built and reset before
  * the next, then the two arrays */

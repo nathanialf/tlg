@@ -9,7 +9,7 @@
  * an object at +0xbf8 and a node at +0x28, the object renamed
  * "<its name>_<the node's name>" unless its name already holds the node's
  * (FUN_00cbc2d0 with the name of the formatted text) */
-void Object016ac7c8::FUN_001af750()
+void CustomProxyExt::FUN_001af750()
 {
     PhysicsExt::FUN_001af750();
     if (bodyc00.get() && Entity.get() && node) {
@@ -26,7 +26,7 @@ void Object016ac7c8::FUN_001af750()
  * no address of its own: the link takes it in line at its calls in
  * FUN_00aba240 and FUN_00403630, which test the answer once more after the
  * reference is dropped (`test r14, r14` at 0xaba3cd and at 0x403cb2) */
-Object016b85e0 *Object016ac7c8::entity() const
+Object016b85e0 *CustomProxyExt::entity() const
 {
     Ref00503fb0<Object016b85e0> entity(Entity);
     return entity.get();

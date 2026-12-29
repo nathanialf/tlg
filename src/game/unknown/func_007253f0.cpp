@@ -118,19 +118,19 @@ extern Type00503fb0
 
 /* derived names: what the step does behind the dynamics, each handed the character and the step's record
  * (0x723ebe to 0x723eed, 0x724054 to 0x72416f). Not written; what they return was not read */
-void FUN_00b07b90(Object016ac7c8 *self, Pose0077bac0 *step);
-void FUN_00b08b70(Object016ac7c8 *self, Pose0077bac0 *step);
-void FUN_00742080(Object016ac7c8 *self, Pose0077bac0 *step);
-void FUN_00728510(Object016ac7c8 *self, Pose0077bac0 *step);
-void FUN_00728ac0(Object016ac7c8 *self, Pose0077bac0 *step);
-void FUN_00759ff0(Object016ac7c8 *self, Pose0077bac0 *step);
-void FUN_00729f90(Object016ac7c8 *self, Pose0077bac0 *step);
-void FUN_0072e720(Object016ac7c8 *self, Start00774760 *step); /* FUN_00719c40 hands it its own */
-void FUN_00729190(Object016ac7c8 *self, Pose0077bac0 *step);
+void FUN_00b07b90(CustomProxyExt *self, Pose0077bac0 *step);
+void FUN_00b08b70(CustomProxyExt *self, Pose0077bac0 *step);
+void FUN_00742080(CustomProxyExt *self, Pose0077bac0 *step);
+void FUN_00728510(CustomProxyExt *self, Pose0077bac0 *step);
+void FUN_00728ac0(CustomProxyExt *self, Pose0077bac0 *step);
+void FUN_00759ff0(CustomProxyExt *self, Pose0077bac0 *step);
+void FUN_00729f90(CustomProxyExt *self, Pose0077bac0 *step);
+void FUN_0072e720(CustomProxyExt *self, Start00774760 *step); /* FUN_00719c40 hands it its own */
+void FUN_00729190(CustomProxyExt *self, Pose0077bac0 *step);
 
 /* derived names: called by the step's first half (0x71f8c2; the address stored at 0x71fe84). Not
  * written; what the second takes was not read */
-void FUN_00b073e0(Object016ac7c8 *self, Pose0077bac0 *step);
+void FUN_00b073e0(CustomProxyExt *self, Pose0077bac0 *step);
 int FUN_00726050(Counted00760920 *object, unsigned index);
 
 /* derived name: leaf_01368190.cpp */
@@ -147,17 +147,17 @@ void FUN_0075ee90(const Source0075ee90 *source, PhysicsShape *self, float scale,
                   float third);
 
 /* derived names: what "IsResetRequest" and "IsReleaseRequestAllSensor" ask for (0x7249c5, 0x7249e0). Not written */
-void FUN_007196a0(Object016ac7c8 *self);
-void FUN_00733470(Object016ac7c8 *self);
+void FUN_007196a0(CustomProxyExt *self);
+void FUN_00733470(CustomProxyExt *self);
 
 /* what FUN_00719c40 hands the character and the step's record to behind slot 8 of the dynamics
  * (0x71c4f0 to 0x71c4fb). Not written; INFERRED from that one call: the two parameters, and that
  * nothing is returned (rax is written over at 0x71c500) */
-void FUN_00b04920(Object016ac7c8 *self, Start00774760 *step); /* derived name */
+void FUN_00b04920(CustomProxyExt *self, Start00774760 *step); /* derived name */
 
 /* what FUN_00719c40 hands the character and the step's record to behind the condor's places
  * (0x71e0db to 0x71e0ed). Not written; INFERRED from that one call, as the one above */
-void FUN_0073ea20(Object016ac7c8 *self, Start00774760 *step); /* derived name */
+void FUN_0073ea20(CustomProxyExt *self, Start00774760 *step); /* derived name */
 
 static Quaternion FUN_00725d60(const Quaternion &rotation, const Object0136b6f0 *limits);
 void FUN_00725f00(Object016cb318 *drawer, const Float4 *from, const Float4 *to, int kind,
@@ -180,15 +180,15 @@ int FUN_0075d750(Object016b85e0 *node, const Array05943280<Name> *names,
 /* derived names: not written yet; what each is handed is read at its call in FUN_00719c40: the
  * parameters gathered and their count (0x71e5c2 to 0x71e5e2), their table (0x71e5e7), the step
  * alone (0x71e600) */
-void FUN_007275d0(Object016ac7c8 *self, Start00774760 *step, Object016cb958 **params,
+void FUN_007275d0(CustomProxyExt *self, Start00774760 *step, Object016cb958 **params,
                   unsigned count);
-void FUN_0072d3d0(Object016ac7c8 *self, Start00774760 *step,
+void FUN_0072d3d0(CustomProxyExt *self, Start00774760 *step,
                   NameTable<BodyParams00726d00, 16> *byName);
-void FUN_00b01310(Object016ac7c8 *self, Start00774760 *step);
+void FUN_00b01310(CustomProxyExt *self, Start00774760 *step);
 
 /* derived name: not written yet; the two ints are flags (ecx and r8d, each 0 or 1: 0x71e768 to
  * 0x71e7b9) */
-void FUN_00b06810(Object016ac7c8 *self, Start00774760 *step, const Quaternion &rotation, int first,
+void FUN_00b06810(CustomProxyExt *self, Start00774760 *step, const Quaternion &rotation, int first,
                   int second);
 
 /* derived names: the segment from `from` to `to` set with each end pulled in by the shape's radius
@@ -277,7 +277,7 @@ static inline void commandAll(Object016a76f8 *geometry, int kind) /* derived nam
 // The two names' second argument is `false`: the zero in ecx where
 // each name is made (0x71a5a1, 0x71a70c). The driver's elements are made with an aligned 16-byte
 // store where the base's is unaligned (0x71abce).
-void Object016ac7c8::FUN_00719c40(float elapsed)
+void CustomProxyExt::FUN_00719c40(float elapsed)
 {
     ScopedLock059458a4 guard(lockad0);
     if (fabsf(elapsed) < 0.00001f)
@@ -638,11 +638,11 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
         unknown3920 = sensorFlags;
         unknown3c90 = sensorFlags;
         unknown4120 = sensorFlags;
-        unknown4630 = sensorFlags;
-        unknown4f80 = sensorFlags;
+        edges4630.sensorFlags = sensorFlags;
+        part4f80.sensorFlags = sensorFlags;
         unknown5080 = sensorFlags;
-        unknown5120 = sensorFlags;
-        unknown53c0 = sensorFlags;
+        part5120.sensorFlags = sensorFlags;
+        walker53c0.sensorFlags = sensorFlags;
         unknown56a0 = sensorFlags;
         unknown57d0 = sensorFlags;
         unknown5730 = sensorFlags;
@@ -1207,7 +1207,7 @@ void Object016ac7c8::FUN_00719c40(float elapsed)
  * with a joint, held inside the character's own shape (0x71f8ce to 0x71fd94); the dynamics changed
  * and asked (0x71fd9b to 0x71fde0); what is hit along the segment asked of the view (0x71fde3 on). */
 // NONMATCHING: written whole from the bytes; not yet compared past its first divergence.
-void Object016ac7c8::FUN_0071f220(float elapsed)
+void CustomProxyExt::FUN_0071f220(float elapsed)
 {
     ScopedLock059458a4 guard(lockad0);
     if (fabsf(elapsed) < 0.00001f || !node || !(node->unknown24 & 1)) {
@@ -1369,7 +1369,7 @@ void Object016ac7c8::FUN_0071f220(float elapsed)
     }
 }
 
-void Object016ac7c8::FUN_007204d0(float elapsed)
+void CustomProxyExt::FUN_007204d0(float elapsed)
 {
     ScopedLock059458a4 guard(lockad0);
     /* both answers are ints: each is made in 32 bits where it is asked, the time's ahead of the

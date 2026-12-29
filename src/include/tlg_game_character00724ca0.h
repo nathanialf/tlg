@@ -24,9 +24,9 @@ extern Type00503fb0 *D_5814e08; /* derived name: the character's type */
  * it), else null: the script functions' cast of their first argument
  * (FUN_007d6590 at 0x7d6650 and FUN_007d6b30 at 0x7d6bf0:
  * a second walk after the test's, its flag choosing null) */
-static inline Object016ac7c8 *castCharacter(Object016b9108 *object) /* derived name */
+static inline CustomProxyExt *castCharacter(Object016b9108 *object) /* derived name */
 {
-    return isA(object, D_5814e08) ? static_cast<Object016ac7c8 *>(object) : 0;
+    return isA(object, D_5814e08) ? static_cast<CustomProxyExt *>(object) : 0;
 }
 
 #endif

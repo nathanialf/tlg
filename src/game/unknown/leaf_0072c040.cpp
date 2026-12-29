@@ -40,7 +40,7 @@ static void removeUnmarkedVolumes(Table0072d130 &volumes, const CharacterAnimati
  * first raise (0x72c54d to 0x72c57c), the shift of the setting's number stands behind the second
  * raise (0x72c177), the marker's kind does not keep its register over the first loop (0x72c220 to
  * 0x72c5e2), stack slots. */
-void Object016ac7c8::FUN_0072c040(Start00774760 *step) /* derived name */
+void CustomProxyExt::FUN_0072c040(Start00774760 *step) /* derived name */
 {
     const CharacterAnimationExt *animation = step->animation;
     const Name kind("Volume", false);

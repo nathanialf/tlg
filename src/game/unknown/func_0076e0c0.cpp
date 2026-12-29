@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_name.h"
 #include "tlg_game_direction.h"
 #include "tlg_game_mover0059d4e0.h"
@@ -68,7 +69,7 @@ void Object016acbe8::slot9(const Start00774760 *)
         unknown120 = 0;
         held108.clear();
         held110.clear();
-        unknown68->held660.clear();
+        unknown68->limits.ref100.clear();
     }
     unknown68->bodyc00.get()->setMass(unknown68->unknownbf4);
     if (ConstraintType <= 2) {
@@ -99,10 +100,10 @@ void Object016acbe8::slot9(const Start00774760 *)
  * (0x76c9ec to 0x76ccc9); then turned and moved by the pose, as each slot 14 does */
 void Object016acbe8::slot14(Pose0077bac0 *pose)
 {
-    unknown24.unknown18 = unknown68->unknown1b0c;
+    unknown24.unknown18 = unknown68->onLand;
     goHome();
     if (!unknown24.unknown18)
-        unknown68->position.y *= 0.25f;
+        unknown68->posDelta.y *= 0.25f;
     if (((held180.get() && held180.get()->carryFeatureFlags & 2) || unknown188) && unknown1ec) {
         const Float4A &standing = pose->rotationd0.xyzw;
         const Float4A front = rotationFront(standing);
@@ -116,9 +117,9 @@ void Object016acbe8::slot14(Pose0077bac0 *pose)
         const Float4A seen = turnedPoint(level, conjugate(standing));
         const Quaternion turned(
             Object0020d4b0(forward, Float4A(-seen.x, -seen.y, -seen.z, seen.w)).rotation);
-        unknown68->rotation = turned;
+        unknown68->rotDelta = turned;
     }
-    if (!unknown68->unknown1330)
+    if (!unknown68->record1330.state)
         follow(pose);
 }
 
@@ -183,7 +184,8 @@ void Object016acbe8::slot19(Pose0077bac0 *pose)
             upright.rotation.xyzw = unitRotation();
             if (unknown68->leftOut & 8 ||
                 (held180.get() && held180.get()->carryFeatureFlags & 0x400)) {
-                upright = Object0020d4b0(rotationUp(pose->rotationd0.xyzw), unknown68->unknown2110);
+                upright = Object0020d4b0(rotationUp(pose->rotationd0.xyzw),
+                                         unknown68->sensors.recordC0.point30);
                 direction = turnedPoint(direction, upright.rotation.xyzw);
             }
             Float4A unit(direction);

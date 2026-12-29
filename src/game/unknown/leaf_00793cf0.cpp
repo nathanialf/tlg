@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016ad610.h"
 
 /* derived names: slot 17 of the vtable at 0x16ad610: the edge of the body's
@@ -10,7 +11,7 @@
  * the second two is; it is reset when the link's object has a zero at +0x58 */
 void Object016ad610::slot17(Pose0077bac0 *pose)
 {
-    Body0077bac0 *body = unknown68;
+    CustomProxyExt *body = unknown68;
     Object007540e0 &edges = body->edges4630;
     const int index = indexOfPoint(edges.path, link100.unknown0, link100.held8.get());
     /* its address is made behind the search, in both ways out of it (0x793d76, 0x793e1a) */
@@ -18,8 +19,8 @@ void Object016ad610::slot17(Pose0077bac0 *pose)
     if (index != -1) {
         const PathPoint00b0bbf0 &edge = edges.path.at(index);
         Quaternion turn;
-        FUN_013439c0(&turn.xyzw, &pose->rotationd0.xyzw, &body->rotation.xyzw);
-        const Float4A point = pose->pointe0 + Vector0077bac0(unknown68->position);
+        FUN_013439c0(&turn.xyzw, &pose->rotationd0.xyzw, &body->rotDelta.xyzw);
+        const Float4A point = pose->pointe0 + Vector0077bac0(unknown68->posDelta);
         const Held00773d80 *held = pose->unknown58;
         const int flags = held ? held->unknown90 : 0;
         const int otherFlags = held ? held->unknown94 : 0;
@@ -28,7 +29,7 @@ void Object016ad610::slot17(Pose0077bac0 *pose)
     }
     /* the body is read again behind the call (0x793eef); its flag is read (0x793d88) before the
      * sides' address is made (0x793d8f) */
-    const bool sidesAsked = (unknown68->edges4630.flags2 & 0x10) != 0;
+    const bool sidesAsked = (unknown68->edges4630.sensorFlags & 0x100000) != 0;
     const Object0136b4f0 &sides = edges.sidesd0;
     int active = 1;
     if (sidesAsked)

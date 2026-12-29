@@ -6,7 +6,7 @@
 #include "tlg_game_object00774560.h"
 #include "tlg_game_object016ac7c8.h"
 
-inline Pose0077bac0::Pose0077bac0(Object016ac7c8 *character, float elapsed)
+inline Pose0077bac0::Pose0077bac0(CustomProxyExt *character, float elapsed)
     : Start00774760(character, elapsed)
 {
     rotation.xyzw = character->unknown14d0.unknown280;

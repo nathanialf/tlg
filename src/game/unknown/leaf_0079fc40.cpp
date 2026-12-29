@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_front0042da30.h"
 #include "tlg_game_nodeplace.h"
 #include "tlg_game_object016adb88.h"
@@ -79,7 +80,7 @@ inline Float4A Object016adb88::putOnNode(Start00774760 *pose)
     const Float4A rotation = product(product(nodeRotation, left), unknownb0);
     const Float4A result = product(Float4A(-own.x, -own.y, -own.z, own.w), rotation);
     const float fraction = unknown84;
-    unknown68->rotation.xyzw = result;
+    unknown68->rotDelta.xyzw = result;
     const s16 joint = pose->skeleton.jointIndex(namefc);
     const Entry00c14000 *transforms = pose->transforms;
     const Float4A &at = transforms[joint].transform.position;
@@ -88,9 +89,9 @@ inline Float4A Object016adb88::putOnNode(Start00774760 *pose)
     const Vector0077bac0 jointPlace = Vector0077bac0(pose->pointe0) + Vector0077bac0(turned);
     const Vector0077bac0 offset(place[0] - jointPlace.x, place[1] - jointPlace.y,
                                 place[2] - jointPlace.z);
-    unknown68->position =
+    unknown68->posDelta =
         Float4A(offset.x * fraction, offset.y * fraction, offset.z * fraction, place[3]);
-    return pose->pointe0 + Vector0077bac0(unknown68->position);
+    return pose->pointe0 + Vector0077bac0(unknown68->posDelta);
 }
 
 /* derived names: slot 7: when slot 22 allows it, the body put on the node

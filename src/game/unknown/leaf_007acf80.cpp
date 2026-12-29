@@ -21,7 +21,7 @@ void Object007ac460::FUN_00d15950(Object016b85e0 *ragdoll, float elapsed)
     if (!static_cast<Object016d2178 *>(ragdoll)->active || !character)
         return;
     Object016b8c98 *node = character;
-    Object016ac7c8 *proxy = static_cast<Object016ac7c8 *>(node->component(D_5814e08));
+    CustomProxyExt *proxy = static_cast<CustomProxyExt *>(node->component(D_5814e08));
     if (!proxy)
         return;
     const Start00774760 step(proxy, elapsed);

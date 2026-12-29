@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_object016ad6d8.h"
 #include "tlg_game_rotation.h"
@@ -36,17 +37,17 @@ void Object016ad6d8::slot7(Start00774760 *pose)
         const Float4A whole = product(product(standing, blend), unknownb0);
         const Float4A result = product(Float4A(-before.x, -before.y, -before.z, before.w), whole);
         const float fraction = unknown84; /* read ahead of the rotation's store (0x794dfb) */
-        unknown68->rotation.xyzw = result;
+        unknown68->rotDelta.xyzw = result;
         const Float4A sampling(pose->transforms[joint].transform.position.unaligned());
         Float4A offset;
         FUN_01343bb0(&offset, sampling, before);
-        unknown68->position = fraction * Float4A(target.x - pose->pointe0.x - offset.x,
+        unknown68->posDelta = fraction * Float4A(target.x - pose->pointe0.x - offset.x,
                                                  target.y - pose->pointe0.y - offset.y,
                                                  target.z - pose->pointe0.z - offset.z, target.w);
     } else {
-        unknown68->rotation.xyzw = poseRotation;
-        unknown68->position = posePoint;
+        unknown68->rotDelta.xyzw = poseRotation;
+        unknown68->posDelta = posePoint;
     }
-    if (unknown68->result2170.found)
-        unknown70->hit = unknown68->result2170;
+    if (unknown68->sensors.recordC0.hit90.found)
+        unknown70->hit = unknown68->sensors.recordC0.hit90;
 }

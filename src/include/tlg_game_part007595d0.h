@@ -1,4 +1,4 @@
-/* the part of the character's record at +0x5f50 (Object016ac7c8 and Body0077bac0 name one record), 0x140
+/* the part of the character's record at +0x5f50 (CustomProxyExt), 0x140
  * bytes up to the next int of the sensors' flags at +0x6090. That it is one object: FUN_007595d0, handed
  * its address (0x79d66a), clears eight bytes at +0x120 of it (0x759af6, 0x759b06). Names are derived */
 #ifndef TLG_GAME_PART007595D0_H

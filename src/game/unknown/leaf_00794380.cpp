@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016ad6d8.h"
 
 /* derived name: the constructor (tlg_game_object016ad6d8.h): its base
@@ -24,5 +25,5 @@ Object016ad6d8::~Object016ad6d8() {}
 void Object016ad6d8::slot14(Pose0077bac0 *pose)
 {
     followFromHome(pose);
-    unknown24.unknown18 = unknown68->unknown1b0c;
+    unknown24.unknown18 = unknown68->onLand;
 }

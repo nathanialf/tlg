@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016ac8c8.h"
 
 /* derived name: the complete destructor (the class: tlg_game_object016ac8c8.h) */
@@ -10,6 +11,6 @@ Object016ac8c8::~Object016ac8c8() {}
 void Object016ac8c8::slot14(Pose0077bac0 *)
 {
     goHome();
-    if (InnerState == 1 && unknown68->unknown1330)
+    if (InnerState == 1 && unknown68->record1330.state)
         inheritVelocity = InheritVelocityContactDumping * inheritVelocity;
 }

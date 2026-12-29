@@ -2,6 +2,7 @@
 #include "tlg_game_matrix01343890.h"
 #include "tlg_game_mover0059d4e0.h"
 #include "tlg_game_object00774560.h"
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016ad3b8.h"
 #include "tlg_game_rotation.h"
 #include "tlg_libc.h"
@@ -49,8 +50,8 @@ void Object016ad3b8::slot7(Start00774760 *pose)
     const Float4A origin(target.x - offset.x, target.y - offset.y, target.z - offset.z, target.w);
     const Float4A place(origin.x - pose->pointe0.x, origin.y - pose->pointe0.y,
                         origin.z - pose->pointe0.z, origin.w);
-    unknown68->rotation.xyzw = result;
-    unknown68->position = place;
-    if (unknown68->result2170.found)
-        unknown70->hit = unknown68->result2170;
+    unknown68->rotDelta.xyzw = result;
+    unknown68->posDelta = place;
+    if (unknown68->sensors.recordC0.hit90.found)
+        unknown70->hit = unknown68->sensors.recordC0.hit90;
 }

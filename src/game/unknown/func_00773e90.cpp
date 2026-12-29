@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
 #include "tlg_game_object016accb0.h"
@@ -78,7 +79,7 @@ void Object016accb0::slot7(Start00774760 *pose)
 {
     if (!slot22())
         return;
-    switch (unknown68->unknown1c18) {
+    switch (unknown68->State) {
     case 40:
     case 41:
         unknown68->bodyc00.get()->setTargetFilter(0);
@@ -91,15 +92,15 @@ void Object016accb0::slot7(Start00774760 *pose)
     }
     const Float4A &rotation = pose->rotation80;
     const Float4A &point = pose->point90;
-    switch (unknown68->unknown1c18) {
+    switch (unknown68->State) {
     case 39:
     case 40:
-        unknown68->rotation.xyzw = rotation;
-        unknown68->position = point;
+        unknown68->rotDelta.xyzw = rotation;
+        unknown68->posDelta = point;
         break;
     case 41:
-        unknown68->rotation.xyzw = VECTOR_W;
-        unknown68->position = point;
+        unknown68->rotDelta.xyzw = VECTOR_W;
+        unknown68->posDelta = point;
         break;
     }
 }
@@ -112,7 +113,7 @@ void Object016accb0::slot7(Start00774760 *pose)
 void Object016accb0::slot19(Pose0077bac0 *pose)
 {
     Quaternion turn;
-    FUN_013439c0(&turn.xyzw, &pose->rotationd0.xyzw, &unknown68->rotation.xyzw);
+    FUN_013439c0(&turn.xyzw, &pose->rotationd0.xyzw, &unknown68->rotDelta.xyzw);
     Float4A point;
     if (const Held00773d80 *held = pose->unknown58) {
         point =

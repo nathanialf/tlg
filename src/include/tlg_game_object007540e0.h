@@ -106,9 +106,10 @@ struct Object007540e0 { /* derived name */
                       const Float4A &point, const Float4A &turn, const Float4A &position,
                       const Float4A &d, int flags, int otherFlags); /* derived name */
 
-    u8 unknown0[0x2];
-    u8 flags2; /* +0x2: bit 0x10 makes Object016ad610's slot 17 ask the first sides (0x793d88) */
-    u8 unknown3[0x5];
+    /* +0x0: what the character's step leaves of its sensorAvailableFlags (FUN_00719c40); bit 20 makes
+     * Object016ad610's slot 17 ask the first sides (0x793d88) */
+    int sensorFlags; /* derived name */
+    u8 unknown4[0x4];
     int flags; /* +0x8: used where the caller gives none */
     u8 unknownc[0x20];
     float reach; /* +0x2c: how far from an edge's end the weight grows (0x753d82) */

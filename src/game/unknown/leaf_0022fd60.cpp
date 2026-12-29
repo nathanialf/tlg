@@ -20,7 +20,7 @@ extern Type00503fb0 *D_598a010; /* derived name: WindSendExt's type */
 // NONMATCHING: 497 of 506 at the base's 2,815 bytes: before the second wind is made the base reads the
 // manager and the type (0x22fc38, 0x22fc3f) ahead of the first wind's Flags and Pos stores (0x22fc50,
 // 0x22fc5b), this text behind them; everything else is the base's. The same order stands at four sites of
-// Object016ac7c8's constructor (0x70cab8, not written). Which source gives it is not known.
+// CustomProxyExt's constructor (0x70cab8, not written). Which source gives it is not known.
 Object016a7978::Object016a7978(const Name &name)
     : Object016b9108(name), srcBoneName(Name::intern("")), srcAi2ExtName(Name::intern("")),
       targetEntName(Name::intern("")), isStartEffect(0), sleepEffectElapsedTime(-1.0f),

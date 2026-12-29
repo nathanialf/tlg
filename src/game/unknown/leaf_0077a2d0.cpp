@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016ad228.h"
 #include "tlg_game_point007560c0.h"
 #include "tlg_game_pointrotation.h"
@@ -33,10 +34,10 @@ void Object016ad228::slot14(Pose0077bac0 *pose)
         trackingPointVelocityNorm =
             sqrtf(velocity.x * velocity.x + velocity.y * velocity.y + velocity.z * velocity.z);
         Float4A turn(0.0f, 0.0f, 0.0f, 1.0f);
-        if (unknown68->unknown1330) {
-            rotateBy(turn, unknown68->unknown13f0);
-            const Float4A &moved = unknown68->unknown13d0;   /* derived name */
-            way = Vector0077bac0(moved.x, moved.y, moved.z); /* 0x77a4b9 to 0x77a4c9 */
+        if (unknown68->record1330.state) {
+            rotateBy(turn, unknown68->record1330.unknownc0);
+            const Float4A &moved = unknown68->record1330.unknowna0; /* derived name */
+            way = Vector0077bac0(moved.x, moved.y, moved.z);        /* 0x77a4b9 to 0x77a4c9 */
         } else {
             rotateBy(turn, by.xyzw);
         }
@@ -57,16 +58,16 @@ void Object016ad228::slot14(Pose0077bac0 *pose)
             const Float4A look = product(product(looks.xyzw, blend), unknownb0); /* derived name */
             const Float4A turnBack =
                 product(Float4A(-own.x, -own.y, -own.z, own.w), look); /* derived name */
-            unknown68->rotation.xyzw = turnBack; /* the body read behind the product (0x77a726) */
+            unknown68->rotDelta.xyzw = turnBack; /* the body read behind the product (0x77a726) */
         }
-        const Float4A whole = product(own, unknown68->rotation.xyzw);
+        const Float4A whole = product(own, unknown68->rotDelta.xyzw);
         const Float4A turned = turnedPoint(unknown100, whole);
         Float4 place; /* derived name: what is left of the offset (0x77a771 to 0x77a7c3) */
         between(&place, unknownd0, Float4(0.0f, 0.0f, 0.0f, 0.0f), unknown84);
         place.x += moved.x; /* off the frame (0x77a7a7, 0x77a7c7, 0x77a7cf) */
         place.y += moved.y;
         place.z += moved.z;
-        unknown68->position =
+        unknown68->posDelta =
             Float4A(place.x - turned.x - pose->pointe0.x, place.y - turned.y - pose->pointe0.y,
                     place.z - turned.z - pose->pointe0.z, stands.w);
     }

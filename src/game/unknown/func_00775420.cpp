@@ -129,8 +129,8 @@ void Object016aca58::slot6(const Start00774760 *start)
  * and the constant read again for the second) */
 void Object00774560::slot7(Start00774760 *)
 {
-    unknown68->rotation.xyzw = VECTOR_W;
-    unknown68->position = VECTOR_W;
+    unknown68->rotDelta.xyzw = VECTOR_W;
+    unknown68->posDelta = VECTOR_W;
 }
 
 /* The overrides of slot 6 in the classes over 0x16acd78 that read this
@@ -144,7 +144,7 @@ void Object016ac990::slot6(const Start00774760 *start)
     unknown24.unknown8 = 1;
     unknown24.unknown2c = 1;
     unknown68->bodyc00.get()->setTargetFilter(0);
-    unknown68->total22c8 = 0.0f;
+    unknown68->sensors.recordC0.unknown1e8 = 0.0f;
     FUN_007633f0(start);
 }
 
@@ -188,8 +188,8 @@ void Object016ad868::slot6(const Start00774760 *start)
     unknown68->bodyc00.get()->setTargetFilter(value);
     unknown68->bodyc00.get()->setNonContactGroup(unknown68->unknownb0c);
     unknown100 = 0;
-    if (unknown68->unknown678 == 2)
-        unknown110 = unknown68->unknown2120;
+    if (unknown68->PreviousFrameDynamicsState == 2)
+        unknown110 = unknown68->sensors.recordC0.point40;
     else
         unknown110 = start->pointe0;
 }
@@ -238,8 +238,8 @@ void Object016ad9f8::slot6(const Start00774760 *start)
     high = high > 0.0f ? high : 0.0f;
     scale100 = Float4A(low, high, low, 1.0f);
     unknown110 = start->fallStep;
-    const int mode = unknown68->unknown1c18;
-    const int kind = unknown68->unknown678;
+    const int mode = unknown68->State;
+    const int kind = unknown68->PreviousFrameDynamicsState;
     if (mode >= 42 && mode <= 45 && (kind == 2 || kind == 3 || kind == 24) && start->node30) {
         if (const Mover0079cbe0 *mover =
                 static_cast<const Mover0079cbe0 *>(start->node30->component(D_5946a58))) {
@@ -289,9 +289,11 @@ int Object00774560::slot20(const Float4A &rotation, const Float4A &point, const 
     request.unknown44 = flag;
     unknown70->arrayb0.add(request);
     unknown24.requested = 1;
-    const Vector0077bac0 &queued = unknown68->unknown2390;
-    unknown68->unknown2390 =
-        Vector0077bac0(queued.x + offset.x, queued.y + offset.y, queued.z + offset.z);
+    Float4 &queued = unknown68->sensors.wall.point90;
+    const Vector0077bac0 total(queued.x + offset.x, queued.y + offset.y, queued.z + offset.z);
+    queued.x = total.x;
+    queued.y = total.y;
+    queued.z = total.z;
     return 1;
 }
 
@@ -337,7 +339,7 @@ void Object00774560::trackMember(const Start00774760 *pose)
             unknown70->unknowne0 = angle < 0.0f ? 0.0f : angle;
         } else {
             Quaternion product;
-            FUN_013439c0(&product.xyzw, &pose->rotationd0.xyzw, &unknown68->rotation.xyzw);
+            FUN_013439c0(&product.xyzw, &pose->rotationd0.xyzw, &unknown68->rotDelta.xyzw);
             Float4A turned;
             FUN_01343bb0(
                 &turned, Float4A(VECTOR_Y),

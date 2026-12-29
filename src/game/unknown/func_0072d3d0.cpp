@@ -48,7 +48,7 @@ static inline const Object016cb958 *paramNamed(const Object016b9108 *list, unsig
 // NONMATCHING: 4932 bytes for 4932 in a mini of 432 units, 987 instructions for 985, 867 of them
 // aligned; written whole. Left: in the first loop the joint's index and the counter are in each
 // other's place (0x72d6e2, 0x72d76f, 0x72d776); 0x72d4a7 to 0x72d4aa; slots of the frame.
-void FUN_0072d3d0(Object016ac7c8 *self, Start00774760 *step,
+void FUN_0072d3d0(CustomProxyExt *self, Start00774760 *step,
                   NameTable<BodyParams00726d00, 16> *byName)
 {
     CommandQueue05938c40 *queue = D_5938c40->queue;
@@ -185,7 +185,7 @@ extern Type00503fb0 *D_58187d0;
 
 /* derived name: the list of the character's ImpactRigidBodyParams that has the name the association
  * gives, or null */
-Object016b9108 *findImpactList(const Object016ac7c8 *self,
+Object016b9108 *findImpactList(const CustomProxyExt *self,
                                const PhysicsAssociationData *association)
 {
     if (!association)

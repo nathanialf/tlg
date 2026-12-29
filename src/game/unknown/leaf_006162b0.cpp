@@ -4,7 +4,7 @@
 
 /* derived names: the counted objects two tables hold under strings: the one
  * FUN_0060ada0 and FUN_007f1630 add to (0x60d028, 0x7f1a3e), and the one the
- * constructor of Object016ac7c8 fills (0x70ee71: objects of 0xa0 bytes whose
+ * constructor of CustomProxyExt fills (0x70ee71: objects of 0xa0 bytes whose
  * vtable is at 0x16b4750); each caller hands the reference over in a
  * temporary it empties after the call */
 class Object006162b0 : public Counted00c14bc0 /* derived name */

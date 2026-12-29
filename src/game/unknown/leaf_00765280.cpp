@@ -18,7 +18,7 @@ extern Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 void Object016ac990::slot17(Pose0077bac0 *)
 {
     if (unknown104 == 1) {
-        Body0077bac0 *body = unknown68;
+        CustomProxyExt *body = unknown68;
         body->unknown62e0 = held110;
         body->unknown62e8 = held118;
         if (Object016b85e0 *node = held110.get())

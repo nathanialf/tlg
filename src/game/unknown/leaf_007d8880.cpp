@@ -23,7 +23,7 @@ void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* d
  * function sets before them, and an inlined body's slots are laid ahead of its caller's.
  * The call at 0x7d8b7e hands on a first argument its callee never reads: that it is the state is
  * inferred. */
-static void pickPenetrationHistory(lua_State *state, const Object016ac7c8 *character)
+static void pickPenetrationHistory(lua_State *state, const CustomProxyExt *character)
 {
     Float4A origin;
     Float4A direction;
@@ -91,7 +91,7 @@ int FUN_007d8880(lua_State *state) /* derived name */
     FUN_00c8c290(&reader, &object);
     if (!object || !isA(object, D_5814e08))
         return 0;
-    Object016ac7c8 *character = castCharacter(object);
+    CustomProxyExt *character = castCharacter(object);
     pickPenetrationHistory(state, character);
     return 0;
 }

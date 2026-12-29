@@ -66,9 +66,10 @@ struct Object01367690 { /* derived name */
                       const Float4A &a, const Float4A &b, const Float4A &c,
                       const Float4A &d); /* derived name */
 
-    u8 unknown0[0x2];
-    u8 flags2; /* +0x2: bit 0x10 makes FUN_00790260 ask the sides */
-    u8 unknown3[0x5];
+    /* +0x0: what the character's step leaves of its sensorAvailableFlags (FUN_00719c40); bit 20 makes
+     * FUN_00790260 ask the sides */
+    int sensorFlags; /* derived name */
+    u8 unknown4[0x4];
     int id; /* +0x8 */
     /* +0xc: the length of one step along an edge: FUN_0078e160 counts the way gone and an edge's
      * whole length in it (0x78e6a8, 0x78e728, 0x78ea5b) */

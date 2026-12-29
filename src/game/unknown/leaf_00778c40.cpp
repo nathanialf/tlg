@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_object016acfd0.h"
 #include "tlg_libc.h"
 
@@ -11,12 +12,13 @@
 void Object016acfd0::slot14(Pose0077bac0 *pose)
 {
     goHome();
-    if (!unknown68->unknown1330) {
+    if (!unknown68->record1330.state) {
         unknown68->turn(pose->rotation.xyzw);
         const Float4A &position = pose->position;
         if (sqrtf(position.x * position.x + position.y * position.y + position.z * position.z) >
             5e-5f)
-            unknown68->move(Vector0077bac0(position) - unknown68->unknown1440);
+            unknown68->move(Vector0077bac0(position) -
+                            Vector0077bac0(unknown68->record1330.unknown110));
     }
-    unknown24.unknown18 = unknown68->unknown1b0c;
+    unknown24.unknown18 = unknown68->onLand;
 }

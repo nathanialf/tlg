@@ -22,7 +22,7 @@ struct BodyParams00726d00 {   /* derived name */
 
 /* derived name: leaf_00726d00.cpp; called at 0x71e5b5. The clip is the animation's own
  * (0x71b6f2, kept at [rsp + 0x40] to 0x71e37b): its name at +0x28 picks the group */
-void FUN_00726d00(Object016ac7c8 *self, const CustomAnimationClip *clip,
+void FUN_00726d00(CustomProxyExt *self, const CustomAnimationClip *clip,
                   Array01343a80<Object016cb958 *> *found,
                   NameTable<BodyParams00726d00, 16> *byName);
 

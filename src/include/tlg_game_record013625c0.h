@@ -27,9 +27,11 @@ struct Record013625c0 {   /* derived name */
     float distance8;      /* +0x8 */
     Range013625c0 rangec; /* +0xc */
     u8 unknown14[0xc];
-    Float4A point20;                          /* +0x20 */
-    Float4A point30;                          /* +0x30 */
-    float unknown40[4];                       /* +0x40 */
+    Float4A point20; /* +0x20 */
+    Float4A point30; /* +0x30 */
+    /* +0x40: four ints; FUN_00773aa0 sets the last two to whether the member it picks is its
+     * group's first and its last (0x773afa, 0x773b13) */
+    int unknown40[4];
     int unknown50;                            /* +0x50 */
     float distance54;                         /* +0x54 */
     float distance58;                         /* +0x58 */

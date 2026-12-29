@@ -22,7 +22,7 @@ static inline void unlinkAllFrom(Dispatcher00c644d0 *links,
 /* derived name: the character's three queues taken out of the dispatcher and linked again: to what the
  * sensor sends, to the kinds of message the character's names give, and to what its three bodies send.
  * Called by the constructor and by the script function FUN_007d8be0 */
-void FUN_00712b60(Object016ac7c8 *self)
+void FUN_00712b60(CustomProxyExt *self)
 {
     unlinkAllFrom(D_59396d0, self->unknownb40);
     unlinkAllFrom(D_59396d0, self->unknownb48);

@@ -21,7 +21,7 @@ extern Type00503fb0 *D_5946a58; /* derived name: the body's type */
 // receiver let go is r12 in the base (0x728763, 0x72876c, 0x728799, 0x72879f), r14 here; the other
 // bytes are the alignment behind it. The same register with the found component made the receiver
 // by an if, with the receiver kept in a local, and with the look-up by name as a member of the node
-void FUN_00728510(Object016ac7c8 *self, Pose0077bac0 *step) /* derived name */
+void FUN_00728510(CustomProxyExt *self, Pose0077bac0 *step) /* derived name */
 {
     if (!step->unknown58 || !step->unknown58->unknown178)
         return;

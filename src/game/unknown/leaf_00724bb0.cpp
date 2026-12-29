@@ -14,7 +14,7 @@ struct Command00724bb0 : Command0135f060 { /* derived name */
  * set to the point given, when the character keeps that command. Its callers
  * are not traced. INFERRED: that the object is the character, from its table
  * of commands at +0xe8. */
-void FUN_00724bb0(Object016ac7c8 *self, const Float4A &target) /* derived name */
+void FUN_00724bb0(CustomProxyExt *self, const Float4A &target) /* derived name */
 {
     Ref00503fb0<Command0135f060> command;
     if (FUN_0135f060(&self->commands, "ProxyCommand_YawRotationByTarget", &command))

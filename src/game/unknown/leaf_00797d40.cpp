@@ -1,4 +1,5 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include "tlg_game_object016ac7c8.h"
 #include "tlg_game_axisangle.h"
 #include "tlg_game_edgesense.h"
 #include "tlg_game_lanedistance.h"
@@ -40,11 +41,11 @@ static inline Float4A directionNear(const Part00799560 &part, int index, float d
 // that differ, to 0x79926a, are not traced
 void Object016ad7a0::slot7(Start00774760 *pose)
 {
-    unknown68->rotation.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
-    unknown68->position = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+    unknown68->rotDelta.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+    unknown68->posDelta = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
     if (!slot22())
         return;
-    Body0077bac0 *body = unknown68;
+    CustomProxyExt *body = unknown68;
     const Part00799560 &part = body->part4f80;
     const Float4A &before = pose->rotationd0.xyzw;
     int index = part.way.indexOfSupport(link100.unknown0, link100.held8.get());
@@ -61,7 +62,7 @@ void Object016ad7a0::slot7(Start00774760 *pose)
                                                          distance * point.side.z));
     Float4A target = beside;
     unknown170 = 0;
-    switch (body->unknown1c18) {
+    switch (body->State) {
     case 17:
         if (point.flags & id) {
             int edge = index; /* derived name */
@@ -153,8 +154,8 @@ void Object016ad7a0::slot7(Start00774760 *pose)
             const Float4A place(target.x + offset.x - pose->pointe0.x,
                                 target.y + offset.y - pose->pointe0.y,
                                 target.z + offset.z - pose->pointe0.z, target.w);
-            unknown68->rotation.xyzw = result;
-            unknown68->position = place;
+            unknown68->rotDelta.xyzw = result;
+            unknown68->posDelta = place;
             index = edge;
         }
         break;
@@ -188,8 +189,8 @@ void Object016ad7a0::slot7(Start00774760 *pose)
         const Float4A place(target.x + offset.x - pose->pointe0.x,
                             target.y + offset.y - pose->pointe0.y,
                             target.z + offset.z - pose->pointe0.z, target.w);
-        unknown68->rotation.xyzw = result;
-        unknown68->position = place;
+        unknown68->rotDelta.xyzw = result;
+        unknown68->posDelta = place;
         unknown170 = 1;
         break;
     }
