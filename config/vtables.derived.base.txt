@@ -1437,7 +1437,7 @@ _ZTV14Object016d7e68 0x16d7e68 Object016d7e68 derived ctor FUN_012ec160 # stored
 _ZTV14Object016d7eb0 0x16d7eb0 Object016d7eb0 derived ctor FUN_012ec7e0 # stored by FUN_012ec7e0 FUN_01495350
 _ZTV14Object016ae7e0 0x16ae7e0 Object016ae7e0 derived ctor FUN_00818b00 # stored by FUN_00818b00 FUN_00818d10 FUN_00818ea0 and 5 more
 _ZTV14Object016b0178 0x16b0178 Object016b0178 derived ctor FUN_008c0fe0 # stored by FUN_008c0fe0 FUN_008c1140 FUN_008c1230 FUN_008c17c0
-_ZTV14Object016b1c88 0x16b1c88 Object016b1c88 derived ctor FUN_00a28440 # stored by FUN_00a28440
+_ZTV13TrophySetting 0x16b1c88 TrophySetting derived ctor FUN_00a28440 # stored by FUN_00a28440
 _ZTV14Object00c1b7f0 0x16b8118 Object00c1b7f0 derived ctor FUN_00c1b680 # stored by FUN_00c1b680 FUN_00c1b7f0 FUN_00c1b8b0 and 59 more
 _ZTV14Object00ccfd00 0x16b92f8 Object00ccfd00 derived ctor FUN_00ccfbe0 # stored by FUN_00ccfbe0 FUN_00ccfd00 FUN_00ccfdb0 and 2 more
 _ZTV14Object016ba058 0x16ba058 Object016ba058 derived ctor FUN_007a6f20 # stored by FUN_007a6f20 FUN_007aeee0 FUN_00d11040 and 5 more

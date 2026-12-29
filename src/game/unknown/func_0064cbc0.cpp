@@ -21,16 +21,17 @@ Name D_5811244(D_15cb5e6, false);
  * length (0x64ce3a), else to the start or to the end. Both callers are in
  * FUN_0064a1f0 (0x64a6e8, 0x64a872), which hands over the lanes of the start
  * and of the point */
-// NONMATCHING: 42 of 160 instructions, 734 of 731 bytes. The base keeps the
-// way from the start and one lane more on a frame of 0x70 (0x64cda9,
-// 0x64ce73), ours is larger
+// NONMATCHING: 134 of 160 instructions, 729 of 731 bytes. The three products
+// of the first sum have their factors the other way round (0x64cde6, 0x64cdeb,
+// 0x64cdf8); the base takes the differences of y and z as they are needed
+// (0x64cfc4 to 0x64cff0) and sums y, z, then x at the end (0x64d00c to 0x64d022)
 float FUN_0064cd80(const Float4A &end, float startX, float startY, float startZ, float pointX,
                    float pointY, float pointZ)
 {
     const Float4A start(startX, startY, startZ, 0.0f);
     const Float4A point(pointX, pointY, pointZ, 0.0f);
-    const Float4A fromStart = point - start;
     const Float4A segment = end - start;
+    const Float4A fromStart = point - start;
     const Float4A fromPoint = end - point;
     const float ahead = segment.x * fromStart.x + segment.y * fromStart.y + segment.z * fromStart.z;
     const float before =
