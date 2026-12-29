@@ -1,4 +1,5 @@
-/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their
+ * translation unit is known. */
 #include "tlg_game_name.h"
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
@@ -216,8 +217,8 @@ void FUN_0128e690(Vector4Loop *out, const Float4A *target, const Float4A *vector
 /* derived name: FUN_013f4950 (func_01046bb0.cpp), the same bytes but for the addresses: a leg's end
  * brought toward its rest: nothing where the product of the owner's two shares is none (0x1485eb0);
  * else the first frames of three keys placed one under the other from the track's own, the fourth
- * frame taken under the third (0x1486223), the third moved toward the placed one by the product, the
- * fourth placed under it again and the second turned so that its x axis points at it */
+ * frame taken under the third (0x1486223), the third moved toward the placed one by the product,
+ * the fourth placed under it again and the second turned so that its x axis points at it */
 void Track016d79e8::FUN_01485df0()
 {
     /* the leg's 1.5 is its own part's 2 with the 0.75 */
@@ -266,7 +267,8 @@ void Object016d79e8::FUN_01486680()
 }
 
 /* derived name: a point held within the longest reach of a root: past 0.995 of
- * it the distance is eased toward the whole, the point's w kept (Object016d4c68's, the same bytes) */
+ * it the distance is eased toward the whole, the point's w kept (Object016d4c68's, the same
+ * bytes) */
 inline void Object016d79e8::holdWithin(Float4A &point, const Float4A &root)
 {
     const float x = point.x;
@@ -295,8 +297,8 @@ inline void Object016d79e8::holdWithin(Float4A &point, const Float4A &root)
     }
 }
 
-/* slot 5 of the class at 0x16d79e8 (FUN_013e7cf0's body with this file's VECTOR_W): the first frame at +0xb0 set to
- * the target; the fourth taken under the third, the third set to the target
+/* slot 5 of the class at 0x16d79e8 (FUN_013e7cf0's body with this file's VECTOR_W): the first
+ * frame at +0xb0 set to the target; the fourth taken under the third, the third set to the target
  * with its position held within the longest reach of the second's, the second
  * turned so that its x axis points at it, and the fourth placed under the
  * third again */
@@ -406,11 +408,28 @@ static inline Float4A wayTo(const Float4A &to, const Float4A &from)
     return Float4A(to.x - from.x, to.y - from.y, to.z - from.z, to.w);
 }
 
-/* derived name: a way turned into a frame's space, the frame a copy: its rotation stands in a place
- * of its own at each site (0x1285cc6, 0x1285d49, 0x1285ec5, 0x1285f38) */
-static inline Float4A turnedInto(const Frame016c1128 frame, const Float4A &way)
+/* derived name: how far a foot's joint moved, in the slope's space: the rotation is copied whole
+ * ahead of the way's points (0x1285cc2, 0x1285d45) */
+static inline Float4A jointMove(SlopeOf01281273<Track016d7a88> &slope, int foot)
 {
-    return directionInto(frame, way);
+    Quaternion rotation;
+    rotation.xyzw = slope.frame().unknown10.xyzw;
+    Float4A way =
+        wayTo(slope.unknown10->frames.at(foot).unknown0, slope.unknown8->frames.at(foot).unknown0);
+    const Float4A &turned = *FUN_0135b050(&rotation, &way);
+    return Float4A(turned[0], turned[1], turned[2], turned[3]);
+}
+
+/* derived name: a leg from its joint to its point, in the slope's space, the rotation copied so
+ * (0x1285ec1, 0x1285f24) */
+static inline Float4A legWay(SlopeOf01281273<Track016d7a88> &slope, int leg)
+{
+    Quaternion rotation;
+    rotation.xyzw = slope.frame().unknown10.xyzw;
+    Float4A way =
+        wayTo(slope.unknown10->vectors.at(leg).floats(), slope.unknown10->frames.at(leg).unknown0);
+    const Float4A &turned = *FUN_0135b050(&rotation, &way);
+    return Float4A(turned[0], turned[1], turned[2], turned[3]);
 }
 
 /* derived name: a frame drawn: the axis alone is left of it (0x1286be0, 0x1286cd9); the colours'
@@ -433,19 +452,20 @@ static inline Float4A pointUnder(const Float4A &start, const Float4A &end,
 }
 
 /* derived names: how far a leg's start stands over the height a leg of a length reaches from
- * its end (0x1286097 to 0x1286192, 0x128628d to 0x128637c) */
+ * its end, the length read behind the end's lanes (0x1286097 to 0x1286192, 0x128628d to
+ * 0x128637c) */
 static inline float overReach(const Float4A &start, const Float4A &end, const Float4A &under,
-                              float length)
+                              const float &length)
 {
     const float x = end.x - under.x;
     const float y = end.y - under.y;
     const float z = end.z - under.z;
-    const float left = length * length - x * x - y * y - z * z;
+    const float left = -x * x - y * y - z * z + length * length;
     const float height = sqrtf(left < 0.0f ? 0.0f : left);
-    const float upX = start.x - under.x;
-    const float upY = start.y - under.y;
-    const float upZ = start.z - under.z;
-    return sqrtf(upX * upX + upY * upY + upZ * upZ) - height;
+    const float upX = under.x - start.x;
+    const float upY = under.y - start.y;
+    const float upZ = under.z - start.z;
+    return sqrtf(upY * upY + (upX * upX + upZ * upZ)) - height;
 }
 
 /* derived name: a leg drawn for the debug view (0x128741f to 0x128753b, 0x128759f to 0x12876bb), as
@@ -480,12 +500,13 @@ static inline void moveBy(Frame016c1128 &frame, const Frame016c1128 &local)
     FUN_00616e70(&frame.unknown10.xyzw, &local.unknown10.xyzw);
 }
 
-/* derived name: a frame taken into another's space, main's two steps for the track classes' keys
- * (leaf_013e7680.cpp): the turned frame's rotation is copied before the frame is stored
+/* derived names: a frame kept in another's space, main's two steps for the track classes' keys
+ * (leaf_013e7680.cpp): the turned frame's rotation alone is copied before the kept frame is stored
  * (0x1287029, 0x1287282, 0x1287385) */
-static inline Frame016c1128 keyUnder(const Frame016c1128 &frame, const Frame016c1128 &parent)
+static inline void keepUnder(Frame016c1128 &kept, const Frame016c1128 &frame,
+                             const Frame016c1128 &parent)
 {
-    return underRotation(offsetFrom(frame, parent.unknown0), parent.unknown10);
+    kept = underRotation(offsetFrom(frame, parent.unknown0), parent.unknown10);
 }
 
 /* derived name: the point halfway between two, with the first's w (0x1283442, 0x1283550) */
@@ -513,16 +534,14 @@ inline void Object016c2e58::offsetByWalk()
     track250.unknownc0 = Float4A(period * walk.x, period * walk.y, period * walk.z, walk.w);
 }
 
-// NONMATCHING: written whole. 23360 bytes against 23647; 3443 of its 3847 instructions align
-// with the base's 3849, registers and frame slots hidden, 1752 of them equal in place,
-// registers and slots read (round 3072F, in a mini's link). The frame is 0x4e0 bytes, the
-// base's 0x400. Open: at 0x1284c41 and 0x12853e3 the base hands over the foot's own rotation,
-// this text a copy of it; at 0x1284f5b it copies the normal whole; at 0x1284930 and 0x1284949
-// it moves each foot's tip whole, this text by lanes; at 0x1285cb5 it clears the first move
-// ahead of it; at 0x1285ec5 and 0x1285f38 the rotation alone is left of the frame's copy; at
-// 0x1285506 the joint's rotation is read back by 8-byte words, at 0x1286868 the second frame;
-// at 0x12825a9 it divides behind the subtractions; 0x12860e5 to 0x1286141 is another form of
-// the reach; the three differences at 0x12876f5 are stored behind the last.
+// NONMATCHING: written whole. 23104 bytes against 23647; 3462 of its 3806 instructions align
+// with the base's 3849, registers and frame slots hidden, 2013 of them equal in place,
+// registers and slots read (round 3074F, in a mini's link). The frame is 0x400 bytes, the
+// base's 0x400. Open: the turned frame's rotation goes straight to its place at the three
+// pose sites, where the base copies it to a cell first (0x1287029, 0x1287282, 0x1287385); the
+// slope's own move is stored between its subtractions, where the base makes all three first
+// (0x12876f5 to 0x1287725); in 0x1282d77 to 0x1283220 83 of 184 aligned instructions are
+// equal in place, in 0x12835aa to 0x1284b2e 362 of 781.
 /* derived names: the track's three shares are walked to the record's (none
  * while the fade's state is 2), then its three at +0x8c to one, quicker while
  * it does not fade in; the first point of the first entry is laid on the plane
@@ -564,10 +583,10 @@ void Object016c2e58::FUN_01282210()
         const Float4A &now = track250.frame20.unknown0;
         const Float4A &before = track250.unknownb0;
         const Float4A &walked = track250.unknownc0;
+        const Float4A moved(-walked.x - before.x + now.x, -walked.y - before.y + now.y,
+                            -walked.z - before.z + now.z, now.w);
         const float rate = 1.0f / track250.control->step;
-        track250.unknowna0 =
-            Float4A(rate * (-walked.x - before.x + now.x), rate * (-walked.y - before.y + now.y),
-                    rate * (-walked.z - before.z + now.z), now.w);
+        track250.unknowna0 = Float4A(rate * moved.x, rate * moved.y, rate * moved.z, moved.w);
         track250.unknownb0 = now;
     }
 
@@ -850,7 +869,9 @@ void Object016c2e58::FUN_01282210()
     }
 
     /* derived name: a point of each foot's track, in its joint's space (0x1284924 to 0x1284955) */
-    const Float4A tips[2] = {trackd30.placeOf(3), tracke70.placeOf(3)};
+    Float4A tips[2];
+    tips[0] = trackd30.placeOf(3);
+    tips[1] = tracke70.placeOf(3);
 
     /* the frames as they stood before this step (0x1284962 to 0x1284b2e) */
     recordbb0.frame = recordb40.frame;
@@ -969,11 +990,7 @@ void Object016c2e58::FUN_01282210()
         const float z = start.z - end.z;
         lengths[i] = sqrtf(x * x + y * y + z * z);
     }
-    const Float4A moves[2] = {
-        turnedInto(slopea90.frame(), wayTo(slopea90.unknown10->frames.at(0).unknown0,
-                                           slopea90.unknown8->frames.at(0).unknown0)),
-        turnedInto(slopea90.frame(), wayTo(slopea90.unknown10->frames.at(1).unknown0,
-                                           slopea90.unknown8->frames.at(1).unknown0))};
+    const Float4A moves[2] = {jointMove(slopea90, 0), jointMove(slopea90, 1)};
     int higher = 0;
     int other = 1;
     if (difference(moves[0].y, moves[1].y) >= 0.001f) {
@@ -993,10 +1010,8 @@ void Object016c2e58::FUN_01282210()
 
     /* each leg turned into the slope's space; what the two calls give is not read (0x1285f1f,
      * 0x1285f94) */
-    turnedInto(slopea90.frame(), wayTo(slopea90.unknown10->vectors.at(0).floats(),
-                                       slopea90.unknown10->frames.at(0).unknown0));
-    turnedInto(slopea90.frame(), wayTo(slopea90.unknown10->vectors.at(1).floats(),
-                                       slopea90.unknown10->frames.at(1).unknown0));
+    legWay(slopea90, 0);
+    legWay(slopea90, 1);
 
     /* derived names: what the other leg lacks to reach its foot, by a quarter more, and what the
      * higher foot's leg stands over its shortest: the lift is less by the smaller of the two
@@ -1087,15 +1102,15 @@ void Object016c2e58::FUN_01282210()
 
     /* key 1 taken out of key 0, key 0 moved twice, key 1 placed under it again (0x1286f58 to
      * 0x1287179) */
-    pose.frames40.at(1) = keyUnder(pose.frames40.at(1), pose.frames40.at(0));
+    keepUnder(pose.frames40.at(1), pose.frames40.at(1), pose.frames40.at(0));
     pose.FUN_014868f0();
     pose.FUN_014868f0();
     place(pose.frames40.at(1), pose.frames40.at(0), pose.frames40.at(1));
 
     /* the two keys kept in the second frame of their sets: key 1 in the pose's frame, key 0 in
      * key 1 (0x1287184 to 0x12873a9) */
-    pose.kept(1, 1) = keyUnder(pose.frames40.at(1), pose.frame60);
-    pose.kept(0, 1) = keyUnder(pose.frames40.at(0), pose.frames40.at(1));
+    keepUnder(pose.kept(1, 1), pose.frames40.at(1), pose.frame60);
+    keepUnder(pose.kept(0, 1), pose.frames40.at(0), pose.frames40.at(1));
 
     /* each leg moved with the pose's first key so that its foot reaches its frame, the calls
      * through the table but one (0x12873af to 0x12876bb) */

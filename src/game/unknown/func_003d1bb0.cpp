@@ -37,8 +37,8 @@ Name D_57d1ad0(D_156814d);
  * mesh, and the angle is the one between the path's end and that way's start.
  * With the query's fourth argument, or bit 5 of "dispFlags", the points and
  * the answers are recorded in the generator. */
-// NONMATCHING: before its last change 16/1422 instructions in place, 7380 of 7126 bytes,
-// 659 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
+// NONMATCHING: 53/1422 instructions in place, 7311 of 7126 bytes,
+// 720 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
 // this file's VECTOR_EPSILON and VECTOR_ONE (0x57d1ab0, 0x57d1ac0).
 void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                   Query003c8210 *query) /* derived name */
@@ -158,9 +158,8 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                             FUN_00912740(condor->navmesh.get(), &route);
                             if (centreDistance - limit < 2.0f && centreDistance >= limit) {
                                 const float nearest = approach->minRadius;
-                                const float centreScale = centreSquared - 1e-5f * 1e-5f > 0.0f
-                                                              ? 1.0f / centreDistance
-                                                              : 0.0f;
+                                const Float4A centreDir =
+                                    levelDirection(Float4A(centreX, 0.0f, centreZ, position.w));
                                 const float startX = place.x;
                                 const float startZ = place.z;
                                 PathPoint0051b980 *at = point;
@@ -186,8 +185,8 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                                         taken = 1;
                                         break;
                                     }
-                                    if (centreScale * centreX * (at->point.x - startX) +
-                                            centreScale * centreZ * (at->point.z - startZ) >
+                                    if (centreDir.x * (at->point.x - startX) +
+                                            centreDir.z * (at->point.z - startZ) >
                                         centreDistance - nearest)
                                         break;
                                 }
@@ -240,8 +239,7 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                     normalized(Float4A(second.x - first.x, 0.0f, second.z - first.z, second.w));
                 approachDir = Float4A(way.x, way.y, way.z, second.w);
                 routeLength = distanceXZ(second, first);
-                const float cosine = towards.x * approachDir.x + towards.y * approachDir.y +
-                                     towards.z * approachDir.z;
+                const float cosine = dotProductXYZ(towards, approachDir);
                 connectAngle =
                     acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f;
                 if (recorded) {
@@ -276,8 +274,7 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                     const Float4A start =
                         normalized(Float4A(lane(second, 0) - lane(first, 0), 0.0f,
                                            lane(second, 2) - lane(first, 2), lane(second, 3)));
-                    const float cosine =
-                        towards.x * start.x + towards.y * start.y + towards.z * start.z;
+                    const float cosine = dotProductXYZ(towards, start);
                     connectAngle =
                         acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f;
                     if (recorded) {
