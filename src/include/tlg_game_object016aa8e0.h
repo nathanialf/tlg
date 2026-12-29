@@ -86,6 +86,8 @@ class Object016aa8e0 : public Object016aaa40 /* derived name */
     virtual void slot21(); /* derived name */
     /* slot 25 (its pointer at 0x16aa9b8): FUN_004f4740 (leaf_004f4740.cpp) */
     virtual void slot25(Message016aaa40 *const *message); /* derived name */
+    /* the node's wind object for "bUseShockBall" (leaf_004f4da0.cpp) */
+    void FUN_004f4da0(); /* derived name */
 
   private:
     float turnSpeedRatio;         /* +0x1a0 */

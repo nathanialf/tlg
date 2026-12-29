@@ -14,7 +14,7 @@ int Object016a8bc8::spaceCheckResult(const Name &key, int *state,
     const Name name(key);
     for (unsigned i = 0; i < slots.slots.size(); ++i) {
         const Slot00370c20 &slot = slots.slots.at(i);
-        if (slot.name == name) {
+        if (slot == name) {
             *result = slot.result;
             *state = slot.state;
             return 1;

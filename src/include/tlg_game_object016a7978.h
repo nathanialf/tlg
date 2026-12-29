@@ -20,7 +20,7 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016c79e0.h"
 #include "tlg_game_part0134af20.h"
-#include "tlg_game_windsendext.h"
+#include "tlg_game_object016d25b0.h"
 
 /* derived names: one 0xe0-byte entry of the array at +0x558 of the object:
  * a name at +0x0, a reference another thread may replace at +0x8 (a node
@@ -105,9 +105,9 @@ class Object016a7978 : public Object016b9108 /* derived name */
     unsigned curPulseHitMaterial;                         /* +0x59c */
     /* +0x5a0: of "TricoEmitter", the class over this one */
     RefArray0134f620<Object016c79e0> endPulseHitEmitters;
-    RefArray0134f620<Object016b85e0> endBullets; /* +0x5b8 */
-    Ref00503fb0<WindSendExt> charaWindSendExt;   /* +0x5d0 */
-    Ref00503fb0<WindSendExt> grassWindSendExt;   /* +0x5d8 */
+    RefArray0134f620<Object016b85e0> endBullets;  /* +0x5b8 */
+    Ref00503fb0<Object016d25b0> charaWindSendExt; /* +0x5d0 */
+    Ref00503fb0<Object016d25b0> grassWindSendExt; /* +0x5d8 */
     /* +0x5e0, +0x5e4: the frames each wind has blown, counted up to its
      * param_..Life and then made 0 (0x23411c to 0x234153, 0x23416d) */
     int charaWindLife;                       /* derived name */

@@ -19,8 +19,8 @@ void FUN_002d4c70(Object016ab1d8 *path, Array05943280<Record002db4b0> *points, f
  * the kind, the object, both point lists and the mode. When it is made its
  * name is stored in `out`, `mark` gives it bit 2 of +0x289 and the result is
  * 1; when it is not the result is 0. */
-// NONMATCHING: the object is tested ahead of the string (the base: 0x3708a3, then 0x3708ac), and the 1 the base writes as
-// a quadword at +0x10 of the slot when nothing is made (0x370be5) is not written here: FUN_00370c20, a row, answers the name.
+// NONMATCHING: 208/245 instructions in place, 1016 of 1016 bytes; the first unequal instruction of the base is at 0x370848.
+// The object is tested ahead of the string (the base: 0x3708a3, then 0x3708ac).
 int FUN_00370820(Object016a8bc8 *self, Object016a8430 *object, Object016ab1d8 *forward,
                  Object016ab1d8 *backward, Name *out, int mode, const Name &kind,
                  int mark) /* derived name */
@@ -61,5 +61,8 @@ int FUN_00370820(Object016a8bc8 *self, Object016a8430 *object, Object016ab1d8 *f
             made->flags |= 4;
         return 1;
     }
+    Slot00370c20 *slot = static_cast<Slot00370c20 *>(name);
+    slot->state = 1;
+    slot->result = 0;
     return 0;
 }

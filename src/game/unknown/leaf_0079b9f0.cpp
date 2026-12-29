@@ -18,9 +18,11 @@
  * offset at +0xd0 let go by the transition's fraction. The hit at +0x70 is the path's point, and the
  * link is set to it */
 // NONMATCHING: 2,726 bytes of the base's 2,710, 291 of its 519 instructions in place, the frame the
-// base's; not equal: the order in which the link's value and object are read for the search (behind
-// 0x79ba60, the value last in the base), and the address of the turn at +0xb0, which the base keeps in
-// a register over the switch and the products (0x79c012 to 0x79c1cf) and ours in the frame
+// base's; not equal: the search's operands, which the base reads in the order object, edges, value
+// (0x79ba6e to 0x79ba83) and ours the other way about; the address of the turn at +0xb0, which the base
+// keeps in a register over the switch and the products (0x79c00b to 0x79c1cf) and ours in the frame, the
+// address of the inner product, which the base makes twice (0x79c1ab, 0x79c1c8) and ours once, and two
+// slots of the frame changed for each other (0x79bbfe, 0x79bc1d)
 void Object016ad930::slot8(Start00774760 *pose)
 {
     unknown68->rotation.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
@@ -30,7 +32,16 @@ void Object016ad930::slot8(Start00774760 *pose)
     Body0077bac0 *body = unknown68;
     const Float4A &turn = pose->rotation60; /* derived name */
     const Part0079af40 &part = body->part5120;
-    int index = part.way.indexOfEdge(link100.unknown0, link100.held8);
+    const u64 value = link100.unknown0;
+    const PathPoint00b0bbf0 *edges = part.way.edges;
+    const Object016b9108 *held = link100.held8.get();
+    int index = -1;
+    for (unsigned i = 0; i < part.way.edgeCount; ++i) {
+        if (edges[(int)i].support.is(value, held)) {
+            index = i;
+            break;
+        }
+    }
     if (index == -1)
         return;
     const PathPoint00b0bbf0 &edge = part.way.edges[index];

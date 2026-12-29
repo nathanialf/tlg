@@ -58,13 +58,13 @@ Object016a7978::Object016a7978(const Name &name)
             field.c_lifespan = 0.3f;
             field.c_delay = 0.0f;
         }
-    charaWindSendExt.set(static_cast<WindSendExt *>(D_5945a38->object(Name(), D_598a010)));
-    charaWindSendExt.get()->Flags |= WindSendExt::RadialSB | WindSendExt::TypeCharacter |
-                                     WindSendExt::Disabled | WindSendExt::ShowDebug;
+    charaWindSendExt.set(static_cast<Object016d25b0 *>(D_5945a38->object(Name(), D_598a010)));
+    charaWindSendExt.get()->Flags |= Object016d25b0::RadialSB | Object016d25b0::TypeCharacter |
+                                     Object016d25b0::Disabled | Object016d25b0::ShowDebug;
     charaWindSendExt.get()->Pos.set(0.0f, 0.0f, 0.0f, 0.0f);
-    grassWindSendExt.set(static_cast<WindSendExt *>(D_5945a38->object(Name(), D_598a010)));
-    grassWindSendExt.get()->Flags |= WindSendExt::RadialSB | WindSendExt::TypeGrass |
-                                     WindSendExt::Disabled | WindSendExt::ShowDebug;
+    grassWindSendExt.set(static_cast<Object016d25b0 *>(D_5945a38->object(Name(), D_598a010)));
+    grassWindSendExt.get()->Flags |= Object016d25b0::RadialSB | Object016d25b0::TypeGrass |
+                                     Object016d25b0::Disabled | Object016d25b0::ShowDebug;
     grassWindSendExt.get()->Pos.set(0.0f, 0.0f, 0.0f, 0.0f);
     memset(forceFields, 0, sizeof(forceFields));
 }

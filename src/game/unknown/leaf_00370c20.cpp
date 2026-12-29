@@ -14,9 +14,9 @@ Name *FUN_00370c20(Slots00370c20 *slots)
         if (!(slots->used & bit)) {
             slots->used |= bit;
             Slot00370c20 slot;
-            slot.name = Name(String01331840("%s_%d", slots->base.string(), number));
+            static_cast<Name &>(slot) = Name(String01331840("%s_%d", slots->base.string(), number));
             slot.number = number;
-            return &slots->slots.pushOwned(slot).name;
+            return &slots->slots.pushOwned(slot);
         }
     }
     return 0;

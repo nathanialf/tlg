@@ -2,7 +2,7 @@
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_simplesoldierai2ext.h"
-#include "tlg_game_windsendext.h"
+#include "tlg_game_object016d25b0.h"
 
 extern const char D_15ca367[8];       /* derived name: the joint's name */
 extern const Type00503fb0 *D_598a010; /* derived name: the component's type */
@@ -23,5 +23,5 @@ void FUN_00456f30(SimpleSoldierAi2Ext *soldier) /* derived name */
     if (!found)
         return;
     Ref00503fb0<Object01343880> component(found);
-    static_cast<WindSendExt *>(component.get())->Flags |= WindSendExt::Disabled;
+    static_cast<Object016d25b0 *>(component.get())->Flags |= Object016d25b0::Disabled;
 }

@@ -18,7 +18,7 @@ Type00503fb0 *FUN_00cbb0e0(Object05945a38 *registry, const Name &name, unsigned 
                            Object016b9108 *(*create)(void *, const Name &),
                            void (*destroy)(Object00cb65f0 *), void *unknown, int unknown2);
 
-/* the registered type of WindSendExt */
+/* the registered type of Object016d25b0 */
 extern Type00503fb0 *D_598a010; /* derived name */
 
 /* derived names: guarded name statics (0x57c9dc8 (guard 0x57c9dc0), 0x57ca8a8 (guard 0x57ca8a0), 0x57ca3b8 (guard 0x57ca3b0)), each registered with Name's destructor 0x1331800 */
