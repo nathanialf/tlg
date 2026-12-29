@@ -14,9 +14,6 @@
 #include "tlg_math.h"
 #include "tlg_types.h"
 
-/* NONMATCHING: 2,718 of 2,731 bytes, 513 of 516 instructions, each equal and in the base's order. Three of the
- * base's are not made here: the body is read again behind the turned offset's store (0x766bdb), with the jump over
- * the next block that follows it (0x766bdf), and the stack guard's address is read again at 0x766962. */
 /* FUN_007661e0, slot 7 of Object016acb20: the body at +0x68 starts from no turn and no offset; it
  * is turned half of the way from where the pose looks toward the side of the line between the
  * points at +0x3e0 and +0x3f0 of the node at +0x3c0, laid flat, where the node's direction at
@@ -71,8 +68,9 @@ void Object016acb20::slot7(Start00774760 *pose)
             const Float4A point = offset + Vector0077bac0(pose->pointe0);
             unknown440 = point.unaligned();
         }
-        if (unknown68->sensors.recordC0.hit90.found) {
-            unknown70->hit = unknown68->sensors.recordC0.hit90;
+        CustomProxyExt *body = unknown68; /* derived name; read again behind what may change it */
+        if (body->sensors.recordC0.hit90.found) {
+            unknown70->hit = body->sensors.recordC0.hit90;
             if (unknown68->unknownae0 & 0x20) {
                 const Float4A up = unknown70->hit.unknown40;
                 const float weight = averageWeight;
@@ -83,10 +81,13 @@ void Object016acb20::slot7(Start00774760 *pose)
                 const Float4A turned = turnedPoint(unknown68->posDelta, upright);
                 unknown68->posDelta = turned; /* the body read again behind the turn (0x766bca) */
             }
+            body = unknown68; /* 0x7669b5, 0x766bdb */
         }
-        if (unknown100.unknown8)
+        if (unknown100.unknown8) {
             unknown100.FUN_00215b90(rotation, target);
-        if (unknown68->sensors.recordC0.hit90.found)
-            unknown70->hit = unknown68->sensors.recordC0.hit90;
+            body = unknown68; /* 0x766c06 */
+        }
+        if (body->sensors.recordC0.hit90.found)
+            unknown70->hit = body->sensors.recordC0.hit90;
     }
 }

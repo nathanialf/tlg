@@ -16528,3 +16528,4 @@ FUN_00334620 src/game/unknown/leaf_00334620.cpp _Z12FUN_00334620P9lua_State
 FUN_00314310 src/game/unknown/leaf_00314310.cpp _Z12FUN_00314310P9lua_State
 FUN_00ed3380 src/game/sndx/leaf_00ed3380.cpp _Z12FUN_00ed3380P16Settings00ed3380PKcS2_Pc
 FUN_00ec0f00 src/game/unknown/leaf_00ebf620.cpp _Z12FUN_00ec0f00jPKc
+FUN_007661e0 src/game/unknown/leaf_007661e0.cpp _ZN14Object016acb205slot7EP13Start00774760
