@@ -417,24 +417,14 @@ static inline Float4A turnedWay(const Quaternion &rotation, const Float4A &to, c
     return Float4A(turned[0], turned[1], turned[2], turned[3]);
 }
 
-/* derived name: how far a foot's joint moved, in the slope's space: the rotation is copied whole
- * ahead of the way's points (0x1285cc2, 0x1285d45) */
-static inline Float4A jointMove(SlopeOf01281273<Track016d7a88> &slope, int foot)
+/* derived name: the slope's rotation, copied whole ahead of each way it turns: four copies in four
+ * cells in the base ([rsp + 0x320], [rsp + 0x300], [rsp + 0x360], [rsp + 0x2f0]: 0x1285cc6,
+ * 0x1285d49, 0x1285ec5, 0x1285f38) */
+static inline Quaternion rotationOf(SlopeOf01281273<Track016d7a88> &slope)
 {
     Quaternion rotation;
     rotation.xyzw = slope.frame().unknown10.xyzw;
-    return turnedWay(rotation, slope.unknown10->frames.at(foot).unknown0,
-                     slope.unknown8->frames.at(foot).unknown0);
-}
-
-/* derived name: a leg from its joint to its point, in the slope's space, the rotation copied so
- * (0x1285ec1, 0x1285f24) */
-static inline Float4A legWay(SlopeOf01281273<Track016d7a88> &slope, int leg)
-{
-    Quaternion rotation;
-    rotation.xyzw = slope.frame().unknown10.xyzw;
-    return turnedWay(rotation, slope.unknown10->vectors.at(leg).floats(),
-                     slope.unknown10->frames.at(leg).unknown0);
+    return rotation;
 }
 
 /* derived name: a frame drawn: the axis alone is left of it (0x1286be0, 0x1286cd9); the colours'
@@ -677,7 +667,11 @@ inline void Object016c2e58::raiseSlope()
         const float z = start.z - end.z;
         lengths[i] = sqrtf(x * x + y * y + z * z);
     }
-    const Float4A moves[2] = {jointMove(slopea90, 0), jointMove(slopea90, 1)};
+    const Float4A moves[2] = {
+        turnedWay(rotationOf(slopea90), slopea90.unknown10->frames.at(0).unknown0,
+                  slopea90.unknown8->frames.at(0).unknown0),
+        turnedWay(rotationOf(slopea90), slopea90.unknown10->frames.at(1).unknown0,
+                  slopea90.unknown8->frames.at(1).unknown0)};
     int higher = 0;
     int other = 1;
     if (difference(moves[0].y, moves[1].y) >= 0.001f) {
@@ -697,8 +691,10 @@ inline void Object016c2e58::raiseSlope()
 
     /* each leg turned into the slope's space; what the two calls give is not read (0x1285f1f,
      * 0x1285f94) */
-    legWay(slopea90, 0);
-    legWay(slopea90, 1);
+    turnedWay(rotationOf(slopea90), slopea90.unknown10->vectors.at(0).floats(),
+              slopea90.unknown10->frames.at(0).unknown0);
+    turnedWay(rotationOf(slopea90), slopea90.unknown10->vectors.at(1).floats(),
+              slopea90.unknown10->frames.at(1).unknown0);
 
     /* derived names: what the other leg lacks to reach its foot, by a quarter more, and what the
      * higher foot's leg stands over its shortest: the lift is less by the smaller of the two
@@ -762,15 +758,13 @@ inline void Object016c2e58::raiseSlope()
     slopea90.frame40.unknown0.y = height;
 }
 
-// NONMATCHING: written whole. 23152 bytes against 23647; 3509 of its 3853 instructions align
-// with the base's 3849, registers and frame slots hidden, 1792 of them equal in place,
-// registers and slots read (round 3092F's third send, the link before this note was written).
-// The frame is 0x400 bytes, as the base's. The slope's frame as copied at 0x12835b4, 0x1283c1a,
-// 0x1284289, 0x1284722 and 0x128672d and the joint at 0x128589d have cells of their own, as in
-// the base. The feet's loop's counter starts 0x104 bytes behind the foot, as the base's
-// (0x1284b38, 0x1285b55). Open: at the branch on the foot's kind (0x128546f) the base has the
-// arms' addresses from the index in the taken arm, ours in the other; the lowest object is 0x10
-// higher than the base's. Open
+// NONMATCHING: written whole. 23136 bytes against 23647; 3503 of its 3856 instructions align
+// with the base's 3849, registers and frame slots hidden, 1789 of them equal in place,
+// registers and slots read (round 3094F's second send, the link before the slope's four
+// rotations were made apart). The frame was 0x400 bytes in that link, 0x400 in the base. In the
+// second send's link the slope's frame as copied at 0x12835b4, 0x1283c1a, 0x1284289, 0x1284722
+// and 0x128672d, the joint at 0x128589d and the slope's two legs with what they have across its
+// axis (0x1285fa8, 0x1285fb0, 0x128605c, 0x1286064) have cells of their own. Open
 // from earlier rounds and not read again: x's square and y's where a leg's reach is measured
 // (0x12860e5), the moved joint's one unaligned move (0x128588d), the axis's lanes behind the
 // switch (0x1284daa).

@@ -41,7 +41,7 @@ Name D_57d1ad0(D_156814d);
  * With the query's fourth argument, or bit 5 of "dispFlags", the points and
  * the answers are recorded in the generator. */
 // NONMATCHING: 23/1422 instructions in place, 7148 of 7126 bytes,
-// 915 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
+// 916 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
 // this file's VECTOR_EPSILON and VECTOR_ONE (0x57d1ab0, 0x57d1ac0).
 void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                   Query003c8210 *query) /* derived name */
@@ -122,9 +122,9 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                     if (outerMet || innerMet) {
                         const Float4A way = directionXZ(to, from);
                         const float along = way.x * fromX + way.z * fromZ;
-                        float under = along * along - fromSquared;
+                        const float aside = fromSquared - along * along;
                         const float met = outerMet ? outer : inner;
-                        under += met * met;
+                        const float under = met * met - aside;
                         const float reached = along - sqrtf(0.0f > under ? 0.0f : under);
                         Float4A place(from.x - way.x * reached, from.y - way.y * reached,
                                       from.z - way.z * reached, from.w);
