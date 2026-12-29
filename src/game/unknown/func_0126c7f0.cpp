@@ -1,4 +1,6 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+#include <algorithm>
+#include <utility>
 #include "tlg_types.h"
 #include "tlg_game_array.h"
 #include "tlg_game_fade013d2490.h"
@@ -19,6 +21,17 @@
 #include "tlg_game_object016d5140.h"
 #include "tlg_game_object013e99e0.h"
 #include "tlg_game_blend013d43c0.h"
+#include "tlg_game_object00ff18f0.h"
+#include "tlg_game_localframe.h"
+#include "tlg_game_mover0059d4e0.h"
+#include "tlg_game_sortentry00ff2bf0.h"
+#include "tlg_game_object016c03f8.h"
+#include "tlg_game_aim010c25d0.h"
+#include "tlg_game_object013eb8d0.h"
+#include "tlg_game_object016d4e10.h"
+#include "tlg_game_fadeslot00ff5c30.h"
+#include "tlg_libc.h"
+#include "tlg_game_crossing00ff2bf0.h"
 
 /* derived names: FUN_0126c7f0 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies
@@ -684,4 +697,171 @@ int Object0147fb20::fill(Object016b85e0 *node, const char *slots, const Filter01
         }
     }
     return triangles.size() != 0;
+}
+
+/* derived names: FUN_01003810's twin (func_01000ba0.cpp): where the segment between two points crosses the plane
+ * through a point with a normal; 0 where both ends are on the plane or on one side of it. Its one call is at 0x125fabc. */
+static NOINLINE int FUN_0126ed30(Float4A &out, float pointX, float pointY, float pointZ,
+                                 float normalX, float normalY, float normalZ, const Float4A &from,
+                                 const Float4A &to)
+{
+    const float height = pointX * normalX + pointY * normalY + pointZ * normalZ;
+    const float x = normalX * height;
+    const float y = normalY * height;
+    const float z = normalZ * height;
+    float first = distanceUnder(x, y, z, normalX, normalY, normalZ, from);
+    float second = distanceUnder(x, y, z, normalX, normalY, normalZ, to);
+    if (fabsf(first) < 1e-5f)
+        first = 0.0f;
+    if (fabsf(second) < 1e-5f)
+        second = 0.0f;
+    if (second == 0.0f && first == 0.0f)
+        return 0;
+    if (!((first >= 0.0f && second <= 0.0f) || (first <= 0.0f && second >= 0.0f)))
+        return 0;
+    const float part = fabsf(first) / (fabsf(first) + fabsf(second));
+    const float alongX = to.x - from.x;
+    const float alongY = to.y - from.y;
+    const float alongZ = to.z - from.z;
+    out.set(from.x + alongX * part, from.y + alongY * part, from.z + alongZ * part, to.w);
+    return 1;
+}
+
+/* Slot 5 of the class at 0x16c2780, the twin of Object00ff18f0's (FUN_00ff2bf0, func_01000ba0.cpp), with the same
+ * instructions but for its second entry (16, 0x125f4c9), its two weights (+0x8f0 and +0x928, 0x125f4f1 and 0x125f4f7) and its
+ * unit's own constants and sorts (FUN_0126ee60 and FUN_0126f8a0). */
+void Object0125dfc0::slot5(Object016d5140 *fade) /* derived name */
+{
+    if (reference->node && reference->asked1e8) {
+        Answer00ff2bf0 *answer =
+            reference->asked1e8->slot8(reference->node, reference->unknown1c, reference->unknown20);
+        if (answer && answer->flags & 1) {
+            slot6(fade, answer, 0);
+            slot6(fade, answer, 1);
+        }
+    }
+    if (!unknownb0)
+        return;
+    Frame016c1128 frame;
+    placeAgainst(frame, root);
+    if (!reference->node)
+        return;
+    const Frame016c1128 held(reference->position, reference->rotation);
+    EntryIndices00fef530 entries;
+    entries.indices[0] = 11;
+    entries.indices[1] = 16;
+    const EntryWeights00ff2bf0 weights(root->weights270->unknown8f0, root->weights270->unknown928);
+    for (int i = 0; i < 2; ++i) {
+        Array01343a80<SortEntry00ff2bf0> found;
+        found.reserve(4);
+        const Frame016c1128 pose(posedEntry(fade, entries.indices[i]).unknown50);
+        unsigned first = 0;
+        unsigned final = edges.size() - 1;
+        int only = 0;
+        if (weights.weights[i] > 0.99999f && kept[i] != -1) {
+            first = kept[i];
+            final = kept[i];
+            only = 1;
+        }
+        Box00ff2bf0 box;
+        box.add(pose.unknown0.x, pose.unknown0.y, pose.unknown0.z);
+        box.grow(0.2f, 0.1f, 0.2f);
+        box.grow(0.2f, 0.1f, 0.2f);
+        kept[i] = -1;
+        for (unsigned k = first; k < final + 1; ++k) {
+            Object016b85e0 *node = edges.at(k).node.get();
+            if (!node)
+                continue;
+            Component00ff5660 *component =
+                static_cast<Component00ff5660 *>(node->componentInLine(D_5946a58));
+            if (!component)
+                continue;
+            const State00ff5660 *state = component->state68;
+            if (!state)
+                continue;
+            const Float4A &position = node->unknown120;
+            if (unknown90 != 2 && box.misses(*node, *state))
+                continue;
+            const Frame016c1128 place(position, node->unknown140.xyzw);
+            const Contact00ff5660 &edge = edges.at(k).contact;
+            const Float4A &from = edge.from;
+            const Float4A &to = edge.to;
+            const Float4 point = pointLanesInto(place, pose.unknown0);
+            /* the plane is across VECTOR_Y; the place's own y axis is made and not read
+             * (0x125fa51) */
+            axisY(place.unknown10.xyzw);
+            Float4A cut(0.0f, 0.0f, 0.0f, 0.0f);
+            const Float4 normal(VECTOR_Y);
+            if (FUN_0126ed30(cut, point.x, point.y, point.z, normal.x, normal.y, normal.z, from,
+                             to)) {
+                const AxisValue01353470 crossing = pointInto(frame, placed(place, cut));
+                found.push(SortEntry00ff2bf0(
+                    Vector4Loop(crossing.x, crossing.y, crossing.z, crossing.w), k));
+            } else if (only) {
+                if (distanceSquared(from, point) < distanceSquared(to, point))
+                    cut = from;
+                else
+                    cut = to;
+                const AxisValue01353470 end = pointInto(frame, placed(place, cut));
+                found.push(SortEntry00ff2bf0(Vector4Loop(end.x, end.y, end.z, end.w), k));
+            }
+        }
+        if (found.size()) {
+            std::sort(found.begin(), found.end(),
+                      [](const SortEntry00ff2bf0 &a, const SortEntry00ff2bf0 &b) {
+                          return a.first.v[0] < b.first.v[0];
+                      });
+            /* a row that spans little is sorted again, by z */
+            const bool narrow =
+                found.at(found.size() - 1).first.v[0] - found.at(0).first.v[0] < 0.05f;
+            if (narrow)
+                std::sort(found.begin(), found.end(),
+                          [](const SortEntry00ff2bf0 &a, const SortEntry00ff2bf0 &b) {
+                              return a.first.v[2] > b.first.v[2];
+                          });
+            /* both hands take the first crossing of a narrow row; of another the
+             * first hand takes the first and the second the last: a copy of the
+             * record in each of the three (0x125ffd6 joins the first hand's,
+             * 0x1260140; the index's address is joined as each lane's is, 0x1260139,
+             * 0x126014c) */
+            const SortEntry00ff2bf0 taken = narrow ? SortEntry00ff2bf0(found.at(0))
+                                            : i == 0
+                                                ? SortEntry00ff2bf0(found.at(0))
+                                                : SortEntry00ff2bf0(found.at(found.size() - 1));
+            const int index = taken.second;
+            const Float4A world = pointOutOf(frame.unknown0, frame.unknown10, Float4(taken.first));
+            joints->joints[i].position = pointInto(held, world);
+            const Entry013e9b40 &edge = edges.at(index);
+            const Object016b85e0 *node = edge.node.get();
+            const Frame016c1128 place(node->unknown120, node->unknown140.xyzw);
+            const Contact00ff5660 reached =
+                contactOutOf(place.unknown0, place.unknown10, edge.contact);
+            Float4A rotation;
+            _mm_store_ps(&rotation.x, VECTOR_W.v);
+            const Float4 along(reached.from.x - reached.to.x, reached.from.y - reached.to.y,
+                               reached.from.z - reached.to.z, reached.from.w);
+            const float lengthSquared = along.x * along.x + along.y * along.y + along.z * along.z;
+            const float scale =
+                lengthSquared - VECTOR_EPSILON_SQ_VALUE > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
+            const Float4 direction(along.x * scale, along.y * scale, along.z * scale, along.w);
+            const AxisValue01353470 front = axisZ(frame.unknown10.xyzw);
+            look(rotation, front, direction, 1);
+            AxisValue01353470 facing = axisZ(rotation);
+            const AxisValue01353470 side = axisX(frame.unknown10.xyzw);
+            const float dot = facing.x * side.x + facing.y * side.y + facing.z * side.z;
+            if ((i == 0 && dot > 0.0f) || (i == 1 && dot < 0.0f))
+                facing = Float4A(-facing.x, -facing.y, -facing.z, facing.w);
+            Object0020d4b0 turn;
+            const AxisValue01353470 up = axisY(pose.unknown10.xyzw);
+            turn = Object0020d4b0(up, facing);
+            joints->joints[i].rotation.xyzw =
+                product(product(Float4A(-held.unknown10.xyzw.x, -held.unknown10.xyzw.y,
+                                        -held.unknown10.xyzw.z, held.unknown10.xyzw.w),
+                                turn.rotation.xyzw),
+                        pose.unknown10.xyzw);
+            kept[i] = index;
+        } else {
+            joints->joints[i] = underRotation(offsetFrom(pose, held.unknown0), held.unknown10);
+        }
+    }
 }

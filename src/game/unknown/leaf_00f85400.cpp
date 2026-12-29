@@ -11,7 +11,7 @@
  * The plane's point nearest the origin is made once and read for both ends
  * (0xf8541e, 0xf85422, 0xf85426). It returns an int (`mov eax, 1` at
  * 0xf85529; its callers test eax, 0xf7ed3f). The neighbour of FUN_00f85530
- * (leaf_00f85530.cpp); its twin is FUN_0126ed30 (leaf_0126ed30.cpp).
+ * (leaf_00f85530.cpp); its twin is FUN_0126ed30 (func_0126c7f0.cpp).
  * Inferred, not from a registration: q comes by reference. The base sums
  * each end's distance with the y term ahead of the x term (0xf85455,
  * 0xf85475), which is the optimiser's order for terms that hold a value

@@ -67,7 +67,7 @@ struct Entry0057f6b0 {                   /* derived name */
     Entry0057f6b0 *next;                 /* +0x10 */
 };
 
-struct Events0057ff30; /* derived name: the list at +0x380 (leaf_0057ff30.cpp) */
+class CustomAnimationClip; /* tlg_game_bhvnode.h */
 
 struct Machine005888f0 { /* derived name */
 
@@ -149,7 +149,7 @@ struct Machine005888f0 { /* derived name */
     Array05943280<Entry00588100>
         *entries360; /* +0x360: FUN_00586470 appends to it while bit 0 of +0x0 is clear */
     u8 unknown368[0x18];
-    Events0057ff30 *events; /* +0x380 */
+    CustomAnimationClip *clip; /* +0x380: read by FUN_0057ff30 and FUN_013cfde0 */
     u8 unknown388[0x8];
     Array05943280<Entry00588100>
         entries; /* +0x390: appended to by FUN_00586470 (0x586d6c) in mode 1 */
@@ -175,7 +175,7 @@ static_assert(__builtin_offsetof(Machine005888f0, current) == 0x318, "Machine005
 static_assert(__builtin_offsetof(Machine005888f0, firstMode) == 0x328, "Machine005888f0: +0x328");
 static_assert(__builtin_offsetof(Machine005888f0, thirdMode) == 0x348, "Machine005888f0: +0x348");
 static_assert(__builtin_offsetof(Machine005888f0, entries360) == 0x360, "Machine005888f0: +0x360");
-static_assert(__builtin_offsetof(Machine005888f0, events) == 0x380, "Machine005888f0: +0x380");
+static_assert(__builtin_offsetof(Machine005888f0, clip) == 0x380, "Machine005888f0: +0x380");
 static_assert(__builtin_offsetof(Machine005888f0, entries) == 0x390, "Machine005888f0: +0x390");
 static_assert(__builtin_offsetof(Machine005888f0, names) == 0x480, "Machine005888f0: +0x480");
 

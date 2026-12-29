@@ -182,7 +182,8 @@ class AnimationAssociationData : public Object016b9108
   public:
     Name controlMode; /* +0x24: "ControlMode" */
     int proxyState;   /* +0x28: "ProxyState" */
-    u8 unknown2c[0x30 - 0x2c];
+    /* +0x2c: "DynamicsTransitTime"; below zero FUN_0057ff30 takes its node's own */
+    float dynamicsTransitTime;
     /* +0x30, +0x40, +0x44: the ray that looks for the ground (registered names): what it is moved by
      * (0x71cb4d, 0x71cbbd), its start and its end; FUN_00719c40 takes the character's own where the
      * last two are below zero (0x71c72d to 0x71c743, 0x71c865) */

@@ -36,9 +36,13 @@ struct Settings012444b0; /* func_01249ca0.cpp */
 /* derived names: what a joint holds at +0x270, as far as FUN_00ff2bf0 reads
  * it: the two hands' weights (0xff2e21, 0xff2e27) */
 struct Weights00ff2bf0 { /* derived name */
-    u8 unknown0[0x910];
+    u8 unknown0[0x8f0];
+    float unknown8f0; /* +0x8f0: FUN_0125f2c0's two */
+    u8 unknown8f4[0x1c];
     float unknown910; /* +0x910 */
-    u8 unknown914[0x34];
+    u8 unknown914[0x14];
+    float unknown928; /* +0x928 */
+    u8 unknown92c[0x1c];
     float unknown948; /* +0x948 */
 };
 

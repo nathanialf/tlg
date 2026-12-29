@@ -78,6 +78,10 @@ inline int indexOfPoint(const Array05943280<PathPoint00b0bbf0> &points, u64 valu
 void FUN_007a5d90(float *out, const PathPoint00b0bbf0 *path, int index, int forward, unsigned mask,
                   float reach, float distance); /* derived name */
 
+/* derived name: the same for the side a holder stands off to, by value (leaf_007a5f70.cpp) */
+Float4 FUN_007a5f70(const PathPoint00b0bbf0 *path, int index, int forward, unsigned mask,
+                    float reach, float distance);
+
 /* derived name: into *out, the rotation of the point's frame that faces the
  * direction (the point's object at +0x70 searched for a component). rax is not
  * set at the return (0x755d3a to 0x755d4a), as FUN_007a5d90's is not. */

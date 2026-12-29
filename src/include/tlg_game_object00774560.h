@@ -278,6 +278,15 @@ struct Part00799560 { /* derived name */
     Float4A direction;        /* +0xd0: the tracked record's (0x75644e) */
 };
 
+/* derived names: the body's part at +0x5120: a path's points at +0x38 (0x79b0b8) and the most a
+ * length counts along them (0x79b1b6), as the part at +0x4f80 begins; the rest is not traced */
+struct Part0079af40 { /* derived name */
+    u8 unknown0[0x38];
+    Array05943280<PathPoint00b0bbf0> records; /* +0x38 */
+    u8 unknown50[0xc];
+    float unknown5c; /* +0x5c */
+};
+
 /* derived names: the body's object at +0xc00 keeps two ints at +0x60 and
  * +0x64; a change to either sets its flag bit 2 (`or byte [rax+0x20], 4`
  * only where the value differs: the overrides of slot 6 in func_00775420.cpp,
@@ -497,8 +506,8 @@ struct Body0077bac0 : CharacterProxyExt { /* derived name */
     Part00799560 part4f80; /* +0x4f80 */
     Float4A unknown5060;   /* +0x5060: a copy of the point FUN_00799350 sets */
     u8 unknown5070[0x70];
-    TrackerA00777cb0 trackerA; /* +0x50e0 */
-    u8 unknown5120[0x60];
+    TrackerA00777cb0 trackerA;  /* +0x50e0 */
+    Part0079af40 part5120;      /* +0x5120: walked by Object016ad930's slot 6 */
     TrackerB0079c700 trackerB1; /* +0x5180 */
     TrackerB0079c700 trackerB2; /* +0x51e0 */
     u8 unknown5240[0x53c0 - 0x5240];

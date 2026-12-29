@@ -4,6 +4,7 @@
 #ifndef TLG_GAME_PREDICTCLIP00F37480_H
 #define TLG_GAME_PREDICTCLIP00F37480_H
 
+#include "tlg_game_animation013cfde0.h"
 #include "tlg_game_block.h"
 #include "tlg_game_frame.h"
 #include "tlg_game_joint013eb0a0.h"
@@ -21,9 +22,6 @@ struct Context00f37480 { /* derived name */
     const Joint013eb0a0 *joint; /* +0x8 */
 };
 
-/* the animation of a clip under a key, or without a clip the one of the key alone (0xf37a47) */
-Object016c7fb0 *FUN_013cfde0(const Joint013eb0a0 *joint, const AnimationClip *clip,
-                             const unsigned &key);
 void FUN_00be2bd0(Object016c7fb0 *self, Model0148a5e0 *model); /* derived name */
 
 /* derived name: the animation of the first marker of the name in the joint's lists of clips: the
@@ -38,12 +36,13 @@ static inline bool findAnimation(const Joint013eb0a0 *joint, const Name &name,
         !FUN_00f53bc0(hit, joint->machine->slotsC0[2], name))
         return false;
     animation = FUN_013cfde0(joint, static_cast<AnimationClip *>(hit.second.get()),
-                             static_cast<const Object016b7c98 *>(hit.first.get())->eventArg.index);
+                             static_cast<const Object016b7c98 *>(hit.first.get())->eventArg.index)
+                    .animation;
     return true;
 }
 
 /* derived name: the animation of the first name, or else of the second, or else the one without a
- * clip under key 0 (0xf37a2e to 0xf37a4c; the same in FUN_01201960 at 0x1201f0e, in FUN_00f7b270 at
+ * clip and without a name (0xf37a2e to 0xf37a4c; the same in FUN_01201960 at 0x1201f0e, in FUN_00f7b270 at
  * 0xf7b906 and in FUN_01011560 at 0x1014e2d) */
 static inline Object016c7fb0 *animationOf(const Joint013eb0a0 *joint, const Name &infoName,
                                           const Name &clipName) /* derived name */
@@ -51,7 +50,7 @@ static inline Object016c7fb0 *animationOf(const Joint013eb0a0 *joint, const Name
     Object016c7fb0 *animation;
     if (findAnimation(joint, infoName, animation) || findAnimation(joint, clipName, animation))
         return animation;
-    return FUN_013cfde0(joint, 0, 0u);
+    return FUN_013cfde0(joint, 0, 0u).animation;
 }
 
 /* derived name: an entry's position and rotation as a frame (0xf37816 to 0xf37835) */

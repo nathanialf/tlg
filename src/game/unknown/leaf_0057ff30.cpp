@@ -1,21 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_device_thunk.h"
+#include "tlg_game_bhvnode.h"
 #include "tlg_game_machine005888f0.h"
-
-/* derived names: the event at the head of the list FUN_0057ff30 reads:
- * its kind at +0x28 and a float at +0x2c */
-struct Event0057ff30 { /* derived name */
-    u8 unknown0[0x28];
-    int kind;        /* +0x28 */
-    float unknown2c; /* +0x2c */
-};
-
-/* derived names: the list the owner's +0x1b0 holds at +0x380
- * (tlg_game_machine005888f0.h): events at +0xa8 */
-struct Events0057ff30 { /* derived name */
-    u8 unknown0[0xa8];
-    Array05943280<Event0057ff30 *> events; /* +0xa8 */
-};
 
 /* derived names: the node FUN_0057ff30 is given: the node it walks at
  * +0x28 and a float at +0x30 */
@@ -43,7 +29,7 @@ int FUN_00580360(void *vm, const CallArguments583950 *arguments); /* derived nam
  * the event's float (the node's +0x30 where that is negative) is kept; the
  * time advances by the owner's step and FUN_00580360 is queued with the
  * node and its value. Returns 0. Handler unknown. */
-// NONMATCHING: 135/182 in a module of its own, 625 bytes against 621: FUN_00580360 is not written, so its address goes through the GOT (`lea rdi, [rip+...]` in the base); the value's reset stores the dword at +8 before the qword at +0 (the base the qword first), and the two tests of the head event are made in the other order (the base branches on the kind's compare first, then on the old flag loaded into ecx)
+// NONMATCHING: 175 of 181 instructions, 625 bytes against 621: FUN_00580360 is not written, so its address goes through the GOT (`lea rdi, [rip+...]` in the base); the value's reset stores the dword at +8 before the qword at +0 (the base the qword first), and the two tests of the head event are made in the other order (the base branches on the kind's compare first, then on the old flag loaded into ecx)
 int FUN_0057ff30(FrameOwner583950 *self, Node0057ff30 *node) /* derived name */
 {
     Node583950 *child = node->child;
@@ -63,14 +49,15 @@ int FUN_0057ff30(FrameOwner583950 *self, Node0057ff30 *node) /* derived name */
         *state = self->unknownd8;
         break;
     }
-    Events0057ff30 *events = self->unknown1b0->events;
-    Event0057ff30 *event;
-    if (events && events->events.size() && (event = events->events[0])) {
-        const bool started = event->kind == 0x23;
+    const CustomAnimationClip *clip = self->unknown1b0->clip;
+    const AnimationAssociationData *data;
+    if (clip && clip->animationAssociationDatas.size() &&
+        (data = clip->animationAssociationDatas.begin()->get())) {
+        const bool started = data->proxyState == 0x23;
         const int was = value->matched;
         value->matched = started;
         if (!was && started) {
-            const float given = event->unknown2c;
+            const float given = data->dynamicsTransitTime;
             value->time = 0;
             value->unknown8 = given < 0 ? node->unknown30 : given;
         }
