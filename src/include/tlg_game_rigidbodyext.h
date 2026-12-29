@@ -135,7 +135,9 @@ class VolumeExt : public PhysicsExt
         }
     }
 
-    unsigned getTargetFilter() const /* derived name; FUN_00766c90 sets bit 0 of it (0x766cd6) */
+    /* derived name: read by FUN_00766c90 (0x766cca), which sets bit 0 of it (0x766cd6), and by
+     * FUN_0079e430 (0x79ec7a) */
+    unsigned getTargetFilter() const
     {
         return targetFilter;
     }

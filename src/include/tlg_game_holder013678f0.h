@@ -7,6 +7,8 @@
 #include "tlg_game_node.h"
 #include "tlg_game_record013625c0.h"
 
+struct Group00773aa0; /* tlg_game_object00774560.h */
+
 /* derived names: an object with two arrays (counted references at +0x10,
  * plain pointers at +0x28) and two of Record013625c0 at +0x220 and +0x2c0 */
 struct Holder013678f0 { /* derived name */
@@ -15,7 +17,8 @@ struct Holder013678f0 { /* derived name */
     int unknown0;
     u8 unknown4[0xc];
     Array05943280<Ref00503fb0<Counted00c14bc0>> references; /* +0x10 */
-    Array05943280<void *> pointers;                         /* +0x28 */
+    Array05943280<Group00773aa0 *>
+        pointers; /* +0x28: FUN_00773aa0 and FUN_007720f0 read its members as groups */
     u8 unknown40[0x1e0];
     Record013625c0 record220; /* +0x220 */
     Record013625c0 record2c0; /* +0x2c0 */

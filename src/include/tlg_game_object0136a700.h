@@ -7,11 +7,11 @@
 #define TLG_GAME_OBJECT0136A700_H
 
 #include "tlg_game_array01343a80.h"
-#include "tlg_game_detecthit.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_pair01364660.h"
+#include "tlg_game_result013685a0.h"
 #include "tlg_math.h"
 #include "tlg_game_value004af700.h"
 
@@ -93,8 +93,7 @@ struct Record01364830 { /* derived name */
     AtomicRef0045c470<Object016b9108> held78; /* +0x78 */
     Pair01364660 pair80;                      /* +0x80 */
     u8 unknown88[0x8];
-    DetectHit hit90; /* +0x90 */
-    u8 unknownfc[0x4];
+    Result013685a0 hit90;     /* +0x90 */
     Name detectObjectType;    /* +0x100: registered "Ground_DetectObjectType" */
     int unknown104;           /* +0x104 */
     void *unknown108;         /* +0x108 */
@@ -107,14 +106,14 @@ struct Record01364830 { /* derived name */
     Value004af700 point140;                    /* +0x140 */
     AtomicRef0045c470<Object016b9108> held150; /* +0x150 */
     u8 unknown158[0x8];
-    DetectHit hit160; /* +0x160 */
-    u8 unknown1cc[0x4];
-    u8 cleared1d0[0x10]; /* +0x1d0 */
-    int unknown1e0;      /* +0x1e0 */
-    float best1e4;       /* +0x1e4 */
-    float unknown1e8;    /* +0x1e8 */
-    float unknown1ec;    /* +0x1ec */
-    int unknown1f0;      /* +0x1f0 */
+    Result013685a0 hit160; /* +0x160 */
+    GroundAngles01364830
+        angles1d0;    /* +0x1d0 (derived name): cleared whole by reset, as +0x60 is (0x1364bb5) */
+    int unknown1e0;   /* +0x1e0 */
+    float best1e4;    /* +0x1e4 */
+    float unknown1e8; /* +0x1e8 */
+    float unknown1ec; /* +0x1ec */
+    int unknown1f0;   /* +0x1f0 */
     /* +0x1f4: registered "Ground_ContinuationDirectionTime" */
     float continuationDirectionTime;
     u8 cleared1f8[0x10]; /* +0x1f8 */

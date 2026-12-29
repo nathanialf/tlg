@@ -33,7 +33,7 @@ struct Record013625c0 {   /* derived name */
     int unknown50;                            /* +0x50 */
     float distance54;                         /* +0x54 */
     float distance58;                         /* +0x58 */
-    int unknown5c;                            /* +0x5c */
+    float unknown5c;                          /* +0x5c: set as a float by FUN_00773aa0 */
     int unknown60;                            /* +0x60 */
     Name name64;                              /* +0x64 */
     float distance68;                         /* +0x68 */
@@ -44,8 +44,9 @@ struct Record013625c0 {   /* derived name */
     Name name7c;                              /* +0x7c */
     AtomicRef0045c470<Object016b9108> held80; /* +0x80 */
     AtomicRef0045c470<Object016b9108> held88; /* +0x88 */
-    void *unknown90;                          /* +0x90 */
-    float distance98;                         /* +0x98 */
+    int unknown90;    /* +0x90: this and the next set as two ints by FUN_00773aa0 */
+    int unknown94;    /* +0x94 */
+    float distance98; /* +0x98 */
 
     void reset(); /* derived name */
 };
