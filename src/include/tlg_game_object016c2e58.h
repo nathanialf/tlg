@@ -23,8 +23,6 @@ struct FrameRecord0128dc30 : FrameRecord013ef6b0 { /* derived name */
     FrameRecord0128dc30();
 };
 
-struct Target0128cf70; /* leaf_0128cf70.cpp */
-
 /* derived names: the 0x110-byte element of the array at +0xa70, its vtable at
  * 0x16c2ed8 (two from FUN_01287fd0, 0x1288b4c): Foot016c0f58
  * (tlg_game_object016c0ed8.h) for this model, the same fields at the same
@@ -32,7 +30,7 @@ struct Target0128cf70; /* leaf_0128cf70.cpp */
 struct Foot016c2ed8 { /* derived name */
 
     /* slot 0: the foot set from a frame (leaf_0128cf70.cpp) */
-    virtual void FUN_0128cf70(const JointFrame &source, const Target0128cf70 *target, int kind);
+    virtual void FUN_0128cf70(const JointFrame &source, const Entry01288cff *target, int kind);
 
     /* slot 1: one step of the foot (func_0128dc30.cpp) */
     virtual void FUN_0128d040();

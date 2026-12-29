@@ -577,6 +577,16 @@ computation); without the mark this build takes both in line at their nine sites
 units: the same 762 of 819 rows equal before and after, both callees equal, the caller's frame from 0x880 to the
 base's 0x800.
 
+**Three more marks (2026-12-29).** FUN_0126ed30 (landing 2676), FUN_0128e1e0 and FUN_0128e2b0 (landing 2686)
+carry the mark on the same three conditions, each shown on the base: every site a call (0x125fabc; 0x1282439,
+0x1282499, 0x12824f6, 0x128da96; 0x128273b, 0x1283bbd, 0x128dacc, 0x1486b81), no copy of the body in a caller
+(the first twelve instructions sought over the text segment), and this build inlining each without the mark
+though under the threshold: costs 235 against 262, 165 against 225 and 255 against 393 (the compiler's own print).
+235 and 255 lie above the 0 to 175 of the 71 functions this decision was written from; that range is the
+evidence's, not a condition: FUN_01047230, marked before and of the same body as FUN_0128e2b0, costs 255 against
+393 as well. With the marks FUN_0125f2c0 (5,293 B) and FUN_0128d040 (3,049 B) are rows; without them 313 for
+303 B and 3,266 for 3,049 B. A mark is not written where the callers are equal without it (FUN_013e8590).
+
 **Not covered.** The class's other causes stay as they were: recursion and noreturn sites (the compiler's own
 refusal), callers in another object (D91), late devirtualisation, and costs at the threshold.
 

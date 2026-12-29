@@ -55,12 +55,11 @@ struct Stretch014868f0 {
 /* derived names: leaf_0128e2b0.cpp */
 void FUN_0128e2b0(Vector4Loop *value, const Vector4Loop &target, float speed, float step);
 
-// NONMATCHING: 754 bytes for 744, 161 instructions for 160; 131 align with registers and frame
-// slots hidden (round 3056F, in a mini's link).
-/* derived name: takes the pose's frame and moves it by an offset that follows how far the
- * pose's two
- * spans are from the rest's: half of what is too long, a fifth of what is too short, at 8 downward
- * and 6 upward */
+// NONMATCHING: 751 bytes for 744; 56 of the base's 160 instructions are equal, registers read
+// (round 3062F, in a mini's link).
+/* derived name: takes the pose's frame and moves it by an offset that follows how far the pose's
+ * two spans are from the rest's: half of what is too long, a fifth of what is too short, at 8
+ * downward and 6 upward */
 void FUN_014868f0(Stretch014868f0 *self)
 {
     /* one address for its four uses (0x1486921) */
@@ -104,7 +103,7 @@ void FUN_014868f0(Stretch014868f0 *self)
     move.set(weight * (x * pull + secondX * secondPull), weight * (y * pull + secondY * secondPull),
              weight * (z * pull + secondZ * secondPull), 0.0f);
     if (state->restarted)
-        offset = Vector4Loop(0.0f, 0.0f, 0.0f, 0.0f);
+        offset = Vector4Loop(_mm_setzero_ps());
     FUN_0128e2b0(&offset, move, move[1] < 0.0f ? 8.0f : 6.0f, state->clock->step);
     move = offset;
 

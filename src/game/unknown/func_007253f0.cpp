@@ -36,6 +36,7 @@
 #include "tlg_game_object016d21d8.h"
 #include "tlg_game_object05945a38.h"
 #include "tlg_game_part0134af20.h"
+#include "tlg_game_rayhit013455b0.h"
 #include "tlg_game_physicsshape.h"
 #include "tlg_game_pointrotation.h"
 #include "tlg_game_quaternion.h"
@@ -51,18 +52,6 @@
 #include "tlg_libc.h"
 #include "tlg_math.h"
 #include "tlg_types.h"
-
-/* derived name: whether a segment's query hit something that counts: a fraction within [0, 1] and
- * an object with its int at +0x30 set (0x72227c to 0x7222a6), as leaf_002e9a20.cpp asks it */
-static inline bool isHit(const Member013455b0 &segment)
-{
-    const float fraction = segment.record20.unknown10;
-    if (fraction < 0.0f || fraction > 1.0f)
-        return false;
-    const Holder0134af20 *holder =
-        static_cast<const Holder0134af20 *>(segment.record20.unknown78.get());
-    return holder && holder->unknown30 != 0;
-}
 
 /* derived names: a segment handed to the world's scene in a request of its own, under the scene's
  * reader count, and what the scene leaves in the request copied back into it: what FUN_0136abc0
