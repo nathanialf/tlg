@@ -245,9 +245,14 @@ def main(argv=None) -> int:
     allow = load_allow()
     problems = []
     for f in files:
-        p = REPO_ROOT / f
+        # `<repo path>=<file>` checks a copy of a tracked file that lies elsewhere
+        # (a worker's overlay) under the name the allow list knows it by
+        rel, _, where = f.partition("=")
+        p = Path(where).resolve() if where else REPO_ROOT / rel
         if p.is_file():
-            problems += check_file(p, f, allow)
+            problems += check_file(p, rel, allow)
+        elif where:
+            problems.append(f"{rel}: no file at {where}")
     if problems:
         print("check_dev_native: REFUSED", file=sys.stderr)
         for pr in problems:

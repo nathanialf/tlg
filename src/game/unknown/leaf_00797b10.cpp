@@ -1,56 +1,23 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_pair00777d30.h"
+#include "tlg_game_object016ad7a0.h"
+#include "tlg_game_path00b0bbf0.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
-/* derived names: an object takes a new target: the pair it had at +0x100
- * is kept at +0x130 with its distance, the pair is set from the reference at
- * +0x78 and the 64-bit value at +0x80 of the source (both read and the
- * reference held before the pair's is exchanged, then the value stored), and the distance from the source's position to the given one and
- * that position are stored. The distance is sqrtf's: under -ffast-math
- * LLVM 3.7 makes it the reciprocal square root estimate refined once and
- * multiplied by the argument, 0 for 0 (DAGCombiner::BuildRsqrtEstimate). The classes are not
- * traced. */
-class Value00797b10 : public Object016b9108 /* derived name */
+/* derived name: the first link and its distance kept as the second, the
+ * first set to the point's support (both read before the count is raised,
+ * 0x797b54), the distance from the point to the given place kept (the square
+ * root's estimate under -ffast-math: `vrsqrtss`, zero for zero) and the place
+ * whole. Object016ad548::FUN_0078ecf0 is the same without the second link */
+void Object016ad7a0::FUN_00797b10(const PathPoint00b0bbf0 *point,
+                                  const Float4A &place) /* derived name */
 {
-};
-
-struct Source00797b10 { /* derived name */
-    Float4A position;   /* +0x0 */
-    u8 unknown10[0x68];
-    Ref00503fb0<Value00797b10> object; /* +0x78 */
-    u64 unknown80;                     /* +0x80 */
-};
-
-struct Target00797b10 { /* derived name */
-    Pair00777d30 pair;  /* +0x0 */
-    float distance;     /* +0x10 */
-    Float4A position;   /* +0x20 */
-};
-
-struct Object00797b10 { /* derived name */
-    u8 unknown0[0x100];
-    Target00797b10 target;  /* +0x100 */
-    Pair00777d30 previous;  /* +0x130 */
-    float previousDistance; /* +0x140 */
-};
-
-static inline void set(Pair00777d30 *pair, u64 value,
-                       Ref00503fb0<Value00797b10> object) /* derived name */
-{
-    pair->unknown8.set(object.get());
-    pair->unknown0 = value;
-}
-
-void FUN_00797b10(Object00797b10 *self, const Source00797b10 *source,
-                  const Float4A *position) /* derived name */
-{
-    FUN_00777d30(&self->previous, &self->target.pair);
-    self->previousDistance = self->target.distance;
-    set(&self->target.pair, source->unknown80, source->object);
-    float x = position->x - source->position.x;
-    float y = position->y - source->position.y;
-    float z = position->z - source->position.z;
-    self->target.distance = sqrtf(x * x + y * y + z * z);
-    self->target.position = *position;
+    FUN_00777d30(&link130, &link100);
+    link130.distance = link100.distance;
+    link100.setTarget(point->support.value, point->support.object);
+    const float dx = place.x - point->position.x;
+    const float dy = place.y - point->position.y;
+    const float dz = place.z - point->position.z;
+    link100.distance = sqrtf(dx * dx + dy * dy + dz * dz);
+    link100.unknown20 = place;
 }

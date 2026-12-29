@@ -3,43 +3,38 @@
 #ifndef TLG_GAME_LINK0079AB40_H
 #define TLG_GAME_LINK0079AB40_H
 
-#include "tlg_game_node.h"
+#include "tlg_game_pair00777d30.h"
 #include "tlg_math.h"
-#include "tlg_game_object016b85e0.h"
-
-/* derived names: what a link holds: an object of the root class with an
- * int at +0x58 that slot 17 of the holders tests for zero (`cmp dword
- * [rcx+0x58], 0` at 0x777ccc and 0x79c739); the rest is not traced */
-struct Target00777cb0 : public Object016b9108 /* derived name */
-{
-    Object016b85e0 *node; /* +0x28: searched for a component (0x790385) */
-    u8 unknown30[0x28];
-    int unknown58; /* +0x58 */
-};
 
 /* derived names: a 0x30-byte member of Object016ad930 and Object016ad7a0 (reset at
  * +0x100 and +0x130 by their constructors FUN_0079ab40 and FUN_007970d0),
- * 16-byte aligned: a pointer and a counted reference, null from its
- * constructor (one memset with the members before it), an int and a value
- * that only reset() sets; reset() empties the reference by an exchange,
- * then clears the pointer and the int and sets the value to (0, 0, 0, 1)
- * (`vmovaps`: the value carries the alignment). Not traced further. */
-struct Link0079ab40 /* derived name */
+ * 16-byte aligned: a pair, null from its constructor (one memset with the
+ * members before it) and copied as one by FUN_00777d30 (0x797b3f), with a
+ * distance and a value that only reset() sets there; reset() empties the
+ * reference by an exchange, then clears the pair's value and the distance
+ * and sets the last to (0, 0, 0, 1) (`vmovaps`: the value carries the
+ * alignment). Not traced further. */
+struct Link0079ab40 : public Pair00777d30 /* derived name */
 {
-    Link0079ab40() : unknown0(0) {}
-
     void reset() /* derived name */
     {
         held8.clear();
         unknown0 = 0;
-        unknown10 = 0;
+        distance = 0.0f;
         unknown20.set(0.0f, 0.0f, 0.0f, 1.0f);
     }
 
-    u64 unknown0;                            /* +0x0: the value of a point's support */
-    AtomicRef0045c470<Target00777cb0> held8; /* +0x8: released by the holder's destructor */
-    int unknown10;                           /* +0x10 */
-    Float4A unknown20;                       /* +0x20 */
+    /* a support's value and object, as Link0078de30's: both are read before
+     * the copy's count is raised (0x797b54, 0x797b58), the object goes in by
+     * compare-and-swap, then the value (0x797c30) */
+    void setTarget(u64 value, Ref00503fb0<Object016b9108> object) /* derived name */
+    {
+        held8.set(object.get());
+        unknown0 = value;
+    }
+
+    float distance;    /* +0x10: from a point of the path (0x797d0c), handed on at 0x797697 */
+    Float4A unknown20; /* +0x20: the place the distance was taken to (0x797d1a) */
 };
 
 #endif

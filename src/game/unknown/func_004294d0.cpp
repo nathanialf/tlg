@@ -175,7 +175,7 @@ void Object016a98a8::slot11(float rate) /* derived name */
                         approachOrAttachingDistance = lengthOf(difference);
                         approachOrAttachingHeight = difference.y;
                         approachOrAttachingAngle =
-                            FUN_0075cee0(owner->unknown140.xyzw, frontOf(target->unknown140.xyzw));
+                            FUN_0075cee0(owner->unknown140.xyzw, frontOf(target->unknown140));
                         approachOrAttachingAngleToHit = FUN_0075cee0(
                             owner->unknown140.xyzw,
                             Float4A(-direction.x, -direction.y, -direction.z, direction.w));

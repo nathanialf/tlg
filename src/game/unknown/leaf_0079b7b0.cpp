@@ -11,15 +11,11 @@
  * LLVM 3.7 makes it the reciprocal square root estimate refined once and
  * multiplied by the argument, 0 for 0 (DAGCombiner::BuildRsqrtEstimate). The classes are not
  * traced. */
-class Value0079b7b0 : public Object016b9108 /* derived name */
-{
-};
-
 struct Source0079b7b0 { /* derived name */
     Float4A position;   /* +0x0 */
     u8 unknown10[0x68];
-    Ref00503fb0<Value0079b7b0> object; /* +0x78 */
-    u64 unknown80;                     /* +0x80 */
+    Ref00503fb0<Object016b9108> object; /* +0x78 */
+    u64 unknown80;                      /* +0x80 */
 };
 
 struct Target0079b7b0 { /* derived name */
@@ -36,9 +32,9 @@ struct Object0079b7b0 { /* derived name */
 };
 
 static inline void set(Pair00777d30 *pair, u64 value,
-                       Ref00503fb0<Value0079b7b0> object) /* derived name */
+                       Ref00503fb0<Object016b9108> object) /* derived name */
 {
-    pair->unknown8.set(object.get());
+    pair->held8.set(object.get());
     pair->unknown0 = value;
 }
 

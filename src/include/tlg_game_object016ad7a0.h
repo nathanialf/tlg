@@ -17,10 +17,15 @@ class Object016ad7a0 : public Object00774560 /* derived name */
   public:
     Object016ad7a0(const Name &name); /* FUN_007970d0 */
     virtual ~Object016ad7a0();
-    virtual void slot14(Pose0077bac0 *pose); /* FUN_00799350 */
-    virtual void slot17(Pose0077bac0 *pose); /* FUN_00799560 */
+    virtual void slot6(const Start00774760 *start); /* FUN_00797500 */
+    virtual void slot14(Pose0077bac0 *pose);        /* FUN_00799350 */
+    virtual void slot17(Pose0077bac0 *pose);        /* FUN_00799560 */
 
   private:
+    /* the first link kept as the second, then set to a point of the path and a place near it
+     * (leaf_00797b10.cpp) */
+    void FUN_00797b10(const PathPoint00b0bbf0 *point, const Float4A &place); /* derived name */
+
     Name namefc; /* +0xfc: released by the destructor (`mov eax, [rbx+0xfc]; shl 5`) */
     /* +0x100, +0x130: two links, each reset by the constructor's body */
     Link0079ab40 link100;

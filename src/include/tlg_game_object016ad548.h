@@ -25,7 +25,7 @@ extern const Vector4 D_5818330;
  * (FUN_0078ecf0: the square root stored at +0x110, the point whole by an
  * aligned move at +0x120). reset() empties the reference by an exchange,
  * then clears the value and the distance and copies the vector at
- * 0x5818330. Link0079ab40 has the same shape with an int at +0x10. */
+ * 0x5818330. Link0079ab40 has the same shape. */
 struct Link0078de30 /* derived name */
 {
     Link0078de30() : unknown0(0) {}

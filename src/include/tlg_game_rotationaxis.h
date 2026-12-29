@@ -1,6 +1,6 @@
 /* src/include/tlg_game_rotationaxis.h: an axis of a rotation of any length
  * (game region; docs/TARGETS.md). Every name here is derived.
- * The rotation is taken by value: its four lanes are read ahead of the first
+ * frontOf(Float4A) takes it by value: its four lanes are read ahead of the first
  * square (inferred from the registers they take, xmm0 to xmm3 at 0x41685a to
  * 0x416869 and at 0x416b0a to 0x416b19, the squares in the ones behind), as
  * tlg_game_direction.h's sum reads its right operand. */
@@ -8,6 +8,7 @@
 #define TLG_GAME_ROTATIONAXIS_H
 
 #include "tlg_game_vector.h"
+#include "tlg_math.h"
 
 /* derived name: what is beside a rotation, its x axis (0x756d32 to 0x756dc6,
  * FUN_00756a10; 0x7978c8 to 0x797959, FUN_00797500) */
@@ -23,6 +24,18 @@ static inline Float4A rightOf(Float4A q) /* derived name */
  * 0x41685a to 0x4168e5 and at 0x416b0a to 0x416b9a (FUN_00416810) */
 static inline Float4A frontOf(Float4A q)
 {
+    const float inverse = 1.0f / (q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
+    return Float4A(2.0f * (q.x * q.z + q.y * q.w) * inverse,
+                   2.0f * (q.y * q.z - q.x * q.w) * inverse,
+                   (q.z * q.z - q.x * q.x - q.y * q.y + q.w * q.w) * inverse, 1.0f);
+}
+
+/* derived name: the same for a rotation held as a Quaternion, taken by
+ * reference: in line at 0x797935 to 0x7979c0 (FUN_00797500), where the lanes
+ * are read among the side's sums, y and z first, and in FUN_00427e80 */
+static inline Float4A frontOf(const Quaternion &rotation)
+{
+    const Float4A &q = rotation.xyzw;
     const float inverse = 1.0f / (q.x * q.x + q.y * q.y + q.z * q.z + q.w * q.w);
     return Float4A(2.0f * (q.x * q.z + q.y * q.w) * inverse,
                    2.0f * (q.y * q.z - q.x * q.w) * inverse,

@@ -13,13 +13,6 @@ extern Type00503fb0 *D_57d8258;
  * type D_57d8258 points to (SoldierTargetItem: its check
  * FUN_004b63e0 asked) and its object lie within 0.5 of the component
  * (the squared distance at most 0.25); else null */
-// NONMATCHING: 313 bytes against 313 in a mini with func_00503fb0.cpp (round 1103E, 2 compiles), 70/78:
-// only the squared distance's order: the base sums x and z first, then y (loads x, z, y); here the
-// unit's -O2 stage gives (z*z + x*x) + y*y but the module's object sums x and y first (loads x, y, z),
-// the same object for the source orders x, y, z and x, z, y (float arithmetic: the order is not the
-// source's): the link's IR holds the base's order, the code generation sorts the three loads by offset
-// (round 2204C)
-// Refuted (round 2994D, r869): the ground part summed into a value of its own ahead of the height: the same object
 Object016b9108 *FUN_0045cb70(Component00469b70 *component, unsigned name) /* derived name */
 {
     Object00abc3b0 *part = component->part;
@@ -39,11 +32,14 @@ Object016b9108 *FUN_0045cb70(Component00469b70 *component, unsigned name) /* der
             if (source->isKindOf(D_57d8258) &&
                 FUN_004b63e0(static_cast<SoldierTargetItem *>(source))) {
                 if (Object016b85e0 *object = source->entity.get()) {
-                    /* the distance across the ground, then the height */
-                    const float dx = object->unknown120.x - component->position.x;
-                    const float dz = object->unknown120.z - component->position.z;
-                    const float dy = object->unknown120.y - component->position.y;
-                    if (dx * dx + dz * dz + dy * dy <= 0.25f)
+                    const float x = component->position.x;
+                    const float y = component->position.y;
+                    const float z = component->position.z;
+                    const Float4A &at = object->unknown120;
+                    const float dx = at.x - x;
+                    const float dy = at.y - y;
+                    const float dz = at.z - z;
+                    if (dx * dx + dy * dy + dz * dz <= 0.25f)
                         return object;
                 }
             }

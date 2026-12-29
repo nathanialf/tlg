@@ -7,6 +7,6 @@
 
 void FUN_00777d30(Pair00777d30 *self, const Pair00777d30 *other) /* derived name */
 {
-    self->unknown8 = other->unknown8;
+    self->held8 = other->held8;
     self->unknown0 = other->unknown0;
 }
