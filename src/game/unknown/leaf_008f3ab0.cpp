@@ -11,11 +11,11 @@
 void FUN_008f3ab0(JobTask00d680b0 *task_) /* derived name */
 {
     Object016b0888 *task = static_cast<Object016b0888 *>(task_);
-    Object008f3ab0 *object = task->object;
-    ReadLock01331c10 *lock = &object->grid->readers;
+    Object016b54b8 *object = task->object;
+    ReadLock01331c10 *lock = &object->simulation->readers;
     FUN_01331c10(lock);
-    const float *values = object->grid->values;
-    const float *end = values + object->width * object->height;
+    const float *values = object->simulation->queue.heights;
+    const float *end = values + object->unknown54 * object->unknown58;
     float *result = task->result;
     *result = *std::max_element(values, end);
     __sync_fetch_and_sub(&lock->count, 1);

@@ -10,10 +10,10 @@ void FUN_008f2a40(void *owner, Object016b06b0 *object) /* derived name */
     if (!object)
         return;
     unsigned flags = 0x14;
-    if (Object008f3ab0 *first = object->held40.get()) {
+    if (Object016b54b8 *first = object->held40.get()) {
         first->show(0x36, object->name);
         flags = 4;
     }
-    if (Object008f3ab0 *second = object->held48.get())
+    if (Object016b54b8 *second = object->held48.get())
         second->show(flags, object->name);
 }

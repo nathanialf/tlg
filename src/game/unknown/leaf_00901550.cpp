@@ -36,8 +36,8 @@ int FUN_00900dc0(Array01343a80<Element013742e0> *list)
         Object016b9108 *object = objects.at(i);
         Object016b06b0 *target =
             object->isKindOf(D_581fa40) ? static_cast<Object016b06b0 *>(object) : 0;
-        const Object008f3ab0 *first = target->first();
-        if (first && (first->flags5c == 0 || (first->flags5c & 0x60)))
+        const Object016b54b8 *first = target->first();
+        if (first && (first->unknown5c == 0 || (first->unknown5c & 0x60)))
             continue;
         const Element013742e0 element = {Ref00503fb0<Object016b06b0>(target), &D_57adf60};
         list->push(element);

@@ -9,11 +9,11 @@ void FUN_008f2bc0(void *owner, const Object016b06b0 *from, Object016b06b0 *to) /
 {
     if (!from || !to)
         return;
-    const Object008f3ab0 *source = from->held40.get();
-    Object008f3ab0 *target;
+    const Object016b54b8 *source = from->held40.get();
+    Object016b54b8 *target;
     if (source && (target = to->held40.get()))
-        target->show(source->flags5c | 0x20, to->name);
+        target->show(source->unknown5c | 0x20, to->name);
     source = from->held48.get();
     if (source && (target = to->held48.get()))
-        target->show(source->flags5c, to->name);
+        target->show(source->unknown5c, to->name);
 }

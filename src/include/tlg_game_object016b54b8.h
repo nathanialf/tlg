@@ -19,6 +19,7 @@
 #include "tlg_game_object016b8d40.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_matrix01343890.h"
+#include "tlg_game_readlock.h"
 
 /* derived names: the record at +0xc0 of Object016b54b8, torn down by its
  * destructor FUN_01392bf0 (leaf_01392bf0.cpp, out of line: the two
@@ -101,9 +102,10 @@ struct References01392d50 /* derived name */
  * ahead of the zeros from +0x160 (0xb20884 against 0xb2088c). */
 struct RippleQueue01392d50 /* derived name */
 {
-    RippleQueue01392d50() : block0(0), block8(0) {}
+    RippleQueue01392d50() : heights(0), block8(0) {}
 
-    void *block0; /* +0x0 */
+    float *
+        heights; /* +0x0: the grid's values, read under the simulation's reader count (FUN_008f3ab0) */
     void *block8; /* +0x8 */
     /* +0x10: the ripples FUN_00b21930 adds (0x24 bytes apart: `lea rcx,
      * [r14+r14*8]` and the element's 0x24-byte copy at 0xb21b9f) */
@@ -126,7 +128,7 @@ struct Object01392d50 /* derived name */
     Object01392d50()
         : unknown158(0), object160(0), unknown168(0), unknown170(0), object178(0), unknown180(0),
           unknown188(0), object190(0), unknown198(0), unknown1a0(0), object1a8(0), unknown1b0(0),
-          unknown1b8(0), unknown1c0(0), unknown248(), unknown290(0), unknown298(0)
+          unknown1b8(0), unknown1c0(0), unknown248(), unknown290(0)
     {
         references.unknown68 = 0;
         memset(unknown1c8, 0, sizeof(unknown1c8));
@@ -160,7 +162,8 @@ struct Object01392d50 /* derived name */
     RippleQueue01392d50 queue;     /* +0x268 */
     int unknown290;                /* +0x290 */
     Lock059458a4 lock;             /* +0x294 */
-    int unknown298;                /* +0x298 */
+    ReadLock01331c10
+        readers; /* +0x298: taken by FUN_008f3ab0, cleared by a store of its own (0xb20919) */
 };
 
 static_assert(offsetof(Object01392d50, object160) == 0x160 &&
@@ -220,6 +223,23 @@ class Object016b54b8 : public Object016b8d40 /* derived name */
     void slot11(); /* derived name */
     /* slot 12 is FUN_00b209a0 (not written: 3,979 bytes) */
 
+    /* derived name: shown with the flags under the name: state 3 first when
+     * the words at +0x50 and +0x30 are set, the caustics made when flag
+     * 0x10 asks for them and either is missing, then state 1 (FUN_008f2a40,
+     * FUN_008f2bc0) */
+    void show(unsigned flags, const Name &name)
+    {
+        if (unknown50 && unknown30)
+            state = 3;
+        unknown5c = flags;
+        if (flags & 0x10) {
+            if (!unknownc0.held30.get() || !unknownc0.held38.get())
+                unknownc0.FUN_00b1fdb0();
+        }
+        unknownc0.name40 = name;
+        state = 1;
+    }
+
     /* derived name: the modifier is active, has its node (+0x30) and both
      * grid sizes set (FUN_008f2f80, in this order) */
     bool canRipple() const
@@ -270,6 +290,22 @@ class Object016b54b8 : public Object016b8d40 /* derived name */
 class Object016b0788 : public Object016b54b8 /* derived name */
 {
   public:
+    /* in line in the creators FUN_008ef2f0 and FUN_008ef5c0 (0x8ef50e to 0x8ef57f, 0x8ef7de to
+     * 0x8ef84f): the force 1, the boundary flag set, the grid's origin the position of the node it
+     * was given (four zeros without one: 0x8ef550 to 0x8ef56b), the grid laid over it, and the
+     * flags 0xc. The position goes through a copy with a float's alignment (`vmovups xmm0,
+     * [rax+0x120]`, stored by `vmovaps`) */
+    Object016b0788(const Name &name) : Object016b54b8(name), applyForce(1.0f)
+    {
+        boundaryFlag = 1;
+        Float4 position(0.0f, 0.0f, 0.0f, 0.0f);
+        if (node)
+            position = node->unknown120;
+        areaPosition = position;
+        FUN_008f2d70(&areaPosition);
+        unknown5c |= 0xc;
+    }
+
     virtual ~Object016b0788();
 
     /* slot 12 is FUN_008f3150 (leaf_008f3150.cpp, written on a view of its
@@ -286,7 +322,7 @@ class Object016b0788 : public Object016b54b8 /* derived name */
      * inverses stored (FUN_008ef2f0, FUN_008ef5c0, slot 13) */
     void FUN_008f2d70(const Float4A *position); /* derived name */
 
-    Float4 areaPosition;     /* +0x110 (kind 7): the grid's origin */
+    Float4A areaPosition;    /* +0x110 (kind 7): the grid's origin; stored aligned (0x8ef56b) */
     float inverseSize120[4]; /* +0x120: derived name; 1/width, 1, 1/height, 1/cell */
     float areaSize[2];       /* +0x130 (kind 5) */
     float applyForce;        /* +0x138 */
@@ -300,6 +336,12 @@ class Object016b0788 : public Object016b54b8 /* derived name */
 class Object016b0808 : public Object016b0788 /* derived name */
 {
   public:
+    /* in line in the creator FUN_008ef5c0 (0x8ef848 to 0x8ef86b): the offset 3.2 and one more flag */
+    Object016b0808(const Name &name) : Object016b0788(name), offset(3.2f)
+    {
+        unknown5c |= 0x10;
+    }
+
     /* slot 13, FUN_008f3160 (leaf_008f3160.cpp): the grid laid over the
      * camera's position, taken from the inverse of its view, moved back
      * along the view's forward axis on the ground by the offset */

@@ -1,23 +1,12 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_types.h"
+#include "tlg_game_object016b06b0.h"
+#include "tlg_game_transform0136b1f0.h"
 
-/* derived names: calls FUN_008f05f0 with the object, its first float, the x
- * and z of the vector its argument points to, and its second and third floats,
- * as a tail call; the pointer at 0x57adf70 holds it. The types are not traced.
- * Class and method unknown. */
-struct Object0136b1d0; /* derived name */
-
-struct Vector0136b1d0 { /* derived name */
-    float x;
-    float y;
-    float z;
-};
-
-void FUN_008f05f0(Object0136b1d0 *self, float a, float x, float z, float b,
-                  float c); /* derived name */
-
-void FUN_0136b1d0(Object0136b1d0 *self, const Vector0136b1d0 *v, float a, float b,
-                  float c) /* derived name */
+/* derived names: a ripple at the x and z of a point of the water target's own space, as a tail
+ * call; the pointer at 0x57adf70 holds it, behind the water target's surface functions
+ * (tlg_game_element013742e0.h). */
+void FUN_0136b1d0(Object016b06b0 *target, const Vector0136b1d0 *point, float amount, float size,
+                  float scale) /* derived name */
 {
-    FUN_008f05f0(self, a, v->x, v->z, b, c);
+    FUN_008f05f0(target, amount, point->x, point->z, size, scale);
 }

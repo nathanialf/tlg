@@ -40,9 +40,10 @@ class Object016b8d40 : public LinkedExt013b2e90 /* derived name */
     virtual void slot12(float step); /* derived name */
 
   private:
-    u64 unknown48; /* +0x48: 1 from the constructor; not traced */
+    int unknown48; /* +0x48: 1 from the constructor; not traced */
 
   public:
+    int state; /* +0x4c: derived name: zero from the constructor; 3, then 1 (Object016b54b8::show()) */
     /* +0x50: zero from the constructor, set by slot 9 and cleared by slot
      * 11; Object016b8fd0's slot 10 does nothing while it is clear */
     int unknown50;

@@ -52,16 +52,16 @@ void Object016b06b0::FUN_008efa50(const Target016b8db8 *target)
     scale50 = Float4A(x, y, z, 1.0f);
     const float originX_ = x * areaOffset[0];
     const float originZ_ = z * areaOffset[1];
-    if (Object008f3ab0 *first = held40.get()) {
-        const float cell = std::max(0.001f, first->cell);
+    if (Object016b54b8 *first = held40.get()) {
+        const float cell = std::max(0.001f, first->gridSpace);
         unsigned width;
         unsigned height;
         if (first->unknown50 && first->unknown30) {
-            width = first->width;
-            height = first->height;
+            width = first->unknown54;
+            height = first->unknown58;
         } else {
-            const float askedWidth = std::max(first->askedWidth, 4.0f);
-            const float askedHeight = std::max(first->askedHeight, 4.0f);
+            const float askedWidth = std::max(first->tessellation.x, 4.0f);
+            const float askedHeight = std::max(first->tessellation.y, 4.0f);
             width = roundedSize(unsigned(askedWidth));
             height = roundedSize(unsigned(askedHeight));
         }
@@ -73,12 +73,12 @@ void Object016b06b0::FUN_008efa50(const Target016b8db8 *target)
         scale70 = Float4A(1.0f / extentX_, 1.0f, 1.0f / extentZ_, 1.0f / cell);
         areaSize[0] = extentX_;
         areaSize[1] = extentZ_;
-        first->extentX = extentX_;
-        first->extentZ = extentZ_;
-        first->offsetX = offsetX_;
-        first->offsetZ = offsetZ_;
-        first->unknownb8 = 0.0f;
-        first->unknownbc = 0.0f;
+        first->widtha8 = extentX_;
+        first->heightac = extentZ_;
+        first->centreXb0 = offsetX_;
+        first->centreZb4 = offsetZ_;
+        first->columnb8 = 0;
+        first->rowbc = 0;
     } else if (target) {
         const float lowX = target->bboxMin.x;
         const float highX = target->bboxMax.x;
@@ -102,16 +102,16 @@ void Object016b06b0::FUN_008efa50(const Target016b8db8 *target)
         areaSize[0] = 1.0f;
         areaSize[1] = 1.0f;
     }
-    if (Object008f3ab0 *second = held48.get()) {
-        const float cell = std::max(0.001f, second->cell);
+    if (Object016b54b8 *second = held48.get()) {
+        const float cell = std::max(0.001f, second->gridSpace);
         unsigned width;
         unsigned height;
         if (second->unknown50 && second->unknown30) {
-            width = second->width;
-            height = second->height;
+            width = second->unknown54;
+            height = second->unknown58;
         } else {
-            const float askedWidth = std::max(second->askedWidth, 4.0f);
-            const float askedHeight = std::max(second->askedHeight, 4.0f);
+            const float askedWidth = std::max(second->tessellation.x, 4.0f);
+            const float askedHeight = std::max(second->tessellation.y, 4.0f);
             width = roundedSize(unsigned(askedWidth));
             height = roundedSize(unsigned(askedHeight));
         }
@@ -121,12 +121,12 @@ void Object016b06b0::FUN_008efa50(const Target016b8db8 *target)
         const float offsetZ_ = extentZ_ * 0.5f - originZ_;
         offset80 = Float4A(offsetX_, 0.0f, offsetZ_, 1.0f);
         scale90 = Float4A(1.0f / extentX_, 1.0f, 1.0f / extentZ_, 1.0f / cell);
-        second->extentX = extentX_;
-        second->extentZ = extentZ_;
-        second->offsetX = offsetX_;
-        second->offsetZ = offsetZ_;
-        second->unknownb8 = 0.0f;
-        second->unknownbc = 0.0f;
+        second->widtha8 = extentX_;
+        second->heightac = extentZ_;
+        second->centreXb0 = offsetX_;
+        second->centreZb4 = offsetZ_;
+        second->columnb8 = 0;
+        second->rowbc = 0;
     } else {
         offset80 = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
         scale90 = Float4A(0.125f, 1.0f, 0.125f, 1.0f);

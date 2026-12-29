@@ -14,8 +14,6 @@ int FUN_002d8930(const Ref00503fb0<Object016b9108> &shape, void *target,
  * bit 0x40 casts its shapes once every one has its body (0x2d3db6), the bit then exchanged for 0x80
  * where a cast was taken; one of mode 3 has its two sets of queries queued, the first with the owner's
  * filter (0x2d3ed9), the second with its own (0x2d400e) */
-// NONMATCHING: 24 of 216 instructions, 1034 of 1050 bytes. The base keeps the
-// volume in r13 from 0x2d3d7a on
 void FUN_002d3d20(Object016b2930 *owner, Ai2VolumeEntity *entity) /* derived name */
 {
     if (!owner || !entity)
@@ -36,8 +34,9 @@ void FUN_002d3d20(Object016b2930 *owner, Ai2VolumeEntity *entity) /* derived nam
             }
             if (isReady) {
                 const int filter = volume->shapeCastFilter;
-                int isCast = 0;
-                for (unsigned j = 0; j < shapes; ++j)
+                int isCast =
+                    FUN_002d8930(volume->objects350.slot(0), volume->values368.at(0), filter) == 1;
+                for (unsigned j = 1; j != shapes; ++j)
                     if (FUN_002d8930(volume->objects350.slot(j), volume->values368.at(j), filter) ==
                         1)
                         isCast = 1;

@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016b54b8.h"
 #include "tlg_game_object01388080.h"
+#include "tlg_game_notanumber.h"
 #include "tlg_libc.h"
 
 /* derived names: the point a ripple is made at (FUN_00848c20's target): its
@@ -11,21 +12,6 @@ struct Target00848c20 { /* derived name */
     float z;            /* +0x8 */
 };
 
-/* derived name: a float that is not a number, by its bits (the exponent all
- * ones and a mantissa: `and eax, 0x7f800000; cmp; sete` and `test ecx,
- * 0x7fffff; setne`, both computed, then `and al, cl`: the test is made
- * before the layer's, so the layer's null test splits the two) */
-static inline bool isNotANumber(float value)
-{
-    union {
-        float f;
-        u32 bits;
-    } word;
-
-    word.f = value;
-    return (word.bits & 0x7f800000) == 0x7f800000 && (word.bits & 0x7fffff) != 0;
-}
-
 /* derived names: a ripple of the given amount and size added to the water
  * layer's simulation at the target's x and z (FUN_00848c20 and FUN_00847550
  * call it): nothing while the game's +0x19c is about zero, for an amount
@@ -34,6 +20,8 @@ static inline bool isNotANumber(float value)
  * layer's applyForce) is about zero; the phase a random 0 to 255, the
  * inverse 20 over the size (at most 40, 0 under 0.1), the width and height
  * 0.4 and 0.5 of the size (at most 0.5 and 1) */
+// the amount's test is made before the layer's, so the layer's null test splits its two halves
+// (both computed, then `and al, cl`)
 // the layer's test is written `layer == nullptr` so both tests of the condition branch to the return
 // on true and SimplifyCFG folds them into one `or` (the base's `sete; setne; and al, cl; jne`); written
 // `!layer` the null test branches the other way and the fold inverts the not-a-number test

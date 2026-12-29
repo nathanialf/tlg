@@ -19,8 +19,9 @@ struct State008f2900 { /* derived name */
 // (0x8f29ff). Left beside it: the release's -1 in edx, the base's ecx (0x8f29d5; leaf_00ce5af0.cpp's residual)
 void Object016b06b0::slot14()
 {
-    Object008f3ab0 *object = held40.get();
-    if (!object || !object->unknown50 || !object->unknown30 || !object->width || !object->height)
+    Object016b54b8 *object = held40.get();
+    if (!object || !object->unknown50 || !object->unknown30 || !object->unknown54 ||
+        !object->unknown58)
         return;
     const State008f2900 *state = static_cast<const State008f2900 *>(slot6());
     if (!state || state->mode != 1)

@@ -40,7 +40,7 @@ inline Object016cc398 *groupOf(const Type00503fb0 *type)
 /* 0xca34c0: the modifier put in its group's list with a reference of the
  * list's own, then the group told (slot 7) */
 Object016b8d40::Object016b8d40(const Name &name)
-    : LinkedExt013b2e90(name), unknown48(1), unknown50(0)
+    : LinkedExt013b2e90(name), unknown48(1), state(0), unknown50(0)
 {
     Object016cc398 *group = groupOf(type);
     addReference(this);

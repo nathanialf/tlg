@@ -58,6 +58,9 @@ class Object016b06b0 : public Object016b8db8 /* derived name */
     friend void FUN_008f2a40(void *owner, Object016b06b0 *object);
     /* derived names: another's objects' flags passed on (leaf_008f2bc0.cpp) */
     friend void FUN_008f2bc0(void *owner, const Object016b06b0 *from, Object016b06b0 *to);
+    /* derived names: a ripple added to each of the two modifiers (leaf_008f05f0.cpp) */
+    friend void FUN_008f05f0(Object016b06b0 *target, float amount, float x, float z, float size,
+                             float scale);
 
     /* derived names: the offsets and scales set from the render target
      * passed and the two held objects (leaf_008efa50.cpp; FUN_008f1140 calls
@@ -106,7 +109,7 @@ class Object016b06b0 : public Object016b8db8 /* derived name */
 
     /* derived name: the first of the two held objects, null without one
      * (FUN_00900dc0 reads its flags: 0x900e9d) */
-    const Object008f3ab0 *first() const
+    const Object016b54b8 *first() const
     {
         return held40.get();
     }
@@ -115,10 +118,10 @@ class Object016b06b0 : public Object016b8db8 /* derived name */
     /* +0x40: a counted reference to the object FUN_008f2900 makes a job over
      * (tlg_game_object016b0888.h), released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
-    Ref00503fb0<Object008f3ab0> held40;
+    Ref00503fb0<Object016b54b8> held40;
     /* +0x48: a counted reference to an object of the same kind, released by the destructor (the pointer
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
-    Ref00503fb0<Object008f3ab0> held48;
+    Ref00503fb0<Object016b54b8> held48;
     /* +0x50 to +0x9c, as FUN_008efa50 writes them: the scale of the node
      * of the render target (ones without one); an offset and a scale for
      * each of the two held objects. derived names */
@@ -156,5 +159,9 @@ class Object016b06b0 : public Object016b8db8 /* derived name */
      * cleared, `cmp dword [r+8], 0xdeadc0de`, the count dropped) */
     Ref00503fb0<Object016b9108> heldf8;
 };
+
+/* derived name: a ripple of the given amount and size added to the water under x and z of the
+ * target's own space (leaf_008f05f0.cpp) */
+void FUN_008f05f0(Object016b06b0 *target, float amount, float x, float z, float size, float scale);
 
 #endif
