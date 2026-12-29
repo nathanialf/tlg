@@ -40,7 +40,7 @@ Name D_57d1ad0(D_156814d);
  * mesh, and the angle is the one between the path's end and that way's start.
  * With the query's fourth argument, or bit 5 of "dispFlags", the points and
  * the answers are recorded in the generator. */
-// NONMATCHING: before its last change 10/1422 instructions in place, 7253 of 7126 bytes,
+// NONMATCHING: before its last change 13/1422 instructions in place, 7237 of 7126 bytes,
 // 841 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
 // this file's VECTOR_EPSILON and VECTOR_ONE (0x57d1ab0, 0x57d1ac0).
 void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
@@ -122,8 +122,9 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                     if (outerMet || innerMet) {
                         const Float4A way = directionXZ(to, from);
                         const float along = way.x * fromX + way.z * fromZ;
+                        float under = along * along - fromSquared;
                         const float met = outerMet ? outer : inner;
-                        const float under = along * along - fromSquared + met * met;
+                        under += met * met;
                         const float reached = along - sqrtf(0.0f > under ? 0.0f : under);
                         Float4A place(from.x - way.x * reached, from.y - way.y * reached,
                                       from.z - way.z * reached, from.w);
@@ -204,9 +205,9 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                             break;
                         }
                     }
+                    restLen += step;
                     if (!point)
                         break;
-                    restLen += step;
                     point = next;
                 }
             }

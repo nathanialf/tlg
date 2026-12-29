@@ -504,21 +504,40 @@ static inline void moveBy(Frame016c1128 &frame, const Frame016c1128 &local)
     FUN_00616e70(&frame.unknown10.xyzw, &local.unknown10.xyzw);
 }
 
+/* derived name: a frame taken into the space of another (0x1285475 to 0x1285566, 0x1285861 to
+ * 0x12859a0, 0x1286f58 to 0x12873a9). In the first two the offset's frame lies in places used
+ * outside them again (0x320, 0x300) */
+static inline Frame016c1128 takenInto(const Frame016c1128 &space, const Frame016c1128 &frame)
+{
+    return underRotation(offsetFrom(frame, space.unknown0), space.unknown10);
+}
+
+/* derived name: a foot's joint carried from the foot's first frame into its second, by a height
+ * (0x1285475 to 0x128574e, 0x1285861 to 0x1285b3e). Two sites; the second's frame lies in a place
+ * no other uses (0x1f0), the first's in one used again (0x340) */
+static inline Frame016c1128 carried(const Frame016c1128 &joint, const Foot016c2ed8 &foot,
+                                    float height)
+{
+    Frame016c1128 moved(joint);
+    moved = takenInto(foot.frames[0], moved);
+    moved.unknown0.y += height;
+    place(moved, foot.frames[1], moved);
+    return moved;
+}
+
 /* key 1 is taken out of key 0, key 0 moved twice and key 1 placed under it again (0x1286f58 to
  * 0x1287179); then the two are kept in the second frame of their sets, key 1 in the pose's frame,
  * key 0 in key 1 (0x1287184 to 0x12873a9). One site: the three turned frames lie apart (0x340,
  * 0x320, 0x300) in places used outside it again */
 inline void Object016d79a8::settleKeys()
 {
-    frames40.at(1) = underRotation(offsetFrom(frames40.at(1), frames40.at(0).unknown0),
-                                   frames40.at(0).unknown10);
+    frames40.at(1) = takenInto(frames40.at(0), frames40.at(1));
     FUN_014868f0();
     FUN_014868f0();
     place(frames40.at(1), frames40.at(0), frames40.at(1));
 
-    kept(1, 1) = underRotation(offsetFrom(frames40.at(1), frame60.unknown0), frame60.unknown10);
-    kept(0, 1) = underRotation(offsetFrom(frames40.at(0), frames40.at(1).unknown0),
-                               frames40.at(1).unknown10);
+    kept(1, 1) = takenInto(frame60, frames40.at(1));
+    kept(0, 1) = takenInto(frames40.at(1), frames40.at(0));
 }
 
 /* derived name: the point halfway between two, with the first's w (0x1283442, 0x1283550) */
@@ -643,17 +662,17 @@ inline void Object016c2e58::sidesOfWay(const Frame016c1128 &slope, float &share,
     }
 }
 
-// NONMATCHING: written whole. 23619 bytes against 23647; 3497 of its 3882 instructions align
-// with the base's 3849, registers and frame slots hidden, 1986 of them equal in place,
-// registers and slots read (round 3088F, in a mini's link). The frame is 0x400 bytes, as the
-// base's, its cells in another order: three frames that share a cell in ours have their own in
-// the base (0x1283c1a, 0x1284289, 0x1284722). Open too: y's square is negated and x's taken from
-// it where a leg's reach is measured, where the base has x's first (0x12860e5); the feet's loop
-// counts from the foot itself, where the base's counter stands 0x104 bytes behind it (0x1284f5b),
-// so 460 instructions align in 0x1284b30 to 0x1285b62, 220 of them equal in place; the moved
-// joint is read back as two halves, where the base has one unaligned move (0x128588d); the axis's
-// lanes are taken out ahead of the switch, where the base has them behind it (0x1284daa); in
-// 0x12835aa to 0x1284b2e 347 of 800 aligned instructions are equal in place.
+// NONMATCHING: written whole. 23811 bytes against 23647; 3495 of its 3918 instructions align
+// with the base's 3849, registers and frame slots hidden, 1933 of them equal in place,
+// registers and slots read (round 3090F, the link before this note was written). The frame is
+// 0x440 bytes against 0x400. The slope's frame as copied at 0x12835b4, 0x1283c1a, 0x1284289,
+// 0x1284722 and 0x128672d and the joint at 0x128589d have cells of their own, as in the base.
+// Open: the feet's loop counts from the foot itself, where the base's counter stands 0x104 bytes
+// behind it (0x1284b38), and 452 instructions align in 0x1284b30 to 0x1285b62, 224 of them equal
+// in place; in 0x12835aa to 0x1284b2e 352 of 803 aligned instructions are equal in place. Open
+// from earlier rounds and not read again: x's square and y's where a leg's reach is measured
+// (0x12860e5), the moved joint's one unaligned move (0x128588d), the axis's lanes behind the
+// switch (0x1284daa).
 /* derived names: the track's three shares are walked to the record's (none
  * while the fade's state is 2), then its three at +0x8c to one, quicker while
  * it does not fade in; the first point of the first entry is laid on the plane
@@ -755,16 +774,15 @@ void Object016c2e58::FUN_01282210()
     float share; /* derived name */
     float behind;
     float ahead;
-    const Frame016c1128 slope = slopea90.frame();
+    const Frame016c1128 &slope = slopea90.frame();
     sidesOfWay(slope, share, behind, ahead);
 
     /* the track's own share and its two sides' walked there (0x1283aea to 0x1283be5) */
     track250.walkSharesTo(share, behind, ahead);
 
     if (track250.control->state == 1) {
-        const Frame016c1128 frame = slopea90.frame();
-        Float4A axis;
-        FUN_013533f0(&axis, frame.unknown10.xyzw);
+        const Frame016c1128 &frame = slopea90.frame();
+        const AxisValue01353470 axis = axisY(frame.unknown10.xyzw);
 
         /* derived names: four rays along the slope's axis, one through each of the entries' points.
          * The kind is read ahead of the list's change (0x1283c35, 0x1283c58) */
@@ -779,10 +797,13 @@ void Object016c2e58::FUN_01282210()
                 points[2 * i] = entriesc20.at(i).unknown0;
                 points[2 * i + 1] = entriesc20.at(i).unknown10;
             }
+            /* derived name: both taken ahead of the points' change (0x1283cd8 to 0x1283ce8) */
+            float heights[2];
+            for (int i = 0; i < 2; ++i)
+                heights[i] = entriesc20.at(i).unknown20.y - axis.y * _ray_offs_land;
             for (int i = 0; i < 2; ++i) {
-                const float height = entriesc20.at(i).unknown20.y - axis.y * _ray_offs_land;
-                points[2 * i].y = height;
-                points[2 * i + 1].y = height;
+                points[2 * i].y = heights[i];
+                points[2 * i + 1].y = heights[i];
             }
             for (int i = 0; i < 4; ++i) {
                 const Float4A &point = points[i];
@@ -833,7 +854,7 @@ void Object016c2e58::FUN_01282210()
     if (track250.control->state == 1) {
         /* each foot stands at its entry's third point, laid on the slope's plane, the axis its
          * normal (0x1284269 to 0x12843ff) */
-        const Frame016c1128 stand = slopea90.frame();
+        const Frame016c1128 &stand = slopea90.frame();
         const AxisValue01353470 normal = axisY(stand.unknown10.xyzw);
         for (int i = 0; i < 2; ++i) {
             Float4A place(entriesc20.at(i).unknown20.unaligned());
@@ -894,7 +915,7 @@ void Object016c2e58::FUN_01282210()
         }
     } else {
         /* the foot keeps the point its last ray named (0x1284770, 0x1284861) */
-        const Frame016c1128 stand = slopea90.frame();
+        const Frame016c1128 &stand = slopea90.frame();
         const AxisValue01353470 normal = axisY(stand.unknown10.xyzw);
         for (int i = 0; i < 2; ++i) {
             Float4A place = Float4A::zero();
@@ -1004,11 +1025,7 @@ void Object016c2e58::FUN_01282210()
          * the foot's last height, the way to it by the weight (0x1285475 to 0x12857f7) */
         float raised = 0.0f;
         if (set.isLimited != 0) {
-            Frame016c1128 lowered(joint);
-            lowered =
-                underRotation(offsetFrom(lowered, set.frames[0].unknown0), set.frames[0].unknown10);
-            lowered.unknown0.y -= drop;
-            place(lowered, set.frames[1], lowered);
+            Frame016c1128 lowered = carried(joint, set, -drop);
             Float4A tip(tips[i]);
             FUN_0134b990(&lowered.unknown10.xyzw, &tip);
             const float height = lowered.unknown0.y + tip.y;
@@ -1016,17 +1033,13 @@ void Object016c2e58::FUN_01282210()
         }
 
         /* the joint taken out of the first frame and into the second (0x1285861 to 0x1285b3e) */
-        Frame016c1128 moved(joint);
-        moved = underRotation(offsetFrom(moved, set.frames[0].unknown0), set.frames[0].unknown10);
-        moved.unknown0.y += raised - drop;
-        place(moved, set.frames[1], moved);
-        kept = moved;
+        kept = carried(joint, set, raised - drop);
     }
 
     /* derived names: how far each foot's joint moved, in the slope's own space; both joints' points
      * go along the slope's axis by the larger height, by the first's where the two are less than
      * 0.001 apart (0x1285b62 to 0x1285ebc) */
-    const AxisValue01353470 along = axisY(slopea90.frame().unknown10.xyzw);
+    const AxisValue01353470 along = axisY(slopea90.frame20.unknown10.xyzw);
     /* derived name: each leg's length ahead of the move (0x1285bbf to 0x1285cac) */
     float lengths[2];
     for (int i = 0; i < 2; ++i) {
@@ -1129,7 +1142,7 @@ void Object016c2e58::FUN_01282210()
 
     /* the frame before taken out of the slope's own frame and into the one it moved to, and its two
      * points laid by it from the places kept in its space (0x1286727 to 0x1286ae5) */
-    const Frame016c1128 own = slopea90.frame(); /* a copy (0x1286727, 0x1286736) */
+    const Frame016c1128 &own = slopea90.frame(); /* a copy (0x1286727, 0x1286736) */
     recordbb0.frame = localOf(recordbb0.frame, own);
     /* derived name: its two vectors read as four halves (0x1286868 to 0x1286880) */
     const Frame016c1128 turned(Float4A(slopea90.frame40.unknown0),

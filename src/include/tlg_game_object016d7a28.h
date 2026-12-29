@@ -1080,7 +1080,7 @@ template <class Track> class SlopeOf01281273 /* derived name */
     }
 
     /* the first frame, copied whole by two callers (0x1283bff, 0x103c018) */
-    const Frame016c1128 &frame() const /* derived name */
+    Frame016c1128 frame() const /* derived name */
     {
         return frame20;
     }
