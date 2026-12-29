@@ -589,33 +589,6 @@ static inline AxisValue01353470 raisedInto(const Frame016c1128 &frame, const Flo
     return moved;
 }
 
-/* derived name: the frames a leg's keys were moved to laid in the model's poses (0x1039971 to
- * 0x1039aa3, 0x1039aa9 to 0x1039bdb) */
-static inline void layPoses(Track016d5458 &leg)
-{
-    for (unsigned i = 0; i < leg.size(); ++i) {
-        const int key = i; /* the members take it signed (0x1039998, 0x1039ad0) */
-        const u32 *bones = leg.bones();
-        const Frame016c1128 &frame = leg.kept(key, 1);
-        /* the bone's index is read behind the frame's place and shifted ahead of the rotation's
-         * lanes (0x10399ad, 0x10399b1, 0x10399bc; 0x1039ae5, 0x1039ae9, 0x1039af4) */
-        const int bone = bones[key];
-        Object016c0ed8 *model = leg.posed();
-        /* the rotation's four lanes are read together ahead of the squares (0x10399c0 to 0x10399cf,
-         * 0x1039af8 to 0x1039b07): taken by value, as the position below */
-        const Float4A rotation(frame.unknown10.xyzw);
-        model->setRotation(bone, rotation, false);
-        /* a local assigned whole and assigned on whole: one slot (rsp + 0xf0) stored at 0x1039a76
-         * and 0x1039bae and read back at 0x1039a86 and 0x1039bbe, behind the poses' load
-         * (0x1039a7f, 0x1039bb7); w is set in the pose behind it (0x1039a94, 0x1039bcc) */
-        Float4A position;
-        position = frame.unknown0;
-        Float4A &out = model->poses[bone].transform.position;
-        out = position;
-        out.w = 1.0f;
-    }
-}
-
 /* derived name: the owner's rate under the instance's name (0x1035f00 to 0x1035fa4, 0x1036177 to
  * 0x1036208) */
 inline void Object016c0ed8::readRate()

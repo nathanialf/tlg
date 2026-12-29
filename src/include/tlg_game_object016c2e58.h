@@ -93,6 +93,11 @@ class Object016c2e58 : public Object00c1b7f0, public Object013cd320 /* derived n
         return _ray_offs_land;
     }
 
+    int isPoseDrawn() const /* derived name (0x1287535, 0x12876b5) */
+    {
+        return _disp_pose;
+    }
+
   private:
     /* called by FUN_01287fd0 (0x1289d04) */
     void FUN_01282210(); /* derived name */

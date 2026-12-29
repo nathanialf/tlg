@@ -1,92 +1,47 @@
 #include "tlg_types.h"
 
-#include "tlg_game_joint_chain.h"
+#include "tlg_game_object016d7a28.h"
 #include "tlg_game_vector00fdab40.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
 
-/* derived names: two bodies held at a distance: each pose names the two frames its distances are
- * taken between */
-struct StretchFrom014868f0 {
-    Vector4Loop place;  /* +0x0 */
-    Vector4Loop second; /* +0x10 */
-};
-
-struct StretchTo014868f0 {
-    Vector4Loop place; /* +0x0 */
-    Vector4Loop unknown10;
-    Vector4Loop second; /* +0x20 */
-};
-
-struct StretchPose014868f0 {
-    JointFrame frame;                /* +0x0 */
-    const StretchFrom014868f0 *from; /* +0x20 */
-    u8 unknown28[0x10];
-    const StretchTo014868f0 *to; /* +0x38 */
-};
-
-struct StretchClock014868f0 {
-    u8 unknown0[0x14];
-    float step; /* +0x14 */
-};
-
-struct StretchState014868f0 {
-    u8 unknown0[0x10];
-    const StretchClock014868f0 *clock; /* +0x10 */
-    u8 unknown18[0x48];
-    float unknown60;
-    u8 unknown64[8];
-    int restarted; /* +0x6c: not zero: the offset starts from zero again */
-    u8 unknown70[0x10];
-    float unknown80;
-};
-
-struct Stretch014868f0 {
-    u8 unknown0[0x40];
-    JointFrame *frame; /* +0x40 */
-    u8 unknown48[0x78];
-    const StretchState014868f0 *state; /* +0xc0 */
-    const StretchPose014868f0 *rest;   /* +0xc8 */
-    const StretchPose014868f0 *pose;   /* +0xd0 */
-    u8 unknownd8[8];
-    Vector4Loop offset; /* +0xe0 */
-};
-
 /* derived names: leaf_0128e2b0.cpp */
 void FUN_0128e2b0(Vector4Loop *value, const Vector4Loop &target, float speed, float step);
 
-// NONMATCHING: 751 bytes for 744; 56 of the base's 160 instructions are equal, registers read
-// (round 3062F, in a mini's link).
-/* derived name: takes the pose's frame and moves it by an offset that follows how far the pose's
+// NONMATCHING: 751 bytes for 744; 7 of the base's 160 instructions are equal at their own places,
+// registers read (round 3070F, in a mini's link).
+/* takes the pose's frame and moves it by an offset that follows how far the pose's
  * two spans are from the rest's: half of what is too long, a fifth of what is too short, at 8
  * downward and 6 upward */
-void FUN_014868f0(Stretch014868f0 *self)
+void Object016d79a8::FUN_014868f0()
 {
     /* one address for its four uses (0x1486921) */
-    Vector4Loop &offset = self->offset;
-    *self->frame = self->pose->frame;
+    Vector4Loop &offset = unknowne0;
+    frames40.at(0) = unknownd0->frame;
 
-    const StretchFrom014868f0 *from = self->pose->from;
-    const StretchTo014868f0 *to = self->pose->to;
-    const StretchFrom014868f0 *restFrom = self->rest->from;
-    const StretchTo014868f0 *restTo = self->rest->to;
+    const Float4A &from = unknownd0->vectors.at(0).floats();
+    const Float4A &fromSecond = unknownd0->vectors.at(1).floats();
+    const Frame016c1128 *to = unknownd0->frames.begin();
+    const Float4A &restFrom = unknownc8->vectors.at(0).floats();
+    const Float4A &restFromSecond = unknownc8->vectors.at(1).floats();
+    const Frame016c1128 *restTo = unknownc8->frames.begin();
 
-    const float x = to->place.v[0] - from->place.v[0];
-    const float y = to->place.v[1] - from->place.v[1];
-    const float z = to->place.v[2] - from->place.v[2];
-    const float restX = restTo->place.v[0] - restFrom->place.v[0];
-    const float restY = restTo->place.v[1] - restFrom->place.v[1];
-    const float restZ = restTo->place.v[2] - restFrom->place.v[2];
+    const float x = to[0].unknown0.x - from.x;
+    const float y = to[0].unknown0.y - from.y;
+    const float z = to[0].unknown0.z - from.z;
+    const float restX = restTo[0].unknown0.x - restFrom.x;
+    const float restY = restTo[0].unknown0.y - restFrom.y;
+    const float restZ = restTo[0].unknown0.z - restFrom.z;
     const float length = sqrtf(x * x + y * y + z * z);
     const float longer = length - sqrtf(restX * restX + restY * restY + restZ * restZ);
     const float pull = longer * (longer > 0.0f ? 0.5f : 0.2f) / length;
 
-    const float secondX = to->second.v[0] - from->second.v[0];
-    const float secondY = to->second.v[1] - from->second.v[1];
-    const float secondZ = to->second.v[2] - from->second.v[2];
-    const float restSecondX = restTo->second.v[0] - restFrom->second.v[0];
-    const float restSecondY = restTo->second.v[1] - restFrom->second.v[1];
-    const float restSecondZ = restTo->second.v[2] - restFrom->second.v[2];
+    const float secondX = to[1].unknown0.x - fromSecond.x;
+    const float secondY = to[1].unknown0.y - fromSecond.y;
+    const float secondZ = to[1].unknown0.z - fromSecond.z;
+    const float restSecondX = restTo[1].unknown0.x - restFromSecond.x;
+    const float restSecondY = restTo[1].unknown0.y - restFromSecond.y;
+    const float restSecondZ = restTo[1].unknown0.z - restFromSecond.z;
     const float secondLength = sqrtf(secondX * secondX + secondY * secondY + secondZ * secondZ);
     const float secondLonger =
         secondLength -
@@ -97,18 +52,18 @@ void FUN_014868f0(Stretch014868f0 *self)
      * read (0x1486a73, 0x1486a7c), set lane by lane (0x1486b3a to 0x1486b49), given the offset
      * behind the walk (0x1486b8a) */
     Vector4Loop move(_mm_setzero_ps());
-    const StretchState014868f0 *state = self->state;
-    const float asked = state->unknown60 * state->unknown80;
+    const Track016d7a88 *track = owner;
+    const float asked = track->share60() * track->scale80();
     const float weight = asked < 0.0f ? 0.0f : (asked < 1.0f ? asked : 1.0f);
     move.set(weight * (x * pull + secondX * secondPull), weight * (y * pull + secondY * secondPull),
              weight * (z * pull + secondZ * secondPull), 0.0f);
-    if (state->restarted)
+    if (track->isRestarted())
         offset = Vector4Loop(_mm_setzero_ps());
-    FUN_0128e2b0(&offset, move, move[1] < 0.0f ? 8.0f : 6.0f, state->clock->step);
+    FUN_0128e2b0(&offset, move, move[1] < 0.0f ? 8.0f : 6.0f, track->step());
     move = offset;
 
     /* the three sums are made before the first is stored (0x1486ba2 to 0x1486bb9) */
-    Float4A &position = self->frame->position;
+    Float4A &position = frames40.at(0).unknown0;
     const float placedX = move[0] + position.x;
     const float placedY = move[1] + position.y;
     const float placedZ = move[2] + position.z;

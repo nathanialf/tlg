@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_distancexz.h"
 #include "tlg_game_ground003cc8f0.h"
+#include "tlg_game_heading.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object0134b370.h"
 #include "tlg_game_object016a8430.h"
@@ -36,8 +37,9 @@ Name D_57d1ad0(D_156814d);
  * mesh, and the angle is the one between the path's end and that way's start.
  * With the query's fourth argument, or bit 5 of "dispFlags", the points and
  * the answers are recorded in the generator. */
-// NONMATCHING: 13/1422 instructions in place, 7378 of 7126 bytes; the frame is 0x398 where the base has 0x4c8.
-// The unit's: it reads this file's VECTOR_EPSILON and VECTOR_ONE (0x57d1ab0, 0x57d1ac0).
+// NONMATCHING: before its last change 16/1422 instructions in place, 7380 of 7126 bytes,
+// 659 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
+// this file's VECTOR_EPSILON and VECTOR_ONE (0x57d1ab0, 0x57d1ac0).
 void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                   Query003c8210 *query) /* derived name */
 {
@@ -122,11 +124,9 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                         const float reached = along - sqrtf(0.0f > under ? 0.0f : under);
                         Float4A place(from.x - way.x * reached, from.y - way.y * reached,
                                       from.z - way.z * reached, from.w);
-                        const float awayX = place.x - position.x;
-                        const float awayZ = place.z - position.z;
-                        const float awaySquared = awayX * awayX + awayZ * awayZ;
-                        const float awayScale =
-                            awaySquared - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(awaySquared) : 0.0f;
+                        const Float4A destinationDir = approach->destinationDir;
+                        const Float4A away = levelDirection(
+                            Float4A(place.x - position.x, 0.0f, place.z - position.z, place.w));
                         float limit;
                         float angle;
                         if (approach->name98.index != 0 && approach->name9c.index == 0) {
@@ -139,8 +139,8 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                         if (recorded)
                             generator->recorder.points.at(generator->recorder.points.size() - 1)
                                 .unknown20 |= 1;
-                        const float cosine = -(approach->destinationDir.x * (awayScale * awayX)) -
-                                             approach->destinationDir.z * (awayScale * awayZ);
+                        const float cosine =
+                            -(destinationDir.x * away.x) - destinationDir.z * away.z;
                         if (acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) <
                             angle) {
                             if (recorded)
@@ -236,8 +236,9 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
             if (route.unknownF0Value() == route.unknownF4Value()) {
                 const Float4A &first = route.unknown10;
                 const Float4A &second = route.unknown20;
-                approachDir =
+                const Float4A way =
                     normalized(Float4A(second.x - first.x, 0.0f, second.z - first.z, second.w));
+                approachDir = Float4A(way.x, way.y, way.z, second.w);
                 routeLength = distanceXZ(second, first);
                 const float cosine = towards.x * approachDir.x + towards.y * approachDir.y +
                                      towards.z * approachDir.z;
@@ -266,9 +267,10 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                 if (points.size() > 1) {
                     const Vec4 &last = points.at(points.size() - 1);
                     const Vec4 &before = points.at(points.size() - 2);
-                    approachDir =
+                    const Float4A way =
                         normalized(Float4A(lane(last, 0) - lane(before, 0), 0.0f,
                                            lane(last, 2) - lane(before, 2), lane(last, 3)));
+                    approachDir = Float4A(way.x, way.y, way.z, lane(last, 3));
                     const Vec4 &first = points.at(0);
                     const Vec4 &second = points.at(1);
                     const Float4A start =
@@ -279,9 +281,10 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                     connectAngle =
                         acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f;
                     if (recorded) {
+                        const Vec4 &end = points.at(points.size() - 1);
                         const Record003d1d90 record = {
-                            Float4A(lane(last, 0), lane(last, 1), lane(last, 2), lane(last, 3)),
-                            none, 0};
+                            Float4A(lane(end, 0), lane(end, 1), lane(end, 2), lane(end, 3)), none,
+                            0};
                         generator->recorder.points.push(record);
                     }
                 }

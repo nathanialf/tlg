@@ -5,7 +5,8 @@
 /* derived names: FUN_01047330's twin (leaf_01047330.cpp): the same statements.
  * Called by FUN_01282210 at 0x1285163, 0x1285243 and 0x1285399: each call makes the debug
  * palette ahead of its last argument's read (0x128508d, 0x1285153), a colour not drawn here */
-// NONMATCHING: left (round 2488B): points 2 and 4 are two quadwords here; the base makes them in a
+// NONMATCHING: 4 of 110 instructions equal at their own places (round 3068F, in a mini's link).
+// Left (round 2488B): points 2 and 4 are two quadwords here; the base makes them in a
 // register from three loaded constants and stores it by halves (0x128e46c..0x128e4ad, 0x128e532..0x128e573). The
 // code generator gives that for the upper half of a constant of eight lanes: two points side by side.
 // Two saved registers more than the base's follow from it.

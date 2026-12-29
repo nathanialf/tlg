@@ -15,6 +15,9 @@
  * fifth that is not 0 the five answers are the results; without it one
  * table of them. No results without the two objects. */
 // NONMATCHING: 180/283 instructions in place, 1298 of 1295 bytes; the first unequal instruction of the base is at 0x31d3dc.
+// 274 equal when aligned. Left, one cause: the two arms that return end in one block of ours,
+// which holds the last store of top for both; the base has a store in each arm (0x31d49e,
+// and the add to memory at 0x31d5ef). No form of the text that keeps them apart is known.
 int FUN_0031d110(lua_State *state) /* derived name */
 {
     const int count = ((char *)state->top - (char *)state->base) / sizeof(HksObject);

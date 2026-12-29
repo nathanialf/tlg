@@ -16,6 +16,7 @@
 
 class Object016c0ed8; /* tlg_game_object016c0ed8.h */
 class Object016c2e58;
+class Track016d7a88;
 
 /* derived names: the list of tlg_game_object013cf780.h with its own six
  * records at +0x30, as Object013e8670's four (tlg_game_object0140ccc0.h): its
@@ -65,10 +66,29 @@ class Object016d7a28 /* derived name */
     /* slot 1, FUN_01486d60 (leaf_01486d60.cpp): Object016d4d28's toLocal, the
      * same bytes */
     virtual void toLocal(int index); /* derived name */
-    virtual void FUN_001af750();     /* slot 2; not traced */
+    /* slot 2: a drawing, empty in this build: a colour, whether, a size (0x128753b) */
+    virtual void FUN_001af750(const Float4A &colour, int isDrawn, float size);
+
+    /* derived names, as Object016d5498's: the number of keys (0x12879cf), the bones' block
+     * (0x12879fb) */
+    unsigned size() const
+    {
+        return count;
+    }
+
+    const u32 *bones() const
+    {
+        return values10.begin();
+    }
+
+    /* derived name: the instance whose poses the keys are laid in (0x128752d, 0x12876ad) */
+    Object016c2e58 *posed() const
+    {
+        return model;
+    }
 
   protected:
-    FadeModel013d4610 *model;               /* +0x8: null from the constructor, set by slot 3 */
+    Object016c2e58 *model;                  /* +0x8: null from the constructor, set by slot 3 */
     Array01343a80<u32> values10;            /* +0x10: one for each key, cleared */
     Array01343a80<FrameSet00fda5c0> sets28; /* +0x28: one for each key (FUN_013e71b0) */
     Array01343a80<Frame016c1128> frames40;  /* +0x40: one for each key */
@@ -104,7 +124,7 @@ class Object016d7a50 : public Object016d7a28 /* derived name */
     /* slot 3: the model and two values kept, then each key's frame set
      * made `frames` frames long (func_0128dc30.cpp, the unit of the VECTOR_W
      * its frames are built from) */
-    virtual void FUN_014873b0(FadeModel013d4610 *model, unsigned frames, int value9c, int valuea0);
+    virtual void FUN_014873b0(Object016c2e58 *model, unsigned frames, int value9c, int valuea0);
     /* slot 4, FUN_01487570 (leaf_01487570.cpp): the lengths of the six keys'
      * positions in frame `index` of their sets, then the keys placed: key 1
      * under frame60, keys 2 to 5 each under the one before, key 0 under
@@ -145,23 +165,29 @@ class Object016d7a50 : public Object016d7a28 /* derived name */
 class Object016d79a8 : public Object016d7a50 /* derived name */
 {
   public:
-    Object016d79a8()
-        : Object016d7a50(6), unknownc8(0), unknownd0(0), unknowne0(0.0f, 0.0f, 0.0f, 0.0f)
+    Object016d79a8() : Object016d7a50(6), unknownc8(0), unknownd0(0)
     {
+        unknowne0.floats() = Float4A(0.0f, 0.0f, 0.0f, 0.0f);
     }
 
     /* slot 5: each bone takes its pose from the model; the body is a function
      * of func_0128dc30.cpp */
     virtual void FUN_01485810();
 
-    void *
-        owner; /* +0xc0: not set by the constructor; the track at +0x250, set by FUN_01287fd0 (0x1288daa) */
-    void *
-        unknownc8; /* +0xc8: null from the constructor; both set by FUN_01287fd0 (0x1289266, 0x128926d) */
-    void *unknownd0; /* +0xd0: null from the constructor */
+    /* FUN_014868f0 (leaf_014868f0.cpp; called twice by FUN_01282210, 0x128704e and 0x1287056) */
+    void FUN_014868f0(); /* derived name */
+
+    /* +0xc0: not set by the constructor; the track at +0x250, set by FUN_01287fd0 (0x1288daa) */
+    Track016d7a88 *owner;
+    /* +0xc8, +0xd0: null from the constructor, both set by FUN_01287fd0 (0x1289266, 0x128926d): the
+     * records FUN_014868f0 measures, the one at rest and the one posed */
+    FrameRecord013ef6b0 *unknownc8;
+    FrameRecord013ef6b0 *unknownd0;
 
   private:
-    Float4A unknowne0; /* +0xe0: zero from the constructor; not traced */
+    friend class Object016c2e58; /* its member, whose keys FUN_01282210 places */
+
+    Vector4Loop unknowne0; /* +0xe0: zero from the constructor; walked by FUN_0128e2b0 */
 };
 
 /* derived names: the fading track whose vtable is at 0x16d7a88
@@ -172,8 +198,8 @@ class Object016d7a88 : public FadeTrack013e8390 /* derived name */
 {
   public:
     Object016d7a88()
-        : owner(0), control(0), unknown18(0), unknown20(_mm_setzero_ps()), unknown30(VECTOR_W.v),
-          unknown40(), unknown50(), value(0.0f), time(0.0f), duration(0.75f), restarted(0)
+        : owner(0), control(0), unknown18(0), unknown40(), unknown50(), value(0.0f), time(0.0f),
+          duration(0.75f), restarted(0)
     {
     }
 
@@ -195,14 +221,18 @@ class Object016d7a88 : public FadeTrack013e8390 /* derived name */
         return control->step;
     }
 
+    float share60() const /* derived name: Object016d54f8's, read by FUN_014868f0 */
+    {
+        return value;
+    }
+
   protected:
     /* +0x8: null from the constructor; the object the track is a member of: FUN_01282210 reads its
      * _disp_param_2d there (0x1282765) */
     Object016c2e58 *owner;
     FadeControl013e7030 *control; /* +0x10: null from the constructor */
     int unknown18;                /* +0x18: zero from the constructor */
-    Vec4 unknown20;               /* +0x20: zero from the constructor */
-    Vec4 unknown30;               /* +0x30: VECTOR_W from the constructor */
+    Frame016c1128 frame20;        /* +0x20: handed to the pose's slot 0 (0x1286cfb) */
     u8 unknown40[0x10];           /* +0x40: zero from the constructor */
     float unknown50[4];           /* +0x50: zero from the constructor; a normal (0x12838b9) */
     float value;                  /* +0x60 */
@@ -232,6 +262,11 @@ class Track016d7a88 : public Object016d7a88 /* derived name */
     const Float4A &offset() const /* derived name (0x128da7d) */
     {
         return unknownc0;
+    }
+
+    float scale80() const /* derived name: Track016d54f8's, read by FUN_014868f0 */
+    {
+        return unknown80;
     }
 
     /* compared with 4 by FUN_0128d040 (0x128da42) */
@@ -288,8 +323,8 @@ class Track016d7a88 : public Object016d7a88 /* derived name */
     friend class Object016c2e58; /* its member, whose fields FUN_01282210 sets */
 
     /* derived name: one of the shares from +0x80 walked toward its target, set to it where the
-     * track starts anew (leaf_01282210.cpp; three sites: 0x1282425, 0x1282485, 0x12824e5) */
-    void walkShare(float &share, float target);
+     * track starts anew (func_0128dc30.cpp; three sites: 0x1282425, 0x1282485, 0x12824e5) */
+    void walkShare(float target, float &share);
 
     int unknown70;           /* +0x70: zero from the constructor */
     WalkKinds01282252 kinds; /* +0x74: both -1 from the constructor */
@@ -943,7 +978,7 @@ class Object016d79e8 : public Object016d7a28 /* derived name */
     /* slot 3: the model and three values kept, then each key's frame set
      * made `frames` frames long (func_0128dc30.cpp, the unit of the VECTOR_W its
      * frames are built from) */
-    virtual void FUN_01487be0(FadeModel013d4610 *model, int value9c, unsigned frames, int valuea0,
+    virtual void FUN_01487be0(Object016c2e58 *model, int value9c, unsigned frames, int valuea0,
                               int valuea4);
     /* slot 4, FUN_01485940 (leaf_01485940.cpp): the lengths of the keys' positions
      * in frame `index` of their sets, then the keys placed, the first under
@@ -1075,5 +1110,32 @@ struct Entry01288cff { /* derived name */
     Float4A unknown10; /* +0x10 */
     Float4A unknown20; /* +0x20 */
 };
+
+/* derived name: the frames a leg's keys were moved to laid in the model's poses (0x1039971 to
+ * 0x1039aa3, 0x1039aa9 to 0x1039bdb) */
+template <class Track> inline void layPoses(Track &leg)
+{
+    for (unsigned i = 0; i < leg.size(); ++i) {
+        const int key = i; /* the members take it signed (0x1039998, 0x1039ad0) */
+        const u32 *bones = leg.bones();
+        const Frame016c1128 &frame = leg.kept(key, 1);
+        /* the bone's index is read behind the frame's place and shifted ahead of the rotation's
+         * lanes (0x10399ad, 0x10399b1, 0x10399bc; 0x1039ae5, 0x1039ae9, 0x1039af4) */
+        const int bone = bones[key];
+        auto *model = leg.posed(); /* each track's own model */
+        /* the rotation's four lanes are read together ahead of the squares (0x10399c0 to 0x10399cf,
+         * 0x1039af8 to 0x1039b07): taken by value, as the position below */
+        const Float4A rotation(frame.unknown10.xyzw);
+        model->setRotation(bone, rotation, false);
+        /* a local assigned whole and assigned on whole: one slot (rsp + 0xf0) stored at 0x1039a76
+         * and 0x1039bae and read back at 0x1039a86 and 0x1039bbe, behind the poses' load
+         * (0x1039a7f, 0x1039bb7); w is set in the pose behind it (0x1039a94, 0x1039bcc) */
+        Float4A position;
+        position = frame.unknown0;
+        Float4A &out = model->poses[bone].transform.position;
+        out = position;
+        out.w = 1.0f;
+    }
+}
 
 #endif
