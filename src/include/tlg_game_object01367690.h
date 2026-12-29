@@ -25,14 +25,7 @@ struct Element01367690 { /* derived name */
 struct Edges007a5270 { /* derived name */
     Array05943280<Element01367690> elements;
     PathPoint00b0bbf0 *edges; /* +0x18 */
-};
-
-/* derived names: the walker: flags at +0x2, an id at +0x8, two sides at
- * +0x30, where its answers go at +0x1c0, a reach at +0x28c and its edges at
- * +0x2b0. FUN_01367690 resets it (leaf_01367690.cpp); the body's at +0x53c0
- * is walked by FUN_00790260 (0x790345: the edges at +0x5670, 0x790484: the
- * member at +0x5580) */
-struct Object01367690 { /* derived name */
+    unsigned edgeCount; /* +0x20: the number of the edges, cleared by the reset (FUN_01367690) */
 
     /* derived names: the index of the edge whose support is what `object` holds and `value`, or -1:
      * the held object is read ahead of the edges, both behind the number's test (0x78eab3 to
@@ -41,11 +34,19 @@ struct Object01367690 { /* derived name */
     {
         for (unsigned i = 0; i < edgeCount; ++i) {
             const Object016b9108 *held = object.get();
-            if (route.edges[(int)i].support.is(value, held))
+            if (edges[(int)i].support.is(value, held))
                 return i;
         }
         return -1;
     }
+};
+
+/* derived names: the walker: flags at +0x2, an id at +0x8, two sides at
+ * +0x30, where its answers go at +0x1c0, a reach at +0x28c and its edges at
+ * +0x2b0. FUN_01367690 resets it (leaf_01367690.cpp); the body's at +0x53c0
+ * is walked by FUN_00790260 (0x790345: the edges at +0x5670, 0x790484: the
+ * member at +0x5580) */
+struct Object01367690 { /* derived name */
 
     void FUN_00758e20(Member01367690 *target, int index, const PathPoint00b0bbf0 *edge,
                       const Float4A &a, const Float4A &b, const Float4A &c,
@@ -69,8 +70,7 @@ struct Object01367690 { /* derived name */
     float reach; /* +0x28c */
     u8 unknown290[0x8];
     Edges007a5270 route; /* +0x298: its edges at +0x2b0 */
-    unsigned edgeCount;  /* +0x2b8: the number of the edges, cleared by the reset (FUN_01367690) */
-    u8 unknown2bc[0x18];
+    u8 unknown2c0[0x14];
     /* +0x2d4: the reach FUN_007a5d90 is asked with beside the edges, 0x24 behind them as the body's
      * +0x46f4 is behind its path at +0x46d0; read through the walker's own register (0x78f310, the
      * edges' at 0x78f309) */

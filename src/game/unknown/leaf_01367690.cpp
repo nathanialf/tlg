@@ -8,6 +8,6 @@
 void FUN_01367690(Object01367690 *self) /* derived name */
 {
     self->member1c0.reset();
-    self->edgeCount = 0;
+    self->route.edgeCount = 0;
     self->route.elements.removeAll();
 }

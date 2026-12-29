@@ -277,7 +277,7 @@ void Object016ad548::slot6(const Start00774760 *start)
             WayEnds01367690::ordered(found.position, found.end, found.end.y > found.position.y));
         unknown130 = static_cast<u32>(part * found.length / walker.step);
     }
-    const int index = walker.indexOfEdge(link100.unknown0, link100.held8);
+    const int index = walker.route.indexOfEdge(link100.unknown0, link100.held8);
     const PathPoint00b0bbf0 &edge = walker.route.edges[index];
     /* taken ahead of the call (0x78eb22), kept over it and the choice, handed on at 0x78ec0c */
     const Float4A &startRotation = start->rotationd0.xyzw;
@@ -363,7 +363,7 @@ void Object016ad548::slot9(const Start00774760 *step)
     Object01367690 &walker = unknown68->walker53c0;
     /* taken ahead of the search too (0x78efe4), read behind it (0x78f298) */
     const Edges007a5270 &route = walker.route;
-    const int index = walker.indexOfEdge(link100.unknown0, link100.held8);
+    const int index = walker.route.indexOfEdge(link100.unknown0, link100.held8);
     if (index == -1)
         return;
     unknown68->rotation.xyzw = step->rotation80;

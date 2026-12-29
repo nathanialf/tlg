@@ -109,4 +109,9 @@ int FUN_00370e40(Object016a8bc8 *self, Object016a8430 *object,
                  const Array05943280<Float4A> *backwardPath, Name *out, int mode, const Name &kind,
                  int mark);
 
+/* derived names: the same from two paths of the condor's (not written); the
+ * script's "CondorRequestSpaceCheck" calls it (FUN_00334620) */
+int FUN_00370820(Object016a8bc8 *self, Object016a8430 *object, class Object016ab1d8 *forward,
+                 class Object016ab1d8 *backward, Name *out, int mode, const Name &kind, int mark);
+
 #endif

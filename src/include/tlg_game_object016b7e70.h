@@ -9,6 +9,10 @@
 #include "tlg_game_joints0148a5e0.h"
 
 struct Entry00c14000; /* tlg_game_object00c14000.h */
+class Object016b7e70;
+
+/* derived name: a copy of `source` made in `copy` with the heap given (leaf_00c136f0.cpp) */
+void FUN_00c136f0(Object016b7e70 *copy, Owner05943280 *heap, Object016b7e70 *source);
 
 /* derived names: the class whose vtable is at 0x16b7e70 (two slots: the
  * complete destructor 0xc13c70 and the deleting one 0xc13dc0), 0x58 bytes:
@@ -48,6 +52,18 @@ class Object016b7e70 /* derived name */
      * second's fields read from its own address (`mov rax, [r14+0x38]`,
      * 0x59d9e3) */
     void reset(); /* derived name */
+
+    /* the fields emptied and a copy of the other made in their place from the other's heap, unless
+     * it is the object itself (in line twice in FUN_0059da80, 0x59dc54 and 0x59dcf3). The other is
+     * not const: FUN_00c136f0 runs its first pass when that is still to run */
+    Object016b7e70 &operator=(Object016b7e70 &other)
+    {
+        if (this != &other) {
+            reset();
+            FUN_00c136f0(this, other.heap10.get(), &other);
+        }
+        return *this;
+    }
 
     unsigned flags8; /* +0x8: 2 from FUN_00c13de0 */
     /* +0x10: the heap the tables come from, the calling thread's when

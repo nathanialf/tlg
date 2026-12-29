@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object016ad930.h"
 #include "tlg_game_pointrotation.h"
+#include "tlg_game_pose0102fae0.h"
 #include "tlg_game_quaternion.h"
 #include "tlg_game_rotation.h"
 #include "tlg_game_rotationaxis.h"
@@ -36,7 +37,7 @@ void Object016ad930::slot6(const Start00774760 *start)
     if (!tracker.unknown30)
         return;
     const int index = tracker.unknown44;
-    const PathPoint00b0bbf0 &point = body->part5120.records.at(index);
+    const PathPoint00b0bbf0 &point = body->part5120.way.edges[index];
     const s16 joint = start->skeleton.jointIndex(namefc);
     Float4A sampling;
     _mm_store_ps(
@@ -45,8 +46,8 @@ void Object016ad930::slot6(const Start00774760 *start)
     const Float4 place(tracker.unknown0.unaligned());
     FUN_0079b7b0(&point, place);
     const Part0079af40 &part = unknown68->part5120;
-    const Float4A facing = rotationFacing(
-        FUN_007a5f70(&part.records.at(0), index, 1, 0, part.unknown5c, link100.distance));
+    const Float4A facing =
+        rotationFacing(FUN_007a5f70(part.way.edges, index, 1, 0, part.unknown5c, link100.distance));
     const Quaternion &rotation = start->rotationd0;
     Float4A turned;
     FUN_01343bb0(&turned, sampling, rotation.xyzw);
@@ -62,8 +63,7 @@ void Object016ad930::slot6(const Start00774760 *start)
         break;
     }
     const Float4A &before = unknownb0;
-    unknownc0 = product(product(Float4A(-facing.x, -facing.y, -facing.z, facing.w), rotation.xyzw),
-                        Float4A(-before.x, -before.y, -before.z, before.w));
+    unknownc0 = product(product(conjugate(facing), rotation.xyzw), conjugate(before));
     const Float4A &from = start->pointe0;
     unknownd0 = Float4A(turned.x - tracked.x + from.x, turned.y - tracked.y + from.y,
                         turned.z - tracked.z + from.z, from.w);

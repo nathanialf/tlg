@@ -281,9 +281,11 @@ struct Part00799560 { /* derived name */
 /* derived names: the body's part at +0x5120: a path's points at +0x38 (0x79b0b8) and the most a
  * length counts along them (0x79b1b6), as the part at +0x4f80 begins; the rest is not traced */
 struct Part0079af40 { /* derived name */
-    u8 unknown0[0x38];
-    Array05943280<PathPoint00b0bbf0> records; /* +0x38 */
-    u8 unknown50[0xc];
+    u8 unknown0[0x8];
+    int id; /* +0x8 */
+    u8 unknownc[0x14];
+    Edges007a5270 way; /* +0x20: its edges at +0x38, their number at +0x40 */
+    u8 unknown48[0x14];
     float unknown5c; /* +0x5c */
 };
 

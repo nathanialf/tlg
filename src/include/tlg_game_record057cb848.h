@@ -21,7 +21,10 @@ struct Entry057cb848 /* derived name */
 {
     u8 unknown0[0x24];
     Name name; /* +0x24 */
-    u8 unknown28[0x28];
+    u8 unknown28[0xc];
+    float
+        unknown34; /* +0x34: 1 more for one check of FUN_00334620's (0x334a14), put back behind it */
+    u8 unknown38[0x18];
     /* +0x50: the "turn" entry's: set while a surface's width ahead is
      * under 5.4 (FUN_00307100) */
     int blocked; /* derived name */

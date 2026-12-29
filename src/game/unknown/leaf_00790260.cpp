@@ -29,7 +29,7 @@ void Object016ad548::slot17(Pose0077bac0 *pose)
     const Float4A point = offset + Vector0077bac0(unknown68->position);
     const Float4A last = point;
     const Target00777cb0 *held = link100.held8.get();
-    const int index = unknown68->walker53c0.indexOfEdge(link100.unknown0, link100.held8);
+    const int index = unknown68->walker53c0.route.indexOfEdge(link100.unknown0, link100.held8);
     /* the walker's address is made behind the search, for the call alone (0x790494), the member's in
      * both arms (0x790376, 0x790484) */
     Object01367690 &walker = unknown68->walker53c0;

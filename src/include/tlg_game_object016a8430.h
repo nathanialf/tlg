@@ -544,7 +544,15 @@ class Object016a8430 : public Object016b2930 /* derived name */
     Array01343a80<int> array1980; /* +0x1980: elements not traced */
     Array01343a80<int> array1998; /* +0x1998: elements not traced */
     Array01343a80<int> array19b0; /* +0x19b0: elements not traced */
-    u8 unknown19c8[0x78];
+    u8 unknown19c8[0x2c];
+
+  public:
+    /* +0x19f4: flags; with 0x10 "CondorRequestSpaceCheck" looks at the path's
+     * rest ahead (FUN_00334620, 0x3348b3) */
+    unsigned unknown19f4;
+
+  private:
+    u8 unknown19f8[0x48];
     int unknown1a40; /* +0x1a40: zero from the constructor; not traced */
     u8 unknown1a44[0xc];
     Float4A unknown1a50; /* +0x1a50: zero from the constructor; not traced */

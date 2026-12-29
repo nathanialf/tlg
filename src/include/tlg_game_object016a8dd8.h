@@ -9,14 +9,19 @@
 #include "tlg_game_object01343880.h"
 #include "tlg_game_record0134e060.h"
 #include "tlg_math.h"
+#include "tlg_game_object0134df00.h"
 
 /* derived name: the class of the objects the array at +0x38 of
- * Object016a8dd8 holds, over the root (not traced). The array at +0x50
+ * Object016a8dd8 holds, over the counted base. The array at +0x50
  * holds plain references to the root: the destructor tears it down through
  * the shared 0x134f620, where the one at +0x38, an instantiation of its
- * own, is inlined (as Ai2VolumeEntity's at +0x258) */
-class Item016a8dd8_38 : public Object016b9108 /* derived name */
+ * own, is inlined (as Ai2VolumeEntity's at +0x258). Its own references, at
+ * +0x10, are released in FUN_0037ac90 (0x37acf0 to 0x37ad8d) */
+class Item016a8dd8_38 : public Counted00c14bc0 /* derived name */
 {
+  public:
+    u8 unknownc[0x4];
+    Array05943280<Ref00503fb0<Object016b9108>> items; /* +0x10 */
 };
 
 /* derived names: the lists at +0x38 of Object016a8dd8, built before the
@@ -28,17 +33,16 @@ struct Lists016a8dd8 { /* derived name */
 
     Array01343a80<Ref00503fb0<Item016a8dd8_38>> items;  /* +0x0 */
     Array01343a80<Ref00503fb0<Object016b9108>> objects; /* +0x18 */
-    AtomicRef0045c470<Object016b9108> reference30;      /* +0x30 */
-    AtomicRef0045c470<Object016b9108> reference38;      /* +0x38 */
-    AtomicRef0045c470<Object016b9108> reference40;      /* +0x40 */
-    AtomicRef0045c470<Object016b9108> reference48;      /* +0x48 */
-    AtomicRef0045c470<Object016b9108> reference50;      /* +0x50 */
-    AtomicRef0045c470<Object016b9108> reference58;      /* +0x58 */
-    AtomicRef0045c470<Object016b9108> reference60;      /* +0x60 */
+    AtomicRef0045c470<Item016a8dd8_38> list30;          /* +0x30 */
+    AtomicRef0045c470<Item016a8dd8_38> list38;          /* +0x38 */
+    AtomicRef0045c470<Object0134df00>
+        references40[2]; /* +0x40: emptied by FUN_0134df00 (0x37b203) */
+    AtomicRef0045c470<Object0134df00> references50[2]; /* +0x50 */
+    AtomicRef0045c470<Object016b9108> reference60;     /* +0x60 */
 };
 
 /* derived name: the lists' items' own arrays emptied, the references
- * released (1933 bytes, not written) */
+ * released (leaf_0037ac90.cpp) */
 void FUN_0037ac90(Lists016a8dd8 *lists);
 
 inline Lists016a8dd8::Lists016a8dd8()
