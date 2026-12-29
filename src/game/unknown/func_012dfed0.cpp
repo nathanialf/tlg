@@ -130,9 +130,9 @@ void FUN_012e0330(Float4 &out, const Float4A &from, const Float4A &to) /* derive
 
 void FUN_012ddba0(Record01490c60 *record, int *unknown54); /* derived name */
 
-// NONMATCHING: 112 of 166 instructions aligned, 28 in place, 781 bytes for 777 (round 3032F, in a
-// mini of 61 units). Left: the front point's z is loaded ahead of the branch with its x and y, where
-// the base loads it in each arm (0x12de280, 0x12de31c), and the registers behind it.
+// NONMATCHING: 142 of 166 instructions equal and in place, 777 bytes for 777 (round 3034F, in a
+// mini of 61 units). Left: registers only, from 0x12de245 to 0x12de3ef: the axis's z stands in xmm6 in the
+// base and in xmm5 here, its product with 0.45 in xmm5 in the base and in xmm6 here.
 /* derived name: the two ends of a short line through the edge's front point and through its middle, along
  * the y axis of the edge's rotation: 0.45 above (0.6 at the front for kind 17) and 0.3 below. The colour is
  * made and not read (0x12de40c). FUN_010d2370 is its bytes in another unit. */
@@ -145,15 +145,15 @@ void FUN_012de1e0(Record01490c60 *record, Points010d2370 &above, Points010d2370 
     const Float4A up(axis.x, axis.y, axis.z, 0.0f);
 
     if (record->unknown0->model->state->kind == 17) {
-        above.points[0] = record->framesc0[3].unknown0 + scaled(up, 0.6f);
+        above.points[0] = offsetBy(record->framesc0[3].unknown0, scaled(up, 0.6f));
         below.points[0] = record->framesc0[3].unknown0 - scaled(up, 0.3f);
     } else {
-        above.points[0] = record->framesc0[3].unknown0 + scaled(up, 0.45f);
+        above.points[0] = offsetBy(record->framesc0[3].unknown0, scaled(up, 0.45f));
         below.points[0] = record->framesc0[3].unknown0 - scaled(up, 0.3f);
     }
 
     const Float4A middle = (record->framesc0[1].unknown0 + record->framesc0[3].unknown0) * 0.5f;
-    above.points[1] = middle + scaled(up, 0.45f);
+    above.points[1] = offsetBy(middle, scaled(up, 0.45f));
     below.points[1] = middle - scaled(up, 0.3f);
     debugColor(0);
 }

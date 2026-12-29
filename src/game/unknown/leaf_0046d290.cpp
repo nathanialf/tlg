@@ -3,6 +3,7 @@
 #include "tlg_game_component002a45c0.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b85e0.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_hks_string.h"
 
 /* derived names: a script C function: when the object its first argument
@@ -12,11 +13,6 @@
  * is leaf_0046d150.cpp's: the soldier's own name at +0x39c, else the name
  * at +0x58 of the record FUN_002a45c0 finds for the key at 0x57d5304 in its
  * node, else the name at 0x57d4f60. */
-struct Soldier0046d290 : Object01343880 { /* derived name: leaf_0046d150.cpp's Soldier0046d150 */
-    u8 unknown34[0x368];
-    Name subtype; /* +0x39c */
-};
-
 extern Type00503fb0 *D_57d4a68; /* derived name: the soldier's type */
 extern const Name D_57d5304;    /* derived name: the key of a soldier's subtype record */
 extern const Name D_57d4f60;    /* derived name: the subtype of a soldier without one */
@@ -24,9 +20,9 @@ extern const Name D_57d4f60;    /* derived name: the subtype of a soldier withou
 /* derived name: the index of the soldier's subtype in the name table: its
  * own name's, read once and tested (`mov eax, [rcx+0x39c]; test eax, eax;
  * jne`), else its record's or the default's */
-static inline unsigned subtypeOf(const Soldier0046d290 *soldier)
+static inline unsigned subtypeOf(const SimpleSoldierAi2Ext *soldier)
 {
-    unsigned index = soldier->subtype.index;
+    unsigned index = soldier->name39c.index;
     if (index == 0) {
         const GameObjectExt *record = FUN_002a45c0(soldier->node, &D_57d5304, 1);
         index = (record ? record->name58 : D_57d4f60).index;
@@ -39,8 +35,8 @@ int FUN_0046d290(lua_State *state) /* derived name */
     Object016b9108 *object = nodeArgument(state);
     if (!object)
         return 0;
-    const Soldier0046d290 *soldier =
-        static_cast<Soldier0046d290 *>(static_cast<Object016b85e0 *>(object)->component(D_57d4a68));
+    const SimpleSoldierAi2Ext *soldier = static_cast<SimpleSoldierAi2Ext *>(
+        static_cast<Object016b85e0 *>(object)->component(D_57d4a68));
     if (!soldier)
         return 0;
     const NameTableEntry017ac870 &entry = D_17ac870[subtypeOf(soldier)];

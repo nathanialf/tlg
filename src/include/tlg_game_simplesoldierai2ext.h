@@ -10,6 +10,7 @@
 #include "tlg_game_gameobjectext.h"
 #include "tlg_game_joints0148a5e0.h"
 #include "tlg_game_node.h"
+#include "tlg_game_object00abc3b0.h"
 #include "tlg_game_object00abf490.h"
 #include "tlg_game_object016aa220.h"
 #include "tlg_game_object016b3a88.h"
@@ -241,23 +242,8 @@ struct SoldierTargetInfoManager {
     }
 };
 
-/* derived names: an entry of the list FUN_00abc5b0 appends to: an int key
- * and a counted reference, 16 bytes */
-struct Entry00abc5b0 {                       /* derived name */
-    int key;                                 /* +0x0 */
-    AtomicRef0045c470<Object016b9108> value; /* +0x8 */
-};
-
-/* derived names: the list at +0x378: four entries from +0x8 and their count
- * at +0x48 (signed: `movsxd rax, [rdi+0x48]`) */
-struct List00abc5b0 { /* derived name */
-    u8 unknown0[8];
-    Entry00abc5b0 entries[4]; /* +0x8 */
-    int count;                /* +0x48 */
-};
-
 /* derived name: a target appended to the list under a key (leaf_00abc5b0.cpp) */
-void FUN_00abc5b0(List00abc5b0 *list, int key, SoldierTargetInfo *value);
+void FUN_00abc5b0(Object00abc3b0 *list, int key, SoldierTargetInfo *value);
 
 struct SimpleSoldierAi2Ext;
 
@@ -361,7 +347,7 @@ struct SimpleSoldierAi2Ext : Object01343880 {
     int unknown368;               /* +0x368: 8, 9 and 10 the weapons (leaf_00ad11a0.cpp), -1 none */
     float time36c;                /* +0x36c: when it was left without one (0x45c530) */
     Handle00acd950 *modes;        /* +0x370 */
-    List00abc5b0 *list;           /* +0x378 */
+    Object00abc3b0 *list;         /* +0x378 */
     Machines00ad5370 *unknown380; /* +0x380 */
     Part016a9a38_388 *part388;    /* +0x388 */
     State004590c0 *state390;      /* +0x390 */

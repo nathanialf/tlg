@@ -26,4 +26,9 @@ struct Points010d2370 {
     Float4A *points; /* +0x0 */
 };
 
+/* derived name: a point moved by a direction, its w kept (defined in func_00f509e0.cpp beside relativeTo; used by
+ * FUN_012de1e0 at 0x12de280 and by FUN_010d2370 at 0x10d2410; the point's x and y are the sums' first operands
+ * there, 0x12de288 and 0x12de28c) */
+Float4A offsetBy(const Float4A &point, const Float4A &v);
+
 #endif

@@ -7,6 +7,7 @@
 #include "tlg_game_record00f51f20.h"
 #include "tlg_game_fade013d2490.h"
 #include "tlg_game_object016d3908.h"
+#include "tlg_game_grip010d2370.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016beeb0.h"
 #include "tlg_game_object016b9108_inline.h"
@@ -496,6 +497,11 @@ Float4A FUN_00f541c0(const Float4Data &axis, float x, float y, float z) /* deriv
 Float4A relativeTo(const Float4A &point, float x, float y, float z) /* derived name */
 {
     return Float4A(point.x - x, point.y - y, point.z - z, point.w);
+}
+
+Float4A offsetBy(const Float4A &point, const Float4A &v) /* derived name */
+{
+    return Float4A(v.x + point.x, v.y + point.y, v.z + point.z, point.w);
 }
 
 void makeUnit(Float4A &v) /* derived name */

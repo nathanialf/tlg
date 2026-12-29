@@ -37,6 +37,13 @@ struct Slot00abc3b0 /* derived name */
     int state24;    /* +0x24 (derived name) */
 };
 
+/* derived names: an entry of the list FUN_00abc5b0 appends to: an int key
+ * and a counted reference, 16 bytes */
+struct Entry00abc5b0 {                       /* derived name */
+    int key;                                 /* +0x0 */
+    AtomicRef0045c470<Object016b9108> value; /* +0x8 */
+};
+
 /* derived names: an object of 0xb0 bytes Object016a9a38's constructor
  * makes (`mov edi, 0xb0` before operator new, kept at +0x378 of the
  * owner) with no vtable: the owner at +0x0, counted references empty, the
@@ -44,27 +51,31 @@ struct Slot00abc3b0 /* derived name */
  * cleared (one 16-byte store, 0xabc403). Its destructor is in line where
  * the owner's destructor deletes it (0x42e7d6 to 0x42eb66: the references
  * at +0xa8, +0x88, +0x60, +0x40, +0x30, +0x20 and +0x10 released, then
- * operator delete). Not traced further. */
+ * operator delete). FUN_00abc5b0 appends to its entries (the count signed:
+ * `movsxd rax, [rdi+0x48]`); the word at +0xa0 is a pointer to the slot
+ * that ended last (0x45cb86, 0x470238, 0x12068a3). */
 class Object00abc3b0 /* derived name */
 {
   public:
     Object00abc3b0(Object016a9a38 *owner);
 
-  private:
-    Object016a9a38 *owner; /* +0x0 */
-    u8 unknown8[0x8];
-    Ref00503fb0<Object016b9108> reference10; /* +0x10 */
-    u8 unknown18[0x8];
-    Ref00503fb0<Object016b9108> reference20; /* +0x20 */
-    u8 unknown28[0x8];
-    Ref00503fb0<Object016b9108> reference30; /* +0x30 */
-    u8 unknown38[0x8];
-    Ref00503fb0<Object016b9108> reference40; /* +0x40 */
-    int unknown48;
+    /* whether the slot that ended last is the one of this index (3 at
+     * 0x442646, 14 at 0xaaff76) */
+    bool hasEnded(int index) const /* derived name */
+    {
+        bool result = false;
+        if (ended && ended->state24 == 2 && ended->index == index)
+            result = true;
+        return result;
+    }
+
+    Object016a9a38 *owner;    /* +0x0 */
+    Entry00abc5b0 entries[4]; /* +0x8 */
+    int count;                /* +0x48 */
     u8 unknown4c[0x4];
     Slot00abc3b0 slot50;                     /* +0x50 */
     Slot00abc3b0 slot78;                     /* +0x78 */
-    u64 unknownA0;                           /* +0xa0 */
+    Slot00abc3b0 *ended;                     /* +0xa0 */
     Ref00503fb0<Object016b9108> referenceA8; /* +0xa8 */
 };
 

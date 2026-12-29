@@ -2,6 +2,7 @@
 #include "tlg_game_command003e4440.h"
 #include "tlg_game_name.h"
 #include "tlg_game_object016b3a88.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_hks.h"
 
 /* the emptying of the arrays of counted references is compiled once, in
@@ -10,13 +11,6 @@ extern template void Array05943280<Ref00503fb0<Object016b9108>>::clear(unsigned)
 
 extern Type00503fb0 *D_57d4a68; /* derived name: the soldier component's type */
 extern Type00503fb0 *D_59459e8; /* derived name: the type of the entity's target */
-
-/* derived name: the soldier component, as far as its volume entity at
- * +0xd68 */
-struct Component004673d0 : Object01343880 { /* derived name */
-    u8 unknown34[0xd30];                    /* not traced */
-    Object016b3a88 *volume;                 /* +0xd68 */
-};
 
 /* derived name: the object an argument of the frame holds when it is of the
  * type (or one derived from it), else null; the type variable taken by
@@ -40,8 +34,8 @@ static inline Object016b9108 *objectArgument(lua_State *state, int argument,
  * Returns 0. */
 int FUN_004673d0(lua_State *state) /* derived name */
 {
-    Component004673d0 *soldier =
-        static_cast<Component004673d0 *>(objectArgument(state, 0, D_57d4a68));
+    SimpleSoldierAi2Ext *soldier =
+        static_cast<SimpleSoldierAi2Ext *>(objectArgument(state, 0, D_57d4a68));
     Object016b9108 *target = objectArgument(state, 1, D_59459e8);
     if (soldier && soldier->node) {
         Object016b85e0 *node = soldier->node;
@@ -51,7 +45,7 @@ int FUN_004673d0(lua_State *state) /* derived name */
         }
         Object016b3a88 *entity = Object016b3a88::make();
         FUN_00c55dd0(entity, node, 0);
-        soldier->volume = entity;
+        soldier->unknownd68 = entity;
         if (target)
             entity->FUN_00ad6d20(target);
         entity->FUN_00ad77d0();
