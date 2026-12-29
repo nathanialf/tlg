@@ -37,8 +37,8 @@ Name D_57d1ad0(D_156814d);
  * mesh, and the angle is the one between the path's end and that way's start.
  * With the query's fourth argument, or bit 5 of "dispFlags", the points and
  * the answers are recorded in the generator. */
-// NONMATCHING: 53/1422 instructions in place, 7311 of 7126 bytes,
-// 720 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
+// NONMATCHING: before its last change 32/1422 instructions in place, 7397 of 7126 bytes,
+// 705 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
 // this file's VECTOR_EPSILON and VECTOR_ONE (0x57d1ab0, 0x57d1ac0).
 void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                   Query003c8210 *query) /* derived name */
@@ -66,7 +66,6 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
     float connectAngle = 0.0f;
     float restLen = 0.0f;
     if (approach) {
-        float walked = 0.0f;
         PathPoint0051b980 *point = path->unknown270;
         if (point) {
             const float fromRing = distanceXZ(condor->pos, position) - approach->radius;
@@ -169,20 +168,21 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                                     if (!at)
                                         break;
                                     const float distance = distanceXZ(position, at->point);
-                                    if (distance > nearest && distance < approach->maxRadius) {
-                                        place = at->point;
-                                        direction = at->direction30;
-                                        taken = 1;
-                                        break;
-                                    }
-                                    if (distance <= approach->radius) {
-                                        const float less = approach->radius - distance;
-                                        place = Float4A(at->point.x - at->direction30.x * less,
-                                                        at->point.y - at->direction30.y * less,
-                                                        at->point.z - at->direction30.z * less,
-                                                        at->point.w);
-                                        direction = at->direction30;
-                                        taken = 1;
+                                    if ((distance > nearest && distance < approach->maxRadius) ||
+                                        distance <= approach->radius) {
+                                        if (distance > nearest && distance < approach->maxRadius) {
+                                            place = at->point;
+                                            direction = at->direction30;
+                                            taken = 1;
+                                        } else if (distance <= approach->radius) {
+                                            const float less = approach->radius - distance;
+                                            place = Float4A(at->point.x - at->direction30.x * less,
+                                                            at->point.y - at->direction30.y * less,
+                                                            at->point.z - at->direction30.z * less,
+                                                            at->point.w);
+                                            direction = at->direction30;
+                                            taken = 1;
+                                        }
                                         break;
                                     }
                                     if (centreDir.x * (at->point.x - startX) +
@@ -195,14 +195,14 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                                 foundCross = 1;
                                 crossPos = place;
                                 approachDir = direction;
-                                restLen = walked + reached;
+                                restLen += reached;
                             }
                             break;
                         }
                     }
                     if (!point)
                         break;
-                    walked += step;
+                    restLen += step;
                     point = next;
                 }
             }
@@ -286,7 +286,7 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                     }
                 }
             }
-            restLen = routeLength + walked;
+            restLen += routeLength;
         }
     }
     query->restLen = restLen;

@@ -71,6 +71,20 @@ struct ZeroVector013ef6b0 { /* derived name */
     Vec4 v;
 };
 
+/* derived name: an element of FrameRecord013ef6b0's vectors: zero from its constructor, copied
+ * lane by lane (FUN_01282210's loop at 0x1284a30) */
+struct ZeroPoint013ef6b0 { /* derived name */
+
+    ZeroPoint013ef6b0() : v(Float4A::zero()) {}
+
+    Float4A &floats() /* derived name */
+    {
+        return v;
+    }
+
+    Float4A v;
+};
+
 /* derived names: the 0x50-byte link of Object016d56b0's array at +0xa8 (and
  * Object016d5b90's, tlg_game_object0140dc00.h):
  * two frames and a vector its constructor makes zero (FUN_01078df0's loop
@@ -117,12 +131,12 @@ struct Spring01078df0 { /* derived name */
  * own, not a FrameSet013fa8d0: through the set's member the second array's
  * address is folded into its store, where the base keeps it in r14 from
  * before the first array's loop. */
-struct FrameRecord013ef6b0 {                   /* derived name */
-    Frame016c1128 frame;                       /* +0x0 */
-    Array01343a80<ZeroVector013ef6b0> vectors; /* +0x20 */
-    Array01343a80<Frame016c1128> frames;       /* +0x38 */
-    ZeroVector013ef6b0 unknown50;              /* +0x50 */
-    ZeroVector013ef6b0 unknown60;              /* +0x60 */
+struct FrameRecord013ef6b0 {                  /* derived name */
+    Frame016c1128 frame;                      /* +0x0 */
+    Array01343a80<ZeroPoint013ef6b0> vectors; /* +0x20 */
+    Array01343a80<Frame016c1128> frames;      /* +0x38 */
+    ZeroVector013ef6b0 unknown50;             /* +0x50 */
+    ZeroVector013ef6b0 unknown60;             /* +0x60 */
 };
 
 /* derived names: an array of vectors, one per frame (FUN_01404660 and its

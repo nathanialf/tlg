@@ -42,7 +42,7 @@ class Object016b85e0; /* tlg_game_object016b85e0.h */
  * own (FUN_00a84ed0 makes one of the vtable 0x16b2870).
  * The fields after +0x34 are its derived classes': tlg_game_gameobjectext.h,
  * tlg_game_attachingprojectileext.h, tlg_game_renderable008f3650.h (the
- * class of RenderExt), tlg_game_windsendext.h,
+ * class of RenderExt), tlg_game_object016d25b0.h (WindSendExt),
  * tlg_game_charactercontrollerext.h, tlg_game_rigidbodyext.h,
  * tlg_game_smallanimalgeneratorext.h and the classes over it in
  * tlg_game_object01343880.h's includers. Defined here, not in

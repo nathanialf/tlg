@@ -448,7 +448,7 @@ static inline Float4A pointUnder(const Float4A &start, const Float4A &end,
     const Float4A leg(start.x - end.x, start.y - end.y, start.z - end.z, start.w);
     Float4A across;
     FUN_0128ea60(across, leg.unaligned(), axis.x, axis.y, axis.z);
-    return Float4A(end.x + across.x, end.y + across.y, end.z + across.z, end.w);
+    return Float4A(across.x + end.x, across.y + end.y, across.z + end.z, end.w);
 }
 
 /* derived names: how far a leg's start stands over the height a leg of a length reaches from
@@ -534,14 +534,15 @@ inline void Object016c2e58::offsetByWalk()
     track250.unknownc0 = Float4A(period * walk.x, period * walk.y, period * walk.z, walk.w);
 }
 
-// NONMATCHING: written whole. 23104 bytes against 23647; 3462 of its 3806 instructions align
-// with the base's 3849, registers and frame slots hidden, 2013 of them equal in place,
-// registers and slots read (round 3074F, in a mini's link). The frame is 0x400 bytes, the
+// NONMATCHING: written whole. 23152 bytes against 23647; 3495 of its 3819 instructions align
+// with the base's 3849, registers and frame slots hidden, 2043 of them equal in place,
+// registers and slots read (round 3076F, in a mini's link). The frame is 0x400 bytes, the
 // base's 0x400. Open: the turned frame's rotation goes straight to its place at the three
 // pose sites, where the base copies it to a cell first (0x1287029, 0x1287282, 0x1287385); the
 // slope's own move is stored between its subtractions, where the base makes all three first
-// (0x12876f5 to 0x1287725); in 0x1282d77 to 0x1283220 83 of 184 aligned instructions are
-// equal in place, in 0x12835aa to 0x1284b2e 362 of 781.
+// (0x12876f5 to 0x1287725); the three shares at a restart are one value chosen, where the base
+// has an arm for one and an arm for zero (0x1282657, 0x12826be); in 0x1282d77 to 0x1283220 83
+// of 184 aligned instructions are equal in place, in 0x12835aa to 0x1284b2e 391 of 811.
 /* derived names: the track's three shares are walked to the record's (none
  * while the fade's state is 2), then its three at +0x8c to one, quicker while
  * it does not fade in; the first point of the first entry is laid on the plane
@@ -823,14 +824,6 @@ void Object016c2e58::FUN_01282210()
                     counts = height > otherHeight + 0.1f ? 0x10 : 1;
                 }
                 switch (counts) {
-                case 1:
-                    feeta70.at(i).place.set(
-                        entriesc20.at(i).unknown10.x,
-                        lerpPoint(other.rotation0, other.rotation10, other.record20.unknown10).y,
-                        entriesc20.at(i).unknown10.z, 1.0f);
-                    feeta70.at(i).normal = Float4A(other.record20.unknown0.unaligned());
-                    feeta70.at(i).isLimited = 2;
-                    break;
                 case 0x10:
                     feeta70.at(i).place.set(
                         entriesc20.at(i).unknown0.x,
@@ -838,6 +831,14 @@ void Object016c2e58::FUN_01282210()
                         entriesc20.at(i).unknown0.z, 1.0f);
                     feeta70.at(i).normal = Float4A(one.record20.unknown0.unaligned());
                     feeta70.at(i).isLimited = 1;
+                    break;
+                case 1:
+                    feeta70.at(i).place.set(
+                        entriesc20.at(i).unknown10.x,
+                        lerpPoint(other.rotation0, other.rotation10, other.record20.unknown10).y,
+                        entriesc20.at(i).unknown10.z, 1.0f);
+                    feeta70.at(i).normal = Float4A(other.record20.unknown0.unaligned());
+                    feeta70.at(i).isLimited = 2;
                     break;
                 default:
                     feeta70.at(i).isLimited = 0;
