@@ -4,18 +4,14 @@
 #include "tlg_game_object00b89eb0.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016ba730.h"
+#include "tlg_game_skintriangle0021d600.h"
 
 extern Type00503fb0 *D_5948f08; /* derived name: the type "SkinMesh" */
 
-/* derived names: a vertex's bones and their weights, four or eight of them */
+/* derived names: a vertex's bones and their weights, four of them */
 struct SkinWeights4 {
     int bones[4];
     float weights[4];
-};
-
-struct SkinWeights8 {
-    int bones[8];
-    float weights[8];
 };
 
 /* the registered "SkinCluster" (regs 0x5a8da68: 0x98 bytes; the names of the
@@ -29,14 +25,6 @@ class SkinCluster : public Object016b9108
     u8 unknown60[0x28];            /* not traced */
     int numWeights;                /* +0x88 */
     unsigned flags;                /* +0x8c: bit 0: eight weights a vertex */
-};
-
-/* derived names: a triangle of a skinned mesh: its corners' bones and
- * weights and the bones' names; FUN_00786cb0 and FUN_007d7f90 hold one */
-struct SkinTriangle0021d600 {
-    int isWide;              /* +0x0: eight weights a corner, else four */
-    SkinWeights8 corners[3]; /* +0x4 */
-    Name names[3][8];        /* +0xc4 */
 };
 
 /* FUN_0021d600: the bones, weights and bone names of the three corners of a

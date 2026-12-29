@@ -109,9 +109,13 @@ class Object016ad480 : public Object00774560 /* derived name */
     Array01343a80<Name> names1a0; /* +0x1a0 */
     Array01343a80<Name> names1b8; /* +0x1b8 */
     u8 unknown1d0[0x18];
+
+  public:
     /* +0x1e8: a section of the body's mesh, its int at +0x120 and six values
      * from +0x130 copied from the body by slot 11 */
     Ref00503fb0<Section013398d0> unknown1e8;
+
+  private:
     Ref00503fb0<Object016b9108> held1f0; /* +0x1f0 */
     u8 unknown1f8[0xc];
     /* +0x204, +0x208, +0x218, +0x21c: set by slot 6 from the body's mode (FUN_00785d40) */

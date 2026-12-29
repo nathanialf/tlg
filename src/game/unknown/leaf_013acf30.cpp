@@ -21,32 +21,10 @@ struct Pool013acf30 {
     int failed;              /* +0x10 */
 };
 
-/* derived name: a region taken for `size`, the rest of it moved to the
- * spare entry after it when there is one */
-static inline void take(Pool013acf30 *pool, int index, int size)
-{
-    if (index < pool->count && pool->regions[index + 1].state == 2) {
-        pool->regions[index + 1].state = 0;
-        pool->regions[index + 1].growable = pool->regions[index].growable;
-        pool->regions[index + 1].offset = pool->regions[index].offset + size;
-        pool->regions[index + 1].size = pool->regions[index].size - size;
-        pool->regions[index].size = size;
-        pool->regions[index].growable = 0;
-    }
-    pool->regions[index].used = size;
-    pool->regions[index].state = 1;
-}
-
-// NONMATCHING: the split's test only: the base `cmp eax, r8d; jge` (the index on the
-// left), the build `cmp r8d, eax; jle`: IndVars widens the loop's int to i64, the
-// index reaching the take is a trunc and InstCombine (getComplexity, a cast 3 against
-// a phi 4) puts the count on the left; 74 of 76, 250 bytes as the base
-// Tried (666C): take()'s body written in the loop (23/76, 216 bytes: the split's test
-// gone); in the helper the index is an Argument (3, InstCombineInternal.h:59) against the
-// count's load (4), swapped before inlining.
 /* derived name: the first free region that holds `size` (a growable one
  * grown to it with four to spare) taken; its index, -1 when none holds it
- * (the pool marked failed) */
+ * (the pool marked failed). What the region has over `size` goes to the spare
+ * entry after it when there is one */
 int FUN_013acf30(Pool013acf30 *pool, int size)
 {
     if (size <= 0)
@@ -64,7 +42,16 @@ int FUN_013acf30(Pool013acf30 *pool, int size)
         } else if (region.size < static_cast<u32>(size)) {
             continue;
         }
-        take(pool, i, size);
+        if (i < pool->count && pool->regions[i + 1].state == 2) {
+            pool->regions[i + 1].state = 0;
+            pool->regions[i + 1].growable = pool->regions[i].growable;
+            pool->regions[i + 1].offset = pool->regions[i].offset + size;
+            pool->regions[i + 1].size = pool->regions[i].size - size;
+            pool->regions[i].size = size;
+            pool->regions[i].growable = 0;
+        }
+        pool->regions[i].used = size;
+        pool->regions[i].state = 1;
         return i;
     }
     if (!pool->failed)
