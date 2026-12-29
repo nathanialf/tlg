@@ -295,45 +295,6 @@ struct Part0079af40 { /* derived name */
     float unknown5c; /* +0x5c */
 };
 
-/* derived names: the body's object at +0xc00 keeps two ints at +0x60 and
- * +0x64; a change to either sets its flag bit 2 (`or byte [rax+0x20], 4`
- * only where the value differs: the overrides of slot 6 in func_00775420.cpp,
- * Object016accb0's slot 7) */
-struct State00774760 : public Object016b9108 { /* derived name */
-
-    void setUnknown60(int value) /* derived name */
-    {
-        if (unknown60 != value) {
-            unknown60 = value;
-            flags |= 4;
-        }
-    }
-
-    void setUnknown64(int value) /* derived name */
-    {
-        if (unknown64 != value) {
-            unknown64 = value;
-            flags |= 4;
-        }
-    }
-
-    /* derived name: a float with the flag bit 1, set when it differs by
-     * more than 0.0001 (FUN_0076c070 at 0x76c29f) */
-    void setUnknownb8(float value)
-    {
-        if (fabsf(unknownb8 - value) > 0.0001f) {
-            unknownb8 = value;
-            flags |= 2;
-        }
-    }
-
-    u8 unknown24[0x3c];
-    int unknown60; /* +0x60 */
-    int unknown64; /* +0x64 */
-    u8 unknown68[0x50];
-    float unknownb8; /* +0xb8 */
-};
-
 /* derived names: what the pointer at +0x68 of the class below holds: a
  * rotation at +0xb90, a point at +0xba0 and where they are put back to
  * (the slot-14 overrides FUN_0077bac0 and on); the rest is not traced */
@@ -442,7 +403,8 @@ struct Body0077bac0 : CharacterProxyExt { /* derived name */
     u8 unknownbf8[0x8];
     Ref00503fb0<RigidBodyExt> bodyc00; /* +0xc00 */
     u8 unknownc08[0x8];
-    Ref00503fb0<Object016ac7c8> heldc10; /* +0xc10: Object016ac990's at +0x120 (FUN_00764ef0) */
+    AtomicRef0045c470<Object016ac7c8>
+        heldc10; /* +0xc10: Object016ac990's at +0x120 (FUN_00764ef0) */
     u8 unknownc18[0x38];
     Float4A unknownc50; /* +0xc50: (0, 0, 0, 1) from Object016ad480's slot 6 (FUN_00785d40) */
     u8 unknownc60[0x6d0];

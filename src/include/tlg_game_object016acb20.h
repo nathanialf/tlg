@@ -32,7 +32,7 @@ class Object016acb20 : public Object00774560 /* derived name */
      * world slot 7 reads (0x766264, 0x76626b), the second to the body's
      * kind of state (its int at +0x60 given bit 0 first) */
     AtomicRef0045c470<Object016b85e0> unknown3c0;
-    AtomicRef0045c470<State00774760> unknown3c8;
+    AtomicRef0045c470<RigidBodyExt> unknown3c8;
     int unknown3d0; /* +0x3d0: zero from slot 9 */
     u8 unknown3d4[0xc];
     /* +0x3e0, +0x3f0, +0x410: two points of the node and a direction there, turned by the node's

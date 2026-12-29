@@ -42,8 +42,8 @@ void Object016acb20::slot9(const Start00774760 *)
 {
     if (slot22()) {
         FUN_00214e10(&unknown100);
-        if (State00774760 *state = unknown3c8.get()) {
-            state->setUnknown60(state->unknown60 | 1);
+        if (RigidBodyExt *state = unknown3c8.get()) {
+            state->setTargetFilter(state->getTargetFilter() | 1);
             unknown3d0 = 0;
             unknown3c0.clear();
             unknown3c8.clear();

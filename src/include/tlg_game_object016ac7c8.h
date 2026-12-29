@@ -323,8 +323,9 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     Ref00503fb0<RigidBodyExt> bodyc00;  /* +0xc00: "RigidBodyExt"; tested by slot 7 */
     u8 unknownc08[0x8];
     /* +0xc10: a counted reference FUN_00719c40 empties behind the record's reset: exchanged with
-     * null, then let go (0x71b352 to 0x71b3d6). INFERRED: the class it refers to (not read) */
-    AtomicRef0045c470<Object016b9108> unknownc10;
+     * null, then let go (0x71b352 to 0x71b3d6). Its class is that of Object016ac990's at +0x120,
+     * which FUN_00764ef0 copies here (0x764f2d) */
+    AtomicRef0045c470<Object016ac7c8> unknownc10;
     u8 unknownc18[0x8];
     float ColliderRigidBodyShapeInterpolateDefaultTime; /* +0xc20: registered name */
     u8 unknownc24[0x4];
@@ -556,8 +557,8 @@ class Object016ac7c8 : public CharacterProxyExt /* derived name */
     u8 unknown5ab4[0x4];
     /* +0x5ab8, +0x5ac0, +0x5ac8: a pair of nodes and a name FUN_007251f0
      * sets for the script function FUN_007d6b30 */
-    AtomicRef0045c470<Object016b9108> unknown5ab8;
-    AtomicRef0045c470<Object016b9108> unknown5ac0;
+    AtomicRef0045c470<Object016b85e0> unknown5ab8;
+    AtomicRef0045c470<Object016b85e0> unknown5ac0;
     Name unknown5ac8;
     u8 unknown5acc[0x4];
     int unknown5ad0; /* +0x5ad0: the sensors' flags (0x71be6d) */
