@@ -10,9 +10,11 @@
 #include "tlg_game_node.h"
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_part0134af20.h"
+#include "tlg_game_wallinflspace.h"
 #include "tlg_math.h"
 
-class Object016a8430; /* tlg_game_object016a8430.h: the condor ("CondorAi2Ext") */
+struct WallGaze003d5ba0; /* leaf_003d5ba0.cpp */
+class Object016a8430;    /* tlg_game_object016a8430.h: the condor ("CondorAi2Ext") */
 
 /* derived names: the 0xb0-byte elements of the array at +0x3b10 of
  * Object016a8e30: four arrays of plain values, released the last first */
@@ -88,13 +90,6 @@ struct WallSample005229a0 /* derived name */
     Float4A direction; /* +0x10: its direction */
     float along;       /* +0x20: how far along the path it lies */
     float length;      /* +0x24: the ray's, up to what it hit on the navigation mesh */
-};
-
-/* derived names: the elements of the arrays at +0x3560 and +0x3578 (0x1200
- * bytes for 36) */
-struct Element016a8e30_80 /* derived name */
-{
-    Float4A unknown0[8];
 };
 
 /* derived names: the member at +0x38: an array with room for six, two
@@ -308,6 +303,8 @@ class Object016a8e30 : public Object016b9108 /* derived name */
     /* derived name: FUN_003a7c40 (func_003bd310.cpp), the condor's path
      * moved up or down to the navigation mesh when dynamicFitPath is set */
     void fitPath(Object016a8430 *condor);
+    int FUN_003d5ba0(Object016a8430 *condor, WallGaze003d5ba0 *query);
+    void FUN_003bcdc0(Object016a8430 *condor);
 
   private:
     void resetFields(); /* derived name */
@@ -384,9 +381,10 @@ class Object016a8e30 : public Object016b9108 /* derived name */
     int existsLightWalkTurn; /* +0x20c: registered */
     int unknown210;          /* +0x210 */
     int walkTurnDir;         /* +0x214: registered */
-    int unknown218;          /* +0x218 */
-    int unknown21c;          /* +0x21c */
-    int unsafePointOnPath;   /* +0x220: registered */
+    float
+        unknown218; /* +0x218: added to cutFrontLen and less it, the stretch of the way (0x3d5c06) */
+    int unknown21c;        /* +0x21c */
+    int unsafePointOnPath; /* +0x220: registered */
     u8 unknown224[0x1c];
     float turnCheckRayL;                         /* +0x240: registered */
     int hasKnot;                                 /* +0x244: registered */
@@ -559,10 +557,10 @@ class Object016a8e30 : public Object016b9108 /* derived name */
     u8 unknown3540[0x10];
     float wallInflSrchArea; /* +0x3550: registered */
     u8 unknown3554[0x4];
-    Member013455b0 *records3558;                  /* +0x3558: 24, made with new[] */
-    Array01343a80<Element016a8e30_80> values3560; /* +0x3560 */
-    Array01343a80<Element016a8e30_80> values3578; /* +0x3578 */
-    int unknown3590;                              /* +0x3590 */
+    Member013455b0 *records3558;                     /* +0x3558: 24, made with new[] */
+    Array01343a80<WallInflSpace003d6020> values3560; /* +0x3560 */
+    Array01343a80<WallInflSpace003d6020> values3578; /* +0x3578 */
+    int unknown3590;                                 /* +0x3590 */
     u8 unknown3594[0x1c];
     float wallInflExecSpace;         /* +0x35b0: registered */
     float wallInflReconizeArea;      /* +0x35b4: registered */
@@ -573,13 +571,15 @@ class Object016a8e30 : public Object016b9108 /* derived name */
     float wallInflGazePointNrmlDist; /* +0x35c8: registered */
     u8 unknown35cc[0x14];
     int unknown35e0; /* +0x35e0 */
-    u8 unknown35e4[0x2c];
-    int wallInflActionGazeCancel;          /* +0x3610: registered */
-    int wallInflActionGazeCancelExec;      /* +0x3614: registered */
-    int wallInflTurnGazeControlExec;       /* +0x3618: registered */
-    float wallInflTurnGazeControlWallDist; /* +0x361c: registered */
-    float wallInflTurnGazeControlForward;  /* +0x3620: registered */
-    int unknown3624;                       /* +0x3624 */
+    u8 unknown35e4[0xc];
+    Float4A wallToGaze; /* +0x35f0 */       /* derived name */
+    Float4A gazeWallPosition; /* +0x3600 */ /* derived name */
+    int wallInflActionGazeCancel;           /* +0x3610: registered */
+    int wallInflActionGazeCancelExec;       /* +0x3614: registered */
+    int wallInflTurnGazeControlExec;        /* +0x3618: registered */
+    float wallInflTurnGazeControlWallDist;  /* +0x361c: registered */
+    float wallInflTurnGazeControlForward;   /* +0x3620: registered */
+    int unknown3624;                        /* +0x3624 */
     u8 unknown3628[0x18];
     Gaze016a8e30 gaze3640; /* +0x3640 */
     int unknown3680;       /* +0x3680 */

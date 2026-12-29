@@ -90,3 +90,23 @@ Object016ab1d8::~Object016ab1d8()
 {
     FUN_00516350(this);
 }
+
+/* derived name; its note stands at the declaration */
+void Object016ab1d8::copySettings(const Object016ab1d8 *source)
+{
+    FrontGoal = source->FrontGoal;
+    BackGoal = source->BackGoal;
+    FrontGoalTransitOffset = source->FrontGoalTransitOffset;
+    BackGoalTransitOffset = source->BackGoalTransitOffset;
+    FrontLen = source->FrontLen;
+    BackLen = source->BackLen;
+    TurnRadius = source->TurnRadius;
+    Interval = source->Interval;
+    WallSensorDivision = source->WallSensorDivision;
+    WallSensorOffsetMul = source->WallSensorOffsetMul;
+    WallSensorRadiusMul = source->WallSensorRadiusMul;
+    WallSeparationForce = source->WallSeparationForce;
+    WallBreakThreshold = source->WallBreakThreshold;
+    unknown3b4 = source->unknown3b4;
+    vector3c0 = source->vector3c0;
+}

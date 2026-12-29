@@ -318,6 +318,10 @@ class Object016ab1d8 : public Object016b85e0 /* derived name */
      * and 0x517e5f, and in FUN_00519b10, 0x519b7f) */
     PathLengths shiftedLengths(float shift) const;
 
+    /* derived name: the goals, the lengths and the wall sensor of another path taken over (three times in line in
+     * FUN_003bcdc0, 0x3bcfc6, 0x3bd0f0 and 0x3bd20f; the same fields in FUN_003c8010, 0x3c8060 on) */
+    void copySettings(const Object016ab1d8 *source);
+
     /* derived name: a point put at the end of the list */
     void appendPoint(PathPoint0051b980 *point)
     {

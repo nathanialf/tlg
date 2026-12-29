@@ -42,6 +42,12 @@ class Object016a8bc8 : public Object016b9108 /* derived name */
      * and VECTOR_Z), called by the constructor and FUN_00301810 */
     void reset(); /* derived name */
 
+    /* derived name: bit 0 of +0x54, with which FUN_003bcdc0 leaves the condor's paths as they are (0x3bcdea, 0x3bce13) */
+    int keepsPaths() const
+    {
+        return unknown54 & 1;
+    }
+
   private:
     Name name24; /* +0x24: not traced */
     /* +0x28: emptied by compare-and-swap (reset()), dropped the plain way
