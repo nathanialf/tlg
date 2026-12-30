@@ -97,9 +97,8 @@ extern const char D_15c1bf3[];   /* "Invalid Buss/FX stage (%d)\n" */
  * of that kind (for the first slot after every node of the runtime is
  * emptied and before the runtime's racks are forgotten), then a half chosen
  * again; an error report for a slot other than 0 and 1, -3 without a record */
-// NONMATCHING: every block in the base's order. Left: (1) the nodes' loop: the base reads D_5a8dfa0
-// again behind each node's references (0xec0b2f), here it is read once, and the children's stores
-// (0xec0b47 to 0xec0b74) differ. (2) sndxChooseHalf's registers (FUN_00ebf860's (b))
+// NONMATCHING: every block in the base's order. Left: (1) the nodes' loop: the stores of the children
+// and the levels (0xec0b47 to 0xec0b74). (2) sndxChooseHalf's registers (FUN_00ebf860's (b))
 int FUN_00ec09f0(u32 half, u32 slot) /* derived name */
 {
     Record05a8df90 *record = D_5a8df90;

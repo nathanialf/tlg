@@ -4,6 +4,7 @@
 #include "tlg_game_heading.h"
 #include "tlg_game_object016a8430.h"
 #include "tlg_game_object016ab1d8.h"
+#include "tlg_game_vector.h"
 #include "tlg_math.h"
 
 int FUN_003cc8f0(const Float4 *point, const Float4 *direction, const PathPoint0051b980 *path,
@@ -14,7 +15,7 @@ int FUN_003cc8f0(const Float4 *point, const Float4 *direction, const PathPoint00
  * 0x3cd100) */
 static inline float signedAreaXZ(const Float4A &a, const Float4A &b, const Float4A &c)
 {
-    return (a.z - c.z) * (b.x - c.x) + (c.z - b.z) * (a.x - c.x);
+    return (a.x - c.x) * (c.z - b.z) + (a.z - c.z) * (b.x - c.x);
 }
 
 /* derived names: the point up to `count` points further along a path, short of
@@ -37,7 +38,7 @@ static inline PathPoint0051b980 *stepAhead(PathPoint0051b980 *point, unsigned co
  * signs. The crossing is taken when the way to it is within reach, or when it
  * lies ahead of the walker. With bit 8 of "dispFlags" each step is recorded
  * in the generator. Returns 1 when a line was reached or a crossing taken. */
-// NONMATCHING: a draft; linked (r1134) at 2,194 bytes for 2,165, 41 of 453 in place, frame 0x108.
+// NONMATCHING: a draft; the run before this text (r1140): 2,242 bytes for 2,165, 39 of 453.
 int FUN_003ccba0(Holder00301740 *generator, Object016ab1d8 *path) /* derived name */
 {
     if (!path || !generator->unknown450)
@@ -52,7 +53,7 @@ int FUN_003ccba0(Holder00301740 *generator, Object016ab1d8 *path) /* derived nam
     PathPoint0051b980 *point = path->unknown270;
     if (!point)
         return 0;
-    const Float4 position = point->point.unaligned();
+    const Vector4 position(point->point.unaligned());
     const Float4 direction = groundDirection(point->direction30).unaligned();
     const float radius = generator->totalBackLen + 1.0f;
     const float limit = generator->cutFrontLen * 2.0f;
@@ -62,8 +63,8 @@ int FUN_003ccba0(Holder00301740 *generator, Object016ab1d8 *path) /* derived nam
     for (;;) {
         const Float4A heading = groundDirection(point->direction30);
         if (heading.x * direction.x + heading.z * direction.z < 0.0f) {
-            found = FUN_003cc8f0(&position, &direction, point, &hit.unaligned(), travelled, limit,
-                                 radius);
+            found = FUN_003cc8f0(&position.floats().unaligned(), &direction, point,
+                                 &hit.unaligned(), travelled, limit, radius);
             if (recorded) {
                 const Record003d1e80 record(0, point->point.unaligned(),
                                             point->direction30.unaligned(), found, hit);
@@ -95,8 +96,8 @@ int FUN_003ccba0(Holder00301740 *generator, Object016ab1d8 *path) /* derived nam
                 const Float4A &b = at->point;
                 const Float4A &c = point->point;
                 const Float4A &d = end->point;
-                const float toPoint = signedAreaXZ(a, b, c);
                 const float toEnd = signedAreaXZ(a, b, d);
+                const float toPoint = signedAreaXZ(a, b, c);
                 if (toPoint * toEnd < 0.0f) {
                     const float before = signedAreaXZ(c, d, a);
                     const float behind = before + (toPoint - toEnd);
@@ -105,8 +106,8 @@ int FUN_003ccba0(Holder00301740 *generator, Object016ab1d8 *path) /* derived nam
                         const Float4A cross(a.x + (b.x - a.x) * along, a.y + (b.y - a.y) * along,
                                             a.z + (b.z - a.z) * along, a.w);
                         if (!(walked + distanceXZ(b, cross) > generator->cutFrontLen + radius) ||
-                            !((cross.x - position.x) * direction.x +
-                                  (cross.z - position.z) * direction.z <
+                            !((cross.z - position.floats().z) * direction.z +
+                                  (cross.x - position.floats().x) * direction.x <
                               0.0f))
                             crossed = 1;
                         if (recorded) {
@@ -121,8 +122,8 @@ int FUN_003ccba0(Holder00301740 *generator, Object016ab1d8 *path) /* derived nam
                 at = to;
             }
         }
-        found =
-            FUN_003cc8f0(&position, &direction, end, &hit.unaligned(), travelled, limit, radius);
+        found = FUN_003cc8f0(&position.floats().unaligned(), &direction, end, &hit.unaligned(),
+                             travelled, limit, radius);
         if (recorded) {
             const Record003d1e80 record(0, end->point.unaligned(), end->direction30.unaligned(),
                                         found, hit);

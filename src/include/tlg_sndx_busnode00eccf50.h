@@ -39,13 +39,14 @@ struct Node00eccf50 { /* derived name */
     SndxVoice00f0b5d0 *voices;
 
     /* derived name: the node without a voice, a rack or references (0xec0b10 in FUN_00ec09f0,
-     * 0xec1e9b in FUN_00ec18b0) */
+     * 0xec1e9b in FUN_00ec18b0). The count is changed by `lock cmpxchg` (0xed1965) and emptied by
+     * an ordered store: the runtime's pointer is read again behind it (0xec0b2f, 0xec1eba) */
     void reset()
     {
         id = 0;
         voice = 0;
         rack = 0;
-        references = 0;
+        __atomic_store_n(&references, 0, __ATOMIC_RELEASE);
     }
 
     /* derived name: no levels and no children, every level 1; the runtime is read again ahead of
