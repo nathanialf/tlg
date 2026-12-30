@@ -1,10 +1,10 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_node.h"
-#include "tlg_game_object004ba970.h"
+#include "tlg_game_object016aa320.h"
 #include "tlg_game_object016b85e0.h"
 
 /* derived names: a test FUN_00ad1c10 and FUN_00ad2030 make (calls at 0xad1c38,
- * 0xad2369, 0xad2651): true when the int at +0x4e8 of the object is the one
+ * 0xad2369, 0xad2651): true when the player's target's Name at +0x4e8 is the one
  * at 0x57d85a4; else false when its Name at +0x568 is empty, or when the
  * node it names (of the type D_5939080 points to, usable by this thread)
  * has a component of the type D_57d4a68 points to while the int at +0xe8
@@ -26,19 +26,18 @@ struct Game004ba970 { /* derived name */
 };
 
 extern Game004ba970 *D_57c9390;
-extern const int D_57d85a4;           /* derived name */
-extern const Type00503fb0 *D_5939080; /* derived name: the node's type */
+extern const Name D_57d85a4;          /* derived name */
 extern const Type00503fb0 *D_57d4a68; /* derived name: the component's type */
 
 // Round 576D: equal when BranchFolding's tail merge leaves alone an atomic read-modify-write with an
 // unused result (the rule leaf_00857df0.cpp describes; that half alone is enough here).
 // The return block follows the walk's loop and the empty list keeps its own release of the reader count
 // by the tail-merge rule (tools/patches/llvm-3.7.1-tailmerge-01-narrow-atomic-ends-tail.patch, D96).
-/* One signature (tlg_game_object004ba970.h, round 1241E); the link does not inline it (round
+/* One signature (tlg_game_object016aa320.h); the link does not inline it (round
  * 513D: cost 325 at the link, over its threshold of 175) */
-bool FUN_004ba970(const Object004ba970 *self) /* derived name */
+bool FUN_004ba970(const SoldierTargetPlayer *self) /* derived name */
 {
-    if (self->unknown4e8 == D_57d85a4)
+    if (self->name4e8 == D_57d85a4)
         return true;
     if (self->name568.index == 0)
         return false;

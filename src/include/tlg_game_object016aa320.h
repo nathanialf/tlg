@@ -75,27 +75,38 @@ class SoldierTargetPlayer : public SoldierTarget
     u8 unknown100[0x4e0 - 0x100];
     /* +0x4e0: the player ("PlayerAi2Ext"), set by setPlayer() */
     AtomicRef0045c470<Object016b9108> reference4e0;
-    Name name4e8; /* +0x4e8 */
+    Name name4e8; /* +0x4e8: FUN_004ba970 compares it with the name at 0x57d85a4 */
     u8 unknown4ec[0x4];
     Array05943280<Name> names4f0; /* +0x4f0 */
     Array05943280<Name> names508; /* +0x508 */
     Array05943280<Name> names520; /* +0x520 */
     Array05943280<Name> names538; /* +0x538 */
     Array05943280<Name> names550; /* +0x550 */
-    Name name568;                 /* +0x568 */
+    Name name568;                 /* +0x568: a node's name (FUN_004ba970) */
     u8 unknown56c[0x590 - 0x56c];
     float unknown590; /* +0x590: a speed or a time (FUN_0043c7b0 compares it with 1.8) */
     u8 unknown594[0x5a1 - 0x594];
     bool unknown5a1; /* +0x5a1: FUN_00ac8170 goes on only while it is set (0xac8995) */
-    u8 unknown5a2[0x5a8 - 0x5a2];
+    u8 unknown5a2;   /* +0x5a2: compared with 1 (FUN_00ac8170, 0xaca9bd) */
+    u8 unknown5a3[0x5a8 - 0x5a3];
     int unknown5a8; /* +0x5a8: FUN_00abf840 takes the player as held while it is not 0 */
     u8 unknown5ac[0x5b8 - 0x5ac];
-    AtomicRef0045c470<Object016b9108> reference5b8; /* +0x5b8 */
+    /* +0x5b8: FUN_00ad1cc0 compares its name with a component's node's */
+    AtomicRef0045c470<Object016b9108> reference5b8;
     AtomicRef0045c470<Object016b9108> reference5c0; /* +0x5c0 */
     /* +0x5c8: the linked object, its two links taken out by the destructor */
     AtomicRef0045c470<Object016bdb18> linked5c8;
     Array05943280<Entry016aa320> entries5d0; /* +0x5d0 */
     u8 unknown5e8[0x8];
 };
+
+/* the target's position `time` ahead, moved by the mean of its last velocities
+ * (0x4ba640; not written) */
+Float4A FUN_004ba640(const SoldierTargetPlayer *target, float time, float window);
+
+/* true when the Name at +0x4e8 is the one at 0x57d85a4, else false when the
+ * Name at +0x568 is empty or names a node with a soldier's component while
+ * the game's int at +0xe8 of its record at +0x900 is 0 (leaf_004ba970.cpp) */
+bool FUN_004ba970(const SoldierTargetPlayer *self);
 
 #endif

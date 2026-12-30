@@ -26,4 +26,29 @@ extern "C" int sceNgs2RackGetVoiceHandle(Ngs2Handle00ecc780 *rack, u32 index,
 extern "C" int sceNgs2VoiceControl(Ngs2Handle00ecc780 *voice,
                                    const Ngs2ParamHead00ecc780 *parameters);
 
+/* derived names: the parameter block of id 5, 24 bytes: a voice's port named to
+ * another voice */
+struct Ngs2PatchParam00ed1740 { /* derived name */
+    Ngs2ParamHead00ecc780 header;
+    u32 port; /* +0x8 */
+    u32 unknownc;
+    Ngs2Handle00ecc780 *voice; /* +0x10 */
+};
+
+/* derived name: a voice's port patched to `target` (the block of id 5); in line
+ * in leaf_00eccf50.cpp (FUN_00ed1740) and in FUN_00ec18b0 (0xec1f58 to
+ * 0xec1f8f) */
+static inline void sndxVoicePatch(Ngs2Handle00ecc780 *voice, u32 port,
+                                  Ngs2Handle00ecc780 *target) /* derived name */
+{
+    Ngs2PatchParam00ed1740 parameter;
+    parameter.header.size = sizeof(parameter);
+    parameter.header.next = 0;
+    parameter.header.id = 5;
+    parameter.port = port;
+    parameter.voice = target;
+    parameter.unknownc = 0;
+    sceNgs2VoiceControl(voice, &parameter.header);
+}
+
 #endif

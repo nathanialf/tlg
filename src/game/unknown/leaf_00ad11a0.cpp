@@ -11,8 +11,10 @@
 #include "tlg_game_name.h"
 #include "tlg_game_names057d5190.h"
 #include "tlg_game_node.h"
-#include "tlg_game_object004ba970.h"
 #include "tlg_game_object0134a810.h"
+#include "tlg_game_object01388080.h"
+#include "tlg_game_object013b3a80.h"
+#include "tlg_game_object016aa320.h"
 #include "tlg_game_object016b1c18.h"
 #include "tlg_game_object016b85e0.h"
 #include "tlg_game_object057d6660.h"
@@ -377,11 +379,11 @@ void FUN_00acf090(MarkerEvent00ad3090 *event) /* derived name: "Marker.s_Pickup.
  * (FUN_00ad0020, FUN_00ad0150) */
 struct Component057d4a68;
 
-/* the object at +0x18 of the record's member at +0x50: the object it holds
- * at +0x5b8 (FUN_00ad1cc0 compares its name with the component's node's) */
+/* the record's member at +0x50, the soldiers' targets (tlg_game_holder004b6fe0.h):
+ * the player's at +0x18 */
 struct Member057c9390_38_900_50 { /* derived name */
     u8 unknown0[0x18];
-    Object004ba970 *unknown18; /* +0x18 */
+    SoldierTargetPlayer *unknown18; /* +0x18 */
 };
 
 /* what a grab of the record is: 1 at +0x24 for the test of FUN_004562f0,
@@ -431,64 +433,7 @@ struct Object057c9390 { /* derived name */
     Object016b1c18 *unknown108; /* +0x108: the save record */
 };
 
-struct Trophies00cb5f90; /* derived name */
-
-/* the script VM's thread the game's functions run on: its state at +0x8
- * (FUN_00ad4580) */
-struct ScriptThread00ad4580 { /* derived name */
-    u8 unknown0[0x8];
-    lua_State *state; /* +0x8 */
-};
-
-/* the script functions' registry (+0x40 of the game): its lock at +0x8 and
- * the thread at +0x20, null before there is one (FUN_00ad4580 reads the
- * state through it either way) */
-struct ScriptFunctions05938c40 { /* derived name */
-    u8 unknown0[0x8];
-    Mutex013847e0 mutex;          /* +0x8 */
-    ScriptThread00ad4580 *thread; /* +0x20 */
-
-    lua_State *state() const /* derived name */
-    {
-        return thread ? thread->state : 0;
-    }
-};
-
-/* the world (+0x108 of the game), as far as its readers go
- * (tlg_game_object01388080.h's World05938c40): a thread that is not the
- * writer at +0x248 takes a reader's place in the count at +0x23c and gives
- * it back with an atomic decrement */
-struct World00ad2770 { /* derived name */
-
-    void lockRead() /* derived name */
-    {
-        if (scePthreadSelf() != writer)
-            FUN_01331c10(&readers);
-    }
-
-    void unlockRead() /* derived name */
-    {
-        if (scePthreadSelf() != writer)
-            __sync_fetch_and_sub(&readers.count, 1);
-    }
-
-    u8 unknown0[0x23c];
-    ReadLock01331c10 readers; /* +0x23c */
-    u8 unknown240[0x8];
-    pthread_t writer; /* +0x248 */
-};
-
-struct Object05938c40 { /* derived name */
-    u8 unknown0[0x40];
-    ScriptFunctions05938c40 *functions; /* +0x40 */
-    u8 unknown48[0xc0];
-    World00ad2770 *world; /* +0x108 */
-    u8 unknown110[0xe58];
-    Trophies00cb5f90 *unknownf68; /* +0xf68 */
-};
-
 extern Object057c9390 *D_57c9390;
-extern Object05938c40 *D_5938c40;
 
 void FUN_00cb5f90(Trophies00cb5f90 *member, const char *name); /* derived name */
 void FUN_00a1cd10(const char *name, int progress);             /* derived name */
@@ -498,7 +443,7 @@ void FUN_00ad2cf0(MarkerEvent00ad3090 *) /* derived name */
     Object016ce308 *counts = D_57c9390->unknown108->PerpetualData.get();
     int count = ++counts->soldierKillByBoy;
     if (count >= FUN_00a285e0()->soldierHelmetDefeat)
-        FUN_00cb5f90(D_5938c40->unknownf68, "TROPHY_Pull_off_Soldier_Helmet");
+        FUN_00cb5f90(D_5938c40->trophies, "TROPHY_Pull_off_Soldier_Helmet");
     FUN_00a1cd10("TROPHY_Pull_off_Soldier_Helmet", counts->soldierKillByBoy);
     FUN_00a26130(D_57c9390->unknown108);
 }
@@ -508,7 +453,7 @@ void FUN_00ad2d70(MarkerEvent00ad3090 *) /* derived name */
     Object016ce308 *counts = D_57c9390->unknown108->PerpetualData.get();
     int count = ++counts->soldierPulseKill;
     if (count >= FUN_00a285e0()->soldierPulseKill)
-        FUN_00cb5f90(D_5938c40->unknownf68, "TROPHY_Pulse_Soldier_Defeat");
+        FUN_00cb5f90(D_5938c40->trophies, "TROPHY_Pulse_Soldier_Defeat");
     FUN_00a1cd10("TROPHY_Pulse_Soldier_Defeat", counts->soldierPulseKill);
     FUN_00a26130(D_57c9390->unknown108);
 }
@@ -1140,7 +1085,7 @@ static inline void countTricoDefeat(MarkerEvent00ad3090 *event) /* derived name 
             Object016ce308 *counts = D_57c9390->unknown108->PerpetualData.get();
             int count = ++counts->soldierRescueKill;
             if (count >= FUN_00a285e0()->soldierRescueKill)
-                FUN_00cb5f90(D_5938c40->unknownf68, "TROPHY_Trico_Soldier_Defeat");
+                FUN_00cb5f90(D_5938c40->trophies, "TROPHY_Trico_Soldier_Defeat");
             FUN_00a1cd10("TROPHY_Trico_Soldier_Defeat", counts->soldierRescueKill);
             FUN_00a26130(D_57c9390->unknown108);
         }
@@ -1213,9 +1158,10 @@ void FUN_00ad1cc0(MarkerEvent00ad3090 *event) /* derived name */
             component->captureVolumes &= ~7;
             if (D_57c9390->unknown38->unknown900->namee8 == component->Object016b9108::name)
                 FUN_00ad4580(&D_582c770, &name, &D_582c774);
-            if (Object004ba970 *holder = D_57c9390->unknown38->unknown900->unknown50->unknown18) {
+            if (SoldierTargetPlayer *holder =
+                    D_57c9390->unknown38->unknown900->unknown50->unknown18) {
                 if (Object016b85e0 *node = component->node) {
-                    Object016b9108 *held = holder->unknown5b8;
+                    Object016b9108 *held = holder->reference5b8.get();
                     if (held && held->name == node->name) {
                         const Name &part = component->part340->unknown24;
                         if (!isListed057d5190(part))
@@ -1266,7 +1212,7 @@ void FUN_00ad2770(MarkerEvent00ad3090 *event) /* derived name */
                     D_5938c40->world->lockRead();
                     FUN_00c59ef0(arm);
                     D_5938c40->world->unlockRead();
-                    if (Object004ba970 *holder =
+                    if (SoldierTargetPlayer *holder =
                             D_57c9390->unknown38->unknown900->unknown50->unknown18) {
                         Float4A nearest;
                         Float4A point;
@@ -1288,14 +1234,10 @@ void FUN_00ad2770(MarkerEvent00ad3090 *event) /* derived name */
     }
 }
 
-/* the point `time` ahead of the holder (leaf_004ba640 not written): its
- * point moved by the mean of its last velocities */
-Float4A FUN_004ba640(const Object004ba970 *holder, float time, float window); /* derived name */
-
 /* derived name: the angle in degrees at the component between a point and
  * the holder's */
 static inline float angleBetween(const Component057d4a68 *component, const Float4A &point,
-                                 const Object004ba970 *holder)
+                                 const SoldierTargetPlayer *holder)
 {
     const Float4 &from = component->position;
     float cosine = (holder->position.x - from.x) * (point.x - from.x) +
@@ -1311,8 +1253,8 @@ static inline float angleBetween(const Component057d4a68 *component, const Float
 /* derived name: how far the way from the holder to a point is free on the
  * component's navigation mesh: the point itself, where the search was
  * stopped, or the holder's when there is no answer */
-static inline Float4A reachable(const Component057d4a68 *component, const Object004ba970 *holder,
-                                const Float4A &point)
+static inline Float4A reachable(const Component057d4a68 *component,
+                                const SoldierTargetPlayer *holder, const Float4A &point)
 {
     if (component->navmesh) {
         Object016c7368 request(holder->position, point);
@@ -1321,7 +1263,7 @@ static inline Float4A reachable(const Component057d4a68 *component, const Object
         if (request.unknown70) {
             if (!request.found)
                 return point;
-            const Float4 &from = holder->position;
+            const Float4A &from = holder->position;
             return Float4A(from.x + request.hitTime * (point.x - from.x),
                            from.y + request.hitTime * (point.y - from.y),
                            from.z + request.hitTime * (point.z - from.z), from.w);
@@ -1352,7 +1294,7 @@ void FUN_00acf3a0(MarkerEvent00ad3090 *event) /* derived name */
         if (Object01343880 *found = markerComponent(event)) {
             Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
             Member057c9390_38_900 *record = D_57c9390->unknown38->unknown900;
-            Object004ba970 *holder = record->unknown50->unknown18;
+            SoldierTargetPlayer *holder = record->unknown50->unknown18;
             if (!holder) {
                 const Float4 &from = component->position;
                 const Float4 &offset = component->offset70;
@@ -1368,8 +1310,7 @@ void FUN_00acf3a0(MarkerEvent00ad3090 *event) /* derived name */
                 const Float4A ahead = FUN_004ba640(holder, 0.5f, 0.5f);
                 Float4A nearest;
                 if (FUN_002a4840(reinterpret_cast<const Float4A &>(component->position), ahead,
-                                 reinterpret_cast<const Float4A &>(holder->position),
-                                 &nearest) < 0.5f &&
+                                 holder->position, &nearest) < 0.5f &&
                     angleBetween(component, ahead, holder) > 90.0f) {
                     setPoint(component, holder->position);
                 } else {
@@ -1383,8 +1324,8 @@ void FUN_00acf3a0(MarkerEvent00ad3090 *event) /* derived name */
 
 /* derived names: the tests of a grab from the component to a point, with
  * both hands or not; the second leaves a vector behind */
-bool FUN_004562f0(Component057d4a68 *component, const Float4 &point, bool both);
-bool FUN_00455740(Component057d4a68 *component, const Float4 &point, bool both, int unknown,
+bool FUN_004562f0(Component057d4a68 *component, const Float4A &point, bool both);
+bool FUN_00455740(Component057d4a68 *component, const Float4A &point, bool both, int unknown,
                   bool *out);
 /* derived names: as FUN_004553c0, of another joint (leaf_0043c530.cpp) */
 void FUN_0043c530(Float4A *point, SimpleSoldierAi2Ext *soldier, bool isJointAsked);
@@ -1392,7 +1333,7 @@ void FUN_0043c530(Float4A *point, SimpleSoldierAi2Ext *soldier, bool isJointAske
 /* whether the holder can be grabbed now: it is not escaping, the component's
  * byte at +0x494 is set and the record's at +0x175 and +0x1e6 are clear */
 static inline bool canGrab(const Component057d4a68 *component,
-                           const Object004ba970 *holder) /* derived name */
+                           const SoldierTargetPlayer *holder) /* derived name */
 {
     return !FUN_004ba970(holder) && component->unknown494 &&
            !D_57c9390->unknown38->unknown900->unknown175 &&
@@ -1447,7 +1388,7 @@ void FUN_00ad2030(MarkerEvent00ad3090 *event) /* derived name */
                 if (data->unknown38->unknown900->unknown208) {
                     component->captureVolumes &= ~3;
                     Member057c9390_38_900 *record = data->unknown38->unknown900;
-                    Object004ba970 *holder = record->unknown50->unknown18;
+                    SoldierTargetPlayer *holder = record->unknown50->unknown18;
                     if (!holder)
                         return;
                     const Grab00ad2030 *grab = run ? record->runGrab : record->grab;
@@ -1479,7 +1420,7 @@ void FUN_00ad2030(MarkerEvent00ad3090 *event) /* derived name */
                 D_5938c40->world->lockRead();
                 FUN_00c59ef0(arm);
                 D_5938c40->world->unlockRead();
-                if (Object004ba970 *holder =
+                if (SoldierTargetPlayer *holder =
                         D_57c9390->unknown38->unknown900->unknown50->unknown18) {
                     Float4A nearest;
                     Float4A point;

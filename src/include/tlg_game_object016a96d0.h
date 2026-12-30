@@ -94,6 +94,12 @@ class Object016a96d0 : public Object016b2930 /* derived name */
      * the first entry of what the argument holds, then slot 28 */
     virtual void slot24(const Source00a8fd10 *source);
 
+    /* a control command added to the requested ones (FUN_00ad1c10, 0xad1c92) */
+    void requestCtrlCmd(const Name &name) /* derived name */
+    {
+        reqCtrlCmds.add(name);
+    }
+
   private:
     Float4A virtualPadDir;        /* +0x520: "virtualPadDir" */
     Array01343a80<Name> names530; /* +0x530 */

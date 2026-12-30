@@ -48,10 +48,12 @@ struct Motion0043c0c0 { /* derived name */
      * and others (FUN_0043c7b0; FUN_0045e660 asks all three) */
     Array05943280<Name> unknown70;
     Array05943280<Name> unknown88;
-    int unknowna0;  /* +0xa0 */
-    int unknowna4;  /* +0xa4 */
-    Name unknowna8; /* +0xa8: a node or a component, by its name */
-    u8 unknownac[0x24];
+    int unknowna0;   /* +0xa0 */
+    int unknowna4;   /* +0xa4 */
+    Name unknowna8;  /* +0xa8: a node or a component, by its name */
+    float unknownac; /* +0xac: read while +0xb0 is not over 1 (0xac8e8f, 0xaca92b) */
+    float unknownb0; /* +0xb0 */
+    u8 unknownb4[0x1c];
     int unknownd0; /* +0xd0 */
     u8 unknownd4[0x4];
     float hitForce;         /* +0xd8: nothing is hit at 0 */
@@ -104,6 +106,11 @@ struct Machines00ad5370 { /* derived name */
  * point it is at (+0xa0), the point an action is requested toward (+0xb0),
  * its state (+0xd0) and the action requested (+0xd4: 1 or 2), as the script
  * function FUN_0046b140 reads and writes them */
+struct Object00ac8170_60 { /* derived name */
+    u8 unknown0[0x4];
+    int unknown4; /* +0x4: 1 or 2 where FUN_00ac8170 goes on (0xaca967) */
+};
+
 struct Part0043c0c0_348 { /* derived name */
 
     /* where the soldier stands and when (FUN_00ac6280) */
@@ -127,8 +134,8 @@ struct Part0043c0c0_348 { /* derived name */
     int unknown54; /* +0x54 */
     int unknown58; /* +0x58 */
     u8 unknown5c[0x4];
-    u64 unknown60; /* +0x60 */
-    int unknown68; /* +0x68: whether the point after it is looked at */
+    Object00ac8170_60 *unknown60; /* +0x60 */
+    int unknown68;                /* +0x68: whether the point after it is looked at */
     u8 unknown6c[0x4];
     Float4A look70; /* +0x70 */
     float time80;   /* +0x80: until when the point after it is looked at */
@@ -293,6 +300,50 @@ struct Record00458fe0 { /* derived name */
     u64 mask8;  /* +0x8 */
 };
 
+/* derived names: a soldier's last 30 steps, each a time and a vector. FUN_0042f950 clears the
+ * first five fields (0x42fbe5 to 0x42fc06) */
+struct Moves0042f950 { /* derived name */
+
+    struct Step { /* derived name */
+        float time;
+        Float4A value; /* +0x10 */
+    };
+
+    /* the mean over the last `time` of the steps, zero without one: the newest first, back from the
+     * next one's index, until the time is used up. The same text at 0xac8ec0 and 0xac999f of
+     * FUN_00ac8170 and at 0x43b5ff of FUN_004315b0 */
+    Float4A mean(float time) const /* derived name */
+    {
+        if (count == 0)
+            return Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+        Float4A sum(0.0f, 0.0f, 0.0f, 0.0f);
+        float left = time;
+        int remaining = count;
+        int index = next;
+        while (remaining > 0 && left > 0.0f) {
+            index = index > 0 ? index - 1 : 29;
+            left -= steps[index].time;
+            sum.x += steps[index].value.x;
+            sum.y += steps[index].value.y;
+            sum.z += steps[index].value.z;
+            if (left > 0.0f)
+                --remaining;
+        }
+        const float covered = time - left;
+        if (covered > 0.0f) {
+            const float scale = 1.0f / covered;
+            return Float4A(sum.x * scale, sum.y * scale, sum.z * scale, 0.0f);
+        }
+        return Float4A(0.0f, 0.0f, 0.0f, 0.0f);
+    }
+
+    int count;         /* +0x0 */
+    int next;          /* +0x4: where the next step goes */
+    int unknown8;      /* +0x8: 0 from FUN_0042f950 */
+    Float4A unknown10; /* +0x10: zero from FUN_0042f950 */
+    Step steps[30];    /* +0x20 */
+};
+
 /* The class and its size (0x1840) are the type registration's (0x494977), over "SimpleAi2Ext"
  * (0x238cce, tlg_game_simpleai2ext.h); a field whose comment quotes a name has it from there. */
 struct SimpleSoldierAi2Ext : Object01343880 {
@@ -400,10 +451,18 @@ struct SimpleSoldierAi2Ext : Object01343880 {
     float time4a4; /* +0x4a4: until when it does not call (FUN_00acb430) */
     u8 unknown4a8[0x2c];
     float time4d4; /* +0x4d4: until when it is not hit again */
-    u8 unknown4d8[0x14];
+    /* +0x4dc: +0x520 as FUN_00ac8170 last kept it; +0x4d8: the gaps between two such times
+     * summed, 0 again behind one over 0.5 (0xacaa34 to 0xacaa74) */
+    float time4d8;
+    float time4dc;
+    u8 unknown4e0[0xc];
     float time4ec;    /* +0x4ec: until when a climber may fall */
     float unknown4f0; /* +0x4f0 */
-    u8 unknown4f4[0x10];
+    /* +0x4f4, +0x4f8: +0x520 kept by FUN_00ac8170, the first only where the second is over
+     * 0.1 old or the first is not behind (0xaca8bc to 0xaca8f4) */
+    float time4f4;
+    float time4f8;
+    u8 unknown4fc[0x8];
     float fallHeight; /* +0x504 */
     u8 unknown508[0xc];
     float time514; /* +0x514 */
@@ -411,7 +470,8 @@ struct SimpleSoldierAi2Ext : Object01343880 {
     float time520; /* +0x520: a time (FUN_00ac1020 notes it and compares with it) */
     u8 unknown524[0xc];
     int unknown530; /* +0x530: above 2, above 0 or neither (FUN_00acb430) */
-    u8 unknown534[0x8];
+    u8 unknown534[0x4];
+    int unknown538; /* +0x538: 13 from FUN_0042f950 */
     int unknown53c; /* +0x53c */
     u8 unknown540[0xa];
     bool unknown54a; /* +0x54a: it looks at the point at +0x570 */
@@ -420,7 +480,9 @@ struct SimpleSoldierAi2Ext : Object01343880 {
     Float4A look570; /* +0x570 */
     u8 unknown580[0x2c];
     float unknown5ac; /* +0x5ac: above 0, FUN_00abfac0 takes the long limit */
-    u8 unknown5b0[0x3f8];
+    u8 unknown5b0[0x10];
+    Moves0042f950 moves; /* +0x5c0 */
+    u8 unknown9a0[0x8];
     AtomicRef0045c470<SoldierTargetInfo> held9a8; /* +0x9a8 */
     Array05943280<Float4A> history;               /* +0x9b0: 16-byte points, the last one read */
     Name name9c8;                                 /* +0x9c8 */
@@ -452,7 +514,9 @@ struct SimpleSoldierAi2Ext : Object01343880 {
     u8 unknowna7c[0x4];
     float timea80;  /* +0xa80 */
     int unknowna84; /* +0xa84: 1 from the first mode's end, when it is 0 (0xac73eb) */
-    u8 unknowna88[0x2e0];
+    u8 unknowna88[0x230];
+    int unknowncb8; /* +0xcb8: compared with 1 and 2 */
+    u8 unknowncbc[0xac];
     Object016b3a88 *unknownd68; /* +0xd68: "SoldierVolumeEntity" (leaf_004673d0.cpp's) */
 
     /* leaf_0042e5e0.cpp; in line in FUN_00463a90 */
@@ -511,6 +575,10 @@ static_assert(offsetof(SimpleSoldierAi2Ext, held9a8) == 0x9a8 &&
                   offsetof(SimpleSoldierAi2Ext, unknown487) == 0x487 &&
                   offsetof(SimpleSoldierAi2Ext, unknown48e) == 0x48e &&
                   offsetof(SimpleSoldierAi2Ext, time520) == 0x520 &&
+                  offsetof(SimpleSoldierAi2Ext, time4f8) == 0x4f8 &&
+                  offsetof(SimpleSoldierAi2Ext, unknown538) == 0x538 &&
+                  offsetof(SimpleSoldierAi2Ext, moves) == 0x5c0 &&
+                  offsetof(SimpleSoldierAi2Ext, unknowncb8) == 0xcb8 &&
                   offsetof(SimpleSoldierAi2Ext, state390) == 0x390 &&
                   offsetof(SimpleSoldierAi2Ext, record) == 0x3a8 &&
                   offsetof(SimpleSoldierAi2Ext, name3e4) == 0x3e4 &&

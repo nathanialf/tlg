@@ -11189,7 +11189,7 @@ FUN_00201b70 src/game/unknown/leaf_00201b70.cpp _Z12FUN_00201b70P14Object00201b7
 FUN_003deb20 src/game/unknown/leaf_003deb20.cpp _ZN16PathView00315bf010drawWidthsEPK9PathPoint
 FUN_0046f770 src/game/unknown/leaf_0046f770.cpp _Z12FUN_0046f770P9lua_State
 FUN_0046f980 src/game/unknown/leaf_0046f980.cpp _Z12FUN_0046f980P9lua_State
-FUN_004ba970 src/game/unknown/leaf_004ba970.cpp _Z12FUN_004ba970PK14Object004ba970
+FUN_004ba970 src/game/unknown/leaf_004ba970.cpp _Z12FUN_004ba970PK19SoldierTargetPlayer
 FUN_0052d3e0 src/game/unknown/leaf_0052d3e0.cpp _Z12FUN_0052d3e0P12Work0052d3e0
 FUN_006423c0 src/game/unknown/leaf_006423c0.cpp _Z12FUN_006423c0v
 FUN_006424c0 src/game/unknown/leaf_006424c0.cpp _Z12FUN_006424c0v

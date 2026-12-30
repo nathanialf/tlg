@@ -267,15 +267,6 @@ void FUN_00ecc5d0(SndxVoice00f0b5d0 *voice, int decoder) /* derived name */
     }
 }
 
-/* derived names: the parameter block of id 5, 24 bytes: a voice named to
- * another (the ints at +0x8 and +0xc are 0 at the one site) */
-struct Ngs2PatchParam00ed1740 { /* derived name */
-    Ngs2ParamHead00ecc780 header;
-    u32 unknown8;
-    u32 unknownc;
-    Ngs2Handle00ecc780 *voice; /* +0x10 */
-};
-
 /* derived names: the parameter block of id 2, 16 bytes: a level for one of a voice's ports */
 struct Ngs2LevelParam00ecd060 { /* derived name */
     Ngs2ParamHead00ecc780 header;
@@ -350,20 +341,6 @@ void FUN_00ecccc0(Node00eccf50 *node) /* derived name */
 }
 
 void FUN_00ed13a0(float unknown0);
-
-/* derived name: a voice's port patched to `target` (the block of id 5) */
-static inline void sndxVoicePatch(Ngs2Handle00ecc780 *voice, u32 port,
-                                  Ngs2Handle00ecc780 *target) /* derived name */
-{
-    Ngs2PatchParam00ed1740 parameter;
-    parameter.header.size = sizeof(parameter);
-    parameter.header.next = 0;
-    parameter.header.id = 5;
-    parameter.unknown8 = port;
-    parameter.voice = target;
-    parameter.unknownc = 0;
-    sceNgs2VoiceControl(voice, &parameter.header);
-}
 
 /* derived name: the voices of one kind of a group started: event 1 to voice
  * 0 of each one's rack; for kind 1 voice 0 of the runtime's rack at +0x68

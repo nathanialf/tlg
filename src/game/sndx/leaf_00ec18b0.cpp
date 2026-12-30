@@ -42,12 +42,9 @@ struct Ngs2LimiterParam00ec18b0 { /* derived name */
  * room, the scope's slot taken off, the output's settings or the runtime's nodes set by the scope,
  * the patch's racks given their settings, the slot's variables set, and a half chosen again; -8 for
  * a patch the half has no room for, -14 without racks, -7 for a scope other than 0 and 1 */
-// NONMATCHING: a draft. Linked: 656 instructions of 1,627 (2,560 of 7,547 B), 447 aligned.
-// Written: 0xec18b0 to 0xec1f19, 0xec1f97 to 0xec2009, 0xec328c to the end.
-// Not written: 0xec1f19 to 0xec1f97 (with the racks' +0x28 zero, voice 0 of the runtime's rack at
-// +0x70 given the block of id 5 that names voice 0 of the one at +0x68) and 0xec2009 to 0xec328c.
-// The racks' names: the base reads the patch's racks once for a rack (0xec349a, 0xec3504); here
-// they are read again behind the name's copy.
+// NONMATCHING: a draft. Linked: 677 instructions of 1,627 (2,668 of 7,547 B), 471 aligned.
+// Written: 0xec18b0 to 0xec2009, 0xec328c to the end.
+// Not written: 0xec2009 to 0xec328c.
 int FUN_00ec18b0(u32 half, const Patch00efba20 *patch, u32 handle) /* derived name */
 {
     const u32 scope = patch->scope;
@@ -142,6 +139,14 @@ int FUN_00ec18b0(u32 half, const Patch00efba20 *patch, u32 handle) /* derived na
             for (i = 0; i < kNodes; ++i)
                 D_5a8dfa0->nodes[i].reset();
         }
+        if (!racks->entryCounts[1]) {
+            Ngs2Handle00ecc780 *target;
+            Ngs2Handle00ecc780 *source;
+            Ngs2Handle00ecc780 *rack68 = D_5a8dfa0->rack68;
+            sceNgs2RackGetVoiceHandle(D_5a8dfa0->rack70, 0, &target);
+            sceNgs2RackGetVoiceHandle(rack68, 0, &source);
+            sndxVoicePatch(target, 0, source);
+        }
         for (i = 0; i < patch->rackCount; ++i) {
             Rack00ebf6b0 *rack = &racks->racks[patch->racks[i].rack];
             u32 k;
@@ -175,10 +180,11 @@ int FUN_00ec18b0(u32 half, const Patch00efba20 *patch, u32 handle) /* derived na
                      patch->nodes[i].name ? patch->nodes[i].name : D_15251ec, 0x20);
         place->nodeCount = patch->nodeCount;
         for (i = 0; i < patch->rackCount; ++i) {
-            copyName(place->slots[patch->scope].rackNames[i],
-                     patch->racks[i].name ? patch->racks[i].name : D_15251ec, 0x20);
-            if (patch->racks[i].settings && *patch->racks[i].settings)
-                FUN_00ec3630(place, patch->scope, i, patch->racks[i].settings);
+            const RackEntry00ec0170 *entry = &patch->racks[i];
+            copyName(place->slots[patch->scope].rackNames[i], entry->name ? entry->name : D_15251ec,
+                     0x20);
+            if (entry->settings && *entry->settings)
+                FUN_00ec3630(place, patch->scope, i, entry->settings);
         }
         place->slots[patch->scope].rackNameCount = patch->rackCount;
         if (patch->settings && *patch->settings)
