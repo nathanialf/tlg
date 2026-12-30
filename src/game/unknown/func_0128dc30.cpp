@@ -576,9 +576,9 @@ inline void Track016d7a88::walkSharesToOne()
     whole[2] = 1.0f;
     if (restarted) {
         if (unknown7c == 1) {
-            unknown8c = 1.0f;
-            unknown90[0] = 1.0f;
+            unknown90[0] = 1.0f; /* the pair ahead of the first (0x1282657, 0x1282663, 0x1282677) */
             unknown90[1] = 1.0f;
+            unknown8c = 1.0f;
         } else {
             unknown8c = 0.0f;
             memset(unknown90, 0, sizeof(unknown90)); /* one store of both (0x12826d8) */
@@ -786,14 +786,14 @@ inline void Object016c2e58::raiseSlope()
     slopea90.frame40.unknown0.y = height;
 }
 
-// NONMATCHING: written whole. 23748 bytes against 23647; 3592 of its 3884 instructions align
-// with the base's 3849, registers and frame slots hidden, 2650 of them equal in place,
-// registers and slots read (round 3128F, carried() named in the link's inlined
+// NONMATCHING: written whole. 23748 bytes against 23647; 3596 of its 3885 instructions align
+// with the base's 3849, registers and frame slots hidden, 2651 of them equal in place,
+// registers and slots read (round 3132F, carried() named in the link's inlined
 // list; without that line it stays a call). Its frame is 0x440 bytes, the base's
 // 0x400. The rays' four values (0x1283ca9, 0x1283cb7, 0x1283cc5) are the base's highest cells
 // under the canary, from 0x3a0. Open from earlier rounds and not read again: x's square and y's
 // where a leg's reach is measured (0x12860e5), the axis's lanes behind the switch (0x1284daa).
-// Open from round 3124F: the feet's running pointer, which starts at 0x104 in the base (0x12853c5)
+// Open from round 3124F: the feet's running offset, which starts at 0x104 in the base (0x1284b38)
 // and at 0 here; the copied frame at 0x1284cf8, in the shared place in the base (0x340), in another
 // here. Open from round 3126F: the rotation's address at 0x128667b, whose store at 0x1286702 goes
 // through the object here. Open from round 3128F: the shares' stores at 0x1282748 and 0x128275d,

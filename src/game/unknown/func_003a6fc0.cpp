@@ -97,7 +97,10 @@ inline void Object016a8e30::resetFields()
     unknown310.set(0.0f, 0.0f, 0.0f, 0.0f);
     unknown320.set(0.0f, 0.0f, 0.0f, 0.0f);
     unknown330.set(0.0f, 0.0f, 0.0f, 0.0f);
-    unknown340.set(0.0f, 0.0f, 0.0f, 0.0f);
+    unknown340 = 0.0f;
+    unknown344 = 0.0f;
+    unknown348 = 0.0f;
+    unknown34c = 0.0f;
     unknown350.set(0.0f, 0.0f, 0.0f, 0.0f);
     unknown360 = 0;
     unknown370.set(0.0f, 0.0f, 0.0f, 0.0f);

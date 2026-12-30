@@ -404,9 +404,14 @@ class Object016a8e30 : public Object016b9108 /* derived name */
     Float4A unknown310;                          /* +0x310 */
     Float4A unknown320;                          /* +0x320 */
     Float4A unknown330;                          /* +0x330 */
-    Float4A unknown340;                          /* +0x340 */
-    Float4A unknown350;                          /* +0x350 */
-    int unknown360;                              /* +0x360 */
+    /* +0x340: four words of their own, copied one by one (0x39e0c9 to 0x39e0ea);
+     * the first and the last read as floats (0x3a65df, 0x39a60d) */
+    float unknown340;
+    float unknown344;   /* +0x344 */
+    float unknown348;   /* +0x348 */
+    float unknown34c;   /* +0x34c */
+    Float4A unknown350; /* +0x350 */
+    int unknown360;     /* +0x360 */
     u8 unknown364[0xc];
     Float4A unknown370;                           /* +0x370 */
     Array01343a80<Element016a8e30_380> values380; /* +0x380 */

@@ -873,3 +873,15 @@ FUN_00ec0c60 (636 of 667 before, equal: 667 bytes, 188 of 188), both in first-us
 stands at 0x15c1b1c), and FUN_00ec15d0 stands between FUN_00ec1170 and FUN_00ec18b0. The form moved nothing in
 FUN_00ed43a0, FUN_00f03000 and FUN_00f035f0, which were left as they were (point 4). FUN_00ec0170 is equal in the form
 only with `hasOwnPatch()` (its second site 0xebf912 in FUN_00ebf860), which puts its five slots at the base's.
+
+## D186. `FORCEINLINE` on `inverted(const Matrix01343890 &)` under D174 (II): first use, FUN_00776bd0 (2026-12-30)
+
+**The function.** `inverted()` (a derived name, tlg_game_matrix01343890.h): a 4 by 4 matrix's inverse by cofactors, the identity where the determinant's size is not over 1e-5.
+
+**What the base shows.** The body stands in line at four places in two functions, with no call: FUN_00776bd0 twice (the tests at 0x776fd0 and 0x7770d0) and FUN_00791820 twice (0x792089, 0x792159), where a second matrix is inverted twice in the same way (0x792499, 0x792588). It is another computation than `invertRows()` (D180, and the decision that put `FORCEINLINE` on it): the determinant's size has its sign cleared (`vandps` at 0x776fc0, 0x792075) where FUN_01343ce0 chooses between the determinant and its opposite (0x1343f01 to 0x1343f06); each cofactor carries its own sign; one scale serves every lane (0x777099, 0x792125).
+
+**Measured (round 3020S, tree s, mini link on the build host, tags w495a to w500a).** Written once without a mark the body stays a call at both sites of FUN_00776bd0: the inliner's own remark gives cost 690 against a threshold of 325. With `FORCEINLINE` the link has one sign clear, two tests and no call, as the base (0x776fc0, 0x776fd0, 0x7770d0), and FUN_00776bd0 goes from 470 to 522 aligned instructions of 711. The header's sieve: 2,821 units read it, none differs new against old; five units that do not compile in the worker's shadow either were not cleared there and are the gate's to show.
+
+**Source forms excluded.** The body written out twice in the unit (a measurement only: two texts of one function). `invertRows()` over an identity matrix (round 3016S: a blend at the sign where the base has none).
+
+**Decision.** `FORCEINLINE` stands on `inverted()` under D174 (II): the base's bytes show the body in line at four sites at a cost of about twice the limit, which no placement of the body reaches. No compiler change. The mark is this function's alone; it does not license the mark elsewhere.

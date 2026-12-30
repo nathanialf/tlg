@@ -118,6 +118,77 @@ static FORCEINLINE bool invertRows(const Float4A *m, Float4A *result) /* derived
     return false;
 }
 
+/* derived name: the matrix's inverse, the identity where the determinant's size is not over 1e-5.
+ * In line at four sites of the base: FUN_00776bd0's two (the tests at 0x776fd0 and 0x7770d0) and
+ * FUN_00791820's two (0x792089, 0x792159); a second matrix is inverted twice there in the same way
+ * (0x792499, 0x792588). The two of a pair share one determinant and one size. FORCEINLINE: the
+ * compiler's own cost of the body is 690 against its limit of 325, and the base has no call at
+ * these sites. Another computation than invertRows(): the size has its sign cleared (`vandps` at
+ * 0x776fc0, 0x792075) where FUN_01343ce0 chooses between the determinant and its opposite
+ * (0x1343f01 to 0x1343f06), each cofactor carries its own sign, one scale (0x777099, 0x792125)
+ * serves every lane where that function turns the scale as well (0x134410c), and a matrix is
+ * returned whichever way the test goes */
+static FORCEINLINE Matrix01343890 inverted(const Matrix01343890 &matrix) /* derived name */
+{
+    const Float4A *m = matrix.rows;
+    Matrix01343890 result(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f,
+                          0.0f, 0.0f, 0.0f, 1.0f);
+    const float m00 = m[0][0];
+    const float m01 = m[0][1];
+    const float m02 = m[0][2];
+    const float m03 = m[0][3];
+    const float m10 = m[1][0];
+    const float m11 = m[1][1];
+    const float m12 = m[1][2];
+    const float m13 = m[1][3];
+    const float m20 = m[2][0];
+    const float m21 = m[2][1];
+    const float m22 = m[2][2];
+    const float m23 = m[2][3];
+    const float m30 = m[3][0];
+    const float m31 = m[3][1];
+    const float m32 = m[3][2];
+    const float m33 = m[3][3];
+    const float zw01 = m02 * m13 - m03 * m12;
+    const float zw02 = m02 * m23 - m03 * m22;
+    const float zw03 = m02 * m33 - m03 * m32;
+    const float zw12 = m12 * m23 - m13 * m22;
+    const float zw13 = m12 * m33 - m13 * m32;
+    const float zw23 = m22 * m33 - m23 * m32;
+    /* derived names: the first row of the inverse, not yet scaled */
+    const float first = m11 * zw23 - m21 * zw13 + m31 * zw12;
+    const float second = -(m01 * zw23 - m21 * zw03 + m31 * zw02);
+    const float third = m01 * zw13 - m11 * zw03 + m31 * zw01;
+    const float fourth = -(m01 * zw12 - m11 * zw02 + m21 * zw01);
+    const float determinant = m00 * first + m10 * second + m20 * third + m30 * fourth;
+    if (fabsf(determinant) > 1e-5f) {
+        const float xy01 = m00 * m11 - m01 * m10;
+        const float xy02 = m00 * m21 - m01 * m20;
+        const float xy03 = m00 * m31 - m01 * m30;
+        const float xy12 = m10 * m21 - m11 * m20;
+        const float xy13 = m10 * m31 - m11 * m30;
+        const float xy23 = m20 * m31 - m21 * m30;
+        const float scale = 1.0f / determinant;
+        result.rows[0][0] = first * scale;
+        result.rows[0][1] = second * scale;
+        result.rows[0][2] = third * scale;
+        result.rows[0][3] = fourth * scale;
+        result.rows[1][0] = -(m10 * zw23 - m20 * zw13 + m30 * zw12) * scale;
+        result.rows[1][1] = (m00 * zw23 - m20 * zw03 + m30 * zw02) * scale;
+        result.rows[1][2] = -(m00 * zw13 - m10 * zw03 + m30 * zw01) * scale;
+        result.rows[1][3] = (m00 * zw12 - m10 * zw02 + m20 * zw01) * scale;
+        result.rows[2][0] = (m13 * xy23 - m23 * xy13 + m33 * xy12) * scale;
+        result.rows[2][1] = -(m03 * xy23 - m23 * xy03 + m33 * xy02) * scale;
+        result.rows[2][2] = (m03 * xy13 - m13 * xy03 + m33 * xy01) * scale;
+        result.rows[2][3] = -(m03 * xy12 - m13 * xy02 + m23 * xy01) * scale;
+        result.rows[3][0] = -(m12 * xy23 - m22 * xy13 + m32 * xy12) * scale;
+        result.rows[3][1] = (m02 * xy23 - m22 * xy03 + m32 * xy02) * scale;
+        result.rows[3][2] = -(m02 * xy13 - m12 * xy03 + m32 * xy01) * scale;
+        result.rows[3][3] = (m02 * xy12 - m12 * xy02 + m22 * xy01) * scale;
+    }
+    return result;
+}
+
 /* the product a * b: each row of a carried through b. Local to its unit: in
  * line before the unit's vectoriser at 0xc55fec and 0xc593cb (the position
  * read after each is its sums: `vmovss; vextractps` at 0xc562f2, 0xc596b9),

@@ -43,7 +43,8 @@ static inline void setLength(Float4A &v, float length)
  * clamped cosine, in degrees), the turn's half angle's sine as the cosine a
  * quarter turn back over this file's VECTOR_HALF, its cosine in w. The
  * same work as FUN_0102ff00's (func_0102fcb0.cpp), over this file's constants. */
-// NONMATCHING: round 3130F: compiled alone 297 instructions for 295, the frame the base's (0xa8).
+// NONMATCHING: round 3132F: linked, 1493 bytes against 1472 and 300 instructions against 296, 23 of
+// them equal in place; the frame is the base's (0xa8).
 // Left: the second direction's loads, x, z, y here and z, x, y in the base (0x1280647); the
 // fraction, stored at the entry here and kept in xmm10 in the base (0x1280607 to 0x1280698); the
 // registers that follow from the two.

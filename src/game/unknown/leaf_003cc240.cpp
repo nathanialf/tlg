@@ -12,10 +12,11 @@ void lua_pushinteger(lua_State *L, int n); /* hks_lua_pushinteger.cpp */
  * distance not read); returns 1, or 0 without a condor. The generator is
  * read through a copy of the condor's reference to it, dropped at once
  * (FUN_0031de50's form). */
-// NONMATCHING: mini (run r1112, with its callees' units) 1079 bytes for 1079, 205 of 238 in place,
-// 125 bytes apart. The loop's count and end are the base's (0x3cc41f to 0x3cc44d, 0x3cc618 to
-// 0x3cc624). Left: the first corner's registers (0x3cc3c5: xmm8 in the base, xmm2 here), the order
-// of its two products (0x3cc43c, z first in the base) and the cosine's sum (0x3cc52e).
+// NONMATCHING: 1077 bytes for 1079, 246 bytes differ (round 3086D, linked in a mini with its
+// callees' units). Left, all in canAlongLine(): the first corner's z is in xmm1 (xmm3 in the base,
+// 0x3cc3ce) and the registers after it follow; the pointer's step and the index stand behind the
+// squares (0x3cc449); the two moves at 0x3cc4a8 are exchanged; the loop's index is stepped ahead
+// of its compare (0x3cc61c; the base compares first, from 2)
 int FUN_003cc240(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;

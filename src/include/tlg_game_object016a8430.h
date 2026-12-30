@@ -8,6 +8,7 @@
 #include "tlg_game_block.h"
 #include "tlg_game_condorai2slidecontroller.h"
 #include "tlg_game_entry0134b7a0.h"
+#include "tlg_game_heading.h"
 #include "tlg_game_object016b2930.h"
 #include "tlg_game_object016b2468.h"
 #include "tlg_game_object016b9108.h"
@@ -53,36 +54,6 @@ struct PathPoint003c6b30 {     /* derived name */
 struct Space003c6b30 {       /* derived name */
     float value;             /* +0x0 */
     u8 unknown4[0xb0 - 0x4]; /* not traced */
-};
-
-/* derived names: a direction on the ground */
-struct Heading003cc240 {
-    float x;
-    float z;
-
-    /* made of unit length, zero for one of no length (the epsilon the square
-     * of 1e-5f, 0x14d4944) */
-    void normalize() /* derived name */
-    {
-        const float lengthSquared = x * x + z * z;
-        const float scale =
-            lengthSquared - 1e-5f * 1e-5f > 0.0f ? 1.0f / sqrtf(lengthSquared) : 0.0f;
-        x = scale * x;
-        z = scale * z;
-    }
-
-    /* the angle in degrees to another one, the cosine kept to [-1, 1] here
-     * (three branches, 0x3cc53e to 0x3cc54e) and by the arc cosine's own
-     * bounds (the minimum and the select at 0x3cc556) */
-    float degreesTo(const Heading003cc240 &other) const /* derived name */
-    {
-        float cosine = x * other.x + z * other.z;
-        if (cosine > 1.0f)
-            cosine = 1.0f;
-        else if (cosine < -1.0f)
-            cosine = -1.0f;
-        return acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f;
-    }
 };
 
 /* derived names: a sample's two floats, copied together (one 8-byte move,
@@ -198,7 +169,9 @@ struct Holder00301740 : Counted00c14bc0 { /* derived name */
     }
 
     /* whether the line at +0x588 (three points or more) can be walked for a
-     * distance: no turn on the ground of more than 120 degrees before it. A
+     * distance: no turn on the ground of more than 120 degrees before it. The
+     * turns are measured by heading.cpp's functions: 0x3cc516 to 0x3cc52e are
+     * degreesBetweenXYZ()'s order, the direction before given first. A
      * body in the class: over the inliner's cost in FUN_003cc240's unit, held
      * in line there by the link (its answer is an integer up to 0x3cc63e) */
     int canAlongLine(const float &distance) const /* derived name */
@@ -207,23 +180,20 @@ struct Holder00301740 : Counted00c14bc0 { /* derived name */
         const float firstZ = line588.at(0).z;
         float x = line588.at(1).x;
         float z = line588.at(1).z;
-        Heading003cc240 heading = {x - firstX, z - firstZ};
-        heading.normalize();
-        const float dx = firstX - x;
-        const float dz = firstZ - z;
-        float length = sqrtf(dx * dx + dz * dz);
+        Float4 heading(x - firstX, 0.0f, z - firstZ, 0.0f);
+        normalizeXZ(heading);
+        float length = sqrtf(lengthSquaredXZ(Float4(firstX - x, 0.0f, firstZ - z, 0.0f)));
         const int count = line588.size();
         for (int i = 1; i < count - 1; ++i) {
             const Float4A *corner = &line588.at(i); /* derived name */
             const float nextX = corner[1].x;
             const float nextZ = corner[1].z;
-            Heading003cc240 next = {nextX - x, nextZ - z};
-            next.normalize();
-            if (next.degreesTo(heading) > 120.0f)
+            Float4 next(nextX - x, 0.0f, nextZ - z, 0.0f);
+            normalizeXZ(next);
+            if (degreesBetweenXYZ(heading, next) > 120.0f)
                 return 0;
-            const float stepX = corner->x - nextX;
-            const float stepZ = corner->z - nextZ;
-            length += sqrtf(stepX * stepX + stepZ * stepZ);
+            length +=
+                sqrtf(lengthSquaredXZ(Float4(corner->x - nextX, 0.0f, corner->z - nextZ, 0.0f)));
             if (length > distance)
                 return 1;
             heading = next;

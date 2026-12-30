@@ -70,11 +70,11 @@ void Object016ace40::slot6(const Start00774760 *start)
  * own direction up, after the blend and the turn at +0xb0, the pose's own taken off, and put so
  * that the joint of the Name at +0xfc stands at the place, the offset at +0xd0 let go by the
  * transition's fraction. The hit at +0x70 is the path's point, and the second link is set to it */
-// NONMATCHING: 3,672 bytes of the base's 3,688, 470 of its 711 instructions equal in the aligned
-// compare; not equal: the two inverses (0x776e84 to 0x7771a7), where the base clears the sign of
-// the determinant for its size (0x776fc0) and ours chooses between it and its opposite; the place
-// of one load (0x7773f3); the frame, 0x208 bytes in the base and 0x1d8 in ours; the rest of the
-// unequal ones by their registers and cells
+// NONMATCHING: 3,640 bytes of the base's 3,688, 522 of its 711 instructions equal in the aligned
+// compare; not equal: the order of the two inverses' products (0x776e84 to 0x7771a7), where ours
+// loads the first element of the second row ahead of the first product and the base at 0x776f6b;
+// the frame, 0x208 bytes in the base and 0x1e8 in ours; the rest of the unequal ones by their
+// registers and cells
 void Object016ace40::slot8(Start00774760 *pose)
 {
     unknown68->rotDelta.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
@@ -109,15 +109,11 @@ void Object016ace40::slot8(Start00774760 *pose)
             FUN_01343890(&frame, rotation.xyzw, origin);
             /* derived names: the frame turned back, the identity where it has none, made for
              * each end (0x776e5c to 0x7770b6, 0x7770fe to 0x77719c) */
-            Matrix01343890 startFrame(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-                                      1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-            invertRows(frame.rows, startFrame.rows);
+            const Matrix01343890 startFrame = inverted(frame);
             const float start = edge.position.x * startFrame.rows[0][2] +
                                 edge.position.y * startFrame.rows[1][2] +
                                 edge.position.z * startFrame.rows[2][2] + startFrame.rows[3][2];
-            Matrix01343890 endFrame(1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f, 0.0f, 0.0f, 0.0f, 0.0f,
-                                    1.0f, 0.0f, 0.0f, 0.0f, 0.0f, 1.0f);
-            invertRows(frame.rows, endFrame.rows);
+            const Matrix01343890 endFrame = inverted(frame);
             const float end = edge.end.x * endFrame.rows[0][2] + edge.end.y * endFrame.rows[1][2] +
                               edge.end.z * endFrame.rows[2][2] + endFrame.rows[3][2];
             int along = 0;
@@ -144,7 +140,8 @@ void Object016ace40::slot8(Start00774760 *pose)
         const Float4 front =
             FUN_007a5f70(part.way.edges, index, unknown164, 0, part.unknown54, gone);
         Float4A up;
-        FUN_007a5d90(&up.x, part.way.edges, index, unknown164, 0, part.unknown54, gone);
+        const int way = unknown164; /* derived name: read ahead of the edges (0x7773f0) */
+        FUN_007a5d90(&up.x, part.way.edges, index, way, 0, part.unknown54, gone);
         const Float4A facing = rotationFacing(front, up);
         if (unknown68->State == 21) {
             const float turn = /* derived name */

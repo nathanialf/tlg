@@ -208,3 +208,5 @@ _ZN13Entry00c59f20D2Ev
 _ZN14Object016ab1d812copySettingsEPKS_
 # A foot's joint carried up, a function of func_0128dc30.cpp, in line in FUN_01282210 (0x128539e to 0x1285b3e; one site).
 _Z7carriedRK13Frame016c1128RK12Foot016c2ed8RK7Float4Af
+# sndxApplyPatch(): the runtime unit's function in line in FUN_00ec18b0 (round 2906E)
+_Z14sndxApplyPatchP13Racks00ebf6b0PK13Patch00efba20
