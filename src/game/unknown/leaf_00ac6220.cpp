@@ -1,60 +1,51 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object00abf490.h"
+#include "tlg_game_simplesoldierai2ext.h"
+#include "tlg_game_soldiers00481ec0.h"
 
-/* derived names: slot 2 of a soldier AI mode, slot 2 of the vtable at
- * 0x16b3730 (its pointer at 0x16b3750), the vtable stored by FUN_00abf490
- * (slot 3 returns the mode's id, "AIMODE_SOL_Init": leaf_00ac7410.cpp): when
- * the int at +0x480 of the owner's (+0x8) record at +0x0 is set, returns the
- * owner's pointer at +0x70; otherwise, when the record's int at +0x90 is 0,
- * the byte at +0x1e6 of the object at +0x900 of the record at +0x38 of the
- * object the pointer at 0x57c9390 holds is 0 and the mode's int at +0x24 is
- * 4, what FUN_00abf840 returns for the owner; else null. The types are not
- * traced beyond these fields. Class and method unknown. */
-struct Record00ac6220 { /* derived name */
-    u8 unknown0[0x90];
-    int unknown90;
-    u8 unknown94[0x480 - 0x94];
-    int unknown480;
-};
-
-struct Member057c9390_38_900 { /* derived name */
-    u8 unknown0[0x1e6];
-    bool unknown1e6;
-};
-
+/* derived names: the world as seen from here (leaf_00ac7c90.cpp's view) */
 struct Member057c9390_38 { /* derived name */
     u8 unknown0[0x900];
-    Member057c9390_38_900 *unknown900;
+    Object00481ec0 *unknown900; /* +0x900 */
 };
 
 struct Object057c9390 { /* derived name */
     u8 unknown0[0x38];
-    Member057c9390_38 *unknown38;
+    Member057c9390_38 *unknown38; /* +0x38 */
 };
 
 extern Object057c9390 *D_57c9390;
 
+/* derived names: the mode "AIMODE_SOL_Init" as this function reads it */
 struct Mode00ac6220 { /* derived name */
     u8 unknown0[0x8];
-    Object00abf490 *unknown8;
-    u8 unknown10[0x24 - 0x10];
-    int unknown24;
+    Object00abf490 *holder; /* +0x8 */
+    u8 unknown10[0x14];
+    int step; /* +0x24: 0 from slot 5 (0xac62d2), 1 to 4 from slot 6 (0xac65ed to 0xac6990) */
 };
 
-// NONMATCHING: 81 bytes for 87, all alike but the frame and the last call: the base calls FUN_00abf840
-// and returns behind a frame (0xac6270) where this jumps to it. The callee's type is not the cause: a
-// sibling's slot 2 joins the same call with a loaded pointer and jumps (0xac0fcf). The rowed
-// FUN_013f33a0 ends so because an address left the function in its own file and the link took it out
-// again (func_0102fcb0.cpp); what would do it here is not found.
+/* derived names: slot 2 of a soldier AI mode, slot 2 of the vtable at
+ * 0x16b3730 (its pointer at 0x16b3750; slot 3 returns the mode's name,
+ * "AIMODE_SOL_Init": leaf_00ac7410.cpp): the mode to go to: the last one
+ * while the soldier's int at +0x480 is set; else, once the mode's step is 4
+ * and the soldier is not suspended nor the soldiers' flag at +0x1e6 set, the
+ * one FUN_00abf840 chooses; else null. */
+// NONMATCHING: 81 bytes for 87, all alike but the frame and the last call: the base calls
+// FUN_00abf840 and returns behind a frame (0xac6270) where this jumps to it. The frame's cause is a
+// local whose address one of the tests hands to a function of another file, taken in line at the
+// link: a diagnostic with the step's test made so gave the base's 87 bytes (round 2836C, r236d).
+// The tests of `suspend` and of +0x1e6 are not it (FUN_00ac7c90 asks both and jumps, 0xac7f2b), nor
+// is the callee (FUN_00ac0fa0 jumps to it, 0xac0fcf): the test of +0x480 or that of the step.
+// Which, and through what function, is not found.
 State00abf750 *FUN_00ac6220(Mode00ac6220 *self) /* derived name */
 {
-    Object00abf490 *owner = self->unknown8;
-    if (static_cast<Record00ac6220 *>(owner->owner)->unknown480 != 0) {
-        return owner->unknown70;
+    Object00abf490 *holder = self->holder;
+    if (static_cast<const SimpleSoldierAi2Ext *>(holder->owner)->unknown480 != 0) {
+        return holder->unknown70;
     }
-    if (static_cast<Record00ac6220 *>(owner->owner)->unknown90 != 0 ||
-        D_57c9390->unknown38->unknown900->unknown1e6 || self->unknown24 != 4) {
+    if (static_cast<const SimpleSoldierAi2Ext *>(holder->owner)->suspend != 0 ||
+        D_57c9390->unknown38->unknown900->unknown1e6 || self->step != 4) {
         return 0;
     }
-    return owner->FUN_00abf840();
+    return holder->FUN_00abf840();
 }

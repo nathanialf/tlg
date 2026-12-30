@@ -30,9 +30,9 @@ static const u32 kMaxAutomations = 0xffff; /* derived name */
  * its nodes from the arena, their count from the configuration (256 by
  * default, at least 1, at most 65535), every node put on the free list, none
  * counted, the lock free; returns 0 (FUN_00f0cf70's twin, leaf_00f0d0f0.cpp) */
-// NONMATCHING: 382 bytes for 378, 76/110: FUN_00f0cf70's residual exactly (the last node's address
-// split into a `lea` before the loop and `add rcx, -32` after it; the loop's registers follow).
-// Round 1214B, one compile.
+// NONMATCHING: registers only, 98 of 109 in place, 378 bytes as the base. From 0xf0eea6 to 0xf0eecf
+// the base has the list's head in rcx, the last node in rdx, the walk in rsi and the count in rdi;
+// here they are rdi, rcx, rdx and rsi (FUN_00f0cf70's residual, leaf_00f0d0f0.cpp).
 int FUN_00f0ed90(SndxArena *arena, void *config) /* derived name */
 {
     u32 count;
@@ -44,14 +44,12 @@ int FUN_00f0ed90(SndxArena *arena, void *config) /* derived name */
         static_cast<Node05ace480 *>(sndxArenaTake(arena, count * sizeof(Node05ace480)));
     if (record) {
         if (count != 0) {
-            /* the last node heads the free list once every node is put on it */
-            Node05ace480 *const last = nodes + count - 1;
             Node05ace480 *free = record->freeNodes;
             for (u32 i = 0; i < count; ++i) {
                 nodes[i].next = free;
                 free = &nodes[i];
             }
-            record->freeNodes = last;
+            record->freeNodes = free;
         }
         record->nodes = nodes;
         record->capacity = count;

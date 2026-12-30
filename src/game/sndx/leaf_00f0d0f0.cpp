@@ -40,11 +40,9 @@ static const u32 kMaxXfaderShortcuts = 0xffff; /* derived name */
  * 0x5aa21e8 and its steps from the arena, their count from the
  * configuration (256 by default, at least 1, at most 65535), every step put
  * on the free list, none used, the lock free; returns 0 */
-// NONMATCHING: 382 bytes for 378, 76/110. The guard and the loop are equal in shape; the last step's
-// address is now taken before the loop (steps + count - 1) but the compiler splits it: `lea rcx,
-// [rcx+r14]` before the loop and `add rcx, -16` after it, where the base has one `lea rdx,
-// [rdx+r14-0x10]` in the preheader; the loop's registers follow from that (base rcx/rdx/rsi/rdi, here
-// rsi/rcx/rdi/rdx, and `add rsi, 0x10` for `lea`). Rounds 1210B and 1214B, three compiles.
+// NONMATCHING: registers only, 98 of 109 in place, 378 bytes as the base. From 0xf0d086 to 0xf0d0af
+// the base has the list's head in rcx, the last step in rdx, the walk in rsi and the count in rdi;
+// here they are rdi, rcx, rdx and rsi.
 int FUN_00f0cf70(SndxArena *arena, void *config) /* derived name */
 {
     u32 count;
@@ -56,14 +54,12 @@ int FUN_00f0cf70(SndxArena *arena, void *config) /* derived name */
         static_cast<Step00f0d330 *>(sndxArenaTake(arena, count * sizeof(Step00f0d330)));
     if (record) {
         if (count != 0) {
-            /* the last step heads the free list once every step is put on it */
-            Step00f0d330 *const last = steps + count - 1;
             Step00f0d330 *free = record->free;
             for (u32 i = 0; i < count; ++i) {
                 steps[i].next = free;
                 free = &steps[i];
             }
-            record->free = last;
+            record->free = free;
         }
         record->steps = steps;
         record->capacity = count;

@@ -3,6 +3,7 @@
 #include "tlg_game_direction.h"
 #include "tlg_game_distancexz.h"
 #include "tlg_game_float4a_sums.h"
+#include "tlg_game_footturn.h"
 #include "tlg_game_ground003cc8f0.h"
 #include "tlg_game_heading.h"
 #include "tlg_game_name.h"
@@ -41,8 +42,8 @@ Name D_57d1ad0(D_156814d);
  * mesh, and the angle is the one between the path's end and that way's start.
  * With the query's fourth argument, or bit 5 of "dispFlags", the points and
  * the answers are recorded in the generator. */
-// NONMATCHING: 328/1422 instructions in place, 7076 of 7126 bytes,
-// 1,036 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
+// NONMATCHING: 119/1422 instructions in place, 7112 of 7126 bytes,
+// 977 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
 // this file's VECTOR_EPSILON and VECTOR_ONE (0x57d1ab0, 0x57d1ac0).
 void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                   Query003c8210 *query) /* derived name */
@@ -234,9 +235,7 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                 const Float4A &first = route.unknown10;
                 const Float4A &second = route.unknown20;
                 approachDir = directionXZ(first, second);
-                const float cosine = dotProductXYZ(towards, approachDir);
-                connectAngle =
-                    acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f;
+                connectAngle = degreesBetween(towards, approachDir);
                 routeLength = distanceXZ(second, first);
                 if (recorded) {
                     generator->recorder.points.push(Record003d1d90{first, none, 0});
@@ -262,10 +261,8 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                     approachDir = directionXZ(Float4A(before), Float4A(last));
                     const Vector4 &first = points.at(0);
                     const Vector4 &second = points.at(1);
-                    const float cosine =
-                        dotProductXYZ(towards, directionXZ(Float4A(first), Float4A(second)));
                     connectAngle =
-                        acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f;
+                        degreesBetween(towards, directionXZ(Float4A(first), Float4A(second)));
                     if (recorded) {
                         const Vector4 &end = points.at(points.size() - 1);
                         generator->recorder.points.push(Record003d1d90{Float4A(end), none, 0});

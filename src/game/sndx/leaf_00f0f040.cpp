@@ -298,7 +298,9 @@ void FUN_00f0fa90(void *owner, const char *text, char *out, u64 *length) /* deri
 }
 
 /* derived name: the argument pushed at `index` (0 the first) as a pair of
- * numbers, zeros when the stack holds no such argument */
+ * numbers, zeros when the stack holds no such argument; a text is read by the
+ * runtime's own parse (0xf0fcb0 to 0xf0fda7, as 0xec0570 to 0xec0678 in
+ * FUN_00ec0170) */
 static inline Pair00f0f040 parsedPair(ParsedArguments00f0fe30 *parsed, u32 index) /* derived name */
 {
     const u32 depth = parsed->count - 1 - index;
@@ -306,22 +308,19 @@ static inline Pair00f0f040 parsedPair(ParsedArguments00f0fe30 *parsed, u32 index
         Pair00f0f040 zero = {0.0f, 0.0f};
         return zero;
     }
-    return argumentPair(parsed->at(depth));
+    const Argument00f0f040 *argument = parsed->at(depth);
+    if (!argument->isText())
+        return argument->pair;
+    const s16 number = (s16)(s32)sndxParseFloat(argument->text);
+    Pair00f0f040 pair;
+    pair.low = number;
+    pair.high = number;
+    return pair;
 }
 
 /* derived name: up to 8 pairs of 16-bit numbers `text` evaluates to for
  * `owner`, and how many it evaluates to (not cut to 8); none without a
  * text */
-// NONMATCHING: the loop, its two exits, the overflow form of the depth test and the count
-// stored after it (0 from before the call when the stack is empty) are the base's; the
-// index starts from its own `xor edi, edi` after the four constants, where the base's is
-// rbx, the zero made before the call (one `xor ebx, ebx` for the index and the stored
-// count), so the registers differ from there (rdi/r8 against rbx/rsi). Measured: the
-// count's zero extension sits in the loop's preheader in the IR, CodeGenPrepare keeps
-// that block, and the index's zero is not merged with the call argument's (MachineCSE
-// merges a cheap instruction only into an immediate successor). A 64-bit bound read
-// before the loop puts the extension in the guard's block but loses the stored count's
-// zero (and swaps the two exits).
 void FUN_00f0fbf0(void *owner, const char *text, Shorts00f0f040 *out, u32 *count,
                   u64 *length) /* derived name */
 {

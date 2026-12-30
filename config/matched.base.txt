@@ -16534,3 +16534,4 @@ FUN_00ec15d0 src/game/sndx/leaf_00ec3c00.cpp _Z12FUN_00ec15d0P18RecordHalf05a8df
 FUN_00ec0c60 src/game/unknown/leaf_00ebf620.cpp _Z12FUN_00ec0c60jjPKc
 FUN_00ec0170 src/game/unknown/leaf_00ebf620.cpp _Z12FUN_00ec0170PKc
 FUN_00ec3630 src/game/sndx/leaf_00ec3630.cpp _Z12FUN_00ec3630P18RecordHalf05a8df90jjPKc
+FUN_00f0fbf0 src/game/sndx/leaf_00f0f040.cpp _Z12FUN_00f0fbf0PvPKcP14Shorts00f0f040PjPm
