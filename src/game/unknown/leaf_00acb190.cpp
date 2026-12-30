@@ -258,10 +258,11 @@ static bool sendOld(Mode00ac8170 *self, const Object00481ec0 *game, int way, int
                 const float x = mover->pos.x - goal.x;
                 const float z = mover->pos.z - goal.z;
                 const float distance = sqrtf(x * x + z * z);
+                const float limit = isMoving ? 90.0f : 60.0f;
                 if (distance > (isMoving ? 1.3f - 0.8f : 1.3f) + speed * 0.1f &&
                     distance < (isMoving ? 1.55f : 1.45f) + speed * 0.1f) {
                     const Float4A toGoal = goal - mover->pos;
-                    if (FUN_00441cd0(mover, toGoal) <= (isMoving ? 90.0f : 60.0f) && mover->mesh) {
+                    if (FUN_00441cd0(mover, toGoal) <= limit && mover->mesh) {
                         const float scale = 1.0f / distance;
                         Object016c7368 request(
                             mover->pos,
@@ -271,13 +272,12 @@ static bool sendOld(Mode00ac8170 *self, const Object00481ec0 *game, int way, int
                         FUN_00912740(mover->mesh, &request);
                         if (request.found == 0) {
                             sendTarget(mover, 3);
-                            isSent = true;
+                            return true;
                         }
                     }
                 }
             }
-            if (!isSent && speed <= 2.0f && mover->unknown380->target >= 0 &&
-                mover->unknown380->target <= 7) {
+            if (speed <= 2.0f && mover->unknown380->target >= 0 && mover->unknown380->target <= 7) {
                 const Float4A ahead = FUN_004ba640(runner, 0.73333335f, 0.5f);
                 const float x = mover->pos.x - ahead.x;
                 const float z = mover->pos.z - ahead.z;
@@ -300,12 +300,11 @@ static bool sendOld(Mode00ac8170 *self, const Object00481ec0 *game, int way, int
  * target stands and how high its two points are over the soldier, 2 or 3 where the soldiers grant
  * the claim, and 1 or 5 otherwise. Then a target sent by the way, and where none was, the
  * soldier's times and marks from 0xaca7d1 */
-// NONMATCHING: 2,028 instructions against the base's 2,048 (a mini); 1,693 pair in a sequence match
-// over mnemonic and operand kinds, a read by rip being one kind, and 846 of those are the same
-// text, the offset by rip left out. 0xac93dc to 0xac96df pairs 1 of 129, 0xac9f1a to 0xaca065 40 of
-// 54, 0xaca065 to 0xaca146 21 of 41. The base has the body of a sent target again in the ways 2
-// and 1 (0xac9015 to 0xac9058, 0xac974c to 0xac9772), ours goes to a shared one. Of the callees
-// named by their addresses FUN_002a4840, FUN_00455740, FUN_00488f70, FUN_004560f0, FUN_004593b0,
+// NONMATCHING: 2,060 instructions against the base's 2,048 (a mini); 1,826 pair in a sequence
+// match over mnemonic and operand kinds, a read by rip being one kind, and 907 of those are the
+// same text, the offset by rip left out. 0xac93aa to 0xac93dc pairs 0 of 12, 0xac93dc to 0xac96df
+// 92 of 129, 0xac9f1a to 0xaca065 40 of 54, 0xaca065 to 0xaca146 21 of 41. Of the callees named by
+// their addresses FUN_002a4840, FUN_00455740, FUN_00488f70, FUN_004560f0, FUN_004593b0,
 // FUN_004ba640 and FUN_00912740 have no row
 void FUN_00ac8170(Mode00ac8170 *self, float step) /* derived name */
 {
@@ -486,8 +485,12 @@ void FUN_00ac8170(Mode00ac8170 *self, float step) /* derived name */
                         bool isTurning = soldier->unknown468 == 0;
                         if (isTurning) {
                             const Motion0043c0c0 *motion = soldier->motion340;
-                            const bool isSteady = motion->unknownb0 <= 1.0f;
-                            const float side = isSteady ? motion->unknownac : 0.0f;
+                            float side = 0.0f;
+                            bool isSteady = false;
+                            if (motion->unknownb0 <= 1.0f) {
+                                side = motion->unknownac;
+                                isSteady = true;
+                            }
                             if (isSteady && side >= -1.0f && side <= 1.25f)
                                 isTurning = false;
                         }

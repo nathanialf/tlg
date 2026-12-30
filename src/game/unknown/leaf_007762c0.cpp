@@ -62,6 +62,41 @@ void Object016ace40::slot6(const Start00774760 *start)
     unknown164 = 1;
 }
 
+/* derived name: a point through the matrix, its rows scaled by the point's lanes and the fourth row
+ * added. INFERRED to make the whole point: each of its six sites reads the third lane alone, which
+ * is all the base makes (0x7770dc to 0x7770ec with 0x7771b5, and 0x7771a0 to 0x7771c6, in
+ * FUN_00776bd0; two ends at each of FUN_00791820's two sites) */
+inline Float4A carried(const Float4A &point, const Matrix01343890 &matrix) /* derived name */
+{
+    return Float4A(point.x * matrix.rows[0][0] + point.y * matrix.rows[1][0] +
+                       point.z * matrix.rows[2][0] + matrix.rows[3][0],
+                   point.x * matrix.rows[0][1] + point.y * matrix.rows[1][1] +
+                       point.z * matrix.rows[2][1] + matrix.rows[3][1],
+                   point.x * matrix.rows[0][2] + point.y * matrix.rows[1][2] +
+                       point.z * matrix.rows[2][2] + matrix.rows[3][2],
+                   1.0f);
+}
+
+/* derived name: whether a walk at the signed speed along the edge goes toward the edge's far end,
+ * by which end has the greater third lane in the frame, each end carried through the frame turned
+ * back; 0 where the speed is 0. The base has this run at three sites: 0x776e5c to 0x777205 in
+ * FUN_00776bd0, and FUN_00791820's two, behind the matrices made at 0x791ee3 and 0x79231c, which
+ * share the end from 0x792678 to 0x7926bd. The frame is turned back for each end: the size of its
+ * determinant is tested twice (0x776fd0, 0x7770d0) and each arm has its own scale (0x777099,
+ * 0x777157). The matrix is the caller's: FUN_00791820's two stand in arms of which one runs, and
+ * have cells of their own (rbp-0xb0 and rbp-0x70) */
+inline int walkedForward(const Matrix01343890 &frame, const PathPoint00b0bbf0 &edge, float speed)
+{
+    const float start = carried(edge.position, inverted(frame)).z;
+    const float end = carried(edge.end, inverted(frame)).z;
+    int along = 0;
+    if (speed > 0.0f)
+        along = end >= start;
+    else if (speed < 0.0f)
+        along = end <= start;
+    return along;
+}
+
 /* FUN_00776bd0: slot 8 of the vtable at 0x16ace40 (the word at 0x16ace90), as Object016ad930's
  * (FUN_0079b9f0): the body's two deltas cleared, then, where the first link's support is one of
  * the path's points, the place the link's distance off that point's side; in the state 21 the
@@ -70,12 +105,12 @@ void Object016ace40::slot6(const Start00774760 *start)
  * own direction up, after the blend and the turn at +0xb0, the pose's own taken off, and put so
  * that the joint of the Name at +0xfc stands at the place, the offset at +0xd0 let go by the
  * transition's fraction. The hit at +0x70 is the path's point, and the second link is set to it */
-// NONMATCHING: 3,656 bytes of the base's 3,688; 567 of its 711 instructions equal in the aligned
-// compare, 652 by shape; the frame is 0x208 bytes in the base and 0x1f8 in ours. Not equal: the
-// order of the two inverses' reads and products (0x776e66 to 0x7771a7): ours reads the first row's
-// fourth element ahead of the second row's third and the base behind it (0x776e66, 0x776e6b), and
-// the base reads the second row's second element at 0x776f36, ours ahead of the first product;
-// the rest by registers and cells
+// NONMATCHING: 3,656 bytes of the base's 3,688; 563 of its 711 instructions equal in the aligned
+// compare, 649 by shape; the frame is 0x208 bytes in the base and 0x1f8 in ours. Not equal: the
+// order and the registers of the inverse's reads and products (0x776e61 to 0x7771b5): the base
+// reads the second row's second element at 0x776f36, behind the two-lane products, ours ahead of
+// the first of them; the cells written at 0x776df6 to 0x776e4f and read at 0x7771ca, 0x77722e and
+// 0x777234; the rest by registers and cells
 void Object016ace40::slot8(Start00774760 *pose)
 {
     unknown68->rotDelta.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
@@ -107,20 +142,7 @@ void Object016ace40::slot8(Start00774760 *pose)
         if (body->State == 21) {
             const float speed = pose->unknown70.z; /* derived name */
             const Matrix01343890 &frame = matrixOf(rotation.xyzw, origin);
-            /* derived names: the frame turned back, the identity where it has none, made for
-             * each end (0x776e5c to 0x7770b6, 0x7770fe to 0x77719c) */
-            const Matrix01343890 startFrame = inverted(frame);
-            const float start = edge.position.x * startFrame.rows[0][2] +
-                                edge.position.y * startFrame.rows[1][2] +
-                                edge.position.z * startFrame.rows[2][2] + startFrame.rows[3][2];
-            const Matrix01343890 endFrame = inverted(frame);
-            const float end = edge.end.x * endFrame.rows[0][2] + edge.end.y * endFrame.rows[1][2] +
-                              edge.end.z * endFrame.rows[2][2] + endFrame.rows[3][2];
-            int along = 0;
-            if (speed > 0.0f)
-                along = end >= start;
-            else if (speed < 0.0f)
-                along = end <= start;
+            const int along = walkedForward(frame, edge, speed);
             Record0136ad80 record;
             record.edge = index;
             record.unknown4 = along;

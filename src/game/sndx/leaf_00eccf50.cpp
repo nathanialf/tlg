@@ -494,10 +494,12 @@ static void startRacks(Racks00ebf6b0 *racks, u32 kind) /* derived name */
     if (kind == 0) {
         nodes = D_5a8dfa0->nodes;
         for (i = 0; i < kNodes; ++i) {
-            const u32 users = nodes[i].users;
+            const s32 users = nodes[i].users;
+            /* the first call stands ahead of the loop (0xec3123), the count tested against 1
+             * behind it (0xec3128): one loop for all the users gives neither */
             if (users) {
                 FUN_00eccf50(&nodes[i], 0);
-                for (k = 1; k != users; ++k)
+                for (s32 n = 1; n != users; ++n)
                     FUN_00eccf50(&nodes[i], 0);
             }
         }
@@ -533,14 +535,15 @@ int sndxApplyPatch(Racks00ebf6b0 *racks, const Patch00efba20 *patch) /* derived 
     if (!patch || patch->scope > 1)
         return -7;
     if (patch->scope == 1) {
-        if (patch->settings && *patch->settings) {
+        const char *settings = patch->settings;
+        if (settings && *settings) {
             Ngs2Handle00ecc780 *output;
             char setting[0x40];
             char name[0x20];
             char value[0x20];
             const char *rest;
             sceNgs2RackGetVoiceHandle(D_5a8dfa0->rack68, 0, &output);
-            for (rest = FUN_00ed2db0(patch->settings, setting, sizeof(setting), D_15c2248, 0);
+            for (rest = FUN_00ed2db0(settings, setting, sizeof(setting), D_15c2248, 0);
                  *rest || setting[0];
                  rest = FUN_00ed2db0(rest, setting, sizeof(setting), D_15c2248, 0)) {
                 FUN_00ed2db0(FUN_00ed2db0(setting, name, sizeof(name), D_14ccdc0, 0), value,
@@ -633,15 +636,15 @@ int sndxApplyPatch(Racks00ebf6b0 *racks, const Patch00efba20 *patch) /* derived 
             for (port = 0; port < 8; ++port)
                 sndxVoiceLevel(voice, port, 1.0f);
             if (first) {
-                SndxRuntime05a8dfa0 *runtime = D_5a8dfa0;
-                Node00eccf50 *node = &runtime->nodes[patch->nodes[i].index];
+                Node00eccf50 *node = &D_5a8dfa0->nodes[patch->nodes[i].index];
                 node->voice = handle;
                 node->id = entry->node;
                 if (patch->scope == 1)
-                    patchRacks(runtime->rack70, 0, handle);
+                    patchRacks(D_5a8dfa0->rack70, 0, handle);
             }
             for (next = k + 1; next < patch->rackCount; ++next) {
-                if (patch->nodes[i].index == patch->racks[next].node)
+                const RackEntry00ec0170 *candidate = &patch->racks[next];
+                if (patch->nodes[i].index == candidate->node)
                     break;
             }
             if (next < patch->rackCount) {
