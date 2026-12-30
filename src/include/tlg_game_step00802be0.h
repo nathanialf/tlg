@@ -32,9 +32,9 @@ struct Links00804df0 { /* derived name */
  * +0x58, the ones at +0x80 and +0x98 objects with a name at +0x24. Nothing
  * else of them is traced. */
 struct Branch00804df0 : Object016b9108 { /* derived name */
-    u8 unknown24[0x4];
-    Name name28; /* +0x28 */
-    int skip;    /* +0x2c: set, its length is not counted (FUN_00804640) */
+    Name objName;                        /* +0x24: "m_objName" in the log at 0x7ff9a4 */
+    Name name28;                         /* +0x28 */
+    int skip;                            /* +0x2c: set, its length is not counted (FUN_00804640) */
 };
 
 struct Cue00804df0 : Object016b9108 { /* derived name */

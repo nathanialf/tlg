@@ -29,7 +29,8 @@ class Entry016ae1c0 : public Object016b9108 /* derived name */
         return static_cast<Entry016ae1c0 *>(object);
     }
 
-    u8 unknown24[0x1c];
+    Name name24; /* +0x24: logged where its node is missing (0x7ffa59) */
+    u8 unknown28[0x18];
     AtomicRef0045c470<Object016b9108> unknown40; /* +0x40 */
     AtomicRef0045c470<Object016b9108> unknown48; /* +0x48 */
     AtomicRef0045c470<Object016b9108> unknown50; /* +0x50 */
@@ -69,7 +70,8 @@ class Slot016ae1c0 : public Object016b9108 /* derived name */
      * in any case (FUN_007f1290, FUN_007f9b40; leaf_008043f0.cpp) */
     void FUN_007f4cd0(Object016ae088 *manager); /* derived name */
 
-    u8 unknown24[0x8];
+    Name name24; /* +0x24: logged where its node is missing (0x7ff932) */
+    u8 unknown28[0x4];
     Name name2c; /* +0x2c */
     Name name30; /* +0x30 */
     u8 unknown34[0x3c];
@@ -134,6 +136,9 @@ class Object016ae1c0 : public LinkedEntity0138c3b0 /* derived name */
     {
         return name268;
     }
+
+    /* the demo's step (FUN_007fa080 calls it, 0x7fefc3; leaf_00802be0.cpp) */
+    void FUN_007ff7e0(); /* derived name */
 
     /* puts the object back in its first state: as FUN_007ff680, with the
      * entries' values and slots and the slots' nodes let go too, the name
@@ -224,6 +229,19 @@ class Object016ae1c0 : public LinkedEntity0138c3b0 /* derived name */
     int unknown434;                      /* +0x434: 0 from the constructor */
     int unknown438;                      /* +0x438: the same */
 };
+
+/* derived name: the character of a name: the manager's, else the demo's own */
+static inline Slot016ae1c0 *findChara(Object016ae1c0 *demo, const Name &name)
+{
+    const Object016ae088 *manager = demo->table260;
+    for (unsigned i = 0; i < manager->DemoUseChara.size(); ++i)
+        if (manager->DemoUseChara.at(i).get()->name == name)
+            return Slot016ae1c0::of(manager->DemoUseChara.at(i).get());
+    for (unsigned i = 0; i < demo->slots298.size(); ++i)
+        if (demo->slots298.at(i).get()->name == name)
+            return Slot016ae1c0::of(demo->slots298.at(i).get());
+    return 0;
+}
 
 /* derived name: the length in frames of the demo's current state by its
  * transCond (leaf_00804640.cpp) */

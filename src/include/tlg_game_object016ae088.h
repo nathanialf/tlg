@@ -127,7 +127,9 @@ class Object016ae088 : public Object016c81c0 /* derived name */
     /* +0x2e94: bit 0 and bit 1 read by FUN_008028b0, bit 2 at 0x7fd345,
      * bit 3 turns on FUN_007f3190's log, bit 4 at 0x7ef13e */
     int dbgFlags;
-    PoolRef01343090<Pool007ec5a0> pool2e98; /* +0x2e98 */
+
+    void FUN_007f3190(const char *format, ...); /* derived name: the log, on by bit 3 */
+    PoolRef01343090<Pool007ec5a0> pool2e98;     /* +0x2e98 */
 };
 
 /* derived name: the initialise step, called by the game's start (0x1ddcfa;

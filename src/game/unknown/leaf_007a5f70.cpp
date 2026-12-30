@@ -11,11 +11,13 @@
  * the way the neighbour is walked from here (0x7a60e7 to 0x7a60fa). The
  * vector is returned by value: it is built in place in either arm (0x7a5fcb,
  * 0x7a601c) and the side is not read again behind its stores (0x7a60ac) */
-// NONMATCHING: 705 bytes for 702, 152 of 169 instructions alike with registers masked (a mini, round
-// 2676S). One instruction too many: the result address is copied to rax at the return, which the base
-// does not do (0x7a622b; docs/COOKBOOK.md: a function local at the link); its four callers are not
-// written yet. Left beside it: y is summed ahead of x in the base (0x7a6139), x first here, and the
-// registers of the other side (0x7a60d6 to 0x7a611a)
+// NONMATCHING: 705 bytes for 702, 170 instructions for 169, 138 alike and 168 by mnemonic (a
+// mini, round 3010S). One instruction too many: the result address is copied to rax at the return,
+// which the base does not do (0x7a622b): a function local to its file returns so (docs/COOKBOOK.md,
+// ArgumentPromotion). The base calls it four times and holds no pointer to it: 0x776512, 0x7773eb,
+// 0x79b1be and 0x79beee, none of whose functions is matched yet. Left beside it: y is summed ahead
+// of x in the base (0x7a6139), x first here, and the registers of the other side (0x7a60d6 to
+// 0x7a611a)
 Float4 FUN_007a5f70(const PathPoint00b0bbf0 *path, int index, int forward, unsigned mask,
                     float reach, float distance) /* derived name */
 {

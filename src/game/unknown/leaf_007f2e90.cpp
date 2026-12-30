@@ -314,19 +314,6 @@ int FUN_007ecec0(lua_State *state) /* derived name */
     return 1;
 }
 
-/* derived name: the character of a name: the manager's, else the demo's own */
-static inline Slot016ae1c0 *findChara(Object016ae1c0 *demo, const Name &name)
-{
-    const Object016ae088 *manager = demo->table260;
-    for (unsigned i = 0; i < manager->DemoUseChara.size(); ++i)
-        if (manager->DemoUseChara.at(i).get()->name == name)
-            return Slot016ae1c0::of(manager->DemoUseChara.at(i).get());
-    for (unsigned i = 0; i < demo->slots298.size(); ++i)
-        if (demo->slots298.at(i).get()->name == name)
-            return Slot016ae1c0::of(demo->slots298.at(i).get());
-    return 0;
-}
-
 /* derived name: the equipment of a cue ("name:joint" each) made again: a
  * copy of the manager's object under the name put on the character's joint */
 static inline void equip(Object016ae1c0 *demo, Cue00804df0 *cue)
