@@ -22,6 +22,7 @@ class Object016ace40 : public Object00774560 /* derived name */
     Object016ace40(const Name &name); /* FUN_00775ec0 */
     virtual ~Object016ace40();
     virtual void slot6(const Start00774760 *start); /* FUN_007762c0 */
+    virtual void slot8(Start00774760 *pose);        /* FUN_00776bd0 */
     virtual void slot14(Pose0077bac0 *pose);        /* FUN_00777b10 */
     virtual void slot17(Pose0077bac0 *pose);        /* FUN_00777cb0 */
 

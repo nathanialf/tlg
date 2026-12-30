@@ -33,7 +33,10 @@ int FUN_003c9df0(lua_State *state) /* derived name */
     FUN_00c8d380(&second, &length);
     const float asked = length; /* read ahead of the path (0x3c9f89) */
     {
-        /* the reference is dropped here (0x3c9fd3), behind the length's store */
+        /* D183: from the path's read (0x3c9f82) no branch of the base goes past the scope's end:
+         * the two there (0x3c9f94, 0x3c9f9f) are the reference's own taking. Its release stands
+         * at the end (0x3c9fd3 to 0x3c9fe8), behind the length's store (0x3c9fcb); the next
+         * statement is at 0x3ca045 */
         const Ref00503fb0<Object016ab1d8> current = condor->path570();
         float rest = current.get()->FrontRest - generator->cutFrontLen;
         rest = rest > 0.0f ? rest : 0.0f;

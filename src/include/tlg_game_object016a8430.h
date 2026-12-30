@@ -234,8 +234,15 @@ struct Holder00301740 : Counted00c14bc0 { /* derived name */
     int flipNearSlidePath;    /* +0xf4: "flipNearSlidePath" */
     u8 unknownf8[0x4];
     int moveFront; /* +0xfc: "moveFront" */
-    u8 unknown100[0x454 - 0x100];
-    float unknown454; /* +0x454: the length FUN_003ce380 builds to with no fourth argument */
+    u8 unknown100[0x310 - 0x100];
+    Float4A unknown310; /* +0x310 */
+    Float4A unknown320; /* +0x320 */
+    u8 unknown330[0x348 - 0x330];
+    float unknown348; /* +0x348 */
+    u8 unknown34c[0x440 - 0x34c];
+    Float4A unknown440; /* +0x440: a direction, stored whole at 0x31ea8b */
+    int unknown450;     /* +0x450: set behind the direction (0x31eaa9) */
+    float unknown454;   /* +0x454: the length FUN_003ce380 builds to with no fourth argument */
     u8 unknown458[0x4f8 - 0x458];
     /* +0x4f8: the line FUN_003ce380 builds from with no third argument */
     Array05943280<Float4A> line4f8;

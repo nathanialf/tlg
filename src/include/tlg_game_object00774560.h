@@ -306,7 +306,9 @@ struct Part0079af40 { /* derived name */
 struct Part007762c0 { /* derived name */
     /* +0x0: what the character's step leaves of its sensorAvailableFlags (FUN_00719c40) */
     int sensorFlags; /* derived name */
-    u8 unknown4[0x14];
+    u8 unknown4[0x4];
+    int id; /* +0x8: tested against an edge's flags by slot 8 (0x776dd8), as Part0079af40's */
+    u8 unknownc[0xc];
     Edges007a5270 way; /* +0x18 */
     u8 unknown40[0x14];
     float unknown54; /* +0x54 */

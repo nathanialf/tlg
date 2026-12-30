@@ -581,8 +581,7 @@ inline void Track016d7a88::walkSharesToOne()
             unknown90[1] = 1.0f;
         } else {
             unknown8c = 0.0f;
-            unknown90[0] = 0.0f;
-            unknown90[1] = 0.0f;
+            memset(unknown90, 0, sizeof(unknown90)); /* one store of both (0x12826d8) */
         }
     }
     /* derived name: the speed the shares are walked at (0x12826e4 to 0x12826fb) */
@@ -653,9 +652,9 @@ inline void Object016c2e58::sidesOfWay(const Frame016c1128 &slope)
     float behind = 0.0f;
     if (share > 1e-10f) {
         const float x = last.x - first.x;
-        const float y = last.y - first.y;
         const float z = last.z - first.z;
-        const float apart = sqrtf(x * x + y * y + z * z);
+        const float y = last.y - first.y; /* the height last (0x1283917, 0x1283932, 0x128394e) */
+        const float apart = sqrtf(x * x + z * z + y * y);
         if (apart > 0.1f) {
             const float degrees = degreesApart(moving, Float4(x, y, z, 0.0f));
             const float part = partBetween(apart, 0.1f, 0.4f);
@@ -787,9 +786,9 @@ inline void Object016c2e58::raiseSlope()
     slopea90.frame40.unknown0.y = height;
 }
 
-// NONMATCHING: written whole. 23764 bytes against 23647; 3591 of its 3885 instructions align
+// NONMATCHING: written whole. 23748 bytes against 23647; 3592 of its 3884 instructions align
 // with the base's 3849, registers and frame slots hidden, 2650 of them equal in place,
-// registers and slots read (round 3126F's second send, carried() named in the link's inlined
+// registers and slots read (round 3128F, carried() named in the link's inlined
 // list; without that line it stays a call). Its frame is 0x440 bytes, the base's
 // 0x400. The rays' four values (0x1283ca9, 0x1283cb7, 0x1283cc5) are the base's highest cells
 // under the canary, from 0x3a0. Open from earlier rounds and not read again: x's square and y's
@@ -797,7 +796,9 @@ inline void Object016c2e58::raiseSlope()
 // Open from round 3124F: the feet's running pointer, which starts at 0x104 in the base (0x12853c5)
 // and at 0 here; the copied frame at 0x1284cf8, in the shared place in the base (0x340), in another
 // here. Open from round 3126F: the rotation's address at 0x128667b, whose store at 0x1286702 goes
-// through the object here.
+// through the object here. Open from round 3128F: the shares' stores at 0x1282748 and 0x128275d,
+// through the object in the base and through addresses made ahead here; the point copied whole at
+// 0x1285760, in two halves here.
 /* derived names: the track's three shares are walked to the record's (none
  * while the fade's state is 2), then its three at +0x8c to one, quicker while
  * it does not fade in; the first point of the first entry is laid on the plane
