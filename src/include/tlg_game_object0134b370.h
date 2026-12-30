@@ -7,6 +7,7 @@
 #include "tlg_types.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_object0134a810.h"
+#include "tlg_game_vector.h"
 #include "tlg_math.h"
 #include "tlg_simd.h"
 
@@ -60,14 +61,14 @@ class Object0134b370 : public Request00912740 /* derived name */
         return unknownf4;
     }
 
-    const Array01343a80<Vec4> &points() const /* derived name */
+    const Array01343a80<Vector4> &points() const /* derived name */
     {
         return vectors;
     }
 
     /* the same to write: FUN_002ee7a0 puts the two ends asked for back over
      * the path's first and last points (0x2ee868, 0x2ee887) */
-    Array01343a80<Vec4> &points() /* derived name */
+    Array01343a80<Vector4> &points() /* derived name */
     {
         return vectors;
     }
@@ -104,20 +105,20 @@ class Object0134b370 : public Request00912740 /* derived name */
     Float4A unknown60; /* +0x60: (5, 5, 5, 1) */
 
   private:
-    float unknown70;             /* +0x70: 0.2f stored by FUN_003e4f00 */
-    int unknown74;               /* +0x74: zero from the constructors (one store with +0x70) */
-    void *unknown78;             /* +0x78 */
-    u8 unknown80[0x20];          /* +0x80: not traced */
-    void *unknowna0;             /* +0xa0 */
-    Array01343a80<Vec4> vectors; /* +0xa8: its block released by the destructor */
-    u8 unknownc0[0x30];          /* +0xc0: not traced */
-    int unknownf0;               /* +0xf0 */
-    int unknownf4;               /* +0xf4 */
-    int unknownf8;               /* +0xf8 */
-    void *unknown100;            /* +0x100 */
-    int unknown108;              /* +0x108 */
-    int unknown10c;              /* +0x10c: -1 from the constructors */
-    int unknown110;              /* +0x110 */
+    float unknown70;                /* +0x70: 0.2f stored by FUN_003e4f00 */
+    int unknown74;                  /* +0x74: zero from the constructors (one store with +0x70) */
+    void *unknown78;                /* +0x78 */
+    u8 unknown80[0x20];             /* +0x80: not traced */
+    void *unknowna0;                /* +0xa0 */
+    Array01343a80<Vector4> vectors; /* +0xa8: its block released by the destructor */
+    u8 unknownc0[0x30];             /* +0xc0: not traced */
+    int unknownf0;                  /* +0xf0 */
+    int unknownf4;                  /* +0xf4 */
+    int unknownf8;                  /* +0xf8 */
+    void *unknown100;               /* +0x100 */
+    int unknown108;                 /* +0x108 */
+    int unknown10c;                 /* +0x10c: -1 from the constructors */
+    int unknown110;                 /* +0x110 */
 };
 
 #endif

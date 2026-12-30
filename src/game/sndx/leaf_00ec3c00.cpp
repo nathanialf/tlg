@@ -20,7 +20,8 @@ int sndxStrCmp(const char *a, const char *b); /* derived name: sndx_string.cpp *
 /* derived name: finds the named variable in the scope, or adds it: its
  * first token (before the ".") names the group (the finalizer's, 2, or one
  * of the scope's groups); 0, -7 for an unknown group, -4 when full */
-// NONMATCHING: 734 bytes for 725, 77 instructions in place and 125 aligned with the base's
+// NONMATCHING: registers. The base keeps the stack guard's address in a register over the call (0xec169e);
+// here it is loaded again
 int FUN_00ec15d0(RecordHalf05a8df90 *context, u32 scopeIndex, const char *name,
                  Variable00ec3c00 **variable) /* derived name */
 {
@@ -37,18 +38,19 @@ int FUN_00ec15d0(RecordHalf05a8df90 *context, u32 scopeIndex, const char *name,
     }
     char group[0x20];
     FUN_00ed2db0(name, group, sizeof(group), D_14b4213, D_15c3b7a);
-    u32 type = 2;
+    u32 type = scopeIndex;
     u32 index = 0;
-    if (sndxStrCmp(group, D_15c1b73) != 0) {
+    if (sndxStrCmp(group, D_15c1b73) == 0) {
+        type = 2;
+    } else {
         for (; index < scope->rackNameCount; ++index) {
             if (sndxStrCmp(scope->rackNames[index], group) == 0)
                 break;
         }
         if (scope->rackNameCount <= index)
             return -7;
-        type = scopeIndex;
     }
-    if (scope->variableCount >= context->variableCapacity)
+    if (context->variableCapacity <= scope->variableCount)
         return -4;
     scope->changed = 1;
     Variable00ec3c00 *added = &scope->variables[scope->variableCount++];

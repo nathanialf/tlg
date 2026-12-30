@@ -113,7 +113,8 @@ extern const Name D_57cb0d8;
 extern const Vector4 D_57d3f30;
 
 int FUN_00cb8240(Type00503fb0 *type, Array05943280<Object016b9108 *> *objects);
-void FUN_003e4090(Array05943280<Array01343a80<Vec4>> *arrays, const Array01343a80<Vec4> &points);
+void FUN_003e4090(Array05943280<Array01343a80<Vector4>> *arrays,
+                  const Array01343a80<Vector4> &points);
 void FUN_01343bb0(Float4A *out, const Float4A &point, const Float4A &q);
 
 /* derived name: the first condor in the state 2, null for none (0x41c8c3 to
@@ -169,10 +170,10 @@ static inline bool isTargetBelow(const Object016b85e0 *node, const Name &name)
  * for (0x41ce18 to 0x41ce9d, 0x41d188 to 0x41d202) */
 static inline float distanceLeft(const Object0134b370 &query)
 {
-    const Vec4 &last = query.points().at(query.points().size() - 1);
-    const float x = query.unknown20.x - lane(last, 0);
-    const float y = query.unknown20.y - lane(last, 1);
-    const float z = query.unknown20.z - lane(last, 2);
+    const Vector4 &last = query.points().at(query.points().size() - 1);
+    const float x = query.unknown20.x - lane(last.v, 0);
+    const float y = query.unknown20.y - lane(last.v, 1);
+    const float z = query.unknown20.z - lane(last.v, 2);
     return sqrtf(x * x + y * y + z * z);
 }
 
@@ -243,10 +244,10 @@ inline void Object016a9838::selectNext()
             if (query.points().size() < 2)
                 continue;
             if (distanceLeft(query) < unknown6f8) {
-                Array01343a80<Vec4> ends;
+                Array01343a80<Vector4> ends;
                 ends.resize(2);
-                ends[0] = edge->first()->unknown120.vector();
-                ends[1] = edge->second()->unknown120.vector();
+                ends[0] = Vector4(edge->first()->unknown120);
+                ends[1] = Vector4(edge->second()->unknown120);
                 FUN_003e4090(&lists7a8, ends);
                 reached = 1;
             }

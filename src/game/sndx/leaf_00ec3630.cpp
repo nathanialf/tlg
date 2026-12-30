@@ -15,47 +15,11 @@ const char *FUN_00ed2db0(const char *string, char *token, size_t size, const cha
                          const char *whitespace);
 int FUN_00ec1250(RecordHalf05a8df90 *half, u32 scope, u32 index, const char *name, f32 value);
 
-/* derived name: the number the text starts with (blanks skipped, a sign,
- * digits and a fraction; 0 for an empty text; the sign read as
- * leaf_00ebf620.cpp's is not) */
-static inline f32 sndxParseFloat(const char *text) /* derived name */
-{
-    if (!*text)
-        return 0.0f;
-    char c;
-    do
-        c = *text++;
-    while (c == ' ' || c == '\t');
-    f32 sign;
-    if (c == '-') {
-        sign = -1.0f;
-    } else {
-        if (c != '+')
-            --text;
-        sign = 1.0f;
-    }
-    f32 value = 0.0f;
-    for (; *text >= '0' && *text <= '9'; ++text)
-        value = value * 10.0f + (*text - '0');
-    if (*text == '.') {
-        ++text;
-        f32 scale = 0.1f;
-        for (; *text >= '0' && *text <= '9'; ++text) {
-            value += scale * (*text - '0');
-            scale *= 0.1f;
-        }
-    }
-    return sign * value;
-}
-
 /* derived name: a buss FX's variables set from a list of "name=value"
  * settings parted by blanks (FUN_00ec18b0 passes each scope's and FX's
  * list); an empty token is read as "" */
-// NONMATCHING: 70/163 by position, 589 bytes of 573 (round 2208E, 2 compiles): the skip and the sign are the
-// base's one switch on the char (0xec3725 to 0xec3760: made by the compiler from char compares, the pivot
-// sign-extended and the equalities zero-extended). Left: the base loads 1.0 in one block after the `dec`, which
-// '+' joins (0xec3765), and -1.0 ahead of the '-' test; here each arm loads its own; the digits' loop is entered
-// by a jump to its test (0xec377b), here its test is copied ahead of it
+// NONMATCHING: the base enters the digits' loop by a jump to its test (0xec377b); here its test is copied
+// ahead of it
 void FUN_00ec3630(RecordHalf05a8df90 *half, u32 scope, u32 index, const char *settings)
 {
     char value[0x20];
@@ -69,7 +33,7 @@ void FUN_00ec3630(RecordHalf05a8df90 *half, u32 scope, u32 index, const char *se
         if (!name[0])
             copyName(name, "", sizeof(name));
         FUN_00ed2db0(p, value, sizeof(value), D_15c3b7a, D_15c3b7a);
-        FUN_00ec1250(half, scope, index, name, sndxParseFloat(value));
+        FUN_00ec1250(half, scope, index, name, sndxParseValue(value));
         rest = FUN_00ed2db0(rest, setting, sizeof(setting), D_15c3b7a, D_15c3b7a);
         if (!setting[0])
             copyName(setting, "", sizeof(setting));

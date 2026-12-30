@@ -13,6 +13,7 @@
 #include "tlg_game_object016b9108.h"
 #include "tlg_game_object016c70f8.h"
 #include "tlg_game_record00422a30.h"
+#include "tlg_game_vector.h"
 
 /* derived names: the 0x1c-byte records of the array at +0x7c8 below: an area and what
  * FUN_0041c7c0 weighs it by (0x41de91 to 0x41e33d) */
@@ -232,7 +233,7 @@ class Object016a9838 : public Object016b9108 /* derived name */
     u8 unknown778[0x18];
     Array05943280<Name> names790; /* +0x790 */
     /* +0x7a8: the points of each search (FUN_003e4090 appends them) */
-    Array05943280<Array01343a80<Vec4>> lists7a8;
+    Array05943280<Array01343a80<Vector4>> lists7a8;
     float unknown7c0;                        /* +0x7c0: the smaller of the two angles (0x41e540) */
     float unknown7c4;                        /* +0x7c4: the angle itself (0x41e549) */
     Array05943280<Named00415d50> records7c8; /* +0x7c8 */

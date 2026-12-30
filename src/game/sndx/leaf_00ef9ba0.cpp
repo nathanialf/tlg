@@ -45,14 +45,14 @@ static inline long sndxTraceNumber(const char *&format) /* derived name */
  * signed, an unsigned and a hex integer of 8, 16, 32 or 64 bits, M<n> n
  * bytes of memory, T a text; any other letter ends the trace unprinted. The
  * line is printed when the log mask holds one of the trace bits (0x7f00). */
-// NONMATCHING: 3072 bytes for 2967, 694 instructions for 729, 37 in place, 308 aligned. The base's callers leave the first argument unset and
+// NONMATCHING: 2848 bytes for 2967, 696 instructions for 729, 35 in place, 465 aligned. The base's callers leave the first argument unset and
 // pass the mask, which the base's body does not read either: with both unread here the link
 // stage drops both at the callers (round 922D's notes)
 void FUN_00ef9ba0(int, u32 mask, void *caller, int result, const char *name, const char *format,
                   ...) /* derived name */
 {
-    char text[256];
     va_list args;
+    char text[256];
     FUN_00ed2c10(text, sizeof(text), "$%p:$%x=%s ", caller, result, name);
     va_start(args, format);
     while (*format) {

@@ -5,6 +5,8 @@
 
 #include <stddef.h>
 
+#include "tlg_types.h"
+
 /* derived name: at most `most` characters of a text copied, and a zero behind
  * them when the text is shorter */
 static inline void copyCharacters(char *to, const char *from, size_t most) /* derived name */
@@ -53,5 +55,10 @@ static inline size_t nameLength(const char *text) /* derived name */
 /* derived name: a text put behind the one in the buffer of `size` bytes, cut to
  * fit (sndx_string.cpp) */
 void appendName(char *to, const char *from, size_t size); /* derived name */
+
+/* derived names: the number a text starts with (sndx_string.cpp); the second
+ * answers 0 for an empty text */
+f32 sndxParseFloat(const char *text); /* derived name */
+f32 sndxParseValue(const char *text); /* derived name */
 
 #endif

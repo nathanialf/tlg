@@ -41,8 +41,8 @@ Name D_57d1ad0(D_156814d);
  * mesh, and the angle is the one between the path's end and that way's start.
  * With the query's fourth argument, or bit 5 of "dispFlags", the points and
  * the answers are recorded in the generator. */
-// NONMATCHING: 297/1422 instructions in place, 7076 of 7126 bytes,
-// 948 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
+// NONMATCHING: 328/1422 instructions in place, 7076 of 7126 bytes,
+// 1,036 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
 // this file's VECTOR_EPSILON and VECTOR_ONE (0x57d1ab0, 0x57d1ac0).
 void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                   Query003c8210 *query) /* derived name */
@@ -67,11 +67,11 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
         generator->recorder.foundCross = 0;
         generator->recorder.restLen = 0.0f;
     }
-    int foundCross = 0;
+    float restLen = 0.0f;
     Float4A crossPos;
     Float4A approachDir(0.0f, 0.0f, 0.0f, 0.0f);
+    int foundCross = 0;
     float connectAngle = 0.0f;
-    float restLen = 0.0f;
     if (approach) {
         PathPoint0051b980 *point = path->unknown270;
         if (point) {
@@ -243,48 +243,32 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                     generator->recorder.points.push(Record003d1d90{second, none, 0});
                 }
             } else {
-                const Array01343a80<Vec4> &points = route.points();
+                const Array01343a80<Vector4> &points = route.points();
                 const int count = points.size();
                 for (int i = 0; i < count - 1; ++i) {
-                    const Vec4 &at = points.at(i);
-                    const float atX = lane(at, 0);
-                    const float atZ = lane(at, 2);
-                    const float x = lane(points.at(i + 1), 0) - atX;
-                    const float z = lane(points.at(i + 1), 2) - atZ;
+                    const Vector4 &at = points.at(i);
+                    const float atX = lane(at.v, 0);
+                    const float atZ = lane(at.v, 2);
+                    const float x = lane(points.at(i + 1).v, 0) - atX;
+                    const float z = lane(points.at(i + 1).v, 2) - atZ;
                     routeLength += sqrtf(x * x + z * z);
                     if (recorded) {
-                        /* lane by lane: y is read behind the store of x (0x3c9115, 0x3c911d), w
-                         * behind the store of z (0x3c913c, 0x3c9154) */
-                        Record003d1d90 mark;
-                        mark.unknown0.x = atX;
-                        mark.unknown0.y = lane(at, 1);
-                        mark.unknown0.z = atZ;
-                        mark.unknown0.w = lane(at, 3);
-                        mark.unknown10 = none;
-                        mark.unknown20 = 0;
-                        generator->recorder.points.push(mark);
+                        generator->recorder.points.push(Record003d1d90{Float4A(at), none, 0});
                     }
                 }
                 if (points.size() > 1) {
-                    const Vec4 &last = points.at(points.size() - 1);
-                    const Vec4 &before = points.at(points.size() - 2);
-                    approachDir = directionXZ(
-                        Float4A(lane(before, 0), lane(before, 1), lane(before, 2), lane(before, 3)),
-                        Float4A(lane(last, 0), lane(last, 1), lane(last, 2), lane(last, 3)));
-                    const Vec4 &first = points.at(0);
-                    const Vec4 &second = points.at(1);
-                    const float cosine = dotProductXYZ(
-                        towards, directionXZ(Float4A(lane(first, 0), lane(first, 1), lane(first, 2),
-                                                     lane(first, 3)),
-                                             Float4A(lane(second, 0), lane(second, 1),
-                                                     lane(second, 2), lane(second, 3))));
+                    const Vector4 &last = points.at(points.size() - 1);
+                    const Vector4 &before = points.at(points.size() - 2);
+                    approachDir = directionXZ(Float4A(before), Float4A(last));
+                    const Vector4 &first = points.at(0);
+                    const Vector4 &second = points.at(1);
+                    const float cosine =
+                        dotProductXYZ(towards, directionXZ(Float4A(first), Float4A(second)));
                     connectAngle =
                         acosf(cosine < -1.0f ? -1.0f : (cosine < 1.0f ? cosine : 1.0f)) * 57.29578f;
                     if (recorded) {
-                        const Vec4 &end = points.at(points.size() - 1);
-                        generator->recorder.points.push(Record003d1d90{
-                            Float4A(lane(end, 0), lane(end, 1), lane(end, 2), lane(end, 3)), none,
-                            0});
+                        const Vector4 &end = points.at(points.size() - 1);
+                        generator->recorder.points.push(Record003d1d90{Float4A(end), none, 0});
                     }
                 }
             }

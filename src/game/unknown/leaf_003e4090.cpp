@@ -1,6 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_array.h"
 #include "tlg_game_array01343a80.h"
+#include "tlg_game_vector.h"
 #include "tlg_simd.h"
 
 /* derived names: FUN_003e4090 appends a copy of an array of 16-byte vectors
@@ -11,8 +12,8 @@
  * in one memcpy (the tail jump). Called from 3 sites in FUN_0041c7c0, each
  * after FUN_003e4f00 filled the local array; what the vectors hold is not
  * traced. */
-void FUN_003e4090(Array05943280<Array01343a80<Vec4>> *arrays,
-                  const Array01343a80<Vec4> &points) /* derived name */
+void FUN_003e4090(Array05943280<Array01343a80<Vector4>> *arrays,
+                  const Array01343a80<Vector4> &points) /* derived name */
 {
-    new (arrays->append()) Array01343a80<Vec4>(points, Array01343a80<Vec4>::Owned());
+    new (arrays->append()) Array01343a80<Vector4>(points, Array01343a80<Vector4>::Owned());
 }

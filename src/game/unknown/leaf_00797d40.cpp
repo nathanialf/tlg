@@ -32,13 +32,11 @@ static inline Float4A directionNear(const Part00799560 &part, int index, float d
 /* FUN_00797d40: slot 7 of the vtable at 0x16ad7a0 (the word at 0x16ad7e8): the body put at its
  * start, then, where the point of the first link's support is one of the path's, turned to face the way
  * there and put so that the joint of the Name at +0xfc stands beside the link */
-// NONMATCHING: 5,535 bytes of the base's 5,436, 184 of its 1,031 instructions in place. Not equal, as far as traced:
-// the base keeps the pose's pointer at -0x200 (0x7980f0) where it stays in r15 here, and most slots stand 8 bytes
-// higher here (0x797e1b); the place beside the link is read again from its slot behind the search, whichever way was
-// taken (-0x110 at 0x798475), and its lanes are kept as values here; the lanes of the turned joint are read again
-// from their slot in both arms (-0x170 at 0x798c33 and 0x79903a) and kept as values here; the edge found is stored
-// on each way out of the test of the ends (0x798526, 0x79861f, 0x79863c) and in other places here. The other lines
-// that differ, to 0x79926a, are not traced
+// NONMATCHING: 5,458 bytes of the base's 5,436, 193 of its 1,031 instructions in place. Not equal,
+// as far as traced: the base writes the pose's pointer to -0x200 at 0x7980f0 and it is written to
+// another slot, and later, here; other slots stand in other places here from 0x797e1b on; the base
+// adds the joint to the target and then the product (0x79903a, 0x79904a), and here the product is
+// added to the target ahead of the joint. The other lines that differ are not traced
 void Object016ad7a0::slot7(Start00774760 *pose)
 {
     unknown68->rotDelta.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
@@ -141,10 +139,10 @@ void Object016ad7a0::slot7(Start00774760 *pose)
                 if ((part.unknown4 & 0x11) == 0x11)
                     mesh = Ref00503fb0<Object016a76f8>(unknown68->unknownadd0[1]).get();
                 Float4A hit;
+                const Vector0077bac0 step = unknown16c * away;
                 if (FUN_007529a0(&part.way, index, before,
-                                 Float4A(target.x + offset.x + away.x * unknown16c,
-                                         target.y + offset.y + away.y * unknown16c,
-                                         target.z + offset.z + away.z * unknown16c, target.w),
+                                 Float4A(target.x + swung.x + step.x, target.y + swung.y + step.y,
+                                         target.z + swung.z + step.z, target.w),
                                  1, 0, &hit, mesh) >= 0) {
                     const Vector0077bac0 met = Vector0077bac0(hit) - Vector0077bac0(target);
                     if (sqrtf(met.x * met.x + met.y * met.y + met.z * met.z) <= part.unknown10)
@@ -176,10 +174,10 @@ void Object016ad7a0::slot7(Start00774760 *pose)
             if ((part.unknown4 & 0x11) == 0x11)
                 Ref00503fb0<Object016a76f8>(unknown68->unknownadd0[1]);
             Float4A hit;
+            const Vector0077bac0 step = unknown16c * away;
             if (FUN_007529a0(&part.way, index, before,
-                             Float4A(target.x + offset.x + away.x * unknown16c,
-                                     target.y + offset.y + away.y * unknown16c,
-                                     target.z + offset.z + away.z * unknown16c, target.w),
+                             Float4A(target.x + swung.x + step.x, target.y + swung.y + step.y,
+                                     target.z + swung.z + step.z, target.w),
                              1, 0, &hit, 0) >= 0) {
                 const Vector0077bac0 met = Vector0077bac0(hit) - Vector0077bac0(target);
                 if (sqrtf(met.x * met.x + met.y * met.y + met.z * met.z) <= part.unknown10)

@@ -25,14 +25,14 @@ int FUN_002ee7a0(Object016b2930 *ai, const Float4A &to, const Float4A &from, Flo
     FUN_00912740(ai->navmesh.get(), &path);
     if (path.points().size() < 2 || path.unknown100Value())
         return 0;
-    path.points().at(0) = from.vector();
-    path.points().at(path.points().size() - 1) = to.vector();
-    const Vec4 *points = &path.points().at(0);
+    path.points().at(0) = Vector4(from);
+    path.points().at(path.points().size() - 1) = Vector4(to);
+    const Vector4 *points = &path.points().at(0);
     Float4A reached(from.unaligned());
-    const Float4A first(lane(points[0], 0), lane(points[0], 1), lane(points[0], 2),
-                        lane(points[0], 3));
-    const float backX = first.x - lane(points[1], 0);
-    const float backZ = first.z - lane(points[1], 2);
+    const Float4A first(lane(points[0].v, 0), lane(points[0].v, 1), lane(points[0].v, 2),
+                        lane(points[0].v, 3));
+    const float backX = first.x - lane(points[1].v, 0);
+    const float backZ = first.z - lane(points[1].v, 2);
     const float backSquared = backX * backX + backZ * backZ;
     const float backScale = backSquared - 1e-10f > 0.0f ? 1.0f / sqrtf(backSquared) : 0.0f;
     Float4A back(first);
@@ -41,16 +41,16 @@ int FUN_002ee7a0(Object016b2930 *ai, const Float4A &to, const Float4A &from, Flo
     back.z = backScale * backZ;
     float walked = 0.0f;
     for (int i = path.points().size() - 1; i != 0; --i) {
-        const float x = lane(points[i - 1], 0) - lane(points[i], 0);
-        const float z = lane(points[i - 1], 2) - lane(points[i], 2);
+        const float x = lane(points[i - 1].v, 0) - lane(points[i].v, 0);
+        const float z = lane(points[i - 1].v, 2) - lane(points[i].v, 2);
         const float squared = x * x + z * z;
         const float length = sqrtf(squared);
         walked += length;
         if (walked >= distance) {
             const float scale = squared - 1e-10f > 0.0f ? 1.0f / length : 0.0f;
             const Float4A step(scale * x, 0.0f, scale * z, 0.0f);
-            const Float4A corner(lane(points[i], 0), lane(points[i], 1), lane(points[i], 2),
-                                 lane(points[i], 3));
+            const Float4A corner(lane(points[i].v, 0), lane(points[i].v, 1), lane(points[i].v, 2),
+                                 lane(points[i].v, 3));
             reached = corner + step * length + step * (distance - walked);
             break;
         }

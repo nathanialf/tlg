@@ -43,8 +43,8 @@ int FUN_00910de0(lua_State *state) /* derived name */
     FUN_00d91880(state, count, 0);
     for (int i = 0; i < count; ++i) {
         pushNumber(state, i + 1);
-        const Vec4 &point = path.points().at(i);
-        const Float4A place(lane(point, 0), lane(point, 1), lane(point, 2), lane(point, 3));
+        const Vector4 &point = path.points().at(i);
+        const Float4A place(lane(point.v, 0), lane(point.v, 1), lane(point.v, 2), lane(point.v, 3));
         FUN_00c8aa70(state, &place);
         setTable(state);
     }

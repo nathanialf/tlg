@@ -482,17 +482,32 @@ static inline void moveBy(Frame016c1128 &frame, const Frame016c1128 &local)
     FUN_00616e70(&frame.unknown10.xyzw, &local.unknown10.xyzw);
 }
 
-/* derived name: a foot's joint carried from the foot's first frame into its second, by a height
- * (0x1285475 to 0x128574e, 0x1285861 to 0x1285b3e). Two sites; the second's frame lies in a place
- * no other uses (0x1f0), the first's in one used again (0x340) */
-static inline Frame016c1128 carried(const Frame016c1128 &joint, const Foot016c2ed8 &foot,
-                                    float height)
+/* derived name: a joint taken out of one frame, moved up and down and placed in another. Two
+ * sites: 0x1285475 to 0x1285726, its frame at 0x340, and 0x1285861 to 0x1285b3e, its frame at
+ * 0x1f0 */
+static inline Frame016c1128 carried(const Frame016c1128 &joint, const Frame016c1128 &from,
+                                    const Frame016c1128 &into, float raised, float drop)
 {
     Frame016c1128 moved(joint);
-    moved = underRotation(offsetFrom(moved, foot.frames[0].unknown0), foot.frames[0].unknown10);
-    moved.unknown0.y += height;
-    place(moved, foot.frames[1], moved);
+    moved = underRotation(offsetFrom(moved, from.unknown0), from.unknown10);
+    moved.unknown0.y += raised - drop; /* 0x1285655; 0x12859a4 to 0x12859bf */
+    place(moved, into, moved);
     return moved;
+}
+
+/* derived name: how far a foot's joint comes up again: the joint is carried from the foot's
+ * first frame into its second, lowered by a height; where the point under it then lies below
+ * the foot's last height, the way up to it by the weight (0x1285475 to 0x12857f7). One site: its
+ * frame lies in a place used outside it again (0x340) */
+static float raisedBy(const Frame016c1128 &joint, const Foot016c2ed8 &foot, const Float4A &under,
+                      float drop, float weight)
+{
+    const Frame016c1128 lowered = carried(joint, foot.frames[0], foot.frames[1], 0.0f, drop);
+
+    Float4A tip(under);
+    FUN_0134b990(&lowered.unknown10.xyzw, &tip);
+    const float height = lowered.unknown0.y + tip.y;
+    return (height < foot.last[1] ? foot.last[1] - height : 0.0f) * weight;
 }
 
 /* key 1 is taken out of key 0, key 0 moved twice and key 1 placed under it again (0x1286f58 to
@@ -508,6 +523,16 @@ inline void Object016d79a8::settleKeys()
 
     kept(1, 1) = localOf(frames40.at(1), frame60);
     kept(0, 1) = localOf(frames40.at(0), frames40.at(1));
+}
+
+/* derived name: the rays' four points, two of each entry. Two sites, an arm each: 0x1283c9b to
+ * 0x1283cc5 and 0x1283e31 to 0x1283e5b */
+static inline void takePoints(Float4A (&points)[4], Array01343a80<Entry01288cff> &entries)
+{
+    for (int i = 0; i < 2; ++i) {
+        points[2 * i] = entries.at(i).unknown0;
+        points[2 * i + 1] = entries.at(i).unknown10;
+    }
 }
 
 /* derived name: the point halfway between two, with the first's w (0x1283442, 0x1283550) */
@@ -743,12 +768,12 @@ inline void Object016c2e58::raiseSlope()
     slopea90.frame40.unknown0.y = height;
 }
 
-// NONMATCHING: written whole. 22944 bytes against 23647; 3557 of its 3817 instructions align
-// with the base's 3849, registers and frame slots hidden, 1843 of them equal in place,
-// registers and slots read (round 3104F's fourth send). Its frame is 0x400 bytes, the
+// NONMATCHING: written whole. 23008 bytes against 23647; 3560 of its 3824 instructions align
+// with the base's 3849, registers and frame slots hidden, 1844 of them equal in place,
+// registers and slots read (round 3112F's first send). Its frame is 0x400 bytes, the
 // base's. The rays' four values (0x1283ca9, 0x1283cb7, 0x1283cc5) are the base's highest cells
-// under the canary, from 0x3a0; here they stand from 0x360, under 0x20 bytes at 0x3c0. Open
-// from earlier rounds and not read again: x's square and y's where a leg's reach is measured
+// under the canary, from 0x3a0. Open from earlier rounds
+// and not read again: x's square and y's where a leg's reach is measured
 // (0x12860e5), the moved joint's one unaligned move (0x128588d), the axis's lanes behind the
 // switch (0x1284daa).
 /* derived names: the track's three shares are walked to the record's (none
@@ -871,10 +896,7 @@ void Object016c2e58::FUN_01282210()
             /* a landing: the points at their entry's height, less the offset (0x1283cce) */
             Float4A points[4] = {Float4A::zero(), Float4A::zero(), Float4A::zero(),
                                  Float4A::zero()};
-            for (int i = 0; i < 2; ++i) {
-                points[2 * i] = entriesc20.at(i).unknown0;
-                points[2 * i + 1] = entriesc20.at(i).unknown10;
-            }
+            takePoints(points, entriesc20);
             /* derived name: both taken ahead of the points' change (0x1283cd8 to 0x1283ce8) */
             float heights[2];
             for (int i = 0; i < 2; ++i)
@@ -895,10 +917,7 @@ void Object016c2e58::FUN_01282210()
         } else {
             Float4A points[4] = {Float4A::zero(), Float4A::zero(), Float4A::zero(),
                                  Float4A::zero()};
-            for (int i = 0; i < 2; ++i) {
-                points[2 * i] = entriesc20.at(i).unknown0;
-                points[2 * i + 1] = entriesc20.at(i).unknown10;
-            }
+            takePoints(points, entriesc20);
 
             /* the two lengths lie between a stand's and a run's by the track's own share (0x1283e64
              * to 0x1283ea2); each point is laid on the slope's plane ahead of its ray (0x1283f1e)
@@ -1088,24 +1107,17 @@ void Object016c2e58::FUN_01282210()
         const float most = standing < 0.0f ? 0.0f : standing;
         Frame016c1128 &kept = recordbb0.frames.at(i);
         const Frame016c1128 &joint = recordb40.frames.at(i);
-        const float between =
-            turnedWay(set.frame.unknown10, set.frames[1].unknown0, set.frames[0].unknown0).y;
+        const Frame016c1128 &from = set.frames[0];
+        const Frame016c1128 &into = set.frames[1];
+        const float between = turnedWay(set.frame.unknown10, into.unknown0, from.unknown0).y;
         const float risen = between < 0.0f ? 0.0f : between;
         const float drop = (most < risen ? most : risen) * 0.75f;
 
-        /* derived name: how far it comes up again: where the foot's point, lowered so, lies under
-         * the foot's last height, the way to it by the weight (0x1285475 to 0x12857f7) */
-        float raised = 0.0f;
-        if (set.isLimited != 0) {
-            Frame016c1128 lowered = carried(joint, set, -drop);
-            Float4A tip(tips[i]);
-            FUN_0134b990(&lowered.unknown10.xyzw, &tip);
-            const float height = lowered.unknown0.y + tip.y;
-            raised = (height < set.last[1] ? set.last[1] - height : 0.0f) * weight;
-        }
+        const float raised =
+            set.isLimited != 0 ? raisedBy(joint, set, tips[i], drop, weight) : 0.0f;
 
         /* the joint taken out of the first frame and into the second (0x1285861 to 0x1285b3e) */
-        kept = carried(joint, set, raised - drop);
+        kept = carried(joint, from, into, raised, drop);
     }
 
     raiseSlope();

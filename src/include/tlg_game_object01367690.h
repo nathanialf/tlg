@@ -50,6 +50,19 @@ struct Edges007a5270 { /* derived name */
         }
         return -1;
     }
+
+    /* derived name: the same for a link's own pair, handed over by reference. FUN_0079b9f0's loop reads
+     * the held object, the edges and the value in this order (0x79ba67, 0x79ba6e, 0x79ba83); the search
+     * written in place there, and the one above with its operands named ahead, do not give that order */
+    int indexOfEdge(const Pair00777d30 &link) const
+    {
+        for (unsigned i = 0; i < edgeCount; ++i) {
+            const Object016b9108 *held = link.held8.get();
+            if (edges[(int)i].support.is(link.unknown0, held))
+                return i;
+        }
+        return -1;
+    }
 };
 
 /* derived names: the walker: flags at +0x2, an id at +0x8, two sides at

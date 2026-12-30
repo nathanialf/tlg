@@ -821,3 +821,48 @@ uses `rbp - 0xa0` at 0x77a673 and again at 0x77a739, `rbp - 0xb0` at 0x77a6a0 an
 base passes over that stretch (its long branches: 0x77a303 to the end, 0x77a318, 0x77a35f, 0x77a3b2 and 0x77a495, all
 ahead of it). As an in-line member the slots stand at `- 0x40`, `- 0x60` and `- 0x50` (run z302d). With the scope the
 function is equal, 1,397 bytes, 260 of 260.
+
+## D185. In a unit the executable names as a C file, a block's locals are declared at its top: first use, FUN_00ec1250 (2026-12-30)
+
+**The rule it reads.** The crutch test bans a bare declaration moved to steer the compiler: a declaration without an
+initialiser emits no bytes of its own. This decision says where the place of such a declaration is a fact of the
+source and not a choice of ours.
+
+**What is a fact here.** The sound runtime's assert strings name its files, and they are C files (`sndx_buss_fx.c` for
+the unit of FUN_00ec1250). A C writer of that time declares a block's locals at the block's top; the form is the
+language's own in C89 and the habit of C code after it. The place of a declaration does leave a mark in the base: the
+frame. clang ends a named local's lifetime at its scope's end and the slots of locals that live together are handed
+out by their order (D184 reads the same lines of `CGDecl.cpp` and `StackColoring.cpp`).
+
+**The measure (round 2886E, tree e).** FUN_00ec1250 stood at the base's 895 bytes with 230 of 236 instructions equal;
+the six left were the slots of the unlock's two words, which the base keeps at `rbp - 0x74` and `rbp - 0x78` beside
+`variable` at `rbp - 0x80` (0xec1533 to 0xec154e, 0xec1586). With every local of the function declared at the top of
+its block, in the order of first use and with nothing else changed, the function is equal: 895 bytes, 236 of 236, the
+relocation step clean (runs r294a and r294c). The order was not chosen: first use is the one order that needs no
+reading of the answer. In the rows that hold a buffer and an argument list, the slot follows the declaration and both
+orders occur in the base: buffer first in FUN_00ef9ab0, FUN_00ecc4a0, FUN_00ee5ae0, FUN_00eeb160 and FUN_00f054e0, list
+first in FUN_007f3190 (`rbp - 0x30` and `rbp - 0x130`); the worker's table is `n24/order294.txt` of that round.
+
+**What our own rows say, and do not.** Of 192 rowed functions of the runtime, 60 declare a local at a block's top
+beside its first use, 23 at the top ahead of it, and 70 declare one behind a statement (`n24/decls294.txt`). That is a
+count of our texts, not of the base: those rows are equal either way, so they do not decide the form and are not
+rewritten for it.
+
+**The ruling.** In a unit whose C file the executable names, a function may be written with its locals declared at
+the top of their blocks when all of these hold, and its comment cites this decision:
+
+1. the unit is a C file by a string of the executable, named in the unit's head comment;
+2. the whole function is in that form: every local without an initialiser stands at the top of its block, not one
+   declaration moved among statements;
+3. the order is that of first use; another order stands only where the base's slots show it for every local of the
+   function that lives in memory, by address, and one order fits all of them;
+4. with the form the function is equal, or the slots it was written for are the base's by address and no block of the
+   function is further from the base.
+
+It is not a form for C++ units, and it is never the reason to rewrite a function that is equal.
+
+**Second use (the same round).** FUN_00ef9ba0, a draft: first-use order is `text` then `args` and does not give the
+base's slots; the base has two locals in memory, the list at `rbp - 0x50` and the buffer at `rbp - 0x150` (0xef9f94,
+0xefa001), which is `args` ahead of `text` under point 3. With it the slots are the base's at 0xef9c12, 0xef9c49,
+0xef9f94 and 0xefa001, 465 instructions align for 308, and the size is 2,848 bytes for the base's 2,967: other causes
+remain and the function stays a draft.

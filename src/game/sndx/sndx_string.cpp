@@ -38,3 +38,59 @@ void appendName(char *to, const char *from, size_t size) /* derived name */
     if (room != 0)
         *to = 0;
 }
+
+/* derived name: the number the text starts with, digits and a fraction, no
+ * sign (0xec05e8 to 0xec0678 in FUN_00ec0170, 0xec376d to 0xec37f8 in
+ * FUN_00ec3630) */
+static inline f32 sndxParseDigits(const char *text) /* derived name */
+{
+    f32 value = 0.0f;
+    for (; *text >= '0' && *text <= '9'; ++text)
+        value = value * 10.0f + (*text - '0');
+    if (*text == '.') {
+        ++text;
+        f32 scale = 0.1f;
+        for (; *text >= '0' && *text <= '9'; ++text) {
+            value += scale * (*text - '0');
+            scale *= 0.1f;
+        }
+    }
+    return value;
+}
+
+/* derived name: the number the text starts with (blanks skipped, a sign, digits and a fraction) */
+f32 sndxParseFloat(const char *text) /* derived name */
+{
+    while (*text == ' ' || *text == '\t')
+        ++text;
+    f32 sign = 1.0f;
+    if (*text == '-') {
+        sign = -1.0f;
+        ++text;
+    } else if (*text == '+') {
+        ++text;
+    }
+    return sign * sndxParseDigits(text);
+}
+
+/* derived name: the number the text starts with (blanks skipped, a sign,
+ * digits and a fraction; 0 for an empty text; the sign read as
+ * leaf_00ebf620.cpp's is not) */
+f32 sndxParseValue(const char *text) /* derived name */
+{
+    if (!*text)
+        return 0.0f;
+    char c;
+    do
+        c = *text++;
+    while (c == ' ' || c == '\t');
+    f32 sign;
+    if (c == '-') {
+        sign = -1.0f;
+    } else {
+        if (c != '+')
+            --text;
+        sign = 1.0f;
+    }
+    return sign * sndxParseDigits(text);
+}

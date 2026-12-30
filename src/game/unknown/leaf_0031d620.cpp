@@ -22,8 +22,8 @@ class Walker0031d620 : public Object016b9108 /* derived name */
     u8 unknown120[0x8];
     Target0031d620 *target; /* +0x128 */
     u8 unknown130[0x1f0];
-    u8 unknown320[0x368];     /* +0x320 */
-    Array01343a80<Vec4> path; /* +0x688 */
+    u8 unknown320[0x368];        /* +0x320 */
+    Array01343a80<Vector4> path; /* +0x688 */
 };
 
 /* derived names: the script C function "Ai2MakeGuidePath" (FUN_002212a0's
@@ -53,8 +53,8 @@ int FUN_0031d620(lua_State *state) /* derived name */
     if (query.points().size()) {
         if (query.unknownF0Value() == query.unknownF4Value()) {
             walker->path.removeAll();
-            walker->path.push(query.first());
-            walker->path.push(query.second());
+            walker->path.push(Vector4(query.unknown10));
+            walker->path.push(Vector4(query.unknown20));
         } else {
             walker->path = query.points();
         }

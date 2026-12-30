@@ -384,32 +384,6 @@ extern const char D_15c1ae4[23]; /* "sceSndxBussFxConfigure" */
 
 int sndxStrCmp(const char *a, const char *b); /* derived name: sndx_string.cpp */
 
-/* derived name: the number the text starts with (blanks skipped, a sign, digits and a fraction) */
-static inline f32 sndxParseFloat(const char *text) /* derived name */
-{
-    while (*text == ' ' || *text == '\t')
-        ++text;
-    f32 sign = 1.0f;
-    if (*text == '-') {
-        sign = -1.0f;
-        ++text;
-    } else if (*text == '+') {
-        ++text;
-    }
-    f32 value = 0.0f;
-    for (; *text >= '0' && *text <= '9'; ++text)
-        value = value * 10.0f + (*text - '0');
-    if (*text == '.') {
-        ++text;
-        f32 scale = 0.1f;
-        for (; *text >= '0' && *text <= '9'; ++text) {
-            value += scale * (*text - '0');
-            scale *= 0.1f;
-        }
-    }
-    return sign * value;
-}
-
 /* derived name: sceSndxBussFxConfigure's work under the API lock (-3 when the runtime is not
  * running, or stopped while it ran). Each setting of the list ("rack.fx.name=value" or
  * "fx.name=value", the rack sndx_finalizer, sndx_premix or sndx_master) set on its scope's
