@@ -992,6 +992,10 @@ class Track016d5458 : public Object016d5458 /* derived name */
 class Object016d79e8 : public Object016d7a28 /* derived name */
 {
   public:
+    /* each key's frame at the index of +0xa4 set from its bone's transform in the model, then the
+     * longest reach (leaf_0128e090.cpp) */
+    void FUN_0128e090(); /* derived name */
+
     /* in line twice in FUN_01280e30 with four keys: the fields cleared, the
      * frame at +0x60 assigned anew (Object016d5288's) */
     explicit Object016d79e8(unsigned count)

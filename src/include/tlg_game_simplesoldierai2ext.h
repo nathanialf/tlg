@@ -326,8 +326,9 @@ struct Moves0042f950 { /* derived name */
             sum.x += steps[index].value.x;
             sum.y += steps[index].value.y;
             sum.z += steps[index].value.z;
-            remaining -= left > 0.0f ? 1 : 0;
-            if (!(left > 0.0f))
+            const bool isLeft = left > 0.0f;
+            remaining -= isLeft;
+            if (!isLeft)
                 break;
         }
         const float covered = time - left;

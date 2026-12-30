@@ -132,11 +132,13 @@ void Object016c2e58::setUp()
     trackd30.setBone(1, jointIndex(Name(D_15cb083)));
     trackd30.setBone(2, jointIndex(Name(D_15cb078)));
     trackd30.setBone(3, jointIndex(Name(D_15ca25a)));
+    trackd30.FUN_0128e090();
     tracke70.FUN_01487be0(this, 1, 3, 0, 2);
     tracke70.setBone(0, jointIndex(Name(D_15cb0dd)));
     tracke70.setBone(1, jointIndex(Name(D_15cb0d0)));
     tracke70.setBone(2, jointIndex(Name(D_15cb0c5)));
     tracke70.setBone(3, jointIndex(Name(D_15ca264)));
+    tracke70.FUN_0128e090();
 
     /* 0x1289981 to 0x12899ff */
     slopea90.unknown8 = &recordb40;
@@ -148,9 +150,13 @@ void Object016c2e58::setUp()
     recordbb0.unknown50.v = trackd30.kept(0, 2).unknown0.vector();
     recordbb0.unknown60.v = tracke70.kept(0, 2).unknown0.vector();
 
-    /* 0x12899ff to 0x1289ce3 */
-    bonesfb0.push(jointIndex(Name(D_15ca1f0, false)));
-    framesfc8.push(Frame016c1128(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats()));
+    /* 0x12899ff to 0x1289ce3; both blocks grown through the owner their header names, its tag
+     * tested (0x1289b13, 0x1289c3a) */
+    bonesfb0.pushOwned(jointIndex(Name(D_15ca1f0, false)));
+    /* both vectors from VECTOR_W, read once (0x1289ba7, 0x1289bae) and laid by lanes (0x1289caa to
+     * 0x1289cd3) */
+    const Float4A unit(VECTOR_W);
+    framesfc8.pushOwned(Frame016c1128(unit, unit));
     active204 = 1;
 }
 
@@ -205,9 +211,9 @@ void Object016c2e58::run(Context016b4560 *context) /* derived name */
             if (!unknown240->unknown1b4) {
                 /* the track's bone put at the height kept in framefe0, moved by the
                  * walk's (0x1289e5d to 0x1289f8c) */
-                const int over = unknown240->unknown198;
-                Frame016c1128 frame(Float4A::zero(), Float4A(VECTOR_W));
+                Frame016c1128 frame(Float4A::zero(), VECTOR_W.floats());
                 Float4A place = Float4A::zero();
+                const int over = unknown240->unknown198; /* behind the frame (0x1289e8e) */
                 FUN_013ce2d0(&frame.unknown0, over, poses);
                 FUN_013ce660(&frame.unknown10, over, poses);
                 FUN_013ce2d0(&place, track250.unknown18, poses);
@@ -250,8 +256,7 @@ void Object016c2e58::run(Context016b4560 *context) /* derived name */
  * context's component once under this object's name, as Object016c3338's
  * (leaf_012b35b0.cpp), then its step */
 // NONMATCHING: its size is not the base's 8,753 bytes (round 3138F).
-// NOT WRITTEN: the track's slot 0 (0x1288d13 to 0x1288d73) and FUN_0128e090
-// on each leg (0x1289622, 0x128997c).
+// NOT WRITTEN: the track's slot 0 (0x1288d13 to 0x1288d73).
 // FUN_01282210 and FUN_013ce2d0, which it calls, have no row.
 void Object016c2e90::slot5(Context016b4560 *context)
 {

@@ -11602,7 +11602,7 @@ FUN_00c03530 src/game/unknown/leaf_00c03530.cpp _ZN14Record00c03530C1EPvP12Devic
 FUN_01446da0 src/game/unknown/leaf_01446da0.cpp _Z12FUN_01446da0P14Object01446da0
 FUN_0101e120 src/game/unknown/leaf_0101e120.cpp _Z12FUN_0101e120P14Object0101e120
 FUN_01047010 src/game/unknown/leaf_01047010.cpp _ZN14Object016d545812FUN_01047010Ev
-FUN_0128e090 src/game/unknown/leaf_0128e090.cpp _Z12FUN_0128e090P14Object0128e090
+FUN_0128e090 src/game/unknown/leaf_0128e090.cpp _ZN14Object016d79e812FUN_0128e090Ev
 FUN_013d5d80 src/game/unknown/leaf_013d5d80.cpp _Z12FUN_013d5d80PK17BlendNode013d5d80P21BlendBindings013d5d80PK17BlendMode013d5d80
 FUN_002b0f20 src/game/unknown/leaf_002b0f20.cpp _Z12FUN_002b0f20PK14Object002b0f20
 FUN_00dd3730 src/game/unknown/leaf_00dd3730.cpp _Z12FUN_00dd3730P9lua_StateiPm
