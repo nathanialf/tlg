@@ -15,11 +15,13 @@
  * "FootContact_velo" the function writes, "PlayerPaVariableExt" (+0x1e88,
  * 0x13e8dbd) and "SoldierPaVariableExt" (+0x18f8, 0x147f19d) */
 struct FadeModel013e8d20 : FadeModelBase013d4610 { /* derived name */
+    u8 unknown194[0x1c0 - 0x194]; /* +0x194: in the tail padding of Object013cd320 */
     u8 unknown1c0[0x50];
     Object016abb00 *work; /* +0x210 */
 };
 
 struct FadeModel0147f100 : FadeModelBase013d4610 { /* derived name */
+    u8 unknown194[0x1c0 - 0x194]; /* +0x194: in the tail padding of Object013cd320 */
     u8 unknown1c0[0x50];
     Object016abc58 *work; /* +0x210 */
 };

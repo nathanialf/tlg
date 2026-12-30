@@ -76,8 +76,8 @@ struct BussFxSlot00ebff80 {  /* derived name */
      * name kept (FUN_00ebf860) */
     void reset()
     {
-        name0[0] = 0;
         name0[sizeof(name0) - 1] = 0;
+        name0[0] = 0;
         rackNames = 0;
         unknown48 = 0;
         rackNameCount = 0;
@@ -104,8 +104,8 @@ struct RecordHalf05a8df90 { /* derived name */
     int hooked;                  /* +0x188 */
     u32 variableCapacity;        /* +0x18c: of a slot (FUN_00ec15d0) */
     u64 chosen;                  /* +0x190: sceKernelReadTsc when chosen */
-    void *block;                 /* +0x198 */
-    void *unknown1a0;            /* +0x1a0 */
+    void *block;                 /* +0x198: the "%p" of "already setup" (0xec4364) */
+    u64 blockSize;               /* +0x1a0: its "%d": two sizes added (0xec44eb) */
 
     /* derived name: the half emptied (FUN_00ebf860), its block and time kept
      * until then */
@@ -120,7 +120,7 @@ struct RecordHalf05a8df90 { /* derived name */
         hooked = 0;
         variableCapacity = 0;
         block = 0;
-        unknown1a0 = 0;
+        blockSize = 0;
     }
 };
 
@@ -223,7 +223,9 @@ static inline void sndxChooseHalf() /* derived name */
             record->halves[i].chosen = sceKernelReadTsc();
             const Racks00ebf6b0 *racks = record->halves[i].racks;
             void (*hook)() = record->halves[i].hooked ? FUN_00ec3870 : 0;
-            D_5a8dfa0->hook4ce8 = racks == 0 ? 0 : hook;
+            /* read ahead of the racks' test (0xebfa7d, 0xec0c12) */
+            SndxRuntime05a8dfa0 *runtime = D_5a8dfa0;
+            runtime->hook4ce8 = racks == 0 ? 0 : hook;
             return;
         }
     }

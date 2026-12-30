@@ -5,6 +5,7 @@
 #ifndef TLG_GAME_OBJECT016C0ED8_H
 #define TLG_GAME_OBJECT016C0ED8_H
 
+#include "tlg_game_fade013d2490.h"
 #include "tlg_game_array01343a80.h"
 #include "tlg_game_block.h"
 #include "tlg_game_collection012ec7e0.h"
@@ -145,7 +146,7 @@ struct FootHits; /* derived name: func_01046bb0.cpp */
  * first type of the pair at 0x5ad01b8 (0x1820 bytes). Its fields are traced
  * where its constructor, its destructor, FUN_01035ba0 and FUN_01039fe0 use
  * them. */
-class Object016c0ed8 : public Object00c1b7f0, public Object013cd320 /* derived name */
+class Object016c0ed8 : public FadeModelBase013d4610 /* derived name */
 {
   public:
     /* FUN_01034670 (func_01046bb0.cpp, the unit whose VECTOR_W it reads) */

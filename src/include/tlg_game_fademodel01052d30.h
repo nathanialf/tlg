@@ -67,6 +67,7 @@ struct FadeHeld01052d30 { /* derived name */
 /* derived names: the model Object01052d30 is made with (0x104c764: the
  * object of tlg_game_object016c0f78.h itself, which holds it at +0x2a0) */
 struct FadeModel01052d30 : FadeModelBase013d4610 { /* derived name */
+    u8 unknown194[0x1c0 - 0x194]; /* +0x194: in the tail padding of Object013cd320 */
     u8 unknown1c0[0x60];
     FadeHeld01052d30 *unknown220; /* +0x220 */
     u8 unknown228[0x8];

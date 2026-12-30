@@ -98,6 +98,7 @@ void Object016c2e58::setUp()
     /* 0x1288a93 to 0x1288dbf: the feet and the tracks */
     feeta70.resize(2);
     entriesc20.setSizeOwned(2);
+    track250.FUN_013e8390(this, &owner28->rateOf(name30)->values);
     slopea90.track = &track250;
     feeta70.at(0).track = &track250;
     feeta70.at(1).track = &track250;
@@ -265,7 +266,6 @@ Object016c2e58 *Object016c2e58::newInstance() /* derived name */
  * (leaf_012b35b0.cpp), then its step */
 // NONMATCHING: its size is not the base's 8,753 bytes; as of the link before this text: 8,808
 // bytes, 2,026 of 2,129 instructions aligned, the frame 0xa8 as the base's (round 3144F).
-// NOT WRITTEN: the track's slot 0 (0x1288d13 to 0x1288d73).
 // FUN_01282210 and FUN_013ce2d0, which it calls, have no row.
 void Object016c2e90::slot5(Context016b4560 *context)
 {
@@ -580,7 +580,7 @@ extern const char D_15ca11b[20];
  * vptr, the fields after the part, the members, then the name set and the
  * pointers after it cleared (Object016c0ce0's form, func_0101dcc0.cpp) */
 Object016c2e58::Object016c2e58(const Name &name)
-    : Object00c1b7f0(name), unknown194(), _disp_param_2d(1), _disp_raycast(0),
+    : FadeModelBase013d4610(name), unknown194(), _disp_param_2d(1), _disp_raycast(0),
       _disp_contactPoint(0), _disp_footPlane(1), _disp_pose(1), _disp_axis(1),
       _ray_offs_land(0.035f), _ray_length_stand_P(0.38f), _ray_length_stand_M(0.38f),
       _ray_length_run_P(0.45f), _ray_length_run_M(0.475f), _ray_length_land_P(0.275f),

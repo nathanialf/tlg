@@ -19,7 +19,7 @@ struct Object0148c5d0 : Track013e8390 { /* derived name */
     Object0148c5d0 *unknown618;
 };
 
-void FUN_0148c5d0(Object0148c5d0 *self, FadeModel013d4610 *model,
+void FUN_0148c5d0(Object0148c5d0 *self, FadeModelBase013d4610 *model,
                   FadeControl013e7030 *control) /* derived name */
 {
     FUN_013e8390(self, model, control);

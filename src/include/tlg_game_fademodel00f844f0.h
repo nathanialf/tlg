@@ -25,6 +25,7 @@ struct Edge00f7c7a0 {    /* derived name */
 /* derived names: the model of the fading states over Object016d3d88: with its
  * two edges it ends at 0x6b0, the registered size of boyA_hangEdge_Instance */
 struct FadeModel00f844f0 : FadeModelBase013d4610 { /* derived name */
+    u8 unknown194[0x1c0 - 0x194]; /* +0x194: in the tail padding of Object013cd320 */
     u8 unknown1c0[0x20];
     /* +0x1e0 to +0x1f0: one word per fading state, each keeping its word's address
      * at its +0x50 (0xf74e52: +0x1e0, 0x13d6faa: +0x1e4, 0xf750d4: +0x1e8,

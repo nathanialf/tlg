@@ -21,6 +21,7 @@ struct FadeEntry01015800 : FadeEntry013d2490 { /* derived name */
  * constructor, and its frame from that node (zero and VECTOR_W from the
  * constructor) */
 struct FadeModel01006780 : FadeModelBase013d4610 { /* derived name */
+    u8 unknown194[0x1c0 - 0x194]; /* +0x194: in the tail padding of Object013cd320 */
     u8 unknown1c0[0x70];
     const Node013eb0a0 *node; /* +0x230 */
     u8 unknown238[0x68];

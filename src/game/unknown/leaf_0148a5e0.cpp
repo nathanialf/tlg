@@ -7,7 +7,7 @@
  * model and the control passed on in rsi and rdx), then the index of the
  * model's joint "jt_RotAxis" kept at +0x18 in place of the one found there
  * (the model viewed as this file's owner: tlg_game_joints0148a5e0.h) */
-void FUN_0148a5e0(Track013e8390 *self, FadeModel013d4610 *model,
+void FUN_0148a5e0(Track013e8390 *self, FadeModelBase013d4610 *model,
                   FadeControl013e7030 *control) /* derived name */
 {
     FUN_013e8390(self, model, control);

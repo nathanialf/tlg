@@ -414,16 +414,16 @@ extern const char D_15c6730[16];
  * FUN_010305e0): Object016c2e58's form (func_0128dc30.cpp) with this class's
  * fields and what follows them */
 Object016c0ed8::Object016c0ed8(const Name &name)
-    : Object00c1b7f0(name), unknown194(), DebugFlag(0), DisableFlag(0), _3rays_velo_threshold(0.5f),
-      _sloperunDeform_rate(2.2f), _pred_up_delay(4.0f), _pred_down_delay(2.0f),
-      _pred_pos_dist_scale(0.15f), _pred_plane_check_angle(10.0f), _inside_cage_body_coef(0.5f),
-      _pred_after_threshold(0.03f), _ray_offs_land(0.035f), _ray_length_diff_P(0.2f),
-      _ray_length_diff_M(0.35f), _ray_length_stand_P(0.35f), _ray_length_stand_M(0.35f),
-      _ray_length_run_P(0.45f), _ray_length_run_M(0.475f), _ray_length_land_P(0.45f),
-      _ray_length_land_M(0.35f), _ray_length_edge_P(0.4f), _ray_length_edge_M(0.4f),
-      _ray_length_cage_P(0.5f), _ray_length_squat_P(0.2f), unknownfe0(0.0f, 0.0f, 0.0f, 0.0f),
-      unknownff0(0.0f, 0.0f, 0.0f, 0.0f), unknown1040(0.0f, 0.0f, 0.0f, 0.0f),
-      unknown1050(0.0f, 0.0f, 0.0f, 0.0f)
+    : FadeModelBase013d4610(name), unknown194(), DebugFlag(0), DisableFlag(0),
+      _3rays_velo_threshold(0.5f), _sloperunDeform_rate(2.2f), _pred_up_delay(4.0f),
+      _pred_down_delay(2.0f), _pred_pos_dist_scale(0.15f), _pred_plane_check_angle(10.0f),
+      _inside_cage_body_coef(0.5f), _pred_after_threshold(0.03f), _ray_offs_land(0.035f),
+      _ray_length_diff_P(0.2f), _ray_length_diff_M(0.35f), _ray_length_stand_P(0.35f),
+      _ray_length_stand_M(0.35f), _ray_length_run_P(0.45f), _ray_length_run_M(0.475f),
+      _ray_length_land_P(0.45f), _ray_length_land_M(0.35f), _ray_length_edge_P(0.4f),
+      _ray_length_edge_M(0.4f), _ray_length_cage_P(0.5f), _ray_length_squat_P(0.2f),
+      unknownfe0(0.0f, 0.0f, 0.0f, 0.0f), unknownff0(0.0f, 0.0f, 0.0f, 0.0f),
+      unknown1040(0.0f, 0.0f, 0.0f, 0.0f), unknown1050(0.0f, 0.0f, 0.0f, 0.0f)
 {
     unknown220 = false;
     unknown224 = -1;
@@ -838,8 +838,7 @@ void Object016c0ed8::setUp()
     feeta90.resize(2);
     /* the test of the block's tag kept (0x1036520; the sibling's own two at 0x1288c8d) */
     entriesc40.setSizeOwned(2);
-    track270.FUN_013e8390(reinterpret_cast<FadeModel013d4610 *>(this),
-                          &owner28->rateOf(name30)->values);
+    track270.FUN_013e8390(this, &owner28->rateOf(name30)->values);
     slopeab0.track = &track270;
     feeta90.at(0).track = &track270;
     feeta90.at(1).track = &track270;
@@ -939,7 +938,6 @@ void Object016c0ed8::setUp()
  * in the others the ground under each foot taken from the rays cast before, the legs moved to it
  * and the body moved by what they went down. */
 // NONMATCHING: its size is not the base's 17,471 bytes (round 2700B).
-// The track's slot 0 is typed for another model: the cast at its call has to go before a row.
 void Object016c0ed8::FUN_01035ba0(Context016b4560 *context) /* derived name */
 {
     const int pass = context->pass678;

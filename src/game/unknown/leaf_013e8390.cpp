@@ -10,7 +10,7 @@
  * leaf_01406e10.cpp) call it first, the model and the control still in
  * their registers. The skeleton at +0x40 of the model is the one
  * tlg_game_joints0148a5e0.h names Skeleton0148a5e0 (its lookup by name). */
-void FUN_013e8390(Track013e8390 *self, FadeModel013d4610 *model,
+void FUN_013e8390(Track013e8390 *self, FadeModelBase013d4610 *model,
                   FadeControl013e7030 *control) /* derived name */
 {
     self->model = model;

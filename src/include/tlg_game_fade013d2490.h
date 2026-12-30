@@ -160,8 +160,11 @@ struct FadeListenerEntry013d4610 { /* derived name */
 struct FadeFrame0140ef50; /* derived name (leaf_0140ef50.cpp) */
 
 /* derived names: what the models of every fading state have in common, the
- * skeleton; each unit's states read the rest of their own model's class */
+ * skeleton; each unit's states read the rest of their own model's class. It ends
+ * where the first member of Object016c0ed8 and Object016c2e58 begins (+0x194) */
 struct FadeModelBase013d4610 : Object00c1b7f0, Object013cd320 { /* derived name */
+
+    explicit FadeModelBase013d4610(const Name &name) : Object00c1b7f0(name) {}
 
     /* the pose of an index, the model read before the index (FUN_013ce050:
      * `mov rcx, [r15+8]` before `mov rbx, [r14+0x28]`) */
@@ -169,11 +172,10 @@ struct FadeModelBase013d4610 : Object00c1b7f0, Object013cd320 { /* derived name 
     {
         return poses[index].transform;
     }
-
-    u8 unknown194[0x1c0 - 0x194]; /* +0x194: in the tail padding of Object013cd320 */
 };
 
 struct FadeModel013d4610 : FadeModelBase013d4610 { /* derived name */
+    u8 unknown194[0x1c0 - 0x194]; /* +0x194: in the tail padding of Object013cd320 */
     /* +0x1c0 to +0x1cc: two weights, each with the most degrees it may turn
      * (FUN_01447490 reads the four as floats, 0x14477a6, 0x1447c2b and
      * 0x1447d3b). +0x1c4 is also the word of the fading states of
