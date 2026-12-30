@@ -22,4 +22,24 @@ inline Float4A rotationFacing(const Float4 &direction) /* derived name */
     return rotationOf(frame).xyzw;
 }
 
+/* derived name: the rotation that faces along a direction with an up of its own: its frame is the
+ * up across the direction, made of unit length, the up whole, and the two across each other. Both
+ * are taken by value. In line in FUN_007762c0 (0x776549 to 0x776677) and FUN_00776bd0 (0x77741c to
+ * 0x777560): in both the products have the up's lanes first and the third row's products stand
+ * ahead of the first row's store */
+inline Float4A rotationFacing(Float4 direction, Float4A up) /* derived name */
+{
+    const Float4A side = unitDirection(Float4A(up.y * direction.z - up.z * direction.y,
+                                               up.z * direction.x - up.x * direction.z,
+                                               up.x * direction.y - up.y * direction.x, 0.0f));
+    const Float4A front(side.y * up.z - side.z * up.y, side.z * up.x - side.x * up.z,
+                        side.x * up.y - side.y * up.x, 0.0f);
+    Matrix01343890 frame;
+    frame.rows[0] = side;
+    frame.rows[1] = up;
+    frame.rows[2] = front;
+    frame.rows[3] = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
+    return rotationOf(frame).xyzw;
+}
+
 #endif

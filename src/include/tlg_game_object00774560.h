@@ -300,6 +300,18 @@ struct Part0079af40 { /* derived name */
     float unknown5c; /* +0x5c */
 };
 
+/* derived names: the body's part at +0x5080, walked by Object016ace40's slots 6 and 8: its path at
+ * +0x18 (0x776c68), the path's points at +0x30 (0x77641b) and their number at +0x38 (0x776c31), and
+ * the reach its directions are taken with (0x77650a); the rest is not traced */
+struct Part007762c0 { /* derived name */
+    /* +0x0: what the character's step leaves of its sensorAvailableFlags (FUN_00719c40) */
+    int sensorFlags; /* derived name */
+    u8 unknown4[0x14];
+    Edges007a5270 way; /* +0x18 */
+    u8 unknown40[0x14];
+    float unknown54; /* +0x54 */
+};
+
 /* derived names: what the pointer at +0x68 of the class below holds: a
  * rotation at +0xb90, a point at +0xba0 and where they are put back to
  * (the slot-14 overrides FUN_0077bac0 and on); the rest is not traced */

@@ -1,52 +1,22 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
-#include "tlg_game_pair00777d30.h"
+#include "tlg_game_object016ac7c8.h"
+#include "tlg_game_object016ace40.h"
 #include "tlg_libc.h"
-#include "tlg_math.h"
 
-/* derived names: an object takes a new target: the pair it had at +0x100
- * is kept at +0x130 with its distance, the pair is set from the reference at
- * +0x78 and the 64-bit value at +0x80 of the source (both read and the
- * reference held before the pair's is exchanged, then the value stored), and the distance from the source's position to the given one and
- * that position are stored. The distance is sqrtf's: under -ffast-math
- * LLVM 3.7 makes it the reciprocal square root estimate refined once and
- * multiplied by the argument, 0 for 0 (DAGCombiner::BuildRsqrtEstimate). The classes are not
- * traced. */
-struct Source00776990 { /* derived name */
-    Float4A position;   /* +0x0 */
-    u8 unknown10[0x68];
-    Ref00503fb0<Object016b9108> object; /* +0x78 */
-    u64 unknown80;                      /* +0x80 */
-};
-
-struct Target00776990 { /* derived name */
-    Pair00777d30 pair;  /* +0x0 */
-    float distance;     /* +0x10 */
-    Float4A position;   /* +0x20 */
-};
-
-struct Object00776990 { /* derived name */
-    u8 unknown0[0x100];
-    Target00776990 target;  /* +0x100 */
-    Pair00777d30 previous;  /* +0x130 */
-    float previousDistance; /* +0x140 */
-};
-
-static inline void set(Pair00777d30 *pair, u64 value,
-                       Ref00503fb0<Object016b9108> object) /* derived name */
+/* derived names: the first link takes a new target: the pair it had is kept in the second with its
+ * distance, the pair is set from the point's support (both read and the reference held before the
+ * pair's is exchanged, then the value stored), and the distance from the point's position to the
+ * given one and that position are stored. The distance is sqrtf's: under -ffast-math LLVM 3.7 makes
+ * it the reciprocal square root estimate refined once and multiplied by the argument, 0 for 0
+ * (DAGCombiner::BuildRsqrtEstimate). Its two callers are slots 6 and 8 (0x7764e0, 0x7779f9) */
+void Object016ace40::FUN_00776990(const PathPoint00b0bbf0 *point, const Float4A *position)
 {
-    pair->held8.set(object.get());
-    pair->unknown0 = value;
-}
-
-void FUN_00776990(Object00776990 *self, const Source00776990 *source,
-                  const Float4A *position) /* derived name */
-{
-    FUN_00777d30(&self->previous, &self->target.pair);
-    self->previousDistance = self->target.distance;
-    set(&self->target.pair, source->unknown80, source->object);
-    float x = position->x - source->position.x;
-    float y = position->y - source->position.y;
-    float z = position->z - source->position.z;
-    self->target.distance = sqrtf(x * x + y * y + z * z);
-    self->target.position = *position;
+    FUN_00777d30(&link130, &link100);
+    link130.distance = link100.distance;
+    link100.setTarget(point->support.value, point->support.object);
+    float x = position->x - point->position.x;
+    float y = position->y - point->position.y;
+    float z = position->z - point->position.z;
+    link100.distance = sqrtf(x * x + y * y + z * z);
+    link100.unknown20 = *position;
 }

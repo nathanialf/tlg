@@ -1,20 +1,8 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_object00abf490.h"
+#include "tlg_game_object057c9390.h"
 #include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_soldiers00481ec0.h"
-
-/* derived names: the world as seen from here (leaf_00ac7c90.cpp's view) */
-struct Member057c9390_38 { /* derived name */
-    u8 unknown0[0x900];
-    Object00481ec0 *unknown900; /* +0x900 */
-};
-
-struct Object057c9390 { /* derived name */
-    u8 unknown0[0x38];
-    Member057c9390_38 *unknown38; /* +0x38 */
-};
-
-extern Object057c9390 *D_57c9390;
 
 /* derived names: the mode "AIMODE_SOL_Init" as this function reads it */
 struct Mode00ac6220 { /* derived name */

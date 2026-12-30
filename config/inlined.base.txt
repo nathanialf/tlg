@@ -206,3 +206,5 @@ _ZN13Entry00c59f20D1Ev
 _ZN13Entry00c59f20D2Ev
 # The settings of a path taken over from another, a function of leaf_00516350.cpp, in line in FUN_003bcdc0 (0x3bcfc6, 0x3bd0f0, 0x3bd20f):
 _ZN14Object016ab1d812copySettingsEPKS_
+# A foot's joint carried up, a function of func_0128dc30.cpp, in line in FUN_01282210 (0x128539e to 0x1285b3e; one site).
+_Z7carriedRK13Frame016c1128RK12Foot016c2ed8RK7Float4Af

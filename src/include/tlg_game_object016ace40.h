@@ -21,8 +21,11 @@ class Object016ace40 : public Object00774560 /* derived name */
   public:
     Object016ace40(const Name &name); /* FUN_00775ec0 */
     virtual ~Object016ace40();
-    virtual void slot14(Pose0077bac0 *pose); /* FUN_00777b10 */
-    virtual void slot17(Pose0077bac0 *pose); /* FUN_00777cb0 */
+    virtual void slot6(const Start00774760 *start); /* FUN_007762c0 */
+    virtual void slot14(Pose0077bac0 *pose);        /* FUN_00777b10 */
+    virtual void slot17(Pose0077bac0 *pose);        /* FUN_00777cb0 */
+
+    void FUN_00776990(const PathPoint00b0bbf0 *point, const Float4A *position);
 
   private:
     Name namefc; /* +0xfc: released by the destructor (`mov eax, [rbx+0xfc]; shl 5`) */
@@ -34,7 +37,8 @@ class Object016ace40 : public Object00774560 /* derived name */
     Link0079ab40 link100;
     Link0079ab40 link130;
     int unknown160;     /* +0x160: handed to the body's tracker by slot 17 */
-    u8 unknown164[0xc]; /* the rest of the 0x170 bytes the creator allocates; not traced */
+    int unknown164;     /* +0x164: set to 1 by slot 6 (0x776961) */
+    u8 unknown168[0x8]; /* the rest of the 0x170 bytes the creator allocates; not traced */
 };
 
 #endif

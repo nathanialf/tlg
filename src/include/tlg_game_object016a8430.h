@@ -136,6 +136,33 @@ struct Recorder003c8210 {                 /* derived name */
     float restLen;                        /* +0x40 */
 };
 
+/* derived names: a point of the path made for "CondorPathGenCheckMakePath"
+ * (FUN_003c9df0), kept for display: where it is and the direction there, 0x20
+ * bytes moved together (0x3ca117, 0x3ca1f1) */
+struct CheckedPoint003c9df0 { /* derived name */
+
+    CheckedPoint003c9df0(const Float4A &point_, const Float4A &direction_)
+    {
+        for (int i = 0; i < 4; ++i)
+            point[i] = point_[i];
+        for (int i = 0; i < 4; ++i)
+            direction[i] = direction_[i];
+    }
+
+    /* copied float by float through the subscript, as Box013398d0 and
+     * Matrix01343890 are */
+    CheckedPoint003c9df0(const CheckedPoint003c9df0 &o)
+    {
+        for (int i = 0; i < 4; ++i)
+            point[i] = o.point[i];
+        for (int i = 0; i < 4; ++i)
+            direction[i] = o.direction[i];
+    }
+
+    Float4A point;     /* +0x0 */
+    Float4A direction; /* +0x10 */
+};
+
 /* derived names: a counted object: FUN_0031de50 copies the condor's
  * reference to it at +0x6d0 and drops the copy at once (the count at +0x8
  * raised unless released, then the release, its slot 2 called at the last
@@ -267,7 +294,12 @@ struct Holder00301740 : Counted00c14bc0 { /* derived name */
     int unknown3ae8;
     u8 unknown3aec[0x3b30 - 0x3aec];
     Recorder003c8210 recorder; /* +0x3b30 */ /* derived name */
-    u8 unknown3b80[0x3c50 - 0x3b80];
+    u8 unknown3b80[0x3be8 - 0x3b80];
+    /* +0x3be8: the points of the last path checked, and a word cleared with
+     * them (FUN_003c9df0, 0x3ca0d9 and 0x3ca0e3) */
+    Array05943280<CheckedPoint003c9df0> checkedPoints; /* derived name */
+    int unknown3c00;                                   /* +0x3c00 */
+    u8 unknown3c04[0x3c50 - 0x3c04];
 };
 
 static_assert(offsetof(Holder00301740, moveFront) == 0xfc, "Holder00301740::moveFront");
@@ -282,6 +314,9 @@ static_assert(offsetof(Holder00301740, unknown3ae8) == 0x3ae8, "Holder00301740::
 static_assert(offsetof(Holder00301740, recorder) == 0x3b30 &&
                   offsetof(Recorder003c8210, crossPos) == 0x20 && sizeof(Recorder003c8210) == 0x50,
               "Holder00301740::recorder");
+static_assert(offsetof(Holder00301740, checkedPoints) == 0x3be8 &&
+                  offsetof(Holder00301740, unknown3c00) == 0x3c00,
+              "Holder00301740::checkedPoints");
 static_assert(sizeof(Holder00301740) == 0x3c50, "Holder00301740");
 
 /* derived names: the class whose vtable is at 0x16a8430

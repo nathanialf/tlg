@@ -581,8 +581,8 @@ class CustomProxyExt : public CharacterProxyExt
     /* +0x5060: a copy of the point FUN_00799350 sets */
     Float4A unknown5060;
     u8 unknown5070[0x10];
-    int unknown5080;
-    u8 unknown5084[0x5c];
+    Part007762c0 part5080; /* +0x5080: walked by Object016ace40's slot 6 */
+    u8 unknown50d8[0x8];
     /* +0x50e0: its first word is cleared by FUN_00777cb0 (0x777cda) */
     TrackerA00777cb0 trackerA;
     Part0079af40 part5120; /* +0x5120: walked by Object016ad930's slot 6 */

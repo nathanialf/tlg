@@ -640,7 +640,7 @@ void CustomProxyExt::FUN_00719c40(float elapsed)
         unknown4120 = sensorFlags;
         edges4630.sensorFlags = sensorFlags;
         part4f80.sensorFlags = sensorFlags;
-        unknown5080 = sensorFlags;
+        part5080.sensorFlags = sensorFlags;
         part5120.sensorFlags = sensorFlags;
         walker53c0.sensorFlags = sensorFlags;
         unknown56a0 = sensorFlags;

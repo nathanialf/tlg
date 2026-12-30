@@ -502,6 +502,30 @@ static float raisedBy(const Frame016c1128 &joint, const Foot016c2ed8 &foot, cons
     return (height < foot.last[1] ? foot.last[1] - height : 0.0f) * weight;
 }
 
+/* derived name: a foot's joint taken out of the foot's first frame and into its second, moved
+ * down and up again on the way (0x128539e to 0x1285b3e in FUN_01282210, its frame at 0x1f0) */
+Frame016c1128 carried(const Frame016c1128 &joint, const Foot016c2ed8 &foot, const Float4A &under,
+                      float weight)
+{
+    /* derived name: how far the joint goes down: three quarters of what the foot stands over its
+     * own frame by, no more than the second frame stands over the first (0x128539e to 0x1285466) */
+    const float standing = foot.unknown50 - 0.075f;
+    const float most = standing < 0.0f ? 0.0f : standing;
+    const Frame016c1128 &from = foot.frames[0];
+    const Frame016c1128 &into = foot.frames[1];
+    const float between = turnedWay(foot.frame.unknown10, into.unknown0, from.unknown0).y;
+    const float risen = between < 0.0f ? 0.0f : between;
+    const float drop = (most < risen ? most : risen) * 0.75f;
+
+    const float raised = foot.isLimited != 0 ? raisedBy(joint, foot, under, drop, weight) : 0.0f;
+
+    Frame016c1128 moved(joint);
+    moved = underRotation(offsetFrom(moved, from.unknown0), from.unknown10);
+    moved.unknown0.y += raised - drop; /* 0x12859a4 to 0x12859bf */
+    place(moved, into, moved);
+    return moved;
+}
+
 /* key 1 is taken out of key 0, key 0 moved twice and key 1 placed under it again (0x1286f58 to
  * 0x1287179); then the two are kept in the second frame of their sets, key 1 in the pose's frame,
  * key 0 in key 1 (0x1287184 to 0x12873a9). One site: the three turned frames lie apart (0x340,
@@ -595,8 +619,7 @@ inline void Object016c2e58::offsetByWalk()
     track250.unknownc0 = Float4A(period * walk.x, period * walk.y, period * walk.z, walk.w);
 }
 
-inline void Object016c2e58::sidesOfWay(const Frame016c1128 &slope, float &share, float &behind,
-                                       float &ahead)
+inline void Object016c2e58::sidesOfWay(const Frame016c1128 &slope)
 {
     /* derived names: how far and which way the track moves over the slope, in the slope's own
      * frame: none under one unit, all from two and a half (0x12836a2 to 0x12836c3) */
@@ -607,7 +630,7 @@ inline void Object016c2e58::sidesOfWay(const Frame016c1128 &slope, float &share,
     FUN_0128ea60(across, moving, up[0], up[1], up[2]);
     moving = across.unaligned();
     const float length = sqrtf(moving.x * moving.x + moving.y * moving.y + moving.z * moving.z);
-    share = partBetween(length, 1.0f, 2.5f);
+    const float share = partBetween(length, 1.0f, 2.5f);
     if (fabsf(length) > 1e-10f) {
         const float scale = 1.0f / length;
         moving.x *= scale;
@@ -626,8 +649,8 @@ inline void Object016c2e58::sidesOfWay(const Frame016c1128 &slope, float &share,
 
     /* the share goes to the side the last point lies on, by the angle from the way moved: ahead
      * under 90 degrees, behind over them (0x1283ab4 to 0x1283adc) */
-    ahead = 0.0f;
-    behind = 0.0f;
+    float ahead = 0.0f;
+    float behind = 0.0f;
     if (share > 1e-10f) {
         const float x = last.x - first.x;
         const float y = last.y - first.y;
@@ -646,6 +669,9 @@ inline void Object016c2e58::sidesOfWay(const Frame016c1128 &slope, float &share,
             ahead = under * (part * share);
         }
     }
+
+    /* the track's own share and its two sides' walked there (0x1283aea to 0x1283be5) */
+    track250.walkSharesTo(share, behind, ahead);
 }
 
 /* derived name: the slope's step: it goes along its axis as the feet's joints moved, less what the
@@ -761,14 +787,17 @@ inline void Object016c2e58::raiseSlope()
     slopea90.frame40.unknown0.y = height;
 }
 
-// NONMATCHING: written whole. 23120 bytes against 23647; 3573 of its 3836 instructions align
-// with the base's 3849, registers and frame slots hidden, 1845 of them equal in place,
-// registers and slots read (round 3120F's second send). Its frame is 0x3e0 bytes, the base's
+// NONMATCHING: written whole. 23764 bytes against 23647; 3591 of its 3885 instructions align
+// with the base's 3849, registers and frame slots hidden, 2650 of them equal in place,
+// registers and slots read (round 3126F's second send, carried() named in the link's inlined
+// list; without that line it stays a call). Its frame is 0x440 bytes, the base's
 // 0x400. The rays' four values (0x1283ca9, 0x1283cb7, 0x1283cc5) are the base's highest cells
 // under the canary, from 0x3a0. Open from earlier rounds and not read again: x's square and y's
 // where a leg's reach is measured (0x12860e5), the axis's lanes behind the switch (0x1284daa).
-// Open from round 3120F: the joint's and the first frame's addresses, made in each arm of the
-// base (0x1285492 to 0x12854b2, 0x1285810 to 0x128585e).
+// Open from round 3124F: the feet's running pointer, which starts at 0x104 in the base (0x12853c5)
+// and at 0 here; the copied frame at 0x1284cf8, in the shared place in the base (0x340), in another
+// here. Open from round 3126F: the rotation's address at 0x128667b, whose store at 0x1286702 goes
+// through the object here.
 /* derived names: the track's three shares are walked to the record's (none
  * while the fade's state is 2), then its three at +0x8c to one, quicker while
  * it does not fade in; the first point of the first entry is laid on the plane
@@ -867,14 +896,8 @@ void Object016c2e58::FUN_01282210()
                                             recordb40.frames.at(1).unknown10, tracke70.placeOf(3));
     entriesc20.at(1).unknown20 = halfway(entriesc20.at(1).unknown0, entriesc20.at(1).unknown10);
 
-    float share; /* derived name */
-    float behind;
-    float ahead;
     const Frame016c1128 &slope = slopea90.frame();
-    sidesOfWay(slope, share, behind, ahead);
-
-    /* the track's own share and its two sides' walked there (0x1283aea to 0x1283be5) */
-    track250.walkSharesTo(share, behind, ahead);
+    sidesOfWay(slope);
 
     if (track250.control->state == 1) {
         const Frame016c1128 &frame = slopea90.frame();
@@ -1092,36 +1115,20 @@ void Object016c2e58::FUN_01282210()
         }
         FUN_0128e3b0(&feeta70.at(i), 0, debugColor(4), _disp_footPlane);
 
-        /* derived name: how far the joint goes down: three quarters of what the foot stands over
-         * its own frame by, no more than the second frame stands over the first (0x128539e to
-         * 0x1285466) */
-        Foot016c2ed8 &set = feeta70.at(i);
-        const float standing = set.unknown50 - 0.075f;
-        const float most = standing < 0.0f ? 0.0f : standing;
-        Frame016c1128 &kept = recordbb0.frames.at(i);
-        const Frame016c1128 &joint = recordb40.frames.at(i);
-        const Frame016c1128 &from = set.frames[0];
-        const Frame016c1128 &into = set.frames[1];
-        const float between = turnedWay(set.frame.unknown10, into.unknown0, from.unknown0).y;
-        const float risen = between < 0.0f ? 0.0f : between;
-        const float drop = (most < risen ? most : risen) * 0.75f;
-
-        const float raised =
-            set.isLimited != 0 ? raisedBy(joint, set, tips[i], drop, weight) : 0.0f;
-
-        /* the joint taken out of the first frame and into the second (0x1285861 to 0x1285b3e) */
-        kept = carried(joint, from, into, raised, drop);
+        recordbb0.frames.at(i) = carried(recordb40.frames.at(i), feeta70.at(i), tips[i], weight);
     }
 
     raiseSlope();
 
     /* the frame brought a share of the way from the slope's own, unless the share is over one
      * (0x128668b to 0x1286707); its height is kept */
+    /* derived name: the slope's second frame, its address made once (0x1286683) */
+    Frame016c1128 &brought = slopea90.frame40;
     const float weight = track250.value * track250.unknown8c * track250.unknown80;
     if (!(weight > 1.0f)) {
         JointFrame013eb0a0 between;
-        FUN_00f861d0(between, slopea90.frame20, slopea90.frame40, weight);
-        setFrame(slopea90.frame40, between);
+        FUN_00f861d0(between, slopea90.frame20, brought, weight);
+        setFrame(brought, between);
     }
     slopea90.unknown60 = slopea90.frame40.unknown0.y;
 
