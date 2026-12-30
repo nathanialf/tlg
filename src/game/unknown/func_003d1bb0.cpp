@@ -207,22 +207,12 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
             }
         }
         if (!foundCross) {
-            float offset;
-            const Float4A end =
-                query->unknown8
-                    ? Float4A(FUN_0051e210(path, path->pointAtLength(path->FrontLen, offset),
-                                           offset, path->FrontLen >= 0.0f)
-                                  .point)
-                    : Float4A(FUN_0051e210(path, path->pointAtLength(-path->BackLen, offset),
-                                           offset, -path->BackLen >= 0.0f)
-                                  .point);
+            const Float4A end = query->unknown8
+                                    ? Float4A(path->placeAtLength(path->FrontLen).point)
+                                    : Float4A(path->placeAtLength(-path->BackLen).point);
             const Float4A towards =
-                query->unknown8 ? FUN_0051e210(path, path->pointAtLength(path->FrontLen, offset),
-                                               offset, path->FrontLen >= 0.0f)
-                                      .direction30.unaligned()
-                                : FUN_0051e210(path, path->pointAtLength(-path->BackLen, offset),
-                                               offset, -path->BackLen >= 0.0f)
-                                      .direction30.unaligned();
+                query->unknown8 ? path->placeAtLength(path->FrontLen).direction30.unaligned()
+                                : path->placeAtLength(-path->BackLen).direction30.unaligned();
             Object0134b370 route(end, approach->destination, 0);
             FUN_00912740(condor->navmesh.get(), &route);
             /* set behind the search here (0x3c8d95 behind the call at

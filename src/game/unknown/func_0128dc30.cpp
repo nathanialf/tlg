@@ -677,11 +677,12 @@ inline void Object016c2e58::raiseSlope()
         const float z = start.z - end.z;
         lengths[i] = sqrtf(x * x + y * y + z * z);
     }
-    const Float4A moves[2] = {
-        turnedWay(rotationOf(slopea90), slopea90.unknown10->frames.at(0).unknown0,
-                  slopea90.unknown8->frames.at(0).unknown0),
-        turnedWay(rotationOf(slopea90), slopea90.unknown10->frames.at(1).unknown0,
-                  slopea90.unknown8->frames.at(1).unknown0)};
+    /* cleared ahead of the two calls that give them (0x1285cb9) */
+    Float4A moves[2] = {Float4A::zero(), Float4A::zero()};
+    moves[0] = turnedWay(rotationOf(slopea90), slopea90.unknown10->frames.at(0).unknown0,
+                         slopea90.unknown8->frames.at(0).unknown0);
+    moves[1] = turnedWay(rotationOf(slopea90), slopea90.unknown10->frames.at(1).unknown0,
+                         slopea90.unknown8->frames.at(1).unknown0);
     int higher = 0;
     int other = 1;
     if (difference(moves[0].y, moves[1].y) >= 0.001f) {
@@ -768,14 +769,15 @@ inline void Object016c2e58::raiseSlope()
     slopea90.frame40.unknown0.y = height;
 }
 
-// NONMATCHING: written whole. 23008 bytes against 23647; 3560 of its 3824 instructions align
-// with the base's 3849, registers and frame slots hidden, 1844 of them equal in place,
-// registers and slots read (round 3112F's first send). Its frame is 0x400 bytes, the
+// NONMATCHING: written whole. 23024 bytes against 23647; 3562 of its 3826 instructions align
+// with the base's 3849, registers and frame slots hidden, 1845 of them equal in place,
+// registers and slots read (round 3118F's first send). Its frame is 0x400 bytes, the
 // base's. The rays' four values (0x1283ca9, 0x1283cb7, 0x1283cc5) are the base's highest cells
 // under the canary, from 0x3a0. Open from earlier rounds
 // and not read again: x's square and y's where a leg's reach is measured
-// (0x12860e5), the moved joint's one unaligned move (0x128588d), the axis's lanes behind the
-// switch (0x1284daa).
+// (0x12860e5), the axis's lanes behind the switch (0x1284daa). Open from round 3118F: the first
+// moved joint's words, stored one by one in the base (0x1285506 to 0x128553a), four of them in
+// one unaligned move here, as the base has them at the second (0x128588d).
 /* derived names: the track's three shares are walked to the record's (none
  * while the fade's state is 2), then its three at +0x8c to one, quicker while
  * it does not fade in; the first point of the first entry is laid on the plane

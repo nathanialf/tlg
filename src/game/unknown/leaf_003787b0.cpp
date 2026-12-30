@@ -13,14 +13,9 @@ int FUN_003787b0(Object016a8430 *self, float distance,
     Object016ab1d8 *path = self->path570().get();
     if (!path)
         return 0;
-    float offset;
-    PathPoint0051b980 *point = path->pointAtLength(distance, offset);
-    PathPoint0051b980 pose = FUN_0051e210(path, point, offset, distance >= 0.0f);
-    if (pose.length10 < 0.0f) {
-        const float rest = path->FrontRest;
-        point = path->pointAtLength(rest, offset);
-        pose = FUN_0051e210(path, point, offset, rest >= 0.0f);
-    }
+    PathPoint0051b980 pose = path->placeAtLength(distance);
+    if (pose.length10 < 0.0f)
+        pose = path->placeAtLength(path->FrontRest);
     *position = pose.point;
     return 1;
 }

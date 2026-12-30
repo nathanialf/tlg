@@ -313,6 +313,11 @@ class Object016ab1d8 : public Object016b85e0 /* derived name */
      * FUN_003787b0) */
     PathPoint0051b980 *pointAtLength(float distance, float &offset);
 
+    /* derived name: the place at a length from the current point, ahead when the length is not
+     * negative (FUN_0051e210 on the point pointAtLength() finds: FUN_003787b0, 0x3788b2 and
+     * 0x37891a; FUN_00378ab0, 0x378bb2 and 0x378c1a; FUN_003c8210, 0x3c8bbe, 0x3c8c4a, 0x3c8d49) */
+    inline PathPoint0051b980 placeAtLength(float length);
+
     /* derived name: how far the path goes ahead and behind when its current
      * point moves by `shift` along it, each kept at one or more (in line in FUN_00517c40, twice, 0x517da1
      * and 0x517e5f, and in FUN_00519b10, 0x519b7f) */
@@ -366,6 +371,13 @@ static_assert(__builtin_offsetof(Object016ab1d8, ClimbHeight) == 0x250 &&
  * the path's end ahead or behind, length and step -1 */
 PathPoint0051b980 FUN_0051e210(Object016ab1d8 *path, PathPoint0051b980 *point, float offset,
                                int ahead);
+
+inline PathPoint0051b980 Object016ab1d8::placeAtLength(float length)
+{
+    float offset;
+    PathPoint0051b980 *point = pointAtLength(length, offset);
+    return FUN_0051e210(this, point, offset, length >= 0.0f);
+}
 
 /* derived name: the same with the direction smoothed: on the cubic through
  * `point`, its neighbours' mean directions its tangents (0x4cf bytes) */
