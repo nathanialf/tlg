@@ -461,6 +461,10 @@ struct SimpleSoldierAi2Ext : Object01343880 {
      * the point; hands out how far from it the soldier is, infinity where it does not
      * (leaf_0042e5e0.cpp) */
     bool standsBy(const Float4A &point, float radius, float *length) const; /* derived name */
+
+    /* the deletion of the soldier's node requested, where it has one: the name at 0x57d6b9c posted
+     * for it. In the soldier's own file (func_0045f8f0.cpp) */
+    void requestDelete() const; /* derived name */
 };
 
 inline bool SimpleSoldierAi2Ext::isFree() const

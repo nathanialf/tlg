@@ -2,20 +2,12 @@
 #include "tlg_game_argumentreader00c8c290.h"
 #include "tlg_game_dispatcher00c644d0.h"
 #include "tlg_game_name.h"
+#include "tlg_game_object013b3a80.h"
 #include "tlg_game_object016c7268.h"
 #include "tlg_game_string01331840.h"
 #include "tlg_hks.h"
 
 void FUN_00c8c290(ArgumentReader00c8c290 *reader, Object016b9108 **object); /* derived name */
-
-/* derived names: the record the pointer at 0x5938c40 holds, as
- * leaf_00aa9e70.cpp reads it */
-struct Object05938c40 {
-    u8 unknown0[0xd0];
-    Dispatcher00c644d0 *unknownd0; /* +0xd0 */
-};
-
-extern Object05938c40 *D_5938c40;
 
 /* func_00c64800.cpp's name the script's text is posted under */
 extern Name D_59396f8;
@@ -36,11 +28,9 @@ struct Edge00a90590 : Object016b9108 { /* derived name */
  * call "<name>()" of the name at +0x3c, when it has one, is posted as a
  * text message under the name at 0x59396f8 (as FUN_00aa9e70 posts its own)
  * and 1 returned; 0 otherwise. The C function's own name is unknown. */
-// NONMATCHING: registers only, 115/155 and 739 bytes against 740 in a mini with func_00503fb0.cpp
-// (isKindOf; round 1260C, 2 compiles): the build keeps the message's vtable address in r15 from its
-// first store to the copy's (`lea r15` once), the base forms it again at each (`lea rax` at 0xa906b0,
-// `lea rcx` at 0xa90768) and has the name table in r15 and the guard in r13 where the build has r13
-// and rbx
+// NONMATCHING: 739 bytes against 740, 148 of 155 instructions in place (run r230c, a mini): the
+// build makes the message's vtable address once and keeps it in r13 from the local's store to the
+// copy's, the base makes it at each (0xa906b0, 0xa90768) and has the guard in r13
 int FUN_00a90590(lua_State *state) /* derived name */
 {
     Object016b9108 *object = 0;
@@ -51,11 +41,7 @@ int FUN_00a90590(lua_State *state) /* derived name */
         if (edge->function.index) {
             String01331840 call("%s()\n", edge->function.string());
             Object016c7268 message(D_59396f8, Name(), Name(), call.text);
-            Dispatcher00c644d0 *dispatcher = D_5938c40->unknownd0;
-            Object016c7268 *copy = new Object016c7268(message);
-            FUN_00c644d0(dispatcher, copy);
-            if (copy->references == 0 || copy->references == RELEASED)
-                delete copy;
+            D_5938c40->links->sendCopy(message);
         }
         return 1;
     }

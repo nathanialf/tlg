@@ -752,6 +752,15 @@ static inline bool stands(SimpleSoldierAi2Ext *self, const Float4A &pos,
     return true;
 }
 
+/* derived name: the soldier's node, where it has one, asked to be deleted. In line in FUN_00ac2ea0
+ * (0xac2fb9 to 0xac2fd7, 0xac317f to 0xac31a2) */
+void SimpleSoldierAi2Ext::requestDelete() const
+{
+    const Object016b9108 *left = node;
+    if (left)
+        FUN_004a6bf0(D_57d6b9c, D_57d6b8c, left->name);
+}
+
 /* the soldier's step, once a frame: its target chosen, those before it at each queued target
  * counted, a fall and a landing, the point it looks at, the slope it leans on, a hit taken by its
  * strength and side, the motion codes of the frame, its weapon's next kind and its state's step;

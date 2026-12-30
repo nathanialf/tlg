@@ -11,6 +11,7 @@
 #include "tlg_game_object016ab1d8.h"
 #include "tlg_game_object016b2388.h"
 #include "tlg_game_query003c8210.h"
+#include "tlg_game_triangle0021e060.h"
 #include "tlg_game_vector.h"
 #include "tlg_libc.h"
 #include "tlg_math.h"
@@ -40,15 +41,18 @@ Name D_57d1ad0(D_156814d);
  * mesh, and the angle is the one between the path's end and that way's start.
  * With the query's fourth argument, or bit 5 of "dispFlags", the points and
  * the answers are recorded in the generator. */
-// NONMATCHING: 110/1422 instructions in place, 7144 of 7126 bytes,
-// 905 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
+// NONMATCHING: 297/1422 instructions in place, 7076 of 7126 bytes,
+// 948 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
 // this file's VECTOR_EPSILON and VECTOR_ONE (0x57d1ab0, 0x57d1ac0).
 void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                   Query003c8210 *query) /* derived name */
 {
     Object016ab1d8 *path = query->path;
     const Object016b2388 *approach = condor->approachData128.get();
-    const Float4A position = approach->pos;
+    Float4A position;
+    /* its three lanes set by the call, x and z moved as integers (0x3c824f, 0x3c8253) and y read
+     * as a float (0x3c8271); the member itself goes to the search below (0x3c990f) */
+    setPoint(position, approach->pos.x, approach->pos.y, approach->pos.z);
     const float x = approach->destination.x - position.x;
     const float y = approach->destination.y - position.y;
     const float z = approach->destination.z - position.z;

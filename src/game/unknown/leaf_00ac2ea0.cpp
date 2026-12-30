@@ -1,22 +1,20 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_game_mode00ac2b90.h"
 
-extern const Name D_57d6b8c; /* derived name: "_soldier" (func_0045f8f0.cpp) */
-extern const Name D_57d6b9c; /* derived name: "RequestDelete" (func_0045f8f0.cpp) */
 extern const Name D_582b6f4; /* derived name (leaf_00ac31c0.cpp) */
 
-void FUN_00456f30(SimpleSoldierAi2Ext *soldier);                             /* derived name */
-void FUN_0045b4e0(const Object016b9108 *object, const Name &third);          /* derived name */
-void FUN_0048d080(Object016b85e0 *node);                                     /* derived name */
-void FUN_004a6bf0(const Name &first, const Name &second, const Name &third); /* derived name */
+void FUN_00456f30(SimpleSoldierAi2Ext *soldier);                    /* derived name */
+void FUN_0045b4e0(const Object016b9108 *object, const Name &third); /* derived name */
+void FUN_0048d080(Object016b85e0 *node);                            /* derived name */
 /* derived name: something made where the soldier's node is, by a kind (0 and 2 here) */
 void FUN_0048d450(Soldiers057c9390_ac2b90 *soldiers, Object016b85e0 *node, int kind);
 
 /* derived names: the dead mode's step: by how the soldier died (its int at +0x47c) and the time
  * since, the name at 0x582b6f4 is posted for its node once, and in the end its node's deletion is
  * requested; where it died the way 8, FUN_0048d450 is called only near the character at +0x8 */
-// NONMATCHING: 748 bytes against 784, 159 of 179 instructions in place (round 2780C, a mini): the
-// time and the soldier tested in the other order (0xac2ecd), the way 9's node tested once (0xac2fb9)
+// NONMATCHING: 788 bytes against 784, 175 of 179 instructions in place (run r228a, a mini): the
+// soldier tested ahead of the time (the base has the time first, 0xac2ecd to 0xac2edf), and way 8's
+// branch on 10 seconds names its other way as taken (0xac3023, 0xac3029)
 void FUN_00ac2ea0(Mode00ac2b90 *self) /* derived name */
 {
     const SimpleSoldierAi2Ext *dead = soldierOf(self);
@@ -42,8 +40,7 @@ void FUN_00ac2ea0(Mode00ac2b90 *self) /* derived name */
                         FUN_0048d450(soldiers, soldier->node, 0);
                 }
             }
-            if (const Object016b9108 *left = soldier->node)
-                FUN_004a6bf0(D_57d6b9c, D_57d6b8c, left->name);
+            soldier->requestDelete();
         }
         break;
     }
@@ -57,10 +54,8 @@ void FUN_00ac2ea0(Mode00ac2b90 *self) /* derived name */
         FUN_0045b4e0(soldierOf(self)->node, D_582b6f4);
         self->unknown18 = true;
         FUN_0048d080(node);
-        if (const SimpleSoldierAi2Ext *soldier = soldierOf(self)) {
-            if (const Object016b9108 *left = soldier->node)
-                FUN_004a6bf0(D_57d6b9c, D_57d6b8c, left->name);
-        }
+        if (const SimpleSoldierAi2Ext *soldier = soldierOf(self))
+            soldier->requestDelete();
         break;
     }
     case 9: {
@@ -73,8 +68,7 @@ void FUN_00ac2ea0(Mode00ac2b90 *self) /* derived name */
             if (const SimpleSoldierAi2Ext *soldier = soldierOf(self)) {
                 if (soldier->node)
                     FUN_0048d450(D_57c9390->unknown38->unknown900, soldier->node, 0);
-                if (const Object016b9108 *left = soldier->node)
-                    FUN_004a6bf0(D_57d6b9c, D_57d6b8c, left->name);
+                soldier->requestDelete();
             }
         }
         break;
@@ -88,10 +82,8 @@ void FUN_00ac2ea0(Mode00ac2b90 *self) /* derived name */
         if (time >= 0.33f)
             FUN_00456f30(soldierOf(self));
         if (time >= 7.0f) {
-            if (const SimpleSoldierAi2Ext *soldier = soldierOf(self)) {
-                if (const Object016b9108 *left = soldier->node)
-                    FUN_004a6bf0(D_57d6b9c, D_57d6b8c, left->name);
-            }
+            if (const SimpleSoldierAi2Ext *soldier = soldierOf(self))
+                soldier->requestDelete();
         }
         break;
     }
