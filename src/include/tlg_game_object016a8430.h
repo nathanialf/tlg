@@ -21,6 +21,7 @@
 
 class Object016b85e0;       /* tlg_game_object016b85e0.h: the scene node */
 class Object002e3680;       /* tlg_game_object002e3680.h: the registered "CondorAi2ActiveMove" */
+class Object016aeab0;       /* tlg_game_object016aeab0.h: an edge between two path nodes */
 class Object016a85e0;       /* tlg_game_object016a85e0.h: "CondorAi2SpEdge" */
 class Object016a8650;       /* tlg_game_object016a8650.h: "CondorAi2TailPulse" */
 class Object016a8688;       /* tlg_game_object016a8688.h: "CondorAi2TailSupport" */
@@ -230,7 +231,11 @@ struct Holder00301740 : Counted00c14bc0 { /* derived name */
     Float4A unknown320; /* +0x320 */
     u8 unknown330[0x348 - 0x330];
     float unknown348; /* +0x348 */
-    u8 unknown34c[0x440 - 0x34c];
+    u8 unknown34c[0x3d8 - 0x34c];
+    /* +0x3d8: the common path's edge the condor is on, a counted reference: the destructor clears
+     * it and drops the count (0x39a062 to 0x39a08e) */
+    Ref00503fb0<Object016aeab0> cmnEdge; /* derived name */
+    u8 unknown3e0[0x440 - 0x3e0];
     Float4A unknown440; /* +0x440: a direction, stored whole at 0x31ea8b */
     int unknown450;     /* +0x450: set behind the direction (0x31eaa9) */
     float unknown454;   /* +0x454: the length FUN_003ce380 builds to with no fourth argument */
@@ -290,7 +295,12 @@ struct Holder00301740 : Counted00c14bc0 { /* derived name */
      * traced */
     Array05943280<int> array3ad0;
     int unknown3ae8;
-    u8 unknown3aec[0x3b30 - 0x3aec];
+    u8 unknown3aec[0x3af0 - 0x3aec];
+    /* +0x3af0, +0x3b08: the same pair for the common path's build (FUN_003ce880), whatever the
+     * flags say */
+    Array05943280<int> array3af0;
+    int unknown3b08;
+    u8 unknown3b0c[0x3b30 - 0x3b0c];
     Recorder003c8210 recorder; /* +0x3b30 */ /* derived name */
     u8 unknown3b80[0x3be8 - 0x3b80];
     /* +0x3be8: the points of the last path checked, and a word cleared with
@@ -309,6 +319,9 @@ static_assert(offsetof(Holder00301740, curAnimZProgress) == 0x75c,
               "Holder00301740::curAnimZProgress");
 static_assert(offsetof(Holder00301740, kept) == 0x3500, "Holder00301740::kept");
 static_assert(offsetof(Holder00301740, unknown3ae8) == 0x3ae8, "Holder00301740::unknown3ae8");
+static_assert(offsetof(Holder00301740, cmnEdge) == 0x3d8 &&
+                  offsetof(Holder00301740, unknown3b08) == 0x3b08,
+              "Holder00301740::cmnEdge");
 static_assert(offsetof(Holder00301740, recorder) == 0x3b30 &&
                   offsetof(Recorder003c8210, crossPos) == 0x20 && sizeof(Recorder003c8210) == 0x50,
               "Holder00301740::recorder");

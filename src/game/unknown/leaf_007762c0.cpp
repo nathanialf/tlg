@@ -70,10 +70,10 @@ void Object016ace40::slot6(const Start00774760 *start)
  * own direction up, after the blend and the turn at +0xb0, the pose's own taken off, and put so
  * that the joint of the Name at +0xfc stands at the place, the offset at +0xd0 let go by the
  * transition's fraction. The hit at +0x70 is the path's point, and the second link is set to it */
-// NONMATCHING: 3,640 bytes of the base's 3,688, 522 of its 711 instructions equal in the aligned
+// NONMATCHING: 3,656 bytes of the base's 3,688, 598 of its 711 instructions equal in the aligned
 // compare; not equal: the order of the two inverses' products (0x776e84 to 0x7771a7), where ours
 // loads the first element of the second row ahead of the first product and the base at 0x776f6b;
-// the frame, 0x208 bytes in the base and 0x1e8 in ours; the rest of the unequal ones by their
+// the frame, 0x208 bytes in the base and 0x1f8 in ours; the rest of the unequal ones by their
 // registers and cells
 void Object016ace40::slot8(Start00774760 *pose)
 {
@@ -105,8 +105,7 @@ void Object016ace40::slot8(Start00774760 *pose)
     if (edge.flags & id) {
         if (body->State == 21) {
             const float speed = pose->unknown70.z; /* derived name */
-            Matrix01343890 frame;
-            FUN_01343890(&frame, rotation.xyzw, origin);
+            const Matrix01343890 &frame = matrixOf(rotation.xyzw, origin);
             /* derived names: the frame turned back, the identity where it has none, made for
              * each end (0x776e5c to 0x7770b6, 0x7770fe to 0x77719c) */
             const Matrix01343890 startFrame = inverted(frame);

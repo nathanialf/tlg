@@ -222,4 +222,18 @@ static inline Matrix01343890 operator*(const Matrix01343890 &a, const Matrix0134
  * length) with the position as the fourth row (44 call sites). */
 void FUN_01343890(Matrix01343890 *out, const Float4A &q, const Float4A &position);
 
+/* derived name: FUN_01343890's matrix by value. That function returns nothing (it never writes
+ * rax, 0x1343890 to 0x13439bf), so the value is made here. In FUN_00776bd0 the matrix made at
+ * 0x776e57 shares its cells (rbp-0x70) with no other object of the function: the two rotations
+ * made in line behind it have cells of their own (rbp-0xf0 at 0x7774d4 and 0x77777a). In
+ * FUN_00791820 the two matrices made at 0x791ee3 (rbp-0xb0, last read at 0x792055) and 0x79231c
+ * (rbp-0x70) do not share theirs. INFERRED from that: each is the returned value held by
+ * reference, not a local */
+inline Matrix01343890 matrixOf(const Float4A &q, const Float4A &position) /* derived name */
+{
+    Matrix01343890 matrix;
+    FUN_01343890(&matrix, q, position);
+    return matrix;
+}
+
 #endif
