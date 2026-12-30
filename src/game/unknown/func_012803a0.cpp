@@ -1,4 +1,5 @@
-/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their
+ * translation unit is known. */
 #include "tlg_game_name.h"
 #include "tlg_game_object016c2da8.h"
 #include "tlg_game_vector.h"
@@ -19,6 +20,19 @@ Name D_5ad8294(D_15cb5e6, false);
 /* derived name: the axis of a direction's smallest lane (func_0102fcb0.cpp) */
 void FUN_013f3530(Float4 &out, const Float4 &direction); /* derived name */
 
+/* derived name: a vector's first three lanes brought to a length, to zero where the vector is
+ * shorter than 1e-30's root. Two sites in FUN_012805f0: the blend of the two directions (0x1280b54
+ * to 0x1280b81, its test answered by the branch at 0x1280828) and the blend turned a quarter
+ * (0x12808ef to 0x128094b) */
+static inline void setLength(Float4A &v, float length)
+{
+    const float sq = v.x * v.x + v.y * v.y + v.z * v.z;
+    const float scale = (sq < 1e-30f ? 0.0f : 1.0f / sqrtf(sq)) * length;
+    v.x = v.x * scale;
+    v.y = v.y * scale;
+    v.z = v.z * scale;
+}
+
 /* derived names: a vector turned from one direction toward another by the
  * fraction `t` of the angle between them, its length the lengths' blend:
  * zero when either is shorter than 1e-30's root; where the two are parallel
@@ -28,12 +42,14 @@ void FUN_013f3530(Float4 &out, const Float4 &direction); /* derived name */
  * FUN_0134b990 about the cross product by `t` of the angle (acosf of the
  * clamped cosine, in degrees), the turn's half angle's sine as the cosine a
  * quarter turn back over this file's VECTOR_HALF, its cosine in w. The
- * same text as FUN_0102ff00 (func_0102fcb0.cpp), over this file's constants. */
-// NONMATCHING: round 1800F: FUN_0102ff00's text (func_0102fcb0.cpp), where its note gives what
-// remains; here FUN_013f3530 is only declared, so (2) and (3) of that note apply.
+ * same work as FUN_0102ff00's (func_0102fcb0.cpp), over this file's constants. */
+// NONMATCHING: round 3130F: compiled alone 297 instructions for 295, the frame the base's (0xa8).
+// Left: the second direction's loads, x, z, y here and z, x, y in the base (0x1280647); the
+// fraction, stored at the entry here and kept in xmm10 in the base (0x1280607 to 0x1280698); the
+// registers that follow from the two.
 void FUN_012805f0(Float4A *out, const Float4 *from, const Float4 *to, float t) /* derived name */
 {
-    const float fromSq = from->x * from->x + from->z * from->z + from->y * from->y;
+    const float fromSq = from->x * from->x + from->y * from->y + from->z * from->z;
     const float toSq = to->x * to->x + to->y * to->y + to->z * to->z;
     if (fromSq < 1e-30f || toSq < 1e-30f) {
         out->set(0.0f, 0.0f, 0.0f, 0.0f);
@@ -55,7 +71,7 @@ void FUN_012805f0(Float4A *out, const Float4 *from, const Float4 *to, float t) /
     if (crossSq < 1e-30f) {
         out->set(s * from->x + t * to->x, s * from->y + t * to->y, s * from->z + t * to->z,
                  s * from->w + t * to->w);
-        float sq = out->x * out->x + out->y * out->y + out->z * out->z;
+        const float sq = out->x * out->x + out->y * out->y + out->z * out->z;
         if (sq < 1e-30f) {
             FUN_013f3530(p, a);
             const float ux = p.y * a.z - p.z * a.y;
@@ -65,12 +81,10 @@ void FUN_012805f0(Float4A *out, const Float4 *from, const Float4 *to, float t) /
             const float vy = bz * p.x - bx * p.z;
             const float vz = bx * p.y - by * p.x;
             out->set(ux * s + vx * t, uy * s + vy * t, uz * s + vz * t, 0.0f);
-            sq = out->x * out->x + out->y * out->y + out->z * out->z;
+            setLength(*out, length);
+        } else {
+            setLength(*out, length);
         }
-        const float scale = (sq < 1e-30f ? 0.0f : 1.0f / sqrtf(sq)) * length;
-        out->x = out->x * scale;
-        out->y = out->y * scale;
-        out->z = out->z * scale;
         return;
     }
     const float crossInv = 1.0f / sqrtf(crossSq);

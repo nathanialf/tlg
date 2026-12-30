@@ -176,6 +176,27 @@ struct Holder00301740 : Counted00c14bc0 { /* derived name */
      * line by its one caller, FUN_003cc680 */
     int wallScanResult(const float &distance, float *length); /* derived name */
 
+    /* the answer of the space check on the path: whether a space of a point is
+     * free from 0 up to but not 1, and the first such point's float at +0x24.
+     * Both are stored only where one is found. In line in its one caller,
+     * FUN_003c6b30, where the float moves as a word (0x3c6cf1, 0x3c6dc4) */
+    void pathSpaceCheckResult(int *found, float *length) /* derived name */
+    {
+        const int count = points.size();
+        for (int i = 0; i < count; ++i) {
+            const PathPoint003c6b30 &point = points.at(i);
+            for (unsigned j = 0; j < spacesPerPoint; ++j) {
+                const float value = spaces[i * spacesPerPoint + j].value;
+                if (value < 0.0f || value >= 1.0f)
+                    continue;
+                *found = 1;
+                *length = point.unknown24;
+                i = count;
+                break;
+            }
+        }
+    }
+
     /* whether the line at +0x588 (three points or more) can be walked for a
      * distance: no turn on the ground of more than 120 degrees before it. A
      * body in the class: over the inliner's cost in FUN_003cc240's unit, held
@@ -192,16 +213,16 @@ struct Holder00301740 : Counted00c14bc0 { /* derived name */
         const float dz = firstZ - z;
         float length = sqrtf(dx * dx + dz * dz);
         const int count = line588.size();
-        const int last = count - 1; /* derived name */
-        for (int i = 2; i <= last; ++i) {
-            const float nextX = line588.at(i).x;
-            const float nextZ = line588.at(i).z;
+        for (int i = 1; i < count - 1; ++i) {
+            const Float4A *corner = &line588.at(i); /* derived name */
+            const float nextX = corner[1].x;
+            const float nextZ = corner[1].z;
             Heading003cc240 next = {nextX - x, nextZ - z};
             next.normalize();
             if (next.degreesTo(heading) > 120.0f)
                 return 0;
-            const float stepX = line588.at(i - 1).x - nextX;
-            const float stepZ = line588.at(i - 1).z - nextZ;
+            const float stepX = corner->x - nextX;
+            const float stepZ = corner->z - nextZ;
             length += sqrtf(stepX * stepX + stepZ * stepZ);
             if (length > distance)
                 return 1;

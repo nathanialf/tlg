@@ -70,12 +70,11 @@ void Object016ace40::slot6(const Start00774760 *start)
  * own direction up, after the blend and the turn at +0xb0, the pose's own taken off, and put so
  * that the joint of the Name at +0xfc stands at the place, the offset at +0xd0 let go by the
  * transition's fraction. The hit at +0x70 is the path's point, and the second link is set to it */
-// NONMATCHING: 3,640 bytes of the base's 3,688, 465 of its 711 instructions equal in the aligned
+// NONMATCHING: 3,672 bytes of the base's 3,688, 470 of its 711 instructions equal in the aligned
 // compare; not equal: the two inverses (0x776e84 to 0x7771a7), where the base clears the sign of
-// the determinant for its size (0x776fc0) and ours chooses between it and its opposite; the
-// address of the turn at +0xb0, which the base keeps in the frame (0x77760d, 0x777773) and ours
-// in a register; the place of one load (0x7773f3); the frame, 0x208 bytes in the base and 0x1d8
-// in ours; the rest of the unequal ones by their registers and cells
+// the determinant for its size (0x776fc0) and ours chooses between it and its opposite; the place
+// of one load (0x7773f3); the frame, 0x208 bytes in the base and 0x1d8 in ours; the rest of the
+// unequal ones by their registers and cells
 void Object016ace40::slot8(Start00774760 *pose)
 {
     unknown68->rotDelta.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);
@@ -147,9 +146,11 @@ void Object016ace40::slot8(Start00774760 *pose)
         Float4A up;
         FUN_007a5d90(&up.x, part.way.edges, index, unknown164, 0, part.unknown54, gone);
         const Float4A facing = rotationFacing(front, up);
-        if (unknown68->State == 21)
-            unknownb0 =
-                rotationY(dot(frontOf(facing), frontOf(rotation)) >= 0.0f ? 0.0f : 180.0f).xyzw;
+        if (unknown68->State == 21) {
+            const float turn = /* derived name */
+                dot(frontOf(facing), frontOf(rotation)) >= 0.0f ? 0.0f : 180.0f;
+            unknownb0 = rotationY(turn).xyzw;
+        }
         const Float4A left = FUN_0136b280();
         const Float4A whole = product(product(facing, left), unknownb0);
         const Float4A result = product(conjugate(rotation.xyzw), whole);
