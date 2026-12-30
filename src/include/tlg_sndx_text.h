@@ -38,4 +38,21 @@ static inline bool sameString(const char *a, const char *b) /* derived name */
     return *a == *b;
 }
 
+/* derived name: how many characters a text has (0xec12de and 0xec1358 in
+ * FUN_00ec1250, 0xec1836 in FUN_00ec15d0) */
+static inline size_t nameLength(const char *text) /* derived name */
+{
+    size_t length = 0;
+    if (*text) {
+        do
+            ++length;
+        while (text[length]);
+    }
+    return length;
+}
+
+/* derived name: a text put behind the one in the buffer of `size` bytes, cut to
+ * fit (sndx_string.cpp) */
+void appendName(char *to, const char *from, size_t size); /* derived name */
+
 #endif

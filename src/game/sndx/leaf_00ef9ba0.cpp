@@ -1,6 +1,7 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_libc.h"
 #include "tlg_sndx_trace.h"
+#include "tlg_sndx_text.h"
 #include "tlg_types.h"
 
 /* derived name: the API trace's own masks, one for each log channel of
@@ -27,32 +28,6 @@ static const u32 kSndxTraceAll = 0x7f00; /* derived name: the parts' trace bits,
 void FUN_00ed2c10(char *buffer, size_t size, const char *format, ...); /* derived name */
 void FUN_00ed2cc0(char *buffer, size_t, const char *format, ...);      /* derived name */
 
-/* derived name: at most size - 1 characters of `from` and their end */
-static inline void sndxTraceCopy(char *to, const char *from, size_t size) /* derived name */
-{
-    --size;
-    to[size] = 0;
-    while (size != 0 && *from) {
-        *to++ = *from++;
-        --size;
-    }
-    if (size != 0)
-        *to = 0;
-}
-
-/* derived name: `from` after the text of a 256-byte buffer */
-static inline void sndxTraceAppend(char *text, const char *from) /* derived name */
-{
-    size_t length = 0;
-    if (*text) {
-        do
-            ++length;
-        while (text[length]);
-    }
-    if (length < 0x100)
-        sndxTraceCopy(text + length, from, 0x100 - length);
-}
-
 /* derived name: the decimal number at the format's place, 0 when none */
 static inline long sndxTraceNumber(const char *&format) /* derived name */
 {
@@ -70,8 +45,7 @@ static inline long sndxTraceNumber(const char *&format) /* derived name */
  * signed, an unsigned and a hex integer of 8, 16, 32 or 64 bits, M<n> n
  * bytes of memory, T a text; any other letter ends the trace unprinted. The
  * line is printed when the log mask holds one of the trace bits (0x7f00). */
-// NONMATCHING: first draft, one compile: 3031 bytes for 2967, 49 of 729, the frame 0x208 for
-// 0x1e8 (registers from the prologue on). The base's callers leave the first argument unset and
+// NONMATCHING: 3072 bytes for 2967, 694 instructions for 729, 37 in place, 308 aligned. The base's callers leave the first argument unset and
 // pass the mask, which the base's body does not read either: with both unread here the link
 // stage drops both at the callers (round 922D's notes)
 void FUN_00ef9ba0(int, u32 mask, void *caller, int result, const char *name, const char *format,
@@ -98,7 +72,7 @@ void FUN_00ef9ba0(int, u32 mask, void *caller, int result, const char *name, con
             FUN_00ed2cc0(text, sizeof(text), "$%x ", va_arg(args, void *));
             break;
         case 'B':
-            sndxTraceAppend(text, va_arg(args, int) ? "true " : "false ");
+            appendName(text, va_arg(args, int) ? "true " : "false ", 0x100);
             break;
         case 'F':
             if (sndxTraceNumber(format) == 64)
@@ -122,12 +96,12 @@ void FUN_00ef9ba0(int, u32 mask, void *caller, int result, const char *name, con
             long count = sndxTraceNumber(format);
             const u8 *bytes = va_arg(args, const u8 *);
             if (bytes) {
-                sndxTraceAppend(text, "$");
+                appendName(text, "$", 0x100);
                 for (; count != 0; --count)
                     FUN_00ed2cc0(text, sizeof(text), "%02X", *bytes++);
-                sndxTraceAppend(text, " ");
+                appendName(text, " ", 0x100);
             } else {
-                sndxTraceAppend(text, "NULL ");
+                appendName(text, "NULL ", 0x100);
             }
             break;
         }
@@ -136,7 +110,7 @@ void FUN_00ef9ba0(int, u32 mask, void *caller, int result, const char *name, con
             if (string)
                 FUN_00ed2cc0(text, sizeof(text), "\"%s\" ", string);
             else
-                sndxTraceAppend(text, "NULL ");
+                appendName(text, "NULL ", 0x100);
             break;
         }
         case 'U': {
@@ -168,7 +142,7 @@ void FUN_00ef9ba0(int, u32 mask, void *caller, int result, const char *name, con
         }
     }
     va_end(args);
-    sndxTraceAppend(text, "\n");
+    appendName(text, "\n", 0x100);
     if (D_179efa0 & (kSndxTraceAll | (mask & sndxTraceMasks[0])))
         printf("%s", text);
 }

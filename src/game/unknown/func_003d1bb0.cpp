@@ -40,8 +40,8 @@ Name D_57d1ad0(D_156814d);
  * mesh, and the angle is the one between the path's end and that way's start.
  * With the query's fourth argument, or bit 5 of "dispFlags", the points and
  * the answers are recorded in the generator. */
-// NONMATCHING: 88/1422 instructions in place, 7128 of 7126 bytes,
-// 932 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
+// NONMATCHING: 110/1422 instructions in place, 7144 of 7126 bytes,
+// 905 equal when aligned; the first unequal one is at 0x3c821d, the frame. It reads
 // this file's VECTOR_EPSILON and VECTOR_ONE (0x57d1ab0, 0x57d1ac0).
 void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                   Query003c8210 *query) /* derived name */
@@ -249,8 +249,16 @@ void FUN_003c8210(Holder00301740 *generator, Object016a8430 *condor,
                     const float z = lane(points.at(i + 1), 2) - atZ;
                     routeLength += sqrtf(x * x + z * z);
                     if (recorded) {
-                        generator->recorder.points.push(
-                            Record003d1d90{Float4A(atX, lane(at, 1), atZ, lane(at, 3)), none, 0});
+                        /* lane by lane: y is read behind the store of x (0x3c9115, 0x3c911d), w
+                         * behind the store of z (0x3c913c, 0x3c9154) */
+                        Record003d1d90 mark;
+                        mark.unknown0.x = atX;
+                        mark.unknown0.y = lane(at, 1);
+                        mark.unknown0.z = atZ;
+                        mark.unknown0.w = lane(at, 3);
+                        mark.unknown10 = none;
+                        mark.unknown20 = 0;
+                        generator->recorder.points.push(mark);
                     }
                 }
                 if (points.size() > 1) {
