@@ -42,7 +42,7 @@ static inline char *arenaString(SndxArena *arena, const char *text) /* derived n
 /* derived name: the runtime's default settings read into the arena: a list
  * of key and value pairs, each pair put first; -8 for a key without an `=`
  * after it, else 0 with the list stored through `settings` when given */
-// NONMATCHING: 843 bytes for 870 with the header's copy, 792 before it (3 compiles; the takes' alignment 8 for the list and its pairs, 1 for the
+// NONMATCHING: 848 bytes for 870 (3 compiles; the takes' alignment 8 for the list and its pairs, 1 for the
 // strings, from the base's `cmp [align], 0; mov [align], 1`). The base keeps the arena's cursor and
 // alignment addresses as values made on both paths of the list's take (`lea r14, [r12+8]` and `lea rax,
 // [r12+0x18]` also where the arena is null, the second spilled to rbp-0x40): a GVN PRE of the loop's field

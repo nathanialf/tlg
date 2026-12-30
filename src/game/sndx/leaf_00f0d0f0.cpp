@@ -7,6 +7,8 @@
 #include "tlg_sndx_arena.h"
 #include "tlg_sndx_lock.h"
 #include "tlg_sndx_player.h"
+#include "tlg_sndx_bussfx05a8df90.h"
+#include "tlg_sndx_text.h"
 #include "tlg_sndx_xfade.h"
 
 /* derived names: the 32-byte record the pointer at 0x5aa21e8 holds; its
@@ -325,4 +327,29 @@ int FUN_00f0d490(Xfader00f0d330 *xfader, Scope00f0ab60 *scope, float seconds) /*
     }
     sndxObjectReadUnlock(xfader->object);
     return result;
+}
+
+extern const char D_15251ec[1]; /* "" */
+
+/* derived name: which parameter of the crossfade has the name `name`, -11 when none has. In line at the
+ * link in FUN_00ec1250 (0xec145a to 0xec1515), its only site in the base */
+int xfadeFindParameter(const Xfade00f0d120 *xfade, const char *name) /* derived name */
+{
+    if (!xfade)
+        return -11;
+    const s32 *const places = reinterpret_cast<const s32 *>(xfade + 1);
+    for (u32 n = 0; n < xfade->parameterCount; ++n) {
+        const s64 address = places[n] ? places[n] + reinterpret_cast<s64>(&places[n]) : 0;
+        const Parameter00ec3c00 *parameter = reinterpret_cast<const Parameter00ec3c00 *>(address);
+        if (parameter->flags & 6)
+            continue;
+        const char *parameterName =
+            parameter->nameOffset
+                ? reinterpret_cast<const char *>(parameter->nameOffset +
+                                                 reinterpret_cast<s64>(&parameter->nameOffset))
+                : D_15251ec;
+        if (sameString(parameterName, name))
+            return n;
+    }
+    return -11;
 }

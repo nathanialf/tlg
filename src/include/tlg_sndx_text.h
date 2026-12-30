@@ -9,12 +9,11 @@
  * them when the text is shorter */
 static inline void copyCharacters(char *to, const char *from, size_t most) /* derived name */
 {
-    size_t length = 0;
-    while (*from && length != most) {
+    while (*from && most != 0) {
         *to++ = *from++;
-        ++length;
+        --most;
     }
-    if (length != most)
+    if (most != 0)
         *to = 0;
 }
 

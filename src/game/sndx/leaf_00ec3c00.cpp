@@ -1,6 +1,7 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_libc.h"
 #include "tlg_sndx_bussfx05a8df90.h"
+#include "tlg_sndx_text.h"
 #include "tlg_types.h"
 
 extern const char D_15251ec[]; /* "" */
@@ -19,35 +20,27 @@ int sndxStrCmp(const char *a, const char *b); /* derived name: sndx_string.cpp *
 /* derived name: finds the named variable in the scope, or adds it: its
  * first token (before the ".") names the group (the finalizer's, 2, or one
  * of the scope's groups); 0, -7 for an unknown group, -4 when full */
-// NONMATCHING: register allocation from the canary's pointer on (the base keeps it in r11, in rbx
-// across the tokenizer, the build reloads it at the end; frame 0x48 against 0x38); the type's phi
-// narrowed to a byte (the base's `mov r8d, 2`); the empty group list's -7 not threaded past the
-// post-loop compare; the terminator's store through index+copy, the base's a pointer phi
+// NONMATCHING: 734 bytes for 725, 77 instructions in place and 125 aligned with the base's
 int FUN_00ec15d0(RecordHalf05a8df90 *context, u32 scopeIndex, const char *name,
                  Variable00ec3c00 **variable) /* derived name */
 {
     *variable = 0;
     BussFxSlot00ebff80 *scope = &context->slots[scopeIndex];
-    if (u32 count = scope->variableCount) {
-        Variable00ec3c00 *found = scope->variables;
-        do {
-            if (sndxStrCmp(found->name, name) == 0) {
-                scope->changed = 1;
-                *variable = found;
-                return 0;
-            }
-            ++found;
-        } while (--count);
+    u32 count = scope->variableCount;
+    Variable00ec3c00 *found = scope->variables;
+    for (; count; --count, ++found) {
+        if (sndxStrCmp(found->name, name) == 0) {
+            scope->changed = 1;
+            *variable = found;
+            return 0;
+        }
     }
     char group[0x20];
     FUN_00ed2db0(name, group, sizeof(group), D_14b4213, D_15c3b7a);
-    u32 type;
-    u32 index;
-    if (sndxStrCmp(group, D_15c1b73) == 0) {
-        type = 2;
-        index = 0;
-    } else {
-        for (index = 0; index < scope->rackNameCount; ++index) {
+    u32 type = 2;
+    u32 index = 0;
+    if (sndxStrCmp(group, D_15c1b73) != 0) {
+        for (; index < scope->rackNameCount; ++index) {
             if (sndxStrCmp(scope->rackNames[index], group) == 0)
                 break;
         }
@@ -59,23 +52,8 @@ int FUN_00ec15d0(RecordHalf05a8df90 *context, u32 scopeIndex, const char *name,
         return -4;
     scope->changed = 1;
     Variable00ec3c00 *added = &scope->variables[scope->variableCount++];
-    char *copy = added->name;
-    if (copy)
-        copy[sizeof(added->name) - 1] = '\0';
-    size_t i;
-    for (i = 0; name[i]; ++i) {
-        if (i == sizeof(added->name) - 1)
-            break;
-        copy[i] = name[i];
-    }
-    if (i != sizeof(added->name) - 1)
-        copy[i] = '\0';
-    size_t length = 0;
-    if (*group) {
-        do
-            ++length;
-        while (group[length]);
-    }
+    copyName(added->name, name, sizeof(added->name));
+    const size_t length = nameLength(group);
     added->member = added->name + length + 1;
     added->type = static_cast<u8>(type);
     added->group = static_cast<u8>(index);

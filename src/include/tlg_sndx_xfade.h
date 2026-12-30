@@ -24,8 +24,8 @@ struct Xfade00f0d120 { /* derived name */
     u32 timeDown;                /* +0x18: milliseconds for the whole range */
     u32 timeUp;                  /* +0x1c: used for a move up when flag 0x100 is set */
     u8 unknown20[0x4];
-    u32 parameterCount; /* +0x24 (FUN_00ec1250, 0xec146d) */
-    s32 parameters[1];  /* +0x28: each one's place, an offset from its own slot (0: none) */
+    u32 parameterCount; /* +0x24 (FUN_00ec1250, 0xec146d); behind the record, at +0x28, one s32 for each:
+                         * its place, an offset from its own slot (0: none) */
 };
 
 enum {                               /* derived names: Xfade00f0d120.flags */
@@ -45,5 +45,8 @@ static inline Xfade00f0d120 *xfaderXfade(Xfader00f0d330 *xfader) /* derived name
     return reinterpret_cast<Xfade00f0d120 *>(xfader->xfade +
                                              reinterpret_cast<s64>(xfader->object->base));
 }
+
+/* derived name: which parameter of the crossfade has the name `name`, -11 when none has */
+int xfadeFindParameter(const Xfade00f0d120 *xfade, const char *name); /* derived name */
 
 #endif
