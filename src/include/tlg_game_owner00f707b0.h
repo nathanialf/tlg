@@ -105,14 +105,17 @@ class Owner00f707b0 : public Object01343880 /* derived name */
         return found;
     }
 
-    /* the rate under the name started, made and appended when there is none */
+    /* the rate under the name started, made and appended when there is none. The grown block's own
+     * owner is asked by ownerOfBlock() (tlg_game_block.h): its tag's test is there in the three
+     * functions that have the instance's step in line (0x128885a, 0xf32b2b, 0x10ea16a) and gone in
+     * FUN_01035ba0, which is that step (0x10360fb) */
     void startRate(Name name) /* derived name */
     {
         Rate00f707b0 *rate = findRate(name);
         if (rate)
             rate->start();
         else
-            rates.push(new Rate00f707b0(name));
+            rates.pushThroughOwner(new Rate00f707b0(name));
     }
 
     /* the joints of the pose of record `index`, or null when there are not

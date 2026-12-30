@@ -247,11 +247,13 @@ static bool sendOld(Mode00ac8170 *self, const Object00481ec0 *game, int way, int
             const float speed = sqrtf(drift.x * drift.x + drift.y * drift.y + drift.z * drift.z);
             if (rise > 0.65f && turn <= 90.0f && speed >= 1.1f) {
                 const Float4A ahead = FUN_004ba640(runner, 0.6f, 0.5f);
-                const Float4A path = ahead - runner->position;
+                const float aheadX = ahead.x - runner->position.x;
+                const float aheadZ = ahead.z - runner->position.z;
                 const bool isMoving =
-                    sqrtf(path.x * path.x + path.z * path.z) >= 1.0f && mover->unknown538 <= 3;
+                    sqrtf(aheadX * aheadX + aheadZ * aheadZ) >= 1.0f && mover->unknown538 <= 3;
                 Float4A goal;
-                if (isMoving && FUN_00441a50(path, mover->pos - runner->position) <= 60.0f)
+                if (isMoving &&
+                    FUN_00441a50(ahead - runner->position, mover->pos - runner->position) <= 60.0f)
                     FUN_002a4840(mover->pos, runner->position, ahead, &goal);
                 else
                     goal = ahead;
@@ -300,10 +302,11 @@ static bool sendOld(Mode00ac8170 *self, const Object00481ec0 *game, int way, int
  * target stands and how high its two points are over the soldier, 2 or 3 where the soldiers grant
  * the claim, and 1 or 5 otherwise. Then a target sent by the way, and where none was, the
  * soldier's times and marks from 0xaca7d1 */
-// NONMATCHING: 2,060 instructions against the base's 2,048 (a mini); 1,826 pair in a sequence
-// match over mnemonic and operand kinds, a read by rip being one kind, and 907 of those are the
-// same text, the offset by rip left out. 0xac93aa to 0xac93dc pairs 0 of 12, 0xac93dc to 0xac96df
-// 92 of 129, 0xac9f1a to 0xaca065 40 of 54, 0xaca065 to 0xaca146 21 of 41. Of the callees named by
+// NONMATCHING, the figures of the run before this text: 2,045 instructions against the base's
+// 2,048 (a mini); 1,827 pair in a sequence match over mnemonic and operand kinds, a read by rip
+// being one kind, and 929 of those are the same text, the offset by rip left out. 0xac93dc to
+// 0xac96df pairs 91 of 129, 0xac97d7 to 0xac980b 0 of 13, 0xac980b to 0xac9915 16 of 46,
+// 0xac9f1a to 0xaca065 40 of 54, 0xaca065 to 0xaca146 21 of 41. Of the callees named by
 // their addresses FUN_002a4840, FUN_00455740, FUN_00488f70, FUN_004560f0, FUN_004593b0,
 // FUN_004ba640 and FUN_00912740 have no row
 void FUN_00ac8170(Mode00ac8170 *self, float step) /* derived name */
@@ -317,51 +320,53 @@ void FUN_00ac8170(Mode00ac8170 *self, float step) /* derived name */
     const Object00481ec0 *soldiers = D_57c9390->unknown38->unknown900;
     const int last = self->way;
     if (soldiers->unknown208) {
-        if (soldiers->namee8.index == 0 &&
-            soldiers->time44 - soldiers->timef0 >= (soldiers->unknown8 ? 4.0f : 2.0f)) {
-            const SoldierTargetInfo *target = self->holder->owner->targetInfo->target40;
-            if (!target) {
-                self->way = -1;
-                return;
-            }
-            if (target->recognitionFlags & 0x80) {
-                way = last != -1 ? last : 5;
-            } else {
-                const SoldierTarget *model = target->soldierTarget.get();
-                const SimpleSoldierAi2Ext *soldier = self->holder->owner;
-                const float x = model->position.x - soldier->pos.x;
-                const float z = model->position.z - soldier->pos.z;
-                const float distance = sqrtf(x * x + z * z);
-                if (distance <= 4.0f) {
-                    Float4A lower;
-                    Float4A upper;
-                    FUN_004560f0(&lower, self->holder->owner, 0);
-                    FUN_004553c0(&upper, self->holder->owner, false);
-                    const float rise = lower.y - soldier->pos.y;
-                    const float reach = upper.y - soldier->pos.y;
-                    float ground = -0.15f;
-                    float upperLimit = 1.1f;
-                    float lowerLimit = 1.6f;
-                    switch (last) {
-                    case 2:
-                        ground = -0.025f;
-                        break;
-                    case 3:
-                        upperLimit = 1.0f;
-                        lowerLimit = 1.4f;
-                        break;
-                    }
-                    if (rise <= ground && D_57c9390->unknown38->unknown900->FUN_00488f70(
-                                              self->holder->owner, distance))
-                        way = 2;
-                    else if (rise >= lowerLimit && reach >= upperLimit &&
-                             D_57c9390->unknown38->unknown900->FUN_00488f70(self->holder->owner,
-                                                                            distance))
-                        way = 3;
-                    else
-                        way = 5;
+        if (soldiers->namee8.index == 0) {
+            const float elapsed = soldiers->time44 - soldiers->timef0;
+            if (soldiers->unknown8 ? elapsed >= 4.0f : elapsed >= 2.0f) {
+                const SoldierTargetInfo *target = self->holder->owner->targetInfo->target40;
+                if (!target) {
+                    self->way = -1;
+                    return;
+                }
+                if (target->recognitionFlags & 0x80) {
+                    way = last != -1 ? last : 5;
                 } else {
-                    way = 5;
+                    const SoldierTarget *model = target->soldierTarget.get();
+                    const SimpleSoldierAi2Ext *soldier = self->holder->owner;
+                    const float x = model->position.x - soldier->pos.x;
+                    const float z = model->position.z - soldier->pos.z;
+                    const float distance = sqrtf(x * x + z * z);
+                    if (distance <= 4.0f) {
+                        Float4A lower;
+                        Float4A upper;
+                        FUN_004560f0(&lower, self->holder->owner, 0);
+                        FUN_004553c0(&upper, self->holder->owner, false);
+                        const float rise = lower.y - soldier->pos.y;
+                        const float reach = upper.y - soldier->pos.y;
+                        float ground = -0.15f;
+                        float upperLimit = 1.1f;
+                        float lowerLimit = 1.6f;
+                        switch (last) {
+                        case 2:
+                            ground = -0.025f;
+                            break;
+                        case 3:
+                            upperLimit = 1.0f;
+                            lowerLimit = 1.4f;
+                            break;
+                        }
+                        if (rise <= ground && D_57c9390->unknown38->unknown900->FUN_00488f70(
+                                                  self->holder->owner, distance))
+                            way = 2;
+                        else if (rise >= lowerLimit && reach >= upperLimit &&
+                                 D_57c9390->unknown38->unknown900->FUN_00488f70(self->holder->owner,
+                                                                                distance))
+                            way = 3;
+                        else
+                            way = 5;
+                    } else {
+                        way = 5;
+                    }
                 }
             }
         }
@@ -439,18 +444,18 @@ void FUN_00ac8170(Mode00ac8170 *self, float step) /* derived name */
     if (isRunning) {
         const bool isResting = soldier->motion340->name24.index == D_57d5630.index;
         const int count = FUN_004593b0(soldier);
-        if (count != 0 && (count >= (time <= 0.0f ? 4 : 1) || isResting)) {
-            if (!(soldier->unknown5ac > 0.0f || soldier->time520 <= 1.0f)) {
-                if (!isResting && soldier->unknown368 == -1 && soldier->unknown380->target8 == 0) {
-                    sendTarget(soldier, 14);
-                    self->time = 0.5f;
-                }
-                soldier->source = &D_14f06c0[22];
-                isHeld = true;
+        const int limit = time <= 0.0f ? 4 : 1; /* derived name */
+        bool isBusy = true;                     /* derived name */
+        if (count != 0 && !(!isResting && count < limit)) {
+            isBusy = soldier->unknown5ac > 0.0f;
+            isBusy |= soldier->time520 <= 1.0f;
+            if (!isResting && !isBusy && soldier->unknown368 == -1 &&
+                soldier->unknown380->target8 == 0) {
+                sendTarget(soldier, 14);
+                self->time = 0.5f;
             }
         } else if (count == 0 && isResting) {
-            soldier->source = &D_14f06c0[22];
-            isHeld = true;
+            isBusy = false;
         } else {
             bool isSent = false;
             const Object00481ec0 *game = D_57c9390->unknown38->unknown900;
@@ -526,6 +531,10 @@ void FUN_00ac8170(Mode00ac8170 *self, float step) /* derived name */
                     }
                 }
             }
+        }
+        if (!isBusy) {
+            soldier->source = &D_14f06c0[22];
+            isHeld = true;
         }
     }
     if (soldier->unknowncb8 != 1)
