@@ -13,7 +13,9 @@
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
+#include "tlg_game_object016c0ed8.h"
 #include "tlg_game_object016d7a28.h"
+#include "tlg_game_owner00f707b0.h"
 #include "tlg_game_vector00fdab40.h"
 
 /* derived name: the frame record of func_0128dc30.cpp
@@ -28,6 +30,15 @@ struct FrameRecord0128dc30 : FrameRecord013ef6b0 { /* derived name */
  * (tlg_game_object016c0ed8.h) for this model, the same fields at the same
  * places */
 struct Foot016c2ed8 { /* derived name */
+
+    /* in line where FUN_01287fd0 makes the two feet (0x1288b3a to 0x1288c4a) */
+    Foot016c2ed8()
+        : track(0), axis(_mm_setzero_ps()), unknown40(_mm_setzero_ps()), unknown50(0.0f),
+          upright(0.0f), place(_mm_setzero_ps()), normal(loopLanes(VECTOR_Y)), walkedHeight(0.0f),
+          walked(loopLanes(VECTOR_Y)), isLimited(0), unknownf0(0.0f), unknownf4(0.0f),
+          last(_mm_setzero_ps())
+    {
+    }
 
     /* slot 0: the foot set from a frame (leaf_0128cf70.cpp) */
     virtual void FUN_0128cf70(Frame016c1128 source, const Entry01288cff *target, int kind);
@@ -52,26 +63,31 @@ struct Foot016c2ed8 { /* derived name */
     Vector4Loop walked;         /* +0x90: walked by FUN_0128e2b0 (0x128dacc) */
     int isLimited;              /* +0xa0: the normal held to the axis */
     Frame016c1128 frames[2];    /* +0xb0: not traced */
-    u8 unknownf0[0x10];         /* +0xf0: not traced */
+    float unknownf0;            /* +0xf0: zero from the constructor (0x1288c24) */
+    float unknownf4;            /* +0xf4: the same (0x1288c2f) */
+    u8 unknownf8[0x8];          /* +0xf8: not traced */
     Vector4Loop last; /* +0x100: the place before the walk's height is taken (0x128daa6) */
 };
 
 static_assert(sizeof(Foot016c2ed8) == 0x110, "Foot016c2ed8: 0x110 bytes");
 
-/* derived names: what FUN_01282210 reads of the record at the model's +0x240, whose class is not
- * traced: the two words kept in the track (0x1282252) and three parts 0x38 bytes apart, each with
+/* derived names: the model's owner, kept at +0x240 too (0x12885f5), as far as FUN_01282210 and
+ * FUN_01287fd0 read it: a bone, the two words kept in the track (0x1282252), whether the bones are
+ * left where they are (0x1289e50) and three parts 0x38 bytes apart, each with
  * the float one of the track's shares is walked to (0x1282410, 0x1282470, 0x12824d0) */
-struct Record01282210 { /* derived name */
+struct Record01282210 : Owner00f707b0 { /* derived name */
 
     struct Part {    /* derived name */
         float share; /* +0x0 */
         u8 unknown4[0x34];
     };
 
-    u8 unknown0[0x19c];
+    u8 unknown190[0x8];
+    int unknown198;          /* +0x198: a bone (0x1289e8e) */
     WalkKinds01282252 kinds; /* +0x19c: the track's +0x74 */
-    u8 unknown1a4[0x14];
-    Part parts[3]; /* +0x1b8 */
+    u8 unknown1a4[0x10];
+    int unknown1b4; /* +0x1b4 */
+    Part parts[3];  /* +0x1b8 */
 };
 
 /* derived names: the class whose vtable is at 0x016c2e58
@@ -98,7 +114,16 @@ class Object016c2e58 : public Object00c1b7f0, public Object013cd320 /* derived n
         return _disp_pose;
     }
 
+    /* derived name: the instance's step in a pass, in line in its maker's slot 5
+     * (FUN_01287fd0; leaf_01287fd0.cpp) */
+    void run(Context016b4560 *context);
+
   private:
+    /* derived names: parts of the step, as Object016c0ed8's */
+    void bindTo(Object016b85e0 *node);
+    void readRate();
+    void setUp();
+
     /* called by FUN_01287fd0 (0x1289d04) */
     void FUN_01282210(); /* derived name */
 
@@ -113,38 +138,47 @@ class Object016c2e58 : public Object00c1b7f0, public Object013cd320 /* derived n
      * the track's own shares walked there (func_0128dc30.cpp; 0x12835b4 to 0x1283be5) */
     void sidesOfWay(const Frame016c1128 &slope);
 
-    u8 unknown194
-        [0x24]; /* +0x194: in the tail padding of Object013cd320; zero from the constructor; not traced */
+    /* +0x194: in the tail padding of Object013cd320; zero from the constructor */
+    struct Head { /* derived name */
+        u8 unknown194[0x18];
+        int unknown1ac; /* +0x1ac: with it the step is not taken (0x1288628) */
+        int rate1b0;    /* +0x1b0: derived names, the rate's two words (0x12886bf, 0x1288705) */
+        int rate1b4;    /* +0x1b4 */
+    } unknown194;
 
   public:
     AtomicRef0045c470<Object016b9108> owner; /* +0x1b8: the owner, a counted reference */
 
   private:
-    int _disp_param_2d;         /* +0x1c0 */
-    int _disp_raycast;          /* +0x1c4 */
-    int _disp_contactPoint;     /* +0x1c8 */
-    int _disp_footPlane;        /* +0x1cc */
-    int _disp_pose;             /* +0x1d0 */
-    int _disp_axis;             /* +0x1d4 */
-    float _ray_offs_land;       /* +0x1d8 */
-    float _ray_length_stand_P;  /* +0x1dc */
-    float _ray_length_stand_M;  /* +0x1e0 */
-    float _ray_length_run_P;    /* +0x1e4 */
-    float _ray_length_run_M;    /* +0x1e8 */
-    float _ray_length_land_P;   /* +0x1ec */
-    float _ray_length_land_M;   /* +0x1f0 */
-    Name name1f4;               /* +0x1f4: set by the constructor, released by the destructor */
-    bool unknown1f8;            /* +0x1f8: false from the constructor; not traced */
-    int unknown1fc;             /* +0x1fc: -1 from the constructor; not traced */
-    int unknown200;             /* +0x200: -1 from the constructor; not traced */
-    int active204;              /* +0x204: cleared by the destructor where it is set */
-    int unknown208;             /* +0x208: zero from the constructor; not traced */
+    int _disp_param_2d;        /* +0x1c0 */
+    int _disp_raycast;         /* +0x1c4 */
+    int _disp_contactPoint;    /* +0x1c8 */
+    int _disp_footPlane;       /* +0x1cc */
+    int _disp_pose;            /* +0x1d0 */
+    int _disp_axis;            /* +0x1d4 */
+    float _ray_offs_land;      /* +0x1d8 */
+    float _ray_length_stand_P; /* +0x1dc */
+    float _ray_length_stand_M; /* +0x1e0 */
+    float _ray_length_run_P;   /* +0x1e4 */
+    float _ray_length_run_M;   /* +0x1e8 */
+    float _ray_length_land_P;  /* +0x1ec */
+    float _ray_length_land_M;  /* +0x1f0 */
+    Name name1f4;              /* +0x1f4: set by the constructor, released by the destructor */
+    bool unknown1f8;           /* +0x1f8: false from the constructor; not traced */
+    int unknown1fc;            /* +0x1fc: -1 from the constructor; not traced */
+    int unknown200;            /* +0x200: -1 from the constructor; not traced */
+    int active204;             /* +0x204: cleared by the destructor where it is set */
+    int unknown208;            /* +0x208: zero from the constructor; not traced */
+
+  public:
     Registry00f516f0 *registry; /* +0x210: the array this object is entered in, or null */
     void *unknown218;           /* +0x218: not traced */
     AtomicRef0045c470<Object016b9108> held; /* +0x220: a counted reference */
-    void *unknown228;                       /* +0x228: null from the constructor; not traced */
-    void *unknown230;                       /* +0x230: null from the constructor; not traced */
-    u8 unknown238[0x8];
+
+  private:
+    void *unknown228;                 /* +0x228: the context's node (0x12883e4) */
+    void *unknown230;                 /* +0x230: null from the constructor; not traced */
+    Owner00f707b0 *unknown238;        /* +0x238: the owner (0x12885ee) */
     const Record01282210 *unknown240; /* +0x240 */
     u8 unknown248[0x8];
     Track016d7a88 track250;                  /* +0x250 */

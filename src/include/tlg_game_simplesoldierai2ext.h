@@ -326,8 +326,9 @@ struct Moves0042f950 { /* derived name */
             sum.x += steps[index].value.x;
             sum.y += steps[index].value.y;
             sum.z += steps[index].value.z;
-            if (left > 0.0f)
-                --remaining;
+            remaining -= left > 0.0f ? 1 : 0;
+            if (!(left > 0.0f))
+                break;
         }
         const float covered = time - left;
         if (covered > 0.0f) {
@@ -411,8 +412,9 @@ struct SimpleSoldierAi2Ext : Object01343880 {
      * "debugDispSoldier" +0x3f0, "debugSuspend" +0x3f4, "debugSoldier" +0x3f8 */
     Name name3b0;    /* +0x3b0: released when the first mode ends (0xac7154) */
     bool unknown3b4; /* +0x3b4 */
-    u8 unknown3b5[0x2f];
-    Name name3e4; /* +0x3e4 */
+    u8 unknown3b5[0x2b];
+    int unknown3e0; /* +0x3e0: 0 or 1 (FUN_00ad2030) */
+    Name name3e4;   /* +0x3e4 */
     u8 unknown3e8[0x18];
     Array05943280<u32> codes; /* +0x400 */
     u8 unknown418[0x18];
@@ -602,5 +604,10 @@ void FUN_00430580(SimpleSoldierAi2Ext *soldier);
  * FUN_00ac0fa0 on more than 2); 1609 bytes from 0x4593b0, not written: it
  * reads the part at +0x350 as FUN_004553c0 does */
 int FUN_004593b0(SimpleSoldierAi2Ext *soldier);
+
+/* derived names: the test of a grab from the soldier to a point, with both hands or not; the byte
+ * at `out` is cleared first (0x455765) */
+bool FUN_00455740(SimpleSoldierAi2Ext *soldier, const Float4A &point, bool both, int unknown,
+                  bool *out);
 
 #endif

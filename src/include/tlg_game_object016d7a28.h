@@ -81,6 +81,17 @@ class Object016d7a28 /* derived name */
         return values10.begin();
     }
 
+    /* derived names, as Object016d5498's: a key's bone (0x1288e5f; read at 0x12892b2) */
+    void setBone(int key, int bone)
+    {
+        values10.at(key) = bone;
+    }
+
+    int bone(int key) const
+    {
+        return values10.at(key);
+    }
+
     /* derived name: the instance whose poses the keys are laid in (0x128752d, 0x12876ad) */
     Object016c2e58 *posed() const
     {
@@ -125,6 +136,13 @@ class Object016d7a50 : public Object016d7a28 /* derived name */
      * made `frames` frames long (func_0128dc30.cpp, the unit of the VECTOR_W
      * its frames are built from) */
     virtual void FUN_014873b0(Object016c2e58 *model, unsigned frames, int value9c, int valuea0);
+
+    /* derived name: the frame of each set the model's poses are kept in (0x1289285) */
+    int keptIndex() const
+    {
+        return unknowna0;
+    }
+
     /* slot 4, FUN_01487570 (leaf_01487570.cpp): the lengths of the six keys'
      * positions in frame `index` of their sets, then the keys placed: key 1
      * under frame60, keys 2 to 5 each under the one before, key 0 under
@@ -994,6 +1012,12 @@ class Object016d79e8 : public Object016d7a28 /* derived name */
      * the second the first key's position turned toward the third key's
      * (FUN_0128e690), the third and the fourth those keys' own */
     virtual void toWorld(int index); /* derived name */
+
+    float reach() const /* derived name (0x1289996) */
+    {
+        return longestReach;
+    }
+
     /* slot 5, FUN_01487db0 (func_0128dc30.cpp): Object016d4c68's reachTo
      * (tlg_game_object016d4d28.h), the same bytes */
     virtual void reachTo(const Frame016c1128 &target); /* derived name */

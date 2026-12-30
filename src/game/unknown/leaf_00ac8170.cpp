@@ -7,6 +7,7 @@
 #include "tlg_game_object016aa220.h"
 #include "tlg_game_object016aa320.h"
 #include "tlg_game_object00459a00.h"
+#include "tlg_game_object0092cba0.h"
 #include "tlg_game_object0134a810.h"
 #include "tlg_game_segment002a4840.h"
 #include "tlg_game_sendtarget.h"
@@ -27,6 +28,10 @@ struct Mode00ac8170 { /* derived name */
 
 extern const Source00459a00 D_14f06c0[]; /* derived name: a source for each way, 0x2c bytes apart */
 extern const Name D_57d5630;             /* derived name: a motion's name (0xac8774) */
+extern const Name D_582bda0;             /* derived name: a name the player holds (0xac93bf) */
+extern const Name D_582bda4;             /* derived name: a name the player holds (0xac97ee) */
+extern const Name D_57d85a8;             /* derived name: a name the target holds (0xaca742) */
+extern const Name D_57d85ac;             /* derived name: a name the target holds (0xaca4dc) */
 extern const Name D_582bdd4;             /* derived name: a motion's name (0xaca866) */
 extern const Name D_582bdd0;             /* derived name: a motion's name (0xac86e2) */
 
@@ -37,18 +42,257 @@ void FUN_004553c0(Float4A *point, SimpleSoldierAi2Ext *soldier,
                   bool isJointAsked);                                 /* derived name */
 void FUN_004560f0(Float4A *point, SimpleSoldierAi2Ext *soldier, int); /* derived name */
 
+/* derived name: the arm at 0xac89b9 (the byte at +0x208 set), a target sent by the way; true when
+ * one was. A function by its witness: owner and target are fetched again through `self` though
+ * the caller holds them, the target's read in each arm (0xac89b9, 0xac8c3a) behind the test at
+ * 0xac89b1. It has one site. */
+static bool sendNew(Mode00ac8170 *self, const Object00481ec0 *game, int way, int last)
+{
+    bool isSent = false;
+    SimpleSoldierAi2Ext *mover = self->holder->owner;
+    const SoldierTargetInfoManager *info = mover->targetInfo;
+    SoldierTarget *aim = info->target40->activeTarget();
+    const SoldierTargetPlayer *runner =
+        aim && isA(aim, D_57d84e0) ? static_cast<SoldierTargetPlayer *>(aim) : 0;
+    int kind = 0;
+    const Object0092cba0 *object =
+        mover->name9c8.index ? static_cast<const Object0092cba0 *>(usableNamed(mover->name9c8)) : 0;
+    if (object) {
+        const int key = static_cast<const Value0092cba0 *>(object->unknown260.get())->unknown28;
+        for (const Entry0043c7b0 *entry = game->buckets78[key & 0xf]; entry; entry = entry->next) {
+            if (entry->key == key) {
+                kind = entry->value;
+                break;
+            }
+        }
+    }
+    const SoldierTargetInfo *shown = kind == 0x14 || mover->unknown492 ? info->shownTarget() : 0;
+    SoldierTarget *seen = shown ? shown->activeTarget() : 0;
+    const SoldierTargetPlayer *marked =
+        seen && isA(seen, D_57d84e0) ? static_cast<SoldierTargetPlayer *>(seen) : 0;
+    if (!(marked &&
+          (marked->names508.indexOf(D_582bda0) >= 0 || marked->names508.indexOf(D_582bda4) >= 0))) {
+        Float4A lower;
+        FUN_004560f0(&lower, mover, 0);
+        const float rise = lower.y - mover->pos.y;
+        const Part0043c0c0_348 *part = mover->unknown348;
+        if (part->unknown58 == 2 && part->unknownd0 == 0) {
+            if (last == way) {
+                const Machines00ad5370 *machines = mover->unknown380;
+                switch (way) {
+                case 1:
+                case 5:
+                    if (machines->target8 == 2 && machines->currentc == -1 &&
+                        D_57c9390->unknown38->unknown900->time44 - machines->time10 >= 0.1f) {
+                        bool isFlagged;
+                        if (FUN_00455740(mover, runner->position, true, 0, &isFlagged))
+                            sendTarget(self->holder->owner, isFlagged ? 8 : 7);
+                    }
+                    break;
+                case 2:
+                    if (!(machines->target8 == 2 && machines->currentc == -1 &&
+                          D_57c9390->unknown38->unknown900->time44 - machines->time10 >= -1.0f)) {
+                        Float4A foot;
+                        FUN_004560f0(&foot, mover, 0);
+                        const float height = foot.y - mover->pos.y;
+                        if (height >= -0.5f && height <= 0.0f &&
+                            (runner->names538.indexOf(D_57d85ac) >= 0 ||
+                             runner->names538.indexOf(D_57d85a8) >= 0)) {
+                            sendTarget(mover, 4);
+                            isSent = true;
+                        }
+                    }
+                    break;
+                case 3:
+                    if (!(machines->target8 == 2 && machines->currentc == -1 &&
+                          D_57c9390->unknown38->unknown900->time44 - machines->time10 >= -1.0f)) {
+                        Float4A top;
+                        FUN_004553c0(&top, mover, false);
+                        const float height = top.y - mover->pos.y;
+                        if (height > 1.0f && height < 1.8f && mover->motion340->unknownd4 > 1.5f) {
+                            sendTarget(mover, 5);
+                            isSent = true;
+                        }
+                    }
+                    break;
+                }
+            }
+        } else if (rise >= 0.1f && way == 5 && rise <= 1.0f) {
+            const Float4A ahead = FUN_004ba640(runner, 0.16666667f, 0.5f);
+            const Float4A drift = mover->moves.mean(1.0f);
+            const float turn = FUN_00441cd0(mover, drift);
+            const float speed = sqrtf(drift.x * drift.x + drift.y * drift.y + drift.z * drift.z);
+            Float4A goal;
+            float distance;
+            float limit;
+            if (degreesBetweenXYZ(directionXZ(runner->position, mover->pos), runner->direction) >
+                90.0f) {
+                goal = ahead;
+                const float x = goal.x - mover->pos.x;
+                const float z = goal.z - mover->pos.z;
+                distance = sqrtf(x * x + z * z);
+                limit = 45.0f;
+            } else {
+                distance = FUN_002a4840(mover->pos, runner->position, ahead, &goal);
+                limit = 60.0f;
+            }
+            const Float4A direction = directionXZ(mover->pos, goal);
+            bool isClear = false;
+            if (mover->mesh) {
+                Object016c7368 request(
+                    mover->pos, Float4A(mover->pos.x + direction.x, mover->pos.y + direction.y,
+                                        mover->pos.z + direction.z, mover->pos.w));
+                request.unknown30 = &mover->point110;
+                FUN_00912740(mover->mesh, &request);
+                isClear = request.found == 0;
+            }
+            if (speed >= 1.1f && turn <= 90.0f && distance <= 1.35f) {
+                const float angle = FUN_00441cd0(mover, goal - mover->pos);
+                if (angle <= 90.0f && isClear) {
+                    Float4A nearest;
+                    const float aside = FUN_002a4840(
+                        goal, mover->pos,
+                        Float4A(mover->pos.x + mover->dirXZ.x, mover->pos.y + mover->dirXZ.y,
+                                mover->pos.z + mover->dirXZ.z, mover->pos.w),
+                        &nearest);
+                    if (!(angle > 60.0f && aside > 0.3f) &&
+                        runner->position.y - mover->pos.y < 0.4f) {
+                        sendTarget(mover, 6);
+                        isSent = true;
+                    }
+                }
+            }
+            if (speed <= (isClear ? 2.0f : 4.0f) && !isSent &&
+                distance <= (mover->motion340->unknownb0 <= 0.2f ? 0.75f : 0.55f) &&
+                FUN_00441cd0(mover, goal - mover->pos) <= limit) {
+                sendTarget(mover, 7);
+                isSent = true;
+            }
+        }
+    }
+    return isSent;
+}
+
+/* derived name: the arm at 0xac8c3a (that byte clear), a target sent by the way; true when one
+ * was. A function by the witness sendNew() names: owner and target are fetched again here, behind
+ * the test at 0xac89b1. It has one site. */
+static bool sendOld(Mode00ac8170 *self, const Object00481ec0 *game, int way, int last)
+{
+    bool isSent = false;
+    SimpleSoldierAi2Ext *mover = self->holder->owner;
+    SoldierTarget *aim = mover->targetInfo->target40->activeTarget();
+    const SoldierTargetPlayer *runner =
+        aim && isA(aim, D_57d84e0) ? static_cast<SoldierTargetPlayer *>(aim) : 0;
+    Float4A lower;
+    FUN_0043c530(&lower, mover, false);
+    const float rise = lower.y - mover->pos.y;
+    const Part0043c0c0_348 *part = mover->unknown348;
+    if (part->unknown58 == 2 && part->unknownd0 == 0) {
+        if (last == way) {
+            switch (way) {
+            case 3:
+                if (rise > 1.5f && rise < 1.9f) {
+                    sendTarget(mover, 1);
+                    isSent = true;
+                } else {
+                    Float4A top;
+                    FUN_004553c0(&top, mover, false);
+                    const float height = top.y - mover->pos.y;
+                    if (height > 1.0f && height < 1.8f && mover->motion340->unknownd4 > 1.5f) {
+                        sendTarget(mover, 5);
+                        isSent = true;
+                    }
+                }
+                break;
+            case 2:
+                if (rise >= -0.5f && rise <= 0.0f) {
+                    sendTarget(mover, 4);
+                    isSent = true;
+                }
+                break;
+            case 1:
+                if (rise >= 0.05f && rise <= 2.0f) {
+                    if (rise > 0.65f) {
+                        if (rise >= 1.5f)
+                            sendTarget(mover, 1);
+                        else
+                            sendTarget(mover, 0);
+                    } else {
+                        sendTarget(mover, 2);
+                    }
+                    isSent = true;
+                }
+                break;
+            }
+        }
+    } else if (rise >= 0.0f && way == 1 && rise <= 2.0f) {
+        const Motion0043c0c0 *motion = mover->motion340;
+        const float side = motion->unknownb0 <= 1.0f ? motion->unknownac : 0.0f;
+        if (motion->unknownb0 > 1.0f || (!(side >= 0.3f) && side > -0.3f)) {
+            const Float4A drift = mover->moves.mean(1.0f);
+            const float turn = FUN_00441cd0(mover, drift);
+            const float speed = sqrtf(drift.x * drift.x + drift.y * drift.y + drift.z * drift.z);
+            if (rise > 0.65f && turn <= 90.0f && speed >= 1.1f) {
+                const Float4A ahead = FUN_004ba640(runner, 0.6f, 0.5f);
+                const Float4A path = ahead - runner->position;
+                const bool isMoving =
+                    sqrtf(path.x * path.x + path.z * path.z) >= 1.0f && mover->unknown538 <= 3;
+                Float4A goal;
+                if (isMoving && FUN_00441a50(path, mover->pos - runner->position) <= 60.0f)
+                    FUN_002a4840(mover->pos, runner->position, ahead, &goal);
+                else
+                    goal = ahead;
+                const float x = mover->pos.x - goal.x;
+                const float z = mover->pos.z - goal.z;
+                const float distance = sqrtf(x * x + z * z);
+                if (distance > (isMoving ? 1.3f - 0.8f : 1.3f) + speed * 0.1f &&
+                    distance < (isMoving ? 1.55f : 1.45f) + speed * 0.1f) {
+                    const Float4A toGoal = goal - mover->pos;
+                    if (FUN_00441cd0(mover, toGoal) <= (isMoving ? 90.0f : 60.0f) && mover->mesh) {
+                        const float scale = 1.0f / distance;
+                        Object016c7368 request(
+                            mover->pos,
+                            Float4A(toGoal.x * 1.5f * scale + mover->pos.x, mover->pos.y,
+                                    toGoal.z * 1.5f * scale + mover->pos.z, mover->pos.w));
+                        request.unknown30 = &mover->point110;
+                        FUN_00912740(mover->mesh, &request);
+                        if (request.found == 0) {
+                            sendTarget(mover, 3);
+                            isSent = true;
+                        }
+                    }
+                }
+            }
+            if (!isSent && speed <= 2.0f && mover->unknown380->target >= 0 &&
+                mover->unknown380->target <= 7) {
+                const Float4A ahead = FUN_004ba640(runner, 0.73333335f, 0.5f);
+                const float x = mover->pos.x - ahead.x;
+                const float z = mover->pos.z - ahead.z;
+                const float distance = sqrtf(x * x + z * z);
+                if (distance >= 0.5f && distance <= 0.65f) {
+                    SimpleSoldierAi2Ext *sender = self->holder->owner;
+                    if (FUN_00441cd0(sender, ahead - mover->pos) <= 45.0f) {
+                        sendTarget(sender, 0);
+                        isSent = true;
+                    }
+                }
+            }
+        }
+    }
+    return isSent;
+}
+
 /* derived names: a mode's step. The owner's state refreshed as FUN_00ac7c90 does, then the way
  * chosen: 8 while the soldiers have a name at +0xe8 or its time is not up; else, by how far the
  * target stands and how high its two points are over the soldier, 2 or 3 where the soldiers grant
  * the claim, and 1 or 5 otherwise. Then a target sent by the way, and where none was, the
  * soldier's times and marks from 0xaca7d1 */
-// NONMATCHING: a part only: 1,155 instructions against the base's 2,047 (a mini); 844 align by
-// mnemonic and operand kinds and 254 are the same text. Written: 0xac8170 to 0xac89b9 with the
-// source set at 0xac8a2a and the turn at 0xac8a46, 0xac8c3a to 0xac96df (without the byte at
-// +0x208) and the end from 0xaca7d1. Not written: the way with that byte set (0xac89b9), and
-// without it the ways the base goes on with at 0xac96df and 0xac977e: ours goes to the end there.
-// The base makes the tests at 0xac87d6 one value and reads it twice (0xac8801, 0xac8a22), ours
-// branches on them. Of the callees FUN_002a4840, FUN_00488f70, FUN_004560f0, FUN_004593b0,
+// NONMATCHING: 1,980 instructions against the base's 2,048 (a mini); 1,610 pair in a sequence match
+// over mnemonic and operand kinds, a read by rip being one kind, and 762 of those are the same
+// text, the offset by rip left out. 0xac93dc to 0xac96df pairs 1 of 129, 0xac9c01 to 0xac9e5b 69 of
+// 107, 0xaca065 to 0xaca146 18 of 41. The base has the body of a sent target again in the ways 2
+// and 1 (0xac9015 to 0xac9058, 0xac974c to 0xac9772), ours goes to a shared one. Of the callees
+// named by their addresses FUN_002a4840, FUN_00455740, FUN_00488f70, FUN_004560f0, FUN_004593b0,
 // FUN_004ba640 and FUN_00912740 have no row
 void FUN_00ac8170(Mode00ac8170 *self, float step) /* derived name */
 {
@@ -76,7 +320,6 @@ void FUN_00ac8170(Mode00ac8170 *self, float step) /* derived name */
                 const float x = model->position.x - soldier->pos.x;
                 const float z = model->position.z - soldier->pos.z;
                 const float distance = sqrtf(x * x + z * z);
-                way = 5;
                 if (distance <= 4.0f) {
                     Float4A lower;
                     Float4A upper;
@@ -85,16 +328,16 @@ void FUN_00ac8170(Mode00ac8170 *self, float step) /* derived name */
                     const float rise = lower.y - soldier->pos.y;
                     const float reach = upper.y - soldier->pos.y;
                     float ground = -0.15f;
-                    float upperLimit;
-                    float lowerLimit;
-                    if (last == 3) {
+                    float upperLimit = 1.1f;
+                    float lowerLimit = 1.6f;
+                    switch (last) {
+                    case 2:
+                        ground = -0.025f;
+                        break;
+                    case 3:
                         upperLimit = 1.0f;
                         lowerLimit = 1.4f;
-                    } else {
-                        upperLimit = 1.1f;
-                        lowerLimit = 1.6f;
-                        if (last == 2)
-                            ground = -0.025f;
+                        break;
                     }
                     if (rise <= ground && D_57c9390->unknown38->unknown900->FUN_00488f70(
                                               self->holder->owner, distance))
@@ -103,6 +346,10 @@ void FUN_00ac8170(Mode00ac8170 *self, float step) /* derived name */
                              D_57c9390->unknown38->unknown900->FUN_00488f70(self->holder->owner,
                                                                             distance))
                         way = 3;
+                    else
+                        way = 5;
+                } else {
+                    way = 5;
                 }
             }
         }
@@ -120,7 +367,6 @@ void FUN_00ac8170(Mode00ac8170 *self, float step) /* derived name */
             const float x = model->position.x - soldier->pos.x;
             const float z = model->position.z - soldier->pos.z;
             const float distance = sqrtf(x * x + z * z);
-            way = 1;
             if (distance <= 4.0f) {
                 Float4A lower;
                 Float4A upper;
@@ -129,13 +375,14 @@ void FUN_00ac8170(Mode00ac8170 *self, float step) /* derived name */
                 const float rise = lower.y - soldier->pos.y;
                 const float reach = upper.y - soldier->pos.y;
                 float ground = -0.15f;
-                float upperLimit;
-                if (last == 3) {
+                float upperLimit = 1.25f;
+                switch (last) {
+                case 2:
+                    ground = -0.025f;
+                    break;
+                case 3:
                     upperLimit = 1.0f;
-                } else {
-                    upperLimit = 1.25f;
-                    if (last == 2)
-                        ground = -0.025f;
+                    break;
                 }
                 if (rise <= ground &&
                     D_57c9390->unknown38->unknown900->FUN_00488f70(self->holder->owner, distance))
@@ -144,6 +391,10 @@ void FUN_00ac8170(Mode00ac8170 *self, float step) /* derived name */
                          D_57c9390->unknown38->unknown900->FUN_00488f70(self->holder->owner,
                                                                         distance))
                     way = 3;
+                else
+                    way = 1;
+            } else {
+                way = 1;
             }
         }
     }
@@ -195,81 +446,9 @@ void FUN_00ac8170(Mode00ac8170 *self, float step) /* derived name */
                 game->time44 - game->timef0 >= (game->unknown208 ? 1.0f : 4.0f) &&
                 soldier->unknown48c && !(target->recognitionFlags & 0x80) &&
                 soldier->unknown468 == 1 && target->unknown78 <= 3 &&
-                self->holder->owner->isFree() && player && player->unknown5a1 &&
-                !game->unknown208) {
-                SimpleSoldierAi2Ext *mover = self->holder->owner;
-                SoldierTarget *aim = mover->targetInfo->target40->activeTarget();
-                const SoldierTargetPlayer *runner =
-                    aim && isA(aim, D_57d84e0) ? static_cast<SoldierTargetPlayer *>(aim) : 0;
-                Float4A lower;
-                FUN_0043c530(&lower, mover, false);
-                const float rise = lower.y - mover->pos.y;
-                const Part0043c0c0_348 *part = mover->unknown348;
-                if (part->unknown58 == 2 && part->unknownd0 == 0) {
-                    if (last == way && way == 2 && rise >= -0.5f && rise <= 0.0f) {
-                        sendTarget(mover, 4);
-                        isSent = true;
-                    }
-                } else if (rise <= 2.0f && way == 1 && rise >= 0.0f) {
-                    const Motion0043c0c0 *motion = mover->motion340;
-                    const bool isSteady = motion->unknownb0 <= 1.0f;
-                    const float side = isSteady ? motion->unknownac : 0.0f;
-                    if (!isSteady || (side < 0.3f && side > -0.3f)) {
-                        const Float4A drift = mover->moves.mean(1.0f);
-                        const float turn = FUN_00441cd0(mover, drift);
-                        const float speed =
-                            sqrtf(drift.x * drift.x + drift.y * drift.y + drift.z * drift.z);
-                        if (rise > 0.65f && turn <= 90.0f && speed >= 1.1f) {
-                            const Float4A ahead = FUN_004ba640(runner, 0.6f, 0.5f);
-                            const Float4A path = ahead - runner->position;
-                            const bool isMoving =
-                                sqrtf(path.x * path.x + path.z * path.z) >= 1.0f &&
-                                mover->unknown538 <= 3;
-                            Float4A goal;
-                            if (isMoving &&
-                                FUN_00441a50(path, mover->pos - runner->position) <= 60.0f)
-                                FUN_002a4840(mover->pos, runner->position, ahead, &goal);
-                            else
-                                goal = ahead;
-                            const float x = mover->pos.x - goal.x;
-                            const float z = mover->pos.z - goal.z;
-                            const float distance = sqrtf(x * x + z * z);
-                            if (distance > (isMoving ? 1.3f - 0.8f : 1.3f) + speed * 0.1f &&
-                                distance < (isMoving ? 1.55f : 1.45f) + speed * 0.1f) {
-                                const Float4A toGoal = goal - mover->pos;
-                                if (FUN_00441cd0(mover, toGoal) <= (isMoving ? 90.0f : 60.0f) &&
-                                    mover->mesh) {
-                                    const float scale = 1.0f / distance;
-                                    Object016c7368 request(
-                                        mover->pos, Float4A(toGoal.x * 1.5f * scale + mover->pos.x,
-                                                            mover->pos.y,
-                                                            toGoal.z * 1.5f * scale + mover->pos.z,
-                                                            mover->pos.w));
-                                    request.unknown30 = &mover->point110;
-                                    FUN_00912740(mover->mesh, &request);
-                                    if (request.found == 0) {
-                                        sendTarget(mover, 3);
-                                        isSent = true;
-                                    }
-                                }
-                            }
-                        }
-                        if (!isSent && speed <= 2.0f && mover->unknown380->target >= 0 &&
-                            mover->unknown380->target <= 7) {
-                            const Float4A ahead = FUN_004ba640(runner, 0.73333335f, 0.5f);
-                            const float x = mover->pos.x - ahead.x;
-                            const float z = mover->pos.z - ahead.z;
-                            const float distance = sqrtf(x * x + z * z);
-                            if (distance >= 0.5f && distance <= 0.65f) {
-                                SimpleSoldierAi2Ext *sender = self->holder->owner;
-                                if (FUN_00441cd0(sender, ahead - mover->pos) <= 45.0f) {
-                                    sendTarget(sender, 0);
-                                    isSent = true;
-                                }
-                            }
-                        }
-                    }
-                }
+                self->holder->owner->isFree() && player && player->unknown5a1) {
+                isSent = game->unknown208 ? sendNew(self, game, way, last)
+                                          : sendOld(self, game, way, last);
             }
             if (!isSent) {
                 const bool isSeen = !(target->recognitionFlags & 1) || target->value64 > 0.0f;
@@ -291,12 +470,13 @@ void FUN_00ac8170(Mode00ac8170 *self, float step) /* derived name */
                                 soldier->time4f4 = now;
                             soldier->time4f8 = now;
                         }
-                        bool isTurning = false;
-                        if (soldier->unknown468 == 0) {
+                        bool isTurning = soldier->unknown468 == 0;
+                        if (isTurning) {
                             const Motion0043c0c0 *motion = soldier->motion340;
                             const bool isSteady = motion->unknownb0 <= 1.0f;
                             const float side = isSteady ? motion->unknownac : 0.0f;
-                            isTurning = !isSteady || side < -1.0f || side > 1.25f;
+                            if (isSteady && side >= -1.0f && side <= 1.25f)
+                                isTurning = false;
                         }
                         const State004590c0 *state390 = soldier->state390;
                         if (part->unknown60 &&

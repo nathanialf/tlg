@@ -31,6 +31,252 @@
 #include "tlg_game_walkoffsetstate013e5710.h"
 #include "tlg_device_thunk.h"
 #include "tlg_math.h"
+#include "tlg_game_array01343a80.h"
+#include "tlg_game_base016b4560.h"
+#include "tlg_game_object012ada80.h"
+#include "tlg_game_object016b85e0.h"
+#include "tlg_game_object016c2e90.h"
+#include "tlg_game_object00c14000.h"
+#include "tlg_game_owner00f707b0.h"
+
+/* derived name: the pair of tables of Object016c2e58 and of the class below
+ * (leaf_0128a210.cpp) */
+extern Tables00c1ac70 D_5ad8298;
+
+/* derived names: the types of the four components an instance finds on its
+ * node (func_010ef520.cpp) */
+extern Type00503fb0 *D_57db090;
+extern Type00503fb0 *D_5814678;
+extern Type00503fb0 *D_5814e08;
+extern Type00503fb0 *D_5829020;
+
+/* the joints' names */
+extern const char D_15ca12f[10]; /* jt_Pelvis */
+extern const char D_15ca367[8];  /* jt_Root */
+extern const char D_15ca27a[9];  /* jt_Spine */
+extern const char D_15ca283[10]; /* jt_Spine1 */
+extern const char D_15ca28d[10]; /* jt_Spine2 */
+extern const char D_15cb266[10]; /* jt_Spine3 */
+extern const char D_15cb090[12]; /* jt_LegUp_Lf */
+extern const char D_15cb083[13]; /* jt_LegLow_Lf */
+extern const char D_15cb078[11]; /* jt_Foot_Lf */
+extern const char D_15ca25a[10]; /* jt_Toe_Lf */
+extern const char D_15cb0dd[12]; /* jt_LegUp_Rt */
+extern const char D_15cb0d0[13]; /* jt_LegLow_Rt */
+extern const char D_15cb0c5[11]; /* jt_Foot_Rt */
+extern const char D_15ca264[10]; /* jt_Toe_Rt */
+extern const char D_15ca1f0[10]; /* jt_Attach */
+
+void FUN_0128ddf0(View010ef7f0 *batch); /* derived name: leaf_0128ddf0.cpp */
+
+/* the instance bound to the context's node in its first pass 1 (0x1288378 to
+ * 0x12885f5) */
+inline void Object016c2e58::bindTo(Object016b85e0 *node)
+{
+    componentc0 = node->componentInLine(D_57db090);
+    unknown228 = node;
+    Owner00f707b0 *first = static_cast<Owner00f707b0 *>(owner.get());
+    unknown230 = first->unknownb8;
+    first->held.add(Ref00503fb0<Object016b9108>(this));
+    componentc8 = node->componentInLine(D_5814678);
+    componentd0 = node->componentInLine(D_5814e08);
+    componentd8 = node->componentInLine(D_5829020);
+    unknown238 = static_cast<Owner00f707b0 *>(owner.get());
+    unknown240 = static_cast<const Record01282210 *>(unknown238);
+}
+
+/* the owner's rate under the instance's name read (0x1288678, 0x12888fb) */
+inline void Object016c2e58::readRate()
+{
+    unknown194.rate1b0 = owner28->rateOf(name1f4)->values.state;
+    unknown194.rate1b4 = owner28->rateOf(name1f4)->values.direction;
+}
+
+/* the instance made ready once its slots are made (0x1288a90 to 0x1289ce3) */
+void Object016c2e58::setUp()
+{
+    /* 0x1288a93 to 0x1288dbf: the feet and the tracks */
+    feeta70.resize(2);
+    entriesc20.setSizeOwned(2);
+    slopea90.track = &track250;
+    feeta70.at(0).track = &track250;
+    feeta70.at(1).track = &track250;
+    trackc40.owner = &track250;
+    trackd30.owner = &track250;
+    tracke70.owner = &track250;
+
+    /* 0x1288dbf to 0x12892f2: the spine */
+    trackc40.FUN_014873b0(this, 3, 0, 2);
+    trackc40.setBone(0, jointIndex(Name(D_15ca12f)));
+    trackc40.setBone(1, jointIndex(Name(D_15ca367)));
+    trackc40.setBone(2, jointIndex(Name(D_15ca27a)));
+    trackc40.setBone(3, jointIndex(Name(D_15ca283)));
+    trackc40.setBone(4, jointIndex(Name(D_15ca28d)));
+    trackc40.setBone(5, jointIndex(Name(D_15cb266)));
+    trackc40.unknownc8 = &recordb40;
+    trackc40.unknownd0 = &recordbb0;
+    const int at = trackc40.keptIndex();
+    for (unsigned i = 0; i < trackc40.size(); ++i) {
+        /* read once a key (0x1289292), ahead of the frames and the bones (0x1289299,
+         * 0x12892a0), and read through twice (0x12892ae, 0x12892d3) */
+        Object016c2e58 *const posed = trackc40.posed();
+        Frame016c1128 &frame = trackc40.kept(i, at);
+        const int bone = trackc40.bone(i);
+        frame.unknown10 = posed->model->transforms->at(bone).rotation;
+        frame.unknown0 = posed->model->transforms->at(bone).position;
+    }
+
+    /* 0x12892f2 to 0x1289981: the legs */
+    trackd30.FUN_01487be0(this, 0, 3, 0, 2);
+    trackd30.setBone(0, jointIndex(Name(D_15cb090)));
+    trackd30.setBone(1, jointIndex(Name(D_15cb083)));
+    trackd30.setBone(2, jointIndex(Name(D_15cb078)));
+    trackd30.setBone(3, jointIndex(Name(D_15ca25a)));
+    tracke70.FUN_01487be0(this, 1, 3, 0, 2);
+    tracke70.setBone(0, jointIndex(Name(D_15cb0dd)));
+    tracke70.setBone(1, jointIndex(Name(D_15cb0d0)));
+    tracke70.setBone(2, jointIndex(Name(D_15cb0c5)));
+    tracke70.setBone(3, jointIndex(Name(D_15ca264)));
+
+    /* 0x1289981 to 0x12899ff */
+    slopea90.unknown8 = &recordb40;
+    slopea90.unknown10 = &recordbb0;
+    slopea90.setReach(0, trackd30.reach());
+    slopea90.setReach(1, tracke70.reach());
+    recordb40.unknown50.v = trackd30.kept(0, 2).unknown0.vector();
+    recordb40.unknown60.v = tracke70.kept(0, 2).unknown0.vector();
+    recordbb0.unknown50.v = trackd30.kept(0, 2).unknown0.vector();
+    recordbb0.unknown60.v = tracke70.kept(0, 2).unknown0.vector();
+
+    /* 0x12899ff to 0x1289ce3 */
+    bonesfb0.push(jointIndex(Name(D_15ca1f0, false)));
+    framesfc8.push(Frame016c1128(Float4A(0.0f, 0.0f, 0.0f, 0.0f), VECTOR_W.floats()));
+    active204 = 1;
+}
+
+/* the instance's step, as Object016c0ed8's FUN_01035ba0 */
+void Object016c2e58::run(Context016b4560 *context) /* derived name */
+{
+    const int pass = context->pass678;
+    if (pass == 1) {
+        if (!unknown208)
+            bindTo(context->node);
+    } else if (!active204)
+        return;
+
+    /* 0x12885fc to 0x1288636 */
+    Owner00f707b0 *holder = static_cast<Owner00f707b0 *>(owner.get());
+    if (!holder || !componentc0 || holder->unknownb0 || unknown194.unknown1ac)
+        return;
+
+    FUN_013cd810(context, holder, name1f4, pass != 2);
+    if (pass == 1 && !unknown208) {
+        holder->startRate(name1f4);
+        readRate();
+        makeSlots();
+        setUp();
+    } else {
+        readRate();
+        resetSlots();
+    }
+    if (unknown1f8)
+        return;
+    if (pass == 1) {
+        FUN_01282210();
+        const int count = array108.size();
+        for (int i = 0; i < count; ++i) {
+            Element013cd320 &element = array108[i];
+            if (element.unknown8) {
+                View010ef7f0 view;
+                view.data = element.unknown0;
+                view.count = element.unknown8;
+                view.unknownc = 0;
+                view.unknown10 = element.unknown14;
+                FUN_0128ddf0(&view);
+            }
+            if (array108[i].unknown20)
+                FUN_013cdc40(&array108[i]);
+        }
+    } else {
+        if (track250.control->state) {
+            /* 0x1289dbc to 0x1289e50 */
+            offsetByWalk();
+            const float raised = track250.unknownc0.y;
+            if (!unknown240->unknown1b4) {
+                /* the track's bone put at the height kept in framefe0, moved by the walk's (0x1289e5d
+                 * to 0x1289f89) */
+                const int over = unknown240->unknown198;
+                Frame016c1128 frame(Float4A::zero(), Float4A(VECTOR_W));
+                Float4A place = Float4A::zero();
+                FUN_013ce2d0(&frame.unknown0, over, poses);
+                FUN_013ce660(&frame.unknown10, over, poses);
+                FUN_013ce2d0(&place, track250.unknown18, poses);
+                place.y = raised + framefe0.unknown0.y;
+                place = pointInto(frame, place);
+                const int moved = track250.unknown18;
+                Float4A &kept = poses[moved].transform.position;
+                kept = place;
+                kept.w = 1.0f;
+                FUN_013d0160(&world, moved, 1);
+
+                /* the same for each of the bones kept (0x1289fa4 to 0x128a1a6) */
+                for (unsigned i = 0; i < bonesfb0.size(); ++i) {
+                    Float4A point = Float4A::zero();
+                    const Float4A unit(VECTOR_W);
+                    Frame016c1128 under(unit, unit);
+                    const int parent = track250.owner->bone(bonesfb0.at(i))->parentIndex;
+                    if (parent != -1) {
+                        FUN_013ce2d0(&under.unknown0, parent, poses);
+                        FUN_013ce660(&under.unknown10, parent, poses);
+                    }
+                    FUN_013ce2d0(&point, bonesfb0.at(i), poses);
+                    point.y = raised + framesfc8.at(i).unknown0.y;
+                    point = pointInto(under, point);
+                    const int bone = bonesfb0.at(i);
+                    Float4A &out = poses[bone].transform.position;
+                    out = point;
+                    out.w = 1.0f;
+                    FUN_013d0160(&world, bone, 1);
+                }
+            }
+        }
+        FUN_013cd5c0();
+    }
+    if (pass == 2 && !unknown208)
+        unknown208 = 1;
+}
+
+/* derived names: slot 5, the object of Object016c2e58's type made for the
+ * context's component once under this object's name, as Object016c3338's
+ * (leaf_012b35b0.cpp), then its step */
+// NONMATCHING: its size is not the base's 8,753 bytes (round 3136F). Without the passes other than 1
+// it linked at 1386 instructions for the base's 2,129, 1155 of them aligned. NOT WRITTEN: the track's
+// slot 0 (0x1288d13 to 0x1288d73) and FUN_0128e090 on each leg (0x1289622, 0x128997c).
+// FUN_01282210 and FUN_013ce2d0, which it calls, have no row.
+void Object016c2e90::slot5(Context016b4560 *context)
+{
+    if (!context)
+        return;
+    Owner00f707b0 *owner = static_cast<Owner00f707b0 *>(context->component670);
+    void *group = context->group668;
+    Object016c2e58 *object = static_cast<Object016c2e58 *>(owner->object(name.index));
+    if (!object) {
+        Entry00f516f0 entry;
+        object = static_cast<Object016c2e58 *>(D_5945a38->object(Name(), D_5ad8298.first));
+        if (object) {
+            entry.object = object;
+            entry.name = name;
+            owner->registry.push(entry);
+            object->registry = &owner->registry;
+            object->unknown218 = this;
+            object->held.set(group);
+            object->owner = AtomicRef0045c470<Object016b9108>(owner);
+        }
+    }
+    if (context->code == fourCharCode('X', 'A', 'A', 'S') && context->topTransform() &&
+        (context->mode4 == 2 || context->mode4 == 3))
+        object->run(context);
+}
 
 /* derived names: FUN_0128dc30 is this file's static initializer. It builds
  * the vector constants of tlg_game_vector.h into the file's own copies

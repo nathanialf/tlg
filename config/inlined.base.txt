@@ -210,3 +210,7 @@ _ZN14Object016ab1d812copySettingsEPKS_
 _Z7carriedRK13Frame016c1128RK12Foot016c2ed8RK7Float4Af
 # sndxApplyPatch(): the runtime unit's function in line in FUN_00ec18b0 (round 2906E)
 _Z14sndxApplyPatchP13Racks00ebf6b0PK13Patch00efba20
+# Object016c2e58 run(), setUp(), bindTo(): in line in FUN_01287fd0 (round 3136F, tag d1971)
+_ZN14Object016c2e583runEP15Context016b4560
+_ZN14Object016c2e585setUpEv
+_ZN14Object016c2e586bindToEP14Object016b85e0

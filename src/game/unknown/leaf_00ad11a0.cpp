@@ -21,6 +21,7 @@
 #include "tlg_game_part016a9a38_388.h"
 #include "tlg_game_rigidbodyext.h"
 #include "tlg_game_segment002a4840.h"
+#include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_trophysetting.h"
 #include "tlg_game_vector.h"
 #include "tlg_hks.h"
@@ -1323,16 +1324,14 @@ void FUN_00acf3a0(MarkerEvent00ad3090 *event) /* derived name */
 }
 
 /* derived names: the tests of a grab from the component to a point, with
- * both hands or not; the second leaves a vector behind */
-bool FUN_004562f0(Component057d4a68 *component, const Float4A &point, bool both);
-bool FUN_00455740(Component057d4a68 *component, const Float4A &point, bool both, int unknown,
-                  bool *out);
+ * both hands or not */
+bool FUN_004562f0(SimpleSoldierAi2Ext *component, const Float4A &point, bool both);
 /* derived names: as FUN_004553c0, of another joint (leaf_0043c530.cpp) */
 void FUN_0043c530(Float4A *point, SimpleSoldierAi2Ext *soldier, bool isJointAsked);
 
 /* whether the holder can be grabbed now: it is not escaping, the component's
  * byte at +0x494 is set and the record's at +0x175 and +0x1e6 are clear */
-static inline bool canGrab(const Component057d4a68 *component,
+static inline bool canGrab(const SimpleSoldierAi2Ext *component,
                            const SoldierTargetPlayer *holder) /* derived name */
 {
     return !FUN_004ba970(holder) && component->unknown494 &&
@@ -1357,13 +1356,13 @@ void FUN_00ad2030(MarkerEvent00ad3090 *event) /* derived name */
     if (!D_57c9390->unknown38->unknown900->unknown41 && event) {
         Name &name = event->unknown10;
         if (Object01343880 *found = markerComponentOf(name)) {
-            Component057d4a68 *component = static_cast<Component057d4a68 *>(found);
+            SimpleSoldierAi2Ext *component = static_cast<SimpleSoldierAi2Ext *>(found);
             bool up = false;
             bool standUp = false;
             bool run = false;
             bool other = false;
-            if (component->captureVolumes & 1) {
-                const Name &part = component->part340->unknown24;
+            if (component->flags46c & 1) {
+                const Name &part = component->motion340->name24;
                 if (part == D_582c780 || part == D_582c784) {
                     run = true;
                 } else if (part == D_582c788) {
@@ -1372,21 +1371,21 @@ void FUN_00ad2030(MarkerEvent00ad3090 *event) /* derived name */
                            !(part == D_582c798)) {
                     other = true;
                 }
-            } else if (component->captureVolumes & 2) {
-                if (!(component->part340->unknown24 == D_582c79c))
+            } else if (component->flags46c & 2) {
+                if (!(component->motion340->name24 == D_582c79c))
                     other = true;
                 up = true;
             } else {
                 other = true;
             }
             if (!up && D_57c9390->unknown38->unknown900->unknown208)
-                component->captureVolumes &= ~3;
+                component->flags46c &= ~3;
             if (other)
                 return;
             if (!up) {
                 Object057c9390 *data = D_57c9390;
                 if (data->unknown38->unknown900->unknown208) {
-                    component->captureVolumes &= ~3;
+                    component->flags46c &= ~3;
                     Member057c9390_38_900 *record = data->unknown38->unknown900;
                     SoldierTargetPlayer *holder = record->unknown50->unknown18;
                     if (!holder)
@@ -1397,7 +1396,7 @@ void FUN_00ad2030(MarkerEvent00ad3090 *event) /* derived name */
                                          ? FUN_004562f0(component, holder->position, !run)
                                          : FUN_00455740(component, holder->position, !run, 1, &out);
                     if (can && canGrab(component, holder)) {
-                        const Name &part = component->part340->unknown24;
+                        const Name &part = component->motion340->name24;
                         component->unknown3e0 = !isListed057d5190(part);
                         Name reaction;
                         if (run)
@@ -1424,10 +1423,10 @@ void FUN_00ad2030(MarkerEvent00ad3090 *event) /* derived name */
                         D_57c9390->unknown38->unknown900->unknown50->unknown18) {
                     Float4A nearest;
                     Float4A point;
-                    FUN_0043c530(&point, reinterpret_cast<SimpleSoldierAi2Ext *>(component), true);
+                    FUN_0043c530(&point, component, true);
                     Float4A start = hand->worldPosition();
                     Float4A end = arm->worldPosition();
-                    if (component->captureVolumes & 1) {
+                    if (component->flags46c & 1) {
                         const float low = start.y > end.y ? end.y : start.y;
                         const float high = start.y > end.y ? start.y : end.y;
                         const float y = point.y < low ? low : (point.y > high ? high : point.y);
