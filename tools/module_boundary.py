@@ -197,10 +197,11 @@ refuses the row unless the base shows:
        operation, a use that takes the address); no `lea` of it; no
        relocation naming it; at least one load;
     2. the local-only behaviour SHOWN: in some function a register loaded
-       from it is read again after a store through another pointer (of a
+       from it is read again after a store through a pointer, the loaded
+       value itself or another (of a
        general register, or of a byte, the address not on the stack: with
        -fno-strict-aliasing no width of store is told apart from the
-       variable's), with no call, `ret`, `jmp`, fence,
+       variable's), with no call, `ret`, `jmp` but a direct one followed, fence,
        write of the register that does not read it, or access of the
        variable between, in text order within UNTAKEN_WINDOW instructions
        (_untaken_kept), in a function that reads the variable again after
@@ -957,15 +958,23 @@ def _frame_registers(insns, k) -> set[str]:
     return frame
 
 
-def _untaken_kept(insns, k) -> tuple[str, str] | None:
+def _untaken_kept(insns, k, index=None) -> tuple[str, str] | None:
     """From the load insns[k] (`mov reg, qword [var]`), in text order within
-    UNTAKEN_WINDOW instructions, stopping at a call, `ret`, `jmp`, a fence, a
+    UNTAKEN_WINDOW instructions (a direct `jmp` to an instruction of the
+    function, by `index` {address: position}, is followed: the path is one
+    the code takes), stopping at a call, `ret`, another `jmp`, a fence, a
     write of reg that does not read it (an `add` to it keeps a value computed
     from the load), a locked instruction that does not read it, or an access
     of the variable (any RIP operand naming the load's target): the first store
-    of a general register, or of a byte, through a pointer in registers other
-    than reg that hold no address of the frame (_frame_registers), after which
-    reg is read again: (the store's text, the later read's text), or None. The
+    of a general register, or of a byte, through a pointer in registers that
+    hold no address of the frame (_frame_registers), after which reg is read
+    again: (the store's text, the later read's text), or None. The pointer
+    may be reg itself: the loaded value is a pointer the optimiser knows
+    nothing of, like any other (BasicAliasAnalysis tells a loaded pointer
+    from an alloca or a fresh allocation, not from a global), so with the
+    variable external a store through it may be the variable, and the next
+    read of the variable is a load (the base's 0xebfb56 to 0xebfb84 keep
+    0x5a8df90's value over four byte stores through it). The
     game line has -fno-strict-aliasing (config/flags.<slug>.txt): clang gives
     no store a type, so one of any width through a pointer the optimiser knows
     nothing of may be the variable."""
@@ -973,8 +982,15 @@ def _untaken_kept(insns, k) -> tuple[str, str] | None:
     target = _rip_target(insns[k][0], insns[k][1], insns[k][3].split(", ")[1])
     frame = _frame_registers(insns, k)
     store = None
-    for j in range(k + 1, min(k + 1 + UNTAKEN_WINDOW, len(insns))):
+    j = k
+    for _step in range(UNTAKEN_WINDOW):
+        j += 1
+        if j >= len(insns):
+            return None
         a, s, mn, ops = insns[j]
+        if mn == "jmp" and index is not None and re.fullmatch(r"0x[0-9a-f]+", ops) and int(ops, 16) in index:
+            j = index[int(ops, 16)] - 1
+            continue
         if mn in ("call", "ret", "jmp") or mn.startswith("ud") or mn.endswith("fence"):
             return None
         if mn.startswith("nop"):
@@ -999,7 +1015,7 @@ def _untaken_kept(insns, k) -> tuple[str, str] | None:
                 and not re.search(r"rsp|rbp|rip", m0.group(2)) \
                 and (m0.group(1) in ("qword", "dword", "word") and p[1] in FAMILY or m0.group(1) == "byte"):
             addr_regs = {FAMILY[x] for x in re.findall(r"[a-z][a-z0-9]+", m0.group(2)) if x in FAMILY}
-            if addr_regs and fam not in addr_regs and not addr_regs & frame:
+            if addr_regs and not addr_regs & frame:
                 store = f"0x{a:x}: {mn} {ops}"
         if writes:
             _frame_write(frame, mn, p, dest)
@@ -1164,7 +1180,7 @@ def untaken_census(base: BaseElf, variables: dict[str, int], refs=None) -> dict[
             rec[c[0]].append(c[1])
             _a, _s, mn, ops = insns[k]
             if c[0] == "load" and labels is not None and mn == "mov" and ops.split(", ")[0] in REG64:
-                kept = _untaken_kept(insns, k)
+                kept = _untaken_kept(insns, k, index)
                 reloaded = _untaken_reread(insns, k, var, labels, lambda c, var=var: clean(c, var))
                 if kept:
                     rec["kept"].append((fname,) + kept + (_untaken_after_call(insns, k, var),))
@@ -1369,6 +1385,14 @@ def self_test() -> int:
             [("lea", "rbx, [rbp - 0x40]"), ("mov", "rax, qword ptr [{v}]"), ("mov", "dword ptr [rbx + 0x8], ecx"),
              ("mov", "rdx, qword ptr [rax + 0x2d8]"), ("call", "0x300000"), ("mov", "rax, qword ptr [{v}]"),
              ("ret", "")], "the local-only behaviour is not shown"),
+        "kept across a byte store through the loaded value": (
+            [("mov", "rax, qword ptr [{v}]"), ("mov", "byte ptr [rax + 0x27f], 0"),
+             ("mov", "byte ptr [rax + 0x240], 0"), ("call", "0x300000"), ("mov", "rax, qword ptr [{v}]"),
+             ("ret", "")], None),
+        "one byte store through the loaded value, read again from the variable": (
+            [("mov", "rax, qword ptr [{v}]"), ("mov", "byte ptr [rax + 0x27f], 0"),
+             ("call", "0x300000"), ("mov", "rax, qword ptr [{v}]"), ("ret", "")],
+            "the local-only behaviour is not shown"),
         "property 1 alone": ([("mov", "rax, qword ptr [{v}]"), ("mov", "rcx, qword ptr [rax + 0x2d8]"),
                               ("call", "0x300000"), ("mov", "rax, qword ptr [{v}]"), ("ret", "")],
                              "the local-only behaviour is not shown"),
@@ -1392,7 +1416,7 @@ def self_test() -> int:
                 continue
             rec[c[0]].append(c[1])
             if c[0] == "load" and insns[k][2] == "mov" and insns[k][3].split(", ")[0] in REG64:
-                kp = _untaken_kept(insns, k)
+                kp = _untaken_kept(insns, k, {x[0]: n for n, x in enumerate(insns)})
                 rr = _untaken_reread(insns, k, var, labels, lambda t: t == 0x200000)
                 if kp:
                     rec["kept"].append(("FUN_made_up",) + kp + (_untaken_after_call(insns, k, var),))

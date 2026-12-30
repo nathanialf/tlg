@@ -482,19 +482,6 @@ static inline void moveBy(Frame016c1128 &frame, const Frame016c1128 &local)
     FUN_00616e70(&frame.unknown10.xyzw, &local.unknown10.xyzw);
 }
 
-/* derived name: a joint taken out of one frame, moved up and down and placed in another. Two
- * sites: 0x1285475 to 0x1285726, its frame at 0x340, and 0x1285861 to 0x1285b3e, its frame at
- * 0x1f0 */
-static inline Frame016c1128 carried(const Frame016c1128 &joint, const Frame016c1128 &from,
-                                    const Frame016c1128 &into, float raised, float drop)
-{
-    Frame016c1128 moved(joint);
-    moved = underRotation(offsetFrom(moved, from.unknown0), from.unknown10);
-    moved.unknown0.y += raised - drop; /* 0x1285655; 0x12859a4 to 0x12859bf */
-    place(moved, into, moved);
-    return moved;
-}
-
 /* derived name: how far a foot's joint comes up again: the joint is carried from the foot's
  * first frame into its second, lowered by a height; where the point under it then lies below
  * the foot's last height, the way up to it by the weight (0x1285475 to 0x12857f7). One site: its
@@ -502,7 +489,12 @@ static inline Frame016c1128 carried(const Frame016c1128 &joint, const Frame016c1
 static float raisedBy(const Frame016c1128 &joint, const Foot016c2ed8 &foot, const Float4A &under,
                       float drop, float weight)
 {
-    const Frame016c1128 lowered = carried(joint, foot.frames[0], foot.frames[1], 0.0f, drop);
+    /* w and the rotation's four lanes stored one by one (0x1285506 to 0x128553a), where the
+     * second site has w and three lanes in one move (0x128588d) */
+    Frame016c1128 lowered(joint);
+    lowered = underRotation(offsetFrom(lowered, foot.frames[0].unknown0), foot.frames[0].unknown10);
+    lowered.unknown0.y -= drop; /* 0x1285655 */
+    place(lowered, foot.frames[1], lowered);
 
     Float4A tip(under);
     FUN_0134b990(&lowered.unknown10.xyzw, &tip);
@@ -769,15 +761,14 @@ inline void Object016c2e58::raiseSlope()
     slopea90.frame40.unknown0.y = height;
 }
 
-// NONMATCHING: written whole. 23024 bytes against 23647; 3562 of its 3826 instructions align
+// NONMATCHING: written whole. 23120 bytes against 23647; 3573 of its 3836 instructions align
 // with the base's 3849, registers and frame slots hidden, 1845 of them equal in place,
-// registers and slots read (round 3118F's first send). Its frame is 0x400 bytes, the
-// base's. The rays' four values (0x1283ca9, 0x1283cb7, 0x1283cc5) are the base's highest cells
-// under the canary, from 0x3a0. Open from earlier rounds
-// and not read again: x's square and y's where a leg's reach is measured
-// (0x12860e5), the axis's lanes behind the switch (0x1284daa). Open from round 3118F: the first
-// moved joint's words, stored one by one in the base (0x1285506 to 0x128553a), four of them in
-// one unaligned move here, as the base has them at the second (0x128588d).
+// registers and slots read (round 3120F's second send). Its frame is 0x3e0 bytes, the base's
+// 0x400. The rays' four values (0x1283ca9, 0x1283cb7, 0x1283cc5) are the base's highest cells
+// under the canary, from 0x3a0. Open from earlier rounds and not read again: x's square and y's
+// where a leg's reach is measured (0x12860e5), the axis's lanes behind the switch (0x1284daa).
+// Open from round 3120F: the joint's and the first frame's addresses, made in each arm of the
+// base (0x1285492 to 0x12854b2, 0x1285810 to 0x128585e).
 /* derived names: the track's three shares are walked to the record's (none
  * while the fade's state is 2), then its three at +0x8c to one, quicker while
  * it does not fade in; the first point of the first entry is laid on the plane

@@ -368,6 +368,26 @@ after plain stores (0xf0259f to 0xf025c1) with no call between, which a local, u
 variable would not need. So a row of this kind also needs the module-wide measurement; the
 proof alone does not license it.
 
+**Further (2026-12-30, round 2894E): the store may be through the loaded value itself, and a direct jump is followed.**
+The proof read only a store through a register other than the one holding the loaded value, and stopped at
+any `jmp`. Neither limit follows from the mechanism: with the variable external, the value loaded from it is
+a pointer the optimiser knows nothing of (BasicAliasAnalysis tells a loaded pointer from an alloca or a fresh
+allocation, not from a global), so a store through it may be the variable and the next read of the variable
+is a load; and a path through a direct jump inside the function is a path the code takes. `_untaken_kept`
+(tools/module_boundary.py) now reads both; the self-test gained an accepted shape (the value kept over two
+byte stores through itself, the variable read again after a call) and a refused one (one byte store through
+it, then the variable read again). Evidence in the base for `D_5a8df90` (the sound library's one record
+pointer; 39 sites, 37 loads, 2 stores, address never taken, no relocation): FUN_00ebf860 loads it at
+0xebfb56, jumps to 0xebfb71, stores four bytes through it (0xebfb71, 0xebfb78) and reads it and the field
+loaded before the stores (`rcx`, 0xebfb7f; `[rax]`, 0xebfb84) with no load between, and reads the variable
+again after the calls at 0xebfb93 and 0xebfba8 (0xebfba1, 0xebfbad); the same in FUN_00ebff80 and
+FUN_00efe640 (kept=9 in 3 functions, read again after a call in each, reloaded=0). The six earlier rows
+prove as before. Measured before the rule was read (tree e, mini r330a): with the name local our
+0xebfb20 to 0xebfbc4 is the base's stretch (205 of 233 instructions aligned for 198), with it external ours
+loads the variable again after each byte store. The row `D_5a8df90 untaken` is added
+(config/local_data.base.txt) and stands with the gate.
+
+
 ## D103. The loop unroller counts an atomic read-modify-write as an expensive operation: unrollcost-01 (2026-12-07)
 
 **The question.** Over the constant loops of the game line no single threshold on 3.7.1's loop sizes

@@ -10,10 +10,12 @@
 #include "tlg_game_frame.h"
 #include "tlg_game_frames013fb310.h"
 #include "tlg_game_joint_chain.h"
+#include "tlg_game_localframe.h"
 #include "tlg_game_name.h"
 #include "tlg_game_node.h"
 #include "tlg_game_object00c1b7f0.h"
 #include "tlg_game_object016d7a28.h"
+#include "tlg_game_placeframe.h"
 #include "tlg_game_vector00fdab40.h"
 
 /* derived name: the frame record of func_0128dc30.cpp
@@ -164,5 +166,17 @@ class Object016c2e58 : public Object00c1b7f0, public Object013cd320 /* derived n
 };
 
 static_assert(sizeof(Object016c2e58) == 0x1000, "Object016c2e58: the registered 0x1000 bytes");
+
+/* derived name: a joint taken out of one frame, moved up and down and placed in another
+ * (0x1285861 to 0x1285b3e in FUN_01282210, its frame at 0x1f0) */
+inline Frame016c1128 carried(const Frame016c1128 &joint, const Frame016c1128 &from,
+                             const Frame016c1128 &into, float raised, float drop)
+{
+    Frame016c1128 moved(joint);
+    moved = underRotation(offsetFrom(moved, from.unknown0), from.unknown10);
+    moved.unknown0.y += raised - drop; /* 0x12859a4 to 0x12859bf */
+    place(moved, into, moved);
+    return moved;
+}
 
 #endif
