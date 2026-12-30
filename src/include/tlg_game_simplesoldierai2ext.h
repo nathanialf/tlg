@@ -368,9 +368,10 @@ struct SimpleSoldierAi2Ext : Object01343880 {
     const Source00459a00 *source; /* +0x430 */
     Target00459a00 *target;       /* +0x438 */
     u8 unknown440[0x28];
-    int unknown468; /* +0x468: 0 and 1 the way FUN_00ac7c90's time runs */
-    int flags46c;   /* +0x46c */
-    u8 unknown470[0xc];
+    int unknown468;   /* +0x468: 0 and 1 the way FUN_00ac7c90's time runs */
+    int flags46c;     /* +0x46c */
+    float unknown470; /* +0x470: a time, below 0 for none (FUN_00ac8170, 0xac86ea) */
+    u8 unknown474[0x8];
     /* +0x47c: how it died, 0 while it lives (leaf_00ad11a0.cpp's deadType). volatile:
      * every read is made, FUN_00ac2b90 reads it twice with nothing between (0xac2bcf) */
     volatile int unknown47c;

@@ -19,8 +19,17 @@ struct Settings057c9390 { /* derived name */
     float unknown58;    /* +0x58 */
 };
 
+struct Object00481ec0;
+
+struct Member057c9390_38 { /* derived name */
+    u8 unknown0[0x900];
+    Object00481ec0 *unknown900; /* +0x900: the soldiers (tlg_game_soldiers00481ec0.h) */
+};
+
 struct Object057c9390 { /* derived name */
-    u8 unknown0[0x100];
+    u8 unknown0[0x38];
+    Member057c9390_38 *unknown38; /* +0x38 */
+    u8 unknown40[0x100 - 0x40];
     Settings057c9390 *unknown100; /* +0x100 */
     Object016b1c18 *unknown108;   /* +0x108: the save record (tlg_game_object016b1c18.h) */
 };

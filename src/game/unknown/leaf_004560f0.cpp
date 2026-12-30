@@ -19,7 +19,7 @@ extern Float4A D_57d5240; /* derived name: an offset added to the soldier's poin
 // and z are float phis (`vmovss`) where the base's are integers (`mov ecx, [rax+0x80]` in the arms,
 // `vmovd ecx, xmm3` after the lerp: an SROA slice typed i32), and the height in xmm1 for the base's
 // xmm2. A temporary in the lerp arm (`placed = Float4A(...)`) and `placed.set(...)` compile the same.
-void FUN_004560f0(Float4A *point, SimpleSoldierAi2Ext *soldier) /* derived name */
+void FUN_004560f0(Float4A *point, SimpleSoldierAi2Ext *soldier, int) /* derived name */
 {
     point->set(soldier->dirXZ.x + soldier->pos.x + D_57d5240.x,
                soldier->dirXZ.y + soldier->pos.y + D_57d5240.y,

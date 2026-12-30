@@ -3,6 +3,7 @@
 #include "tlg_game_simplesoldierai2ext.h"
 #include "tlg_game_object004b63a0.h"
 #include "tlg_game_object00459a00.h"
+#include "tlg_game_sendtarget.h"
 
 /* derived names: the soldier AI mode of kind 2, whose vtable is at 0x16b3780
  * (tlg_game_states00abf490.h's Object016b3780), as its slot 6 reads it: the
@@ -14,38 +15,11 @@ struct Mode00ac7c90 {         /* derived name */
     float time; /* +0x18 */
 };
 
-/* derived names: the world as seen from here (leaf_00acd950.cpp's view) */
-struct Member00ac7c90_900 { /* derived name */
-    u8 unknown0[0x1e6];
-    bool unknown1e6; /* +0x1e6: leaf_00481010.cpp's */
-};
-
-struct Member00ac7c90_38 { /* derived name */
-    u8 unknown0[0x900];
-    Member00ac7c90_900 *unknown900; /* +0x900 */
-};
-
-struct Object057c9390 { /* derived name: the object, seen from here */
-    u8 unknown0[0x38];
-    Member00ac7c90_38 *unknown38; /* +0x38 */
-};
-
-extern Object057c9390 *D_57c9390;
 extern const Type00503fb0
     *D_57d8258; /* derived name: SoldierTargetItem's type (leaf_004b60b0.cpp) */
 extern const Source00459a00 D_14f084c;
 
 int FUN_00abfac0(Handle00acd950 *handle); /* derived name */
-
-/* derived name: the soldier's second target sent to its list under a key,
- * unless the soldier or the world holds it back (0xac7e8b and 0xac7ed4; the
- * same at 0xac0cb8 of FUN_00ac0230) */
-static inline void sendTarget(const Mode00ac7c90 *self, int key) /* derived name */
-{
-    const SimpleSoldierAi2Ext *soldier = self->unknown8->owner;
-    if (soldier->suspend == 0 && !D_57c9390->unknown38->unknown900->unknown1e6)
-        FUN_00abc5b0(soldier->list, key, soldier->targetInfo->target50);
-}
 
 /* derived names: slot 6 of the vtable at 0x16b3780: the owner's state
  * refreshed as FUN_00acd950 does and its source set; with a second target, a
@@ -89,8 +63,8 @@ void FUN_00ac7c90(Mode00ac7c90 *self, float step) /* derived name */
         return;
     if (const SoldierTarget *sent = target->activeTarget()) {
         if (sent->kind == 9)
-            sendTarget(self, 9);
+            sendTarget(self->unknown8->owner, 9);
         else if (sent->kind == 10)
-            sendTarget(self, 10);
+            sendTarget(self->unknown8->owner, 10);
     }
 }

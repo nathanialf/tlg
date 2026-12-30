@@ -85,32 +85,7 @@ static const u32 kTraceBussFx = 0x2000; /* derived name */
 /* volatile: no code of the executable stores to it (as leaf_00ed7980.cpp's D_5a8e0c4) */
 extern volatile s32 D_5a8e0c8; /* derived name */
 
-int FUN_00ec09f0(u32 half, u32 slot); /* derived name */
-void FUN_00ec3870();                  /* derived name: leaf_00ec3870.cpp */
-extern "C" u64 sceKernelReadTsc();
-
-/* derived name: the half whose racks are live (the first's before the second's)
- * stamped with the time, and the runtime's hook set to FUN_00ec3870 when that
- * half asks for it; no hook when neither half has racks */
-static inline void sndxChooseHalf() /* derived name */
-{
-    Record05a8df90 *record = D_5a8df90;
-    int index;
-    if (record->halves[0].racks) {
-        index = 0;
-    } else if (record->halves[1].racks) {
-        index = 1;
-    } else {
-        D_5a8dfa0->hook4ce8 = 0;
-        return;
-    }
-    RecordHalf05a8df90 &half = record->halves[index];
-    half.chosen = sceKernelReadTsc();
-    D_5a8dfa0->hook4ce8 = half.hooked && half.racks ? FUN_00ec3870 : 0;
-}
-
-int FUN_00ec1170(int code, int, int line, const char *format, ...); /* derived name */
-void FUN_00ed1140();                                                /* derived name */
+void FUN_00ed1140(); /* derived name */
 
 static const u32 kNodes = 128;   /* derived name */
 static const u32 kSlots = 2;     /* derived name */
@@ -485,24 +460,12 @@ int FUN_00efab60(u32 id, Object00efb0a0 **object);          /* derived name */
 int FUN_00efb0a0(Object00efb0a0 *object);                   /* derived name */
 int FUN_00efb8e0(Object00efb0a0 *object, const char *name); /* derived name */
 
-/* derived names: what FUN_00efba20 writes of a resource's buss FX patch
- * (its first 0x58 bytes zeroed first): the scope it is for and its name */
-struct Patch00efba20 { /* derived name */
-    u32 scope;         /* +0x0 */
-    u8 unknown4[0x4];
-    const char *name; /* +0x8 */
-};
-
 /* derived name: the patch `index` of the object written into `patch`, its
  * size through `size` when given (leaf_00efa740.cpp's file) */
 int FUN_00efba20(Object00efb0a0 *object, u32 index, Patch00efba20 *patch, size_t *size);
 
 extern const char D_15251ec[];   /* "" */
 extern const char D_15c1afb[33]; /* "Unknown Buss/FX patch name (%s)\n" */
-
-/* derived name: applies a patch to a half of the record; `handle` is the
- * half's resource (sndx_buss_fx.c) */
-int FUN_00ec18b0(u32 half, const Patch00efba20 *patch, u32 handle); /* derived name */
 
 /* derived names: the patch `patch` (or the one named `name`: nothing to do
  * for an empty name, line 1061 reports an unknown one) of the resource of

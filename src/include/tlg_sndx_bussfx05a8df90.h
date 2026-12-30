@@ -9,6 +9,7 @@
 
 #include "tlg_sndx_player.h"
 #include "tlg_sndx_racks00ebf6b0.h"
+#include "tlg_sndx_runtime.h"
 #include "tlg_types.h"
 
 /* derived names: a parameter of a sound's data: how a value is applied
@@ -45,7 +46,7 @@ struct Variable00ec3c00 { /* derived name */
  * stores at +0x0, +0x3f, +0x70, +0xaf) */
 struct BussFxSlot00ebff80 {  /* derived name */
     char name0[0x40];        /* derived name */
-    const char **rackNames;  /* +0x40: the names of the scope's buss FX (FUN_00ec0170) */
+    char **rackNames;        /* +0x40: the names of the scope's buss FX (FUN_00ec0170) */
     u32 unknown48;           /* +0x48 */
     u32 rackNameCount;       /* +0x4c */
     Xfader00f0d330 *xfaders; /* +0x50: the scope's variables (FUN_00ec09f0 lets each go) */
@@ -94,10 +95,11 @@ struct RecordHalf05a8df90 { /* derived name */
     int id;                 /* +0x0 */
     u8 unknown4[0x4];
     Racks00ebf6b0 *racks; /* +0x8 */
-    u8 unknown10[0x8];
-    int unknown18; /* +0x18 */
-    int unknown1c; /* +0x1c */
-    u8 unknown20[0x8];
+    char **nodeNames;     /* +0x10: by node, 32 bytes each or 0 (0xec341c) */
+    u32 unknown18;        /* +0x18: the highest node of a patch (0xec19e2) */
+    u32 unknown1c;        /* +0x1c */
+    u32 nodeCount;        /* +0x20: the patch's (0xec3480) */
+    u8 unknown24[0x4];
     BussFxSlot00ebff80 slots[2]; /* +0x28 */
     int hooked;                  /* +0x188 */
     u32 variableCapacity;        /* +0x18c: of a slot (FUN_00ec15d0) */
@@ -163,6 +165,68 @@ static inline void setRackParameter(RecordHalf05a8df90 *half, u32 scope, u32 ind
     const u32 rack = racks->entries[entry].rack;
     FUN_00ed2c10(setting, sizeof(setting), D_15c2269, name, value);
     FUN_00ecf7f0(&racks->racks[rack], setting);
+}
+
+/* derived names: a node a patch uses, 0x10 bytes: its name (0xec342b) and its index */
+struct PatchNode00ec18b0 { /* derived name */
+    const char *name;
+    u32 index; /* +0x8 */
+    u8 unknownc[0x4];
+};
+
+/* derived names: what FUN_00efba20 writes of a resource's buss FX patch
+ * (its first 0x58 bytes zeroed first): the scope it is for and its name */
+struct Patch00efba20 { /* derived name */
+    u32 scope;         /* +0x0 */
+    u8 unknown4[0x4];
+    const char *name; /* +0x8 */
+    u8 unknown10[0x8];
+    u32 nodeCount; /* +0x18: how many +0x20 has (FUN_00ec18b0) */
+    u8 unknown1c[0x4];
+    PatchNode00ec18b0 *nodes; /* +0x20 */
+    u32 rackCount;            /* +0x28: how many +0x30 has */
+    u8 unknown2c[0x4];
+    RackEntry00ec0170 *racks; /* +0x30 */
+    u8 unknown38[0x8];
+    const char *settings; /* +0x40: "name=value" pairs, 0 or empty for none */
+    u32 firstVariable;    /* +0x48: the first variable's key, the others behind it (0xec32a1) */
+    u32 variableCount;    /* +0x4c: against the half's +0x188 (0xec1914) */
+};
+
+/* derived names: sndx_buss_fx.c's own functions: a slot of a half taken off
+ * (leaf_00ebf620.cpp), a result reported with its line (leaf_00ec0830.cpp), the
+ * runtime's hook (leaf_00ec3870.cpp) and a slot's settings set
+ * (leaf_00ec3630.cpp) */
+int FUN_00ec09f0(u32 half, u32 slot);                               /* derived name */
+int FUN_00ec1170(int code, int, int line, const char *format, ...); /* derived name */
+void FUN_00ec3870();                                                /* derived name */
+void FUN_00ec3630(RecordHalf05a8df90 *half, u32 scope, u32 index,
+                  const char *settings); /* derived name */
+
+/* derived name: applies a patch to a half of the record; `handle` is the
+ * half's resource (sndx_buss_fx.c) */
+int FUN_00ec18b0(u32 half, const Patch00efba20 *patch, u32 handle); /* derived name */
+
+extern "C" u64 sceKernelReadTsc();
+
+/* derived name: the half whose racks are live (the first's before the second's)
+ * stamped with the time, and the runtime's hook set to FUN_00ec3870 when that
+ * half asks for it; no hook when neither half has racks */
+static inline void sndxChooseHalf() /* derived name */
+{
+    Record05a8df90 *record = D_5a8df90;
+    int index;
+    if (record->halves[0].racks) {
+        index = 0;
+    } else if (record->halves[1].racks) {
+        index = 1;
+    } else {
+        D_5a8dfa0->hook4ce8 = 0;
+        return;
+    }
+    RecordHalf05a8df90 &half = record->halves[index];
+    half.chosen = sceKernelReadTsc();
+    D_5a8dfa0->hook4ce8 = half.hooked && half.racks ? FUN_00ec3870 : 0;
 }
 
 #endif
