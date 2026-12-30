@@ -13,6 +13,9 @@
  * (the pointer is converted before the exchange: AtomicRef0045c470's set) */
 class Value0092cba0 : public Object016b9108 /* derived name */
 {
+  public:
+    u8 unknown24[0x4];
+    int unknown28; /* +0x28: the key of the soldiers' lists (0x43fd55, 0xac8cf7) */
 };
 
 /* derived names: a scene node of the type at 0x5820840 (FUN_00202f60 makes

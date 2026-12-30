@@ -90,7 +90,8 @@ class SoldierTargetPlayer : public SoldierTarget
     u8 unknown5a2;   /* +0x5a2: compared with 1 (FUN_00ac8170, 0xaca9bd) */
     u8 unknown5a3[0x5a8 - 0x5a3];
     int unknown5a8; /* +0x5a8: FUN_00abf840 takes the player as held while it is not 0 */
-    u8 unknown5ac[0x5b8 - 0x5ac];
+    int unknown5ac; /* +0x5ac: FUN_00468e60 pushes whether it is 1 */
+    u8 unknown5b0[0x5b8 - 0x5b0];
     /* +0x5b8: FUN_00ad1cc0 compares its name with a component's node's */
     AtomicRef0045c470<Object016b9108> reference5b8;
     AtomicRef0045c470<Object016b9108> reference5c0; /* +0x5c0 */

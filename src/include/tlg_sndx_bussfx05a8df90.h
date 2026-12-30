@@ -170,8 +170,9 @@ static inline void setRackParameter(RecordHalf05a8df90 *half, u32 scope, u32 ind
 /* derived names: a node a patch uses, 0x10 bytes: its name (0xec342b) and its index */
 struct PatchNode00ec18b0 { /* derived name */
     const char *name;
-    u32 index; /* +0x8 */
-    u8 unknownc[0x4];
+    u32 index;   /* +0x8 */
+    u8 unknownc; /* +0xc: 0, 1 or 2: the node's +0x19 and +0x1a (0xec2975) */
+    u8 unknownd[0x3];
 };
 
 /* derived names: what FUN_00efba20 writes of a resource's buss FX patch
@@ -191,6 +192,8 @@ struct Patch00efba20 { /* derived name */
     const char *settings; /* +0x40: "name=value" pairs, 0 or empty for none */
     u32 firstVariable;    /* +0x48: the first variable's key, the others behind it (0xec32a1) */
     u32 variableCount;    /* +0x4c: against the half's +0x188 (0xec1914) */
+    u32 unknown50;        /* +0x50: in thousandths (0xec29f8) */
+    u32 unknown54;        /* +0x54: the same (0xec2a1e) */
 };
 
 /* derived names: sndx_buss_fx.c's own functions: a slot of a half taken off

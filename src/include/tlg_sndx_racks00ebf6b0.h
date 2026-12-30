@@ -24,19 +24,23 @@ extern "C" int sceNgs2RackDestroy(Ngs2Handle00ecc780 *rack, Ngs2BufferInfo00ebf6
 
 /* derived names: a pair a rack keeps, cleared by one qword store (0xec1fe0 in FUN_00ec18b0) */
 struct RackValue00ec18b0 { /* derived name */
-    u32 unknown0;
-    u32 unknown4;
+    u32 node;              /* +0x0: the node it goes to, 0 for none */
+    f32 level;             /* +0x4: in decibels in a patch, a factor in a rack (0xec2f56) */
 };
 
 /* derived names: a rack of the sound runtime, 0x250 bytes, its handle first */
 struct Rack00ebf6b0 {           /* derived name */
     Ngs2Handle00ecc780 *handle; /* +0x0 */
-    u8 unknown8[0x8];
-    u32 valueCount; /* +0x10: how many +0x58 has (FUN_00ec18b0) */
-    u32 unknown14;  /* +0x14 */
+    u32 node;                   /* +0x8: the node its entry names (0xec2a50 in FUN_00ec18b0) */
+    s32 unknownc;               /* +0xc: with 1 the two levels at +0xf0 count (0xec2357) */
+    u32 valueCount;             /* +0x10: how many +0x58 has (FUN_00ec18b0) */
+    u32 unknown14;              /* +0x14 */
     u8 unknown18[0x40];
     RackValue00ec18b0 *values; /* +0x58 */
-    u8 unknown60[0x1f0];
+    u8 unknown60[0x90];
+    f32 decibelsf0; /* +0xf0: a level in two parts, in decibels (0xec2362) */
+    f32 decibelsf4; /* +0xf4 */
+    u8 unknownf8[0x158];
 };
 
 /* derived names: an entry of the racks' table, 0x28 bytes: the rack it
@@ -46,7 +50,9 @@ struct RackEntry00ec0170 { /* derived name */
     u32 rack;              /* +0x8 */
     u32 node;              /* +0xc */
     const char *settings;  /* +0x10: the rack's, in a patch (FUN_00ec18b0) */
-    u8 unknown18[0x10];
+    u32 valueCount;        /* +0x18: how many +0x20 has (0xec2ac5) */
+    u8 unknown1c[0x4];
+    const RackValue00ec18b0 *values; /* +0x20 */
 };
 
 /* derived names: the racks of the buss FX and their count, and the table of

@@ -1,5 +1,7 @@
 /* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
 #include "tlg_types.h"
+#include "tlg_game_holder004b6fe0.h"
+#include "tlg_game_object016aa320.h"
 #include "tlg_game_object016b9108.h"
 
 #include "tlg_hks.h"
@@ -12,21 +14,9 @@
  * to FUN_00c89360 (the callee's push), pushes whether that int is 1 as a
  * boolean and returns 2 (two results); else returns 0. The C function's own
  * name is unknown; the fields' meaning is not traced. */
-struct Escape057c9390_38_900_50_18 { /* derived name */
-    u8 unknown0[0x4e0];
-    Object016b9108 *unknown4e0; /* +0x4e0 */
-    u8 unknown4e8[0xc4];
-    int unknown5ac; /* +0x5ac */
-};
-
-struct Member057c9390_38_900_50 { /* derived name */
-    u8 unknown0[0x18];
-    Escape057c9390_38_900_50_18 *unknown18; /* +0x18 */
-};
-
 struct Member057c9390_38_900 { /* derived name */
     u8 unknown0[0x50];
-    Member057c9390_38_900_50 *unknown50; /* +0x50 */
+    Holder004b6fe0 *unknown50; /* +0x50 */
 };
 
 struct Member057c9390_38 { /* derived name */
@@ -43,13 +33,14 @@ extern Object057c9390 *D_57c9390;
 
 int FUN_00468e60(lua_State *state) /* derived name */
 {
-    Escape057c9390_38_900_50_18 *escape = D_57c9390->unknown38->unknown900->unknown50->unknown18;
-    if (!escape)
+    const SoldierTargetPlayer *target = static_cast<const SoldierTargetPlayer *>(
+        D_57c9390->unknown38->unknown900->unknown50->playerTarget.get());
+    if (!target)
         return 0;
-    int status = escape->unknown5ac;
+    int status = target->unknown5ac;
     if (!status)
         return 0;
-    FUN_00c89360(state, escape->unknown4e0);
+    FUN_00c89360(state, target->reference4e0.get());
     pushBoolean(state, status == 1);
     return 2;
 }

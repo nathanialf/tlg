@@ -54,8 +54,8 @@ struct Motion0043c0c0 { /* derived name */
     float unknownac; /* +0xac: read while +0xb0 is not over 1 (0xac8e8f, 0xaca92b) */
     float unknownb0; /* +0xb0 */
     u8 unknownb4[0x1c];
-    int unknownd0; /* +0xd0 */
-    u8 unknownd4[0x4];
+    int unknownd0;          /* +0xd0 */
+    float unknownd4;        /* +0xd4: compared with 1.5 (FUN_00ac8170, 0xaca589) */
     float hitForce;         /* +0xd8: nothing is hit at 0 */
     float hitAngle;         /* +0xdc: degrees, 0 to 360 */
     Name hitKind;           /* +0xe0: "Soldier" and others */
@@ -439,7 +439,9 @@ struct SimpleSoldierAi2Ext : Object01343880 {
     u8 unknown48d;
     bool unknown48e; /* +0x48e */
     bool unknown48f; /* +0x48f */
-    u8 unknown490[0x4];
+    u8 unknown490[0x2];
+    bool unknown492; /* +0x492 (FUN_00ac8170, 0xac8d1c) */
+    u8 unknown493;
     bool unknown494; /* +0x494: set by a script (leaf_0046c230.cpp), tested at 0xad237a */
     bool unknown495; /* +0x495: set by a script (leaf_0046c3e0.cpp) */
     u8 unknown496[0x2];

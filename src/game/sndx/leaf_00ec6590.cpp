@@ -39,17 +39,6 @@ static inline void sndxTraceVoice(const char *format, const SndxPart00f0b5d0 *pa
     }
 }
 
-/* derived name: an event sent to a voice of a rack (leaf_00eccf50.cpp's) */
-static inline void sndxVoiceEvent(Ngs2Handle00ecc780 *voice, u32 event) /* derived name */
-{
-    Ngs2EventParam00ecc780 parameter;
-    parameter.header.size = sizeof(parameter);
-    parameter.header.next = 0;
-    parameter.header.id = 6;
-    parameter.event = event;
-    sceNgs2VoiceControl(voice, &parameter.header);
-}
-
 /* derived name: the peak meter of a voice of a rack switched on or off */
 static inline void sndxVoicePeak(Ngs2Handle00ecc780 *voice, u32 enable) /* derived name */
 {

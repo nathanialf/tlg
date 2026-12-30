@@ -3,6 +3,7 @@
 #include "tlg_game_memory.h"
 #include "tlg_libc.h"
 #include "tlg_sndx_block05a8e0d8.h"
+#include "tlg_sndx_decibels.h"
 #include "tlg_sndx_busnode00eccf50.h"
 #include "tlg_sndx_bussfx05a8df90.h"
 #include "tlg_sndx_lock.h"
@@ -14,6 +15,11 @@
 
 const char *FUN_00ed2db0(const char *string, char *token, size_t size, const char *delimiters,
                          const char *whitespace);
+
+void FUN_00eccf50(Node00eccf50 *node, int self);             /* derived name */
+void FUN_00ed1140();                                         /* derived name */
+void FUN_00ed13a0(float unknown0);                           /* derived name */
+void FUN_00ed1a40(void *buffer, const void *data, u64 size); /* derived name */
 
 static const u32 kNodes = 128; /* derived name */
 
@@ -38,13 +44,37 @@ struct Ngs2LimiterParam00ec18b0 { /* derived name */
     f32 unknownc; /* +0xc: 1.0 */
 };
 
+/* derived name: a port of voice 0 of one rack patched to voice 0 of another, whose handle is read
+ * first; in line at 0xec2286, 0xec2443, 0xec250e, 0xec2d1e and 0xec2e37 */
+static inline void patchRacks(Ngs2Handle00ecc780 *rack, u32 port,
+                              Ngs2Handle00ecc780 *source) /* derived name */
+{
+    Ngs2Handle00ecc780 *voice;
+    Ngs2Handle00ecc780 *sourceVoice;
+    sceNgs2RackGetVoiceHandle(rack, 0, &voice);
+    sceNgs2RackGetVoiceHandle(source, 0, &sourceVoice);
+    sndxVoicePatch(voice, port, sourceVoice);
+}
+
+/* derived name: a port of voice 0 of one rack patched to voice 0 of another and given a level,
+ * the product of two formed behind the voice's call (0xec2db5, 0xec2ebe); in line at 0xec2d1e and
+ * 0xec2e37 */
+static inline void patchRacksAtLevel(Ngs2Handle00ecc780 *rack, u32 port, Ngs2Handle00ecc780 *source,
+                                     f32 scale, f32 level) /* derived name */
+{
+    Ngs2Handle00ecc780 *voice;
+    patchRacks(rack, port, source);
+    sceNgs2RackGetVoiceHandle(rack, 0, &voice);
+    sndxVoiceLevel(voice, port, scale * level);
+}
+
 /* derived name: applies a patch to a half of the record: the patch is checked against the half's
  * room, the scope's slot taken off, the output's settings or the runtime's nodes set by the scope,
  * the patch's racks given their settings, the slot's variables set, and a half chosen again; -8 for
  * a patch the half has no room for, -14 without racks, -7 for a scope other than 0 and 1 */
-// NONMATCHING: a draft. Linked: 677 instructions of 1,627 (2,668 of 7,547 B), 471 aligned.
-// Written: 0xec18b0 to 0xec2009, 0xec328c to the end.
-// Not written: 0xec2009 to 0xec328c.
+// NONMATCHING: a draft with every part of the base written. Registers and frame cells differ, and
+// two loops: the nodes' users (the base has one call ahead of the loop, 0xec3123) and the faders
+// undone (the base counts from 1, 0xec33c3).
 int FUN_00ec18b0(u32 half, const Patch00efba20 *patch, u32 handle) /* derived name */
 {
     const u32 scope = patch->scope;
@@ -52,7 +82,11 @@ int FUN_00ec18b0(u32 half, const Patch00efba20 *patch, u32 handle) /* derived na
     Racks00ebf6b0 *racks;
     char *used;
     int result;
+    Node00eccf50 *nodes;
+    u32 kind;
+    u32 firstEntry;
     u32 i;
+    u32 k;
 
     place = &D_5a8df90->halves[half];
     if (scope > 1 || place->unknown1c < patch->nodeCount ||
@@ -152,11 +186,211 @@ int FUN_00ec18b0(u32 half, const Patch00efba20 *patch, u32 handle) /* derived na
             u32 k;
             rack->unknown14 = 0;
             for (k = 0; k < rack->valueCount; ++k) {
-                rack->values[k].unknown0 = 0;
-                rack->values[k].unknown4 = 0;
+                rack->values[k].node = 0;
+                rack->values[k].level = 0.0f;
             }
             FUN_00ecf7f0(rack, patch->racks[i].settings);
         }
+        for (i = 0; i < patch->nodeCount; ++i) {
+            int first = 1;
+            u32 k;
+            for (k = 0; k < patch->rackCount; ++k) {
+                const RackEntry00ec0170 *entry = &patch->racks[k];
+                Ngs2Handle00ecc780 *handle;
+                Ngs2Handle00ecc780 *voice;
+                u32 port;
+                u32 next;
+                if (patch->nodes[i].index != entry->node)
+                    continue;
+                handle = racks->racks[entry->rack].handle;
+                sceNgs2RackGetVoiceHandle(handle, 0, &voice);
+                for (port = 0; port < 8; ++port)
+                    sndxVoiceLevel(voice, port, 1.0f);
+                if (first) {
+                    Node00eccf50 *node = &D_5a8dfa0->nodes[patch->nodes[i].index];
+                    node->voice = handle;
+                    node->id = entry->node;
+                    if (patch->scope == 1)
+                        patchRacks(D_5a8dfa0->rack70, 0, handle);
+                }
+                for (next = k + 1; next < patch->rackCount; ++next) {
+                    if (patch->nodes[i].index == patch->racks[next].node)
+                        break;
+                }
+                if (next < patch->rackCount) {
+                    const RackEntry00ec0170 *nextEntry = &patch->racks[next];
+                    const Rack00ebf6b0 *rack = &racks->racks[entry->rack];
+                    Ngs2Handle00ecc780 *levelVoice;
+                    f32 level = 1.0f;
+                    if (rack->unknownc == 1)
+                        level = gainOfDecibels(rack->decibelsf0 + rack->decibelsf4);
+                    sceNgs2RackGetVoiceHandle(handle, 0, &levelVoice);
+                    sndxVoiceLevel(levelVoice, 0, level);
+                    patchRacks(handle, 0, racks->racks[nextEntry->rack].handle);
+                } else {
+                    D_5a8dfa0->nodes[patch->nodes[i].index].rack = handle;
+                    if (patch->scope) {
+                        patchRacks(handle, 0, D_5a8dfa0->rack68);
+                    } else {
+                        Node00eccf50 *node;
+                        Ngs2Handle00ecc780 *target;
+                        Ngs2Handle00ecc780 *source;
+                        u32 place;
+                        switch (entry->node) {
+                        case 100:
+                        case 101:
+                        case 102:
+                        case 103:
+                            place = entry->node - 99;
+                            if (place <= D_5a8dfa0->count90) {
+                                sceNgs2RackGetVoiceHandle(handle, 0, &target);
+                                sceNgs2RackGetVoiceHandle(D_5a8dfa0->rack68, place, &source);
+                                sndxVoicePatch(target, 0, source);
+                                if (entry->valueCount)
+                                    sndxVoiceLevel(target, 0,
+                                                   gainOfDecibels(entry->values[0].level));
+                            }
+                            break;
+                        case 110:
+                        case 111:
+                        case 112:
+                        case 113:
+                            place = entry->node - 109;
+                            if (place <= D_5a8dfa0->count94) {
+                                place += D_5a8dfa0->count90;
+                                sceNgs2RackGetVoiceHandle(handle, 0, &target);
+                                sceNgs2RackGetVoiceHandle(D_5a8dfa0->rack68, place, &source);
+                                sndxVoicePatch(target, 0, source);
+                                if (entry->valueCount)
+                                    sndxVoiceLevel(target, 0,
+                                                   gainOfDecibels(entry->values[0].level));
+                            }
+                            break;
+                        case 120:
+                            place = D_5a8dfa0->count90 + D_5a8dfa0->count94 + 1;
+                            sceNgs2RackGetVoiceHandle(handle, 0, &target);
+                            sceNgs2RackGetVoiceHandle(D_5a8dfa0->rack68, place, &source);
+                            sndxVoicePatch(target, 0, source);
+                            if (entry->valueCount)
+                                sndxVoiceLevel(target, 0, gainOfDecibels(entry->values[0].level));
+                            break;
+                        case 121:
+                            place = D_5a8dfa0->count90 + D_5a8dfa0->count94 + 2;
+                            sceNgs2RackGetVoiceHandle(handle, 0, &target);
+                            sceNgs2RackGetVoiceHandle(D_5a8dfa0->rack68, place, &source);
+                            sndxVoicePatch(target, 0, source);
+                            if (entry->valueCount)
+                                sndxVoiceLevel(target, 0, gainOfDecibels(entry->values[0].level));
+                            break;
+                        }
+                        switch (patch->nodes[i].unknownc) {
+                        case 0:
+                            D_5a8dfa0->nodes[patch->nodes[i].index].unknown19 = 0;
+                            D_5a8dfa0->nodes[patch->nodes[i].index].unknown1a = 0;
+                            break;
+                        case 1:
+                            D_5a8dfa0->nodes[patch->nodes[i].index].unknown19 = 1;
+                            D_5a8dfa0->nodes[patch->nodes[i].index].unknown1a = 0;
+                            break;
+                        case 2:
+                            D_5a8dfa0->nodes[patch->nodes[i].index].unknown19 = 1;
+                            D_5a8dfa0->nodes[patch->nodes[i].index].unknown1a = 1;
+                            break;
+                        }
+                        node = &D_5a8dfa0->nodes[patch->nodes[i].index];
+                        node->unknown1c = patch->unknown50 / 1000.0f;
+                        node->unknown20 = patch->unknown54 / 1000.0f;
+                        node->unknown24 = 0;
+                    }
+                }
+                racks->racks[entry->rack].node = entry->node;
+                first = 0;
+            }
+        }
+        for (i = 0; i < patch->rackCount; ++i) {
+            const RackEntry00ec0170 *entry = &patch->racks[i];
+            Rack00ebf6b0 *rack = &racks->racks[entry->rack];
+            u32 k;
+            for (k = 0; k < entry->valueCount; ++k) {
+                const u32 to = entry->values[k].node;
+                const f32 level = gainOfDecibels(entry->values[k].level);
+                f32 scale = 1.0f;
+                if (rack->unknownc == 1)
+                    scale = gainOfDecibels(rack->decibelsf0 + rack->decibelsf4);
+                if (to) {
+                    u32 other;
+                    for (other = 0; other < patch->rackCount; ++other) {
+                        if (patch->racks[other].node == to) {
+                            patchRacksAtLevel(racks->racks[entry->rack].handle, k,
+                                              racks->racks[patch->racks[other].rack].handle, scale,
+                                              level);
+                            break;
+                        }
+                    }
+                    D_5a8dfa0->nodes[entry->node].children[k] = &D_5a8dfa0->nodes[to];
+                } else if (entry->node <= 99) {
+                    patchRacksAtLevel(racks->racks[entry->rack].handle, k, D_5a8dfa0->rack70, scale,
+                                      level);
+                }
+                rack->values[k].node = to;
+                rack->values[k].level = level;
+                D_5a8dfa0->nodes[entry->node].levels[k] = level * scale;
+            }
+            rack->unknown14 = entry->valueCount;
+            D_5a8dfa0->nodes[entry->node].levelCount = entry->valueCount;
+        }
+        kind = patch->scope;
+        firstEntry = 0;
+        if (patch->rackCount && kind == 1)
+            firstEntry = patch->racks[0].rack;
+        for (i = 0; i < patch->rackCount; ++i)
+            FUN_00ed1a40(&racks->entries[firstEntry + i], &patch->racks[i],
+                         sizeof(RackEntry00ec0170));
+        racks->firstEntries[patch->scope] = firstEntry;
+        racks->entryCounts[patch->scope] = patch->rackCount;
+        FUN_00ed1140();
+        // the scope's racks are started: event 0 to voice 0 of each one, its node marked
+        kind = patch->scope;
+        if (kind < 2) {
+            firstEntry = racks->firstEntries[kind];
+            for (i = 0; i < racks->entryCounts[kind]; ++i) {
+                Ngs2Handle00ecc780 *voice;
+                sceNgs2RackGetVoiceHandle(racks->racks[racks->entries[firstEntry + i].rack].handle,
+                                          0, &voice);
+                sndxVoiceEvent(voice, 0);
+                D_5a8dfa0->nodes[racks->entries[firstEntry + i].node].unknown18 = 1;
+            }
+            if (kind == 0) {
+                nodes = D_5a8dfa0->nodes;
+                for (i = 0; i < kNodes; ++i) {
+                    const u32 users = nodes[i].users;
+                    for (k = 0; k < users; ++k)
+                        FUN_00eccf50(&nodes[i], 0);
+                }
+            }
+            // a marked node that nobody uses: event 1 to its racks' voices, its mark taken off
+            for (i = 1; i < kNodes; ++i) {
+                Node00eccf50 *node = &D_5a8dfa0->nodes[i];
+                if (node->voice && node->unknown19 && node->unknown18 && node->users <= 0 &&
+                    node->references <= 0) {
+                    int sent = 0;
+                    for (k = 0; k < racks->entryCounts[0]; ++k) {
+                        if (racks->entries[k].node == i) {
+                            Ngs2Handle00ecc780 *voice;
+                            sceNgs2RackGetVoiceHandle(racks->racks[racks->entries[k].rack].handle,
+                                                      0, &voice);
+                            sndxVoiceEvent(voice, 1);
+                            ++sent;
+                        }
+                    }
+                    if (sent)
+                        D_5a8dfa0->nodes[i].unknown18 = 0;
+                }
+            }
+            FUN_00ed13a0(0.0f);
+        }
+        if (patch->scope == 0)
+            D_5a8dfa0->group = racks;
         for (i = 0; i < patch->variableCount; ++i) {
             result = FUN_00f0d120(&place->slots[patch->scope].xfaders[i], handle, 1,
                                   patch->firstVariable + i, 0);

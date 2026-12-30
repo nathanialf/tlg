@@ -20,8 +20,9 @@ struct Node00eccf50 { /* derived name */
     u8 unknown18;              /* +0x18: set once the group's voices were sent event 0 */
     u8 unknown19;              /* +0x19 */
     u8 unknown1a;
-    u8 levelCount; /* +0x1b: the levels at +0x28 */
-    u8 unknown1c[0x8];
+    u8 levelCount;   /* +0x1b: the levels at +0x28 */
+    float unknown1c; /* +0x1c: a patch's +0x50 in thousandths (0xec2a15) */
+    float unknown20; /* +0x20: its +0x54 (0xec2a2e) */
     u32 unknown24;   /* +0x24: cleared by FUN_00ecccc0 */
     float levels[8]; /* +0x28: each sent to the rack's voice 0 as the block of id 2 */
     /* +0x48; volatile: the count of its users, which other threads change

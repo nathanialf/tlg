@@ -153,17 +153,6 @@ void FUN_00ecc4a0(const char *format, ...) /* derived name */
     }
 }
 
-/* derived name: an event sent to a voice of a rack */
-static inline void sndxVoiceEvent(Ngs2Handle00ecc780 *voice, u32 event) /* derived name */
-{
-    Ngs2EventParam00ecc780 parameter;
-    parameter.header.size = sizeof(parameter);
-    parameter.header.next = 0;
-    parameter.header.id = 6;
-    parameter.event = event;
-    sceNgs2VoiceControl(voice, &parameter.header);
-}
-
 /* derived name: a voice freed: the event of `mode` sent to it (1 for mode 2,
  * 3 otherwise), its 3D audio object given back (line 1336), the trace */
 void FUN_00ecc640(SndxVoice00f0b5d0 *voice, int mode) /* derived name */
@@ -265,26 +254,6 @@ void FUN_00ecc5d0(SndxVoice00f0b5d0 *voice, int decoder) /* derived name */
                      voice->owner->source ? voice->owner->source->id : -7, voice->owner->unknown130,
                      voice->index, decoder);
     }
-}
-
-/* derived names: the parameter block of id 2, 16 bytes: a level for one of a voice's ports */
-struct Ngs2LevelParam00ecd060 { /* derived name */
-    Ngs2ParamHead00ecc780 header;
-    u32 port;    /* +0x8 */
-    float level; /* +0xc */
-};
-
-/* derived name: a voice's port given a level (the block of id 2) */
-static inline void sndxVoiceLevel(Ngs2Handle00ecc780 *voice, u32 port,
-                                  float level) /* derived name */
-{
-    Ngs2LevelParam00ecd060 parameter;
-    parameter.header.size = sizeof(parameter);
-    parameter.header.next = 0;
-    parameter.header.id = 2;
-    parameter.port = port;
-    parameter.level = level;
-    sceNgs2VoiceControl(voice, &parameter.header);
 }
 
 /* derived name: the voices of the runtime's group that belong to node `id`

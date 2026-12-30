@@ -1,4 +1,5 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
+#include "tlg_sndx_decibels.h"
 #include "tlg_sndx_request00ecd8d0.h"
 #include "tlg_types.h"
 
@@ -35,10 +36,10 @@ struct Overdrive00ecd5e0 { /* derived name */
 /* derived names: the decibel tables of the sndx runtime, read by
  * FUN_00ec18b0, FUN_00ecd910 and FUN_00ecf7f0 as well: 10^(dB/20) in whole
  * decibels from -144 dB, and 10^(f/20) in 128ths of a decibel */
-static const float D_15208f0[289] = {
+const float D_15208f0[289] = {
 #include "gen/D_15208f0.inc"
 };
-static const float D_1520d80[128] = {
+const float D_1520d80[128] = {
 #include "gen/D_1520d80.inc"
 };
 
@@ -46,18 +47,7 @@ static const float D_1520d80[128] = {
  * exactly 1024, -96 dB and below is silence */
 static inline int gainOf00ecd5e0(float decibels) /* derived name */
 {
-    if (decibels == 0.0f) {
-        return 0x400;
-    }
-    if (decibels <= -96.0f) {
-        return 0;
-    }
-    decibels = decibels > -144.0f ? decibels : -144.0f;
-    decibels = 144.0f < decibels ? 144.0f : decibels;
-    float position = decibels + 144.0f;
-    int whole = static_cast<int>(position);
-    int fraction = static_cast<int>((position - static_cast<float>(whole)) * 128.0f);
-    return static_cast<int>(D_15208f0[whole] * D_1520d80[fraction] * 1024.0f);
+    return static_cast<int>(gainOfDecibels(decibels) * 1024.0f);
 }
 
 /* derived name: a 16-bit sample, saturated */
