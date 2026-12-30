@@ -108,6 +108,18 @@ struct Recorder003c8210 {                 /* derived name */
     float restLen;                        /* +0x40 */
 };
 
+/* derived names: a step of the walk over a path that FUN_003ccba0 records (0x3cce2d, 0x3cd23c,
+ * 0x3cd334; FUN_003cd420 too, 0x3ce06a), 0x50 bytes, appended by FUN_003d1e80. Kind 0: a path
+ * point with its direction, whether the walker's line reaches it and where; kind 1: two points of
+ * the path, whether the crossing between them is taken and where it is */
+struct Record003d1e80 { /* derived name */
+    int unknown0;       /* +0x0: the kind */
+    Float4A unknown10;  /* +0x10 */
+    Float4A unknown20;  /* +0x20 */
+    int unknown30;      /* +0x30 */
+    Float4A unknown40;  /* +0x40 */
+};
+
 /* derived names: a point of the path made for "CondorPathGenCheckMakePath"
  * (FUN_003c9df0), kept for display: where it is and the direction there, 0x20
  * bytes moved together (0x3ca117, 0x3ca1f1) */
@@ -302,7 +314,13 @@ struct Holder00301740 : Counted00c14bc0 { /* derived name */
     int unknown3b08;
     u8 unknown3b0c[0x3b30 - 0x3b0c];
     Recorder003c8210 recorder; /* +0x3b30 */ /* derived name */
-    u8 unknown3b80[0x3be8 - 0x3b80];
+    /* +0x3b80: the steps recorded with bit 8 of "dispFlags" (0x3ccbdf), emptied with the three
+     * words behind them (0x3ccbed to 0x3ccc0b) */
+    Array05943280<Record003d1e80> array3b80;
+    int unknown3b98;
+    int unknown3b9c;
+    int unknown3ba0;
+    u8 unknown3ba4[0x3be8 - 0x3ba4];
     /* +0x3be8: the points of the last path checked, and a word cleared with
      * them (FUN_003c9df0, 0x3ca0d9 and 0x3ca0e3) */
     Array05943280<CheckedPoint003c9df0> checkedPoints; /* derived name */
@@ -325,6 +343,9 @@ static_assert(offsetof(Holder00301740, cmnEdge) == 0x3d8 &&
 static_assert(offsetof(Holder00301740, recorder) == 0x3b30 &&
                   offsetof(Recorder003c8210, crossPos) == 0x20 && sizeof(Recorder003c8210) == 0x50,
               "Holder00301740::recorder");
+static_assert(offsetof(Holder00301740, array3b80) == 0x3b80 &&
+                  offsetof(Holder00301740, unknown3b98) == 0x3b98 && sizeof(Record003d1e80) == 0x50,
+              "Holder00301740::array3b80");
 static_assert(offsetof(Holder00301740, checkedPoints) == 0x3be8 &&
                   offsetof(Holder00301740, unknown3c00) == 0x3c00,
               "Holder00301740::checkedPoints");

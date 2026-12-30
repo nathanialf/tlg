@@ -495,8 +495,11 @@ static void startRacks(Racks00ebf6b0 *racks, u32 kind) /* derived name */
         nodes = D_5a8dfa0->nodes;
         for (i = 0; i < kNodes; ++i) {
             const u32 users = nodes[i].users;
-            for (k = 0; k < users; ++k)
+            if (users) {
                 FUN_00eccf50(&nodes[i], 0);
+                for (k = 1; k != users; ++k)
+                    FUN_00eccf50(&nodes[i], 0);
+            }
         }
     }
     for (i = 1; i < kNodes; ++i) {
@@ -521,13 +524,13 @@ static void startRacks(Racks00ebf6b0 *racks, u32 kind) /* derived name */
 
 /* derived name: the runtime's racks set by a patch: the output's settings or the nodes set by the
  * patch's scope, the racks given their settings, levels and connections, the group's entries written
- * and its racks started; -7 for a scope other than 0 and 1; in line in FUN_00ec18b0 */
+ * and its racks started; -7 for no patch or a scope other than 0 and 1; in line in FUN_00ec18b0 */
 int sndxApplyPatch(Racks00ebf6b0 *racks, const Patch00efba20 *patch) /* derived name */
 {
     u32 kind;
     u32 firstEntry;
     u32 i;
-    if (patch->scope > 1)
+    if (!patch || patch->scope > 1)
         return -7;
     if (patch->scope == 1) {
         if (patch->settings && *patch->settings) {
@@ -590,9 +593,11 @@ int sndxApplyPatch(Racks00ebf6b0 *racks, const Patch00efba20 *patch) /* derived 
                 }
             }
         }
-    } else {
-        for (i = 0; i < kNodes; ++i)
+    } else if (patch->scope == 0) {
+        for (i = 0; i < kNodes; ++i) {
             D_5a8dfa0->nodes[i].reset();
+            D_5a8dfa0->nodes[i].clearLevels();
+        }
     }
     if (!racks->entryCounts[1]) {
         Ngs2Handle00ecc780 *target;
@@ -628,11 +633,12 @@ int sndxApplyPatch(Racks00ebf6b0 *racks, const Patch00efba20 *patch) /* derived 
             for (port = 0; port < 8; ++port)
                 sndxVoiceLevel(voice, port, 1.0f);
             if (first) {
-                Node00eccf50 *node = &D_5a8dfa0->nodes[patch->nodes[i].index];
+                SndxRuntime05a8dfa0 *runtime = D_5a8dfa0;
+                Node00eccf50 *node = &runtime->nodes[patch->nodes[i].index];
                 node->voice = handle;
                 node->id = entry->node;
                 if (patch->scope == 1)
-                    patchRacks(D_5a8dfa0->rack70, 0, handle);
+                    patchRacks(runtime->rack70, 0, handle);
             }
             for (next = k + 1; next < patch->rackCount; ++next) {
                 if (patch->nodes[i].index == patch->racks[next].node)
@@ -667,8 +673,10 @@ int sndxApplyPatch(Racks00ebf6b0 *racks, const Patch00efba20 *patch) /* derived 
                             sceNgs2RackGetVoiceHandle(handle, 0, &target);
                             sceNgs2RackGetVoiceHandle(D_5a8dfa0->rack68, place, &source);
                             sndxVoicePatch(target, 0, source);
-                            if (entry->valueCount)
-                                sndxVoiceLevel(target, 0, gainOfDecibels(entry->values[0].level));
+                            if (entry->valueCount) {
+                                const f32 level = gainOfDecibels(entry->values[0].level);
+                                sndxVoiceLevel(target, 0, level);
+                            }
                         }
                         break;
                     case 110:
@@ -681,8 +689,10 @@ int sndxApplyPatch(Racks00ebf6b0 *racks, const Patch00efba20 *patch) /* derived 
                             sceNgs2RackGetVoiceHandle(handle, 0, &target);
                             sceNgs2RackGetVoiceHandle(D_5a8dfa0->rack68, place, &source);
                             sndxVoicePatch(target, 0, source);
-                            if (entry->valueCount)
-                                sndxVoiceLevel(target, 0, gainOfDecibels(entry->values[0].level));
+                            if (entry->valueCount) {
+                                const f32 level = gainOfDecibels(entry->values[0].level);
+                                sndxVoiceLevel(target, 0, level);
+                            }
                         }
                         break;
                     case 120:
@@ -690,16 +700,20 @@ int sndxApplyPatch(Racks00ebf6b0 *racks, const Patch00efba20 *patch) /* derived 
                         sceNgs2RackGetVoiceHandle(handle, 0, &target);
                         sceNgs2RackGetVoiceHandle(D_5a8dfa0->rack68, place, &source);
                         sndxVoicePatch(target, 0, source);
-                        if (entry->valueCount)
-                            sndxVoiceLevel(target, 0, gainOfDecibels(entry->values[0].level));
+                        if (entry->valueCount) {
+                            const f32 level = gainOfDecibels(entry->values[0].level);
+                            sndxVoiceLevel(target, 0, level);
+                        }
                         break;
                     case 121:
                         place = D_5a8dfa0->count90 + D_5a8dfa0->count94 + 2;
                         sceNgs2RackGetVoiceHandle(handle, 0, &target);
                         sceNgs2RackGetVoiceHandle(D_5a8dfa0->rack68, place, &source);
                         sndxVoicePatch(target, 0, source);
-                        if (entry->valueCount)
-                            sndxVoiceLevel(target, 0, gainOfDecibels(entry->values[0].level));
+                        if (entry->valueCount) {
+                            const f32 level = gainOfDecibels(entry->values[0].level);
+                            sndxVoiceLevel(target, 0, level);
+                        }
                         break;
                     }
                     switch (patch->nodes[i].unknownc) {

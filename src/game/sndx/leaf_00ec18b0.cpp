@@ -25,9 +25,9 @@ extern const char D_15c1bcd[38]; /* "Needed setup Buss/FX before patching\n" */
  * the patch's racks given their settings, the slot's variables set, and a half chosen again; -8 for
  * a patch the half has no room for, -14 without racks, -7 for a scope other than 0 and 1 */
 // NONMATCHING: a draft with every part of the base written, most of it sndxApplyPatch's, in line
-// here. Registers differ, and most of what else does lies in the nodes' reset loop (0xec1e7e to
-// 0xec1f50), the nodes' connections (0xec2245 to 0xec2b80) and the nodes' users (the base has one
-// call ahead of the loop, 0xec3123).
+// here. Registers differ, and most of what else does lies in the nodes' reset loop (0xec1e86 to
+// 0xec1f17), the nodes' connections (0xec2245 to 0xec2b80) and the racks' values and what follows
+// them (0xec2e37 to 0xec3063).
 int FUN_00ec18b0(u32 half, const Patch00efba20 *patch, u32 handle) /* derived name */
 {
     const u32 scope = patch->scope;

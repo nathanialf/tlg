@@ -218,18 +218,16 @@ extern "C" u64 sceKernelReadTsc();
 static inline void sndxChooseHalf() /* derived name */
 {
     Record05a8df90 *record = D_5a8df90;
-    int index;
-    if (record->halves[0].racks) {
-        index = 0;
-    } else if (record->halves[1].racks) {
-        index = 1;
-    } else {
-        D_5a8dfa0->hook4ce8 = 0;
-        return;
+    for (u32 i = 0; i < 2; ++i) {
+        if (record->halves[i].racks) {
+            record->halves[i].chosen = sceKernelReadTsc();
+            const Racks00ebf6b0 *racks = record->halves[i].racks;
+            void (*hook)() = record->halves[i].hooked ? FUN_00ec3870 : 0;
+            D_5a8dfa0->hook4ce8 = racks == 0 ? 0 : hook;
+            return;
+        }
     }
-    RecordHalf05a8df90 &half = record->halves[index];
-    half.chosen = sceKernelReadTsc();
-    D_5a8dfa0->hook4ce8 = half.hooked && half.racks ? FUN_00ec3870 : 0;
+    D_5a8dfa0->hook4ce8 = 0;
 }
 
 #endif

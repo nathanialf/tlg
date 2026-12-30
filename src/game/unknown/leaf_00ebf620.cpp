@@ -97,15 +97,10 @@ extern const char D_15c1bf3[];   /* "Invalid Buss/FX stage (%d)\n" */
  * of that kind (for the first slot after every node of the runtime is
  * emptied and before the runtime's racks are forgotten), then a half chosen
  * again; an error report for a slot other than 0 and 1, -3 without a record */
-// NONMATCHING: 568 bytes for 623, two compiles; every block in the base's order. Left: (1) the
-// nodes' loop: the base loads D_5a8dfa0 once before it and again after each node's references
-// store (the volatile store the only clobber: the pointer is not aliased by the stores through it,
-// GlobalsAA on a variable local to the link, as FUN_00ebf860's note), and stores the levels as one
-// ymm and children 4 to 7 as qwords; here one load per node and the levels as two xmm. (2)
-// sndxChooseHalf's class (FUN_00ebf860's (c)): the base loads the chosen half's racks through a
-// pointer (`lea r15, [rbx + 0x8]` or `+ 0x1b0`) before the hooked test and selects twice; `racks &&
-// hooked` tests racks first (compiled). (3) Module-only: FUN_00ec1170's dead second argument, the
-// hook's address by `lea`, the half's zero-extension copy before its `imul`
+// NONMATCHING: every block in the base's order. Left: (1) the nodes' loop: the base loads
+// D_5a8dfa0 once before it and again behind each node's references (0xec0b2f); here at each turn's
+// top too, and the children's stores (0xec0b47 to 0xec0b74) differ. (2) sndxChooseHalf's
+// registers (FUN_00ebf860's (c))
 int FUN_00ec09f0(u32 half, u32 slot) /* derived name */
 {
     Record05a8df90 *record = D_5a8df90;
@@ -126,8 +121,10 @@ int FUN_00ec09f0(u32 half, u32 slot) /* derived name */
             FUN_00ed1140();
             FUN_00ed1740(racks, slot);
         } else {
-            for (u32 i = 0; i < kNodes; ++i)
+            for (u32 i = 0; i < kNodes; ++i) {
                 D_5a8dfa0->nodes[i].reset();
+                D_5a8dfa0->nodes[i].clearLevels();
+            }
             FUN_00ed1140();
             FUN_00ed1740(racks, 0);
             D_5a8dfa0->group = 0;
@@ -200,15 +197,14 @@ static inline int sndxBussFxCleanupLocked(void **block) /* derived name */
     return done;
 }
 
-// NONMATCHING: 54/233 in the 8-unit mini with D_5a8df90 local (probe LOCAL=), 1091 bytes for 1107,
-// three compiles. (a) The base keeps D_5a8df90 and the first half's racks in registers across the
+// NONMATCHING: 1,107 bytes for 1,107, 234 instructions for 233, 212 aligned in the mini.
+// (a) The base keeps D_5a8df90 and the first half's racks in registers across the
 // slots' byte stores and reloads them only after a call: the pointer was local to the link (GlobalsAA
 // on a variable whose address is not taken); external, every store reloads it (69 diff lines left
 // against 88). (b) The second half's reset merges otherwise: the base has a qword at +0x330, two
 // qwords at +0x340 and +0x348 and slot 1's 16 bytes at +0x2c0 (here two dwords, one 16-byte store at
-// +0x340 and slot 1's at +0x2bf). (c) sndxChooseHalf: the base keeps the address of the chosen
-// half's racks in r15 (one `lea` per branch) and selects on it after testing the flag; here an
-// indexed reload and a branch on each (a loop over the halves gives the same).
+// +0x340 and slot 1's at +0x2bf). (c) sndxChooseHalf: other registers, and D_5a8dfa0 read at
+// another place than 0xebfa7d.
 /* sceSndxBussFxCleanup (the name it traces): the second half of the record
  * emptied and its racks destroyed, its block handed back in `block` (to be
  * freed by the caller), and the patches of the slots applied again */

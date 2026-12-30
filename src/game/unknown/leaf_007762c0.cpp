@@ -70,11 +70,12 @@ void Object016ace40::slot6(const Start00774760 *start)
  * own direction up, after the blend and the turn at +0xb0, the pose's own taken off, and put so
  * that the joint of the Name at +0xfc stands at the place, the offset at +0xd0 let go by the
  * transition's fraction. The hit at +0x70 is the path's point, and the second link is set to it */
-// NONMATCHING: 3,656 bytes of the base's 3,688, 598 of its 711 instructions equal in the aligned
-// compare; not equal: the order of the two inverses' products (0x776e84 to 0x7771a7), where ours
-// loads the first element of the second row ahead of the first product and the base at 0x776f6b;
-// the frame, 0x208 bytes in the base and 0x1f8 in ours; the rest of the unequal ones by their
-// registers and cells
+// NONMATCHING: 3,656 bytes of the base's 3,688; 567 of its 711 instructions equal in the aligned
+// compare, 652 by shape; the frame is 0x208 bytes in the base and 0x1f8 in ours. Not equal: the
+// order of the two inverses' reads and products (0x776e66 to 0x7771a7): ours reads the first row's
+// fourth element ahead of the second row's third and the base behind it (0x776e66, 0x776e6b), and
+// the base reads the second row's second element at 0x776f36, ours ahead of the first product;
+// the rest by registers and cells
 void Object016ace40::slot8(Start00774760 *pose)
 {
     unknown68->rotDelta.xyzw = Float4A(0.0f, 0.0f, 0.0f, 1.0f);

@@ -38,15 +38,20 @@ struct Node00eccf50 { /* derived name */
      * FUN_00ee63b0); its submixer's voice (FUN_00eccf50) */
     SndxVoice00f0b5d0 *voices;
 
-    /* derived name: the node emptied when the first slot's buss FX are taken
-     * off (FUN_00ec09f0): no voice, rack, references, levels or children,
-     * every level 1 */
+    /* derived name: the node without a voice, a rack or references (0xec0b10 in FUN_00ec09f0,
+     * 0xec1e9b in FUN_00ec18b0) */
     void reset()
     {
         id = 0;
         voice = 0;
         rack = 0;
         references = 0;
+    }
+
+    /* derived name: no levels and no children, every level 1; the runtime is read again ahead of
+     * it (0xec0b2f in FUN_00ec09f0, 0xec1eba in FUN_00ec18b0) */
+    void clearLevels()
+    {
         levelCount = 0;
         for (int i = 0; i < 8; ++i) {
             children[i] = 0;

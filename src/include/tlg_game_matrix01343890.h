@@ -127,7 +127,18 @@ static FORCEINLINE bool invertRows(const Float4A *m, Float4A *result) /* derived
  * 0x776fc0, 0x792075) where FUN_01343ce0 chooses between the determinant and its opposite
  * (0x1343f01 to 0x1343f06), each cofactor carries its own sign, one scale (0x777099, 0x792125)
  * serves every lane where that function turns the scale as well (0x134410c), and a matrix is
- * returned whichever way the test goes */
+ * returned whichever way the test goes. THE ORDER OF A COFACTOR'S THREE PRODUCTS, P1, P2 and P3
+ * by their rows, as the base sums them for its three matrices (the two sites of a pair share the
+ * sums). The first row's first lane: (P3 - P2) + P1 for FUN_00776bd0's (0x776f32, 0x776f43) and
+ * for FUN_00791820's first (0x791fcb, 0x791fdb), (P1 - P2) + P3 for its second (0x7923e5,
+ * 0x7923f2). The text is written as the second has it; in FUN_00776bd0 the compiler makes the
+ * other order from it. The other three lanes of that row have one order each for all three: the
+ * second lane at 0x776f5a and 0x776f70, 0x791fe9 and 0x791ff9, 0x792405 and 0x79241a; the third
+ * at 0x776f7c and 0x776f89, 0x79200b and 0x792024, 0x792423 and 0x792430; the fourth at 0x776f51
+ * and 0x776f78, 0x79201c and 0x79202d, 0x792439 and 0x792446. The determinant reads all four. Of
+ * the other rows the third lanes are read at two matrices (0x777033 to 0x77708d, 0x7920d3 to
+ * 0x792119) and the first lanes at the third (0x7924ee to 0x792546); no site reads their second
+ * and fourth lanes, whose order is INFERRED from these */
 static FORCEINLINE Matrix01343890 inverted(const Matrix01343890 &matrix) /* derived name */
 {
     const Float4A *m = matrix.rows;
@@ -157,9 +168,9 @@ static FORCEINLINE Matrix01343890 inverted(const Matrix01343890 &matrix) /* deri
     const float zw23 = m22 * m33 - m23 * m32;
     /* derived names: the first row of the inverse, not yet scaled */
     const float first = m11 * zw23 - m21 * zw13 + m31 * zw12;
-    const float second = -(m01 * zw23 - m21 * zw03 + m31 * zw02);
-    const float third = m01 * zw13 - m11 * zw03 + m31 * zw01;
-    const float fourth = -(m01 * zw12 - m11 * zw02 + m21 * zw01);
+    const float second = m21 * zw03 - m31 * zw02 - m01 * zw23;
+    const float third = m31 * zw01 - m11 * zw03 + m01 * zw13;
+    const float fourth = m11 * zw02 - m21 * zw01 - m01 * zw12;
     const float determinant = m00 * first + m10 * second + m20 * third + m30 * fourth;
     if (fabsf(determinant) > 1e-5f) {
         const float xy01 = m00 * m11 - m01 * m10;
@@ -173,18 +184,18 @@ static FORCEINLINE Matrix01343890 inverted(const Matrix01343890 &matrix) /* deri
         result.rows[0][1] = second * scale;
         result.rows[0][2] = third * scale;
         result.rows[0][3] = fourth * scale;
-        result.rows[1][0] = -(m10 * zw23 - m20 * zw13 + m30 * zw12) * scale;
-        result.rows[1][1] = (m00 * zw23 - m20 * zw03 + m30 * zw02) * scale;
-        result.rows[1][2] = -(m00 * zw13 - m10 * zw03 + m30 * zw01) * scale;
-        result.rows[1][3] = (m00 * zw12 - m10 * zw02 + m20 * zw01) * scale;
-        result.rows[2][0] = (m13 * xy23 - m23 * xy13 + m33 * xy12) * scale;
-        result.rows[2][1] = -(m03 * xy23 - m23 * xy03 + m33 * xy02) * scale;
-        result.rows[2][2] = (m03 * xy13 - m13 * xy03 + m33 * xy01) * scale;
-        result.rows[2][3] = -(m03 * xy12 - m13 * xy02 + m23 * xy01) * scale;
-        result.rows[3][0] = -(m12 * xy23 - m22 * xy13 + m32 * xy12) * scale;
-        result.rows[3][1] = (m02 * xy23 - m22 * xy03 + m32 * xy02) * scale;
-        result.rows[3][2] = -(m02 * xy13 - m12 * xy03 + m32 * xy01) * scale;
-        result.rows[3][3] = (m02 * xy12 - m12 * xy02 + m22 * xy01) * scale;
+        result.rows[1][0] = (m20 * zw13 - m30 * zw12 - m10 * zw23) * scale;
+        result.rows[1][1] = (m30 * zw02 - m20 * zw03 + m00 * zw23) * scale;
+        result.rows[1][2] = (m10 * zw03 - m30 * zw01 - m00 * zw13) * scale;
+        result.rows[1][3] = (m20 * zw01 - m10 * zw02 + m00 * zw12) * scale;
+        result.rows[2][0] = (m33 * xy12 - m23 * xy13 + m13 * xy23) * scale;
+        result.rows[2][1] = (m23 * xy03 - m33 * xy02 - m03 * xy23) * scale;
+        result.rows[2][2] = (m33 * xy01 - m13 * xy03 + m03 * xy13) * scale;
+        result.rows[2][3] = (m13 * xy02 - m23 * xy01 - m03 * xy12) * scale;
+        result.rows[3][0] = (m22 * xy13 - m32 * xy12 - m12 * xy23) * scale;
+        result.rows[3][1] = (m32 * xy02 - m22 * xy03 + m02 * xy23) * scale;
+        result.rows[3][2] = (m12 * xy03 - m32 * xy01 - m02 * xy13) * scale;
+        result.rows[3][3] = (m22 * xy01 - m12 * xy02 + m02 * xy12) * scale;
     }
     return result;
 }

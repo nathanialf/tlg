@@ -203,8 +203,8 @@ void Object016c2e58::run(Context016b4560 *context) /* derived name */
             offsetByWalk();
             const float raised = track250.unknownc0.y;
             if (!unknown240->unknown1b4) {
-                /* the track's bone put at the height kept in framefe0, moved by the walk's (0x1289e5d
-                 * to 0x1289f89) */
+                /* the track's bone put at the height kept in framefe0, moved by the
+                 * walk's (0x1289e5d to 0x1289f8c) */
                 const int over = unknown240->unknown198;
                 Frame016c1128 frame(Float4A::zero(), Float4A(VECTOR_W));
                 Float4A place = Float4A::zero();
@@ -249,9 +249,9 @@ void Object016c2e58::run(Context016b4560 *context) /* derived name */
 /* derived names: slot 5, the object of Object016c2e58's type made for the
  * context's component once under this object's name, as Object016c3338's
  * (leaf_012b35b0.cpp), then its step */
-// NONMATCHING: its size is not the base's 8,753 bytes (round 3136F). Without the passes other than 1
-// it linked at 1386 instructions for the base's 2,129, 1155 of them aligned. NOT WRITTEN: the track's
-// slot 0 (0x1288d13 to 0x1288d73) and FUN_0128e090 on each leg (0x1289622, 0x128997c).
+// NONMATCHING: its size is not the base's 8,753 bytes (round 3138F).
+// NOT WRITTEN: the track's slot 0 (0x1288d13 to 0x1288d73) and FUN_0128e090
+// on each leg (0x1289622, 0x128997c).
 // FUN_01282210 and FUN_013ce2d0, which it calls, have no row.
 void Object016c2e90::slot5(Context016b4560 *context)
 {
