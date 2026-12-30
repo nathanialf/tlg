@@ -16530,3 +16530,7 @@ FUN_00ed3380 src/game/sndx/leaf_00ed3380.cpp _Z12FUN_00ed3380P16Settings00ed3380
 FUN_00ec0f00 src/game/unknown/leaf_00ebf620.cpp _Z12FUN_00ec0f00jPKc
 FUN_007661e0 src/game/unknown/leaf_007661e0.cpp _ZN14Object016acb205slot7EP13Start00774760
 FUN_00ec1250 src/game/sndx/leaf_00ec1250.cpp _Z12FUN_00ec1250P18RecordHalf05a8df90jjPKcf
+FUN_00ec15d0 src/game/sndx/leaf_00ec3c00.cpp _Z12FUN_00ec15d0P18RecordHalf05a8df90jPKcPP16Variable00ec3c00
+FUN_00ec0c60 src/game/unknown/leaf_00ebf620.cpp _Z12FUN_00ec0c60jjPKc
+FUN_00ec0170 src/game/unknown/leaf_00ebf620.cpp _Z12FUN_00ec0170PKc
+FUN_00ec3630 src/game/sndx/leaf_00ec3630.cpp _Z12FUN_00ec3630P18RecordHalf05a8df90jjPKc

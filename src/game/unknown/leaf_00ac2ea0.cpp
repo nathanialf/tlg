@@ -6,14 +6,14 @@ extern const Name D_582b6f4; /* derived name (leaf_00ac31c0.cpp) */
 void FUN_00456f30(SimpleSoldierAi2Ext *soldier);                    /* derived name */
 void FUN_0045b4e0(const Object016b9108 *object, const Name &third); /* derived name */
 void FUN_0048d080(Object016b85e0 *node);                            /* derived name */
+Object016b85e0 *nodeOf(const SimpleSoldierAi2Ext *soldier); /* derived name (func_0045f8f0.cpp) */
 /* derived name: something made where the soldier's node is, by a kind (0 and 2 here) */
 void FUN_0048d450(Soldiers057c9390_ac2b90 *soldiers, Object016b85e0 *node, int kind);
 
 /* derived names: the dead mode's step: by how the soldier died (its int at +0x47c) and the time
  * since, the name at 0x582b6f4 is posted for its node once, and in the end its node's deletion is
  * requested; where it died the way 8, FUN_0048d450 is called only near the character at +0x8 */
-// NONMATCHING: 788 bytes against 784, 175 of 179 instructions in place (run r228a, a mini): the
-// soldier tested ahead of the time (the base has the time first, 0xac2ecd to 0xac2edf), and way 8's
+// NONMATCHING: 784 bytes against 784, 178 of 179 instructions in place (run r234a, a mini): way 8's
 // branch on 10 seconds names its other way as taken (0xac3023, 0xac3029)
 void FUN_00ac2ea0(Mode00ac2b90 *self) /* derived name */
 {
@@ -46,9 +46,11 @@ void FUN_00ac2ea0(Mode00ac2b90 *self) /* derived name */
     }
     case 6:
     case 7: {
-        if (self->unknown20 || self->time <= 0.0f || !dead || !dead->node)
+        if (self->unknown20 || self->time <= 0.0f)
             return;
-        Object016b85e0 *node = dead->node;
+        Object016b85e0 *node = nodeOf(dead);
+        if (!node)
+            return;
         FUN_0048d450(D_57c9390->unknown38->unknown900, node, 2);
         self->unknown20 = true;
         FUN_0045b4e0(soldierOf(self)->node, D_582b6f4);

@@ -19,16 +19,25 @@ int sndxStrCmp(const char *a, const char *b); /* derived name: sndx_string.cpp *
 
 /* derived name: finds the named variable in the scope, or adds it: its
  * first token (before the ".") names the group (the finalizer's, 2, or one
- * of the scope's groups); 0, -7 for an unknown group, -4 when full */
-// NONMATCHING: registers. The base keeps the stack guard's address in a register over the call (0xec169e);
-// here it is loaded again
+ * of the scope's groups); 0, -7 for an unknown group, -4 when full. Its
+ * locals stand at the top of their blocks, as in a C file (sndx_buss_fx.c;
+ * docs/DECISIONS-3.md D185) */
 int FUN_00ec15d0(RecordHalf05a8df90 *context, u32 scopeIndex, const char *name,
                  Variable00ec3c00 **variable) /* derived name */
 {
+    BussFxSlot00ebff80 *scope;
+    u32 count;
+    Variable00ec3c00 *found;
+    char group[0x20];
+    u32 type;
+    u32 index;
+    Variable00ec3c00 *added;
+    size_t length;
+
     *variable = 0;
-    BussFxSlot00ebff80 *scope = &context->slots[scopeIndex];
-    u32 count = scope->variableCount;
-    Variable00ec3c00 *found = scope->variables;
+    scope = &context->slots[scopeIndex];
+    count = scope->variableCount;
+    found = scope->variables;
     for (; count; --count, ++found) {
         if (sndxStrCmp(found->name, name) == 0) {
             scope->changed = 1;
@@ -36,10 +45,9 @@ int FUN_00ec15d0(RecordHalf05a8df90 *context, u32 scopeIndex, const char *name,
             return 0;
         }
     }
-    char group[0x20];
     FUN_00ed2db0(name, group, sizeof(group), D_14b4213, D_15c3b7a);
-    u32 type = scopeIndex;
-    u32 index = 0;
+    type = scopeIndex;
+    index = 0;
     if (sndxStrCmp(group, D_15c1b73) == 0) {
         type = 2;
     } else {
@@ -53,9 +61,9 @@ int FUN_00ec15d0(RecordHalf05a8df90 *context, u32 scopeIndex, const char *name,
     if (context->variableCapacity <= scope->variableCount)
         return -4;
     scope->changed = 1;
-    Variable00ec3c00 *added = &scope->variables[scope->variableCount++];
+    added = &scope->variables[scope->variableCount++];
     copyName(added->name, name, sizeof(added->name));
-    const size_t length = nameLength(group);
+    length = nameLength(group);
     added->member = added->name + length + 1;
     added->type = static_cast<u8>(type);
     added->group = static_cast<u8>(index);

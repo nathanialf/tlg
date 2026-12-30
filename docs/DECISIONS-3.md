@@ -866,3 +866,10 @@ base's slots; the base has two locals in memory, the list at `rbp - 0x50` and th
 0xefa001), which is `args` ahead of `text` under point 3. With it the slots are the base's at 0xef9c12, 0xef9c49,
 0xef9f94 and 0xefa001, 465 instructions align for 308, and the size is 2,848 bytes for the base's 2,967: other causes
 remain and the function stays a draft.
+
+**Further uses (round 2888E).** FUN_00ec15d0 (716 of 725 bytes before, equal with the form: 725 bytes, 197 of 197) and
+FUN_00ec0c60 (636 of 667 before, equal: 667 bytes, 188 of 188), both in first-use order; FUN_00ec0c60 is of
+`sndx_buss_fx.c` by the reporter it calls with line 1061 (FUN_00ec1170 reads the file's name at 0xec1210; the string
+stands at 0x15c1b1c), and FUN_00ec15d0 stands between FUN_00ec1170 and FUN_00ec18b0. The form moved nothing in
+FUN_00ed43a0, FUN_00f03000 and FUN_00f035f0, which were left as they were (point 4). FUN_00ec0170 is equal in the form
+only with `hasOwnPatch()` (its second site 0xebf912 in FUN_00ebf860), which puts its five slots at the base's.

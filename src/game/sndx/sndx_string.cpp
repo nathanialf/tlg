@@ -39,23 +39,42 @@ void appendName(char *to, const char *from, size_t size) /* derived name */
         *to = 0;
 }
 
+/* derived name: the runtime's tokenizer (leaf_00ec3c00.cpp) */
+const char *FUN_00ed2db0(const char *string, char *token, size_t size, const char *delimiters,
+                         const char *whitespace);
+
+/* derived name: the next token of the text, an empty one read as "" (0xec367a, 0xec36c5 and 0xec3824 in
+ * FUN_00ec3630) */
+const char *nextToken(const char *string, char *token, size_t size, const char *delimiters,
+                      const char *whitespace) /* derived name */
+{
+    const char *rest = FUN_00ed2db0(string, token, size, delimiters, whitespace);
+    if (!token[0])
+        copyName(token, "", size);
+    return rest;
+}
+
 /* derived name: the number the text starts with, digits and a fraction, no
  * sign (0xec05e8 to 0xec0678 in FUN_00ec0170, 0xec376d to 0xec37f8 in
- * FUN_00ec3630) */
+ * FUN_00ec3630, 0xf0fd14 to 0xf0fda7 in FUN_00f0fbf0). The fraction is read
+ * where the first character that is no digit is met */
 static inline f32 sndxParseDigits(const char *text) /* derived name */
 {
     f32 value = 0.0f;
-    for (; *text >= '0' && *text <= '9'; ++text)
-        value = value * 10.0f + (*text - '0');
-    if (*text == '.') {
-        ++text;
-        f32 scale = 0.1f;
-        for (; *text >= '0' && *text <= '9'; ++text) {
-            value += scale * (*text - '0');
-            scale *= 0.1f;
+    for (;; ++text) {
+        if (!(*text >= '0' && *text <= '9')) {
+            if (*text == '.') {
+                ++text;
+                f32 scale = 0.1f;
+                for (; *text >= '0' && *text <= '9'; ++text) {
+                    value += scale * (*text - '0');
+                    scale *= 0.1f;
+                }
+            }
+            return value;
         }
+        value = value * 10.0f + (*text - '0');
     }
-    return value;
 }
 
 /* derived name: the number the text starts with (blanks skipped, a sign, digits and a fraction) */
@@ -74,8 +93,8 @@ f32 sndxParseFloat(const char *text) /* derived name */
 }
 
 /* derived name: the number the text starts with (blanks skipped, a sign,
- * digits and a fraction; 0 for an empty text; the sign read as
- * leaf_00ebf620.cpp's is not) */
+ * digits and a fraction; 0 for an empty text; the sign is not read as
+ * sndxParseFloat reads it) */
 f32 sndxParseValue(const char *text) /* derived name */
 {
     if (!*text)

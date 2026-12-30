@@ -1,4 +1,5 @@
-/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known. */
+/* src/game/unknown/: game-region functions (0x1a3e00 and up; docs/TARGETS.md) matched before their translation unit is known.
+ * The buss FX functions here are sndx_buss_fx.c's (its name stands at 0x15c1b1c). */
 #include "tlg_types.h"
 
 #include "tlg_game_memory.h"
@@ -166,6 +167,18 @@ int FUN_00ec09f0(u32 half, u32 slot) /* derived name */
 extern const char D_15c1a86[]; /* "sceSndxBussFxCleanup" */
 extern const char D_15c1a9b[]; /* "&P &S" */
 
+/* derived name: whether the resource of the first half has a buss FX patch of its own (0xec04c9 in
+ * FUN_00ec0170; at 0xebf91e, in FUN_00ebf860, the answer is not read) */
+static bool hasOwnPatch() /* derived name */
+{
+    const int id = D_5a8df90->halves[0].id;
+    if (id == -1)
+        return false;
+    ResourceInfo00efc440 info;
+    FUN_00efc440(id, &info);
+    return info.unknown50 != -1;
+}
+
 /* derived name: sceSndxBussFxCleanup's work under the API lock (-3 when the
  * runtime is not running, or stopped while it ran, or has no record) */
 static inline int sndxBussFxCleanupLocked(void **block) /* derived name */
@@ -182,11 +195,7 @@ static inline int sndxBussFxCleanupLocked(void **block) /* derived name */
     Record05a8df90 *record = D_5a8df90;
     if (record) {
         D_5a8e170->lock28.lock();
-        const int id = D_5a8df90->halves[0].id;
-        if (id != -1) {
-            ResourceInfo00efc440 info;
-            FUN_00efc440(id, &info);
-        }
+        hasOwnPatch();
         RecordHalf05a8df90 &second = record->halves[1];
         if (second.racks) {
             FUN_00ec09f0(1, 0);
@@ -387,30 +396,39 @@ int sndxStrCmp(const char *a, const char *b); /* derived name: sndx_string.cpp *
 /* derived name: sceSndxBussFxConfigure's work under the API lock (-3 when the runtime is not
  * running, or stopped while it ran). Each setting of the list ("rack.fx.name=value" or
  * "fx.name=value", the rack sndx_finalizer, sndx_premix or sndx_master) set on its scope's
- * variable, or on its rack when the scope keeps none or the variable is refused */
+ * variable, or on its rack when the scope keeps none or the variable is refused. Its locals
+ * stand at the top of their blocks, as in a C file (docs/DECISIONS-3.md D185) */
 static inline int sndxBussFxConfigureLocked(const char *settings) /* derived name */
 {
     /* volatile: the API lock's slots (tlg_sndx_lock.h) */
     volatile s32 current;
     /* volatile: the API lock's slots (tlg_sndx_lock.h) */
     volatile s32 next;
+    int done;
     if (sndxEnter(current, next) != 0)
         return -3;
-    int done;
     if (!settings) {
         done = FUN_00ec1170(-7, 0, 1159, D_15c1b53, settings);
     } else {
-        D_5a8e170->lock28.lock();
-        Record05a8df90 *record = D_5a8df90;
+        Record05a8df90 *record;
         char setting[0x80];
-        for (const char *rest = FUN_00ed2db0(settings, setting, sizeof(setting), D_15c2248, 0);
+        const char *rest;
+
+        D_5a8e170->lock28.lock();
+        record = D_5a8df90;
+        for (rest = FUN_00ed2db0(settings, setting, sizeof(setting), D_15c2248, 0);
              *rest || setting[0];
              rest = FUN_00ed2db0(rest, setting, sizeof(setting), D_15c2248, 0)) {
             char fx[0x20];
-            const char *p = FUN_00ed2db0(setting, fx, sizeof(fx), D_14b4213, 0);
-            u32 index = 0;
+            const char *p;
+            u32 index;
             u32 scope;
             u32 last;
+            char name[0x20];
+            char value[0x20];
+
+            p = FUN_00ed2db0(setting, fx, sizeof(fx), D_14b4213, 0);
+            index = 0;
             if (sndxStrCmp(fx, D_15c1b73) == 0) {
                 scope = 2;
                 goto found;
@@ -434,21 +452,10 @@ static inline int sndxBussFxConfigureLocked(const char *settings) /* derived nam
                         goto found;
                 }
             }
-            {
-                bool ownPatch = false;
-                const int id = D_5a8df90->halves[0].id;
-                if (id != -1) {
-                    ResourceInfo00efc440 info;
-                    FUN_00efc440(id, &info);
-                    ownPatch = info.unknown50 != -1;
-                }
-                if (!ownPatch)
-                    FUN_00ec1170(-7, 0, 1228, D_15c1b9a, fx);
-            }
+            if (!hasOwnPatch())
+                FUN_00ec1170(-7, 0, 1228, D_15c1b9a, fx);
             continue;
         found:
-            char name[0x20];
-            char value[0x20];
             p = FUN_00ed2db0(p, name, sizeof(name), D_14ccdc0, 0);
             FUN_00ed2db0(p, value, sizeof(value), D_15251ec, 0);
             if (record->halves[1].slots[scope].xfaderCount &&
@@ -466,12 +473,6 @@ static inline int sndxBussFxConfigureLocked(const char *settings) /* derived nam
 
 /* sceSndxBussFxConfigure (the name it traces): the buss FX settings of the list `settings`
  * applied, a setting per token of "; \t\n" */
-// NONMATCHING: 1710 bytes for 1726, all but the number's parse equal in the mini with
-// leaf_00ec0830.cpp and leaf_00ef9ba0.cpp (FUN_00ec1170's and the trace's dead arguments go at the
-// link), four compiles. Left in sndxParseFloat: the base loads 10.0 with 0.1 in the blank loop
-// (here hoisted before it), its digit loop has no guard of its own (the preheader jumps to the
-// latch's compare; here a `cmp 9; ja` guard), and the operands of the digit loop's add, the
-// fraction's multiply and add and the sign's multiply are commuted (source order changes nothing)
 void FUN_00ec0170(const char *settings) /* derived name */
 {
     const int result = sndxBussFxConfigureLocked(settings);
@@ -507,37 +508,44 @@ int FUN_00ec18b0(u32 half, const Patch00efba20 *patch, u32 handle); /* derived n
  * for an empty name, line 1061 reports an unknown one) of the resource of
  * the half `half` applied to it: its size asked, the patch read into the
  * stack, and its name kept as the second name of the scope's slot; the
- * resource's object let go */
-// NONMATCHING: 636 bytes for 667, 185 instructions for 188 in the mini: registers and spills. The base keeps the
-// patch on the stack from the entry on (0xec0c78) and the guard's address in rbx (0xec0c71)
+ * resource's object let go. Its locals stand at the top of their blocks, as
+ * in a C file (docs/DECISIONS-3.md D185) */
 int FUN_00ec0c60(u32 half, u32 patch, const char *name) /* derived name */
 {
-    Record05a8df90 *record = D_5a8df90;
+    Record05a8df90 *record;
+    Object00efb0a0 *object;
+    int result;
+    size_t size;
+
+    record = D_5a8df90;
     if (!record)
         return -3;
     RecordHalf05a8df90 &place = record->halves[half];
     if (name && sameString(name, D_15251ec))
         return 0;
-    Object00efb0a0 *object;
-    int result = FUN_00efab60(place.id, &object);
+    result = FUN_00efab60(place.id, &object);
     if (result < 0)
         return result;
     FUN_00efb0a0(object);
     if (name) {
-        const int index = FUN_00efb8e0(object, name);
+        int index;
+
+        index = FUN_00efb8e0(object, name);
         if (index < 0) {
             result = FUN_00ec1170(index, 0, 1061, D_15c1afb, name);
             goto release;
         }
         patch = index;
     }
-    size_t size;
     result = FUN_00efba20(object, patch, 0, &size);
     if (result >= 0) {
-        Patch00efba20 *info = static_cast<Patch00efba20 *>(alloca(size));
+        Patch00efba20 *info;
+        BussFxSlot00ebff80 *slot;
+
+        info = static_cast<Patch00efba20 *>(alloca(size));
         FUN_00efba20(object, patch, info, 0);
         result = FUN_00ec18b0(half, info, place.id);
-        BussFxSlot00ebff80 *slot = &place.slots[info->scope];
+        slot = &place.slots[info->scope];
         copyName(slot->name70, info->name ? info->name : D_15251ec, sizeof(slot->name70));
     }
 release:

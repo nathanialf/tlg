@@ -15,27 +15,23 @@ const char *FUN_00ed2db0(const char *string, char *token, size_t size, const cha
                          const char *whitespace);
 int FUN_00ec1250(RecordHalf05a8df90 *half, u32 scope, u32 index, const char *name, f32 value);
 
+/* derived name: the next token of the text (sndx_string.cpp) */
+const char *nextToken(const char *string, char *token, size_t size, const char *delimiters,
+                      const char *whitespace); /* derived name */
+
 /* derived name: a buss FX's variables set from a list of "name=value"
  * settings parted by blanks (FUN_00ec18b0 passes each scope's and FX's
  * list); an empty token is read as "" */
-// NONMATCHING: the base enters the digits' loop by a jump to its test (0xec377b); here its test is copied
-// ahead of it
 void FUN_00ec3630(RecordHalf05a8df90 *half, u32 scope, u32 index, const char *settings)
 {
     char value[0x20];
     char setting[0x20];
     char name[0x40];
-    const char *rest = FUN_00ed2db0(settings, setting, sizeof(setting), D_15c3b7a, D_15c3b7a);
-    if (!setting[0])
-        copyName(setting, "", sizeof(setting));
+    const char *rest = nextToken(settings, setting, sizeof(setting), D_15c3b7a, D_15c3b7a);
     while (*rest || setting[0]) {
-        const char *p = FUN_00ed2db0(setting, name, sizeof(name), D_14ccdc0, D_15c3b7a);
-        if (!name[0])
-            copyName(name, "", sizeof(name));
+        const char *p = nextToken(setting, name, sizeof(name), D_14ccdc0, D_15c3b7a);
         FUN_00ed2db0(p, value, sizeof(value), D_15c3b7a, D_15c3b7a);
         FUN_00ec1250(half, scope, index, name, sndxParseValue(value));
-        rest = FUN_00ed2db0(rest, setting, sizeof(setting), D_15c3b7a, D_15c3b7a);
-        if (!setting[0])
-            copyName(setting, "", sizeof(setting));
+        rest = nextToken(rest, setting, sizeof(setting), D_15c3b7a, D_15c3b7a);
     }
 }

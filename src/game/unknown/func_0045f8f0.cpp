@@ -752,6 +752,14 @@ static inline bool stands(SimpleSoldierAi2Ext *self, const Float4A &pos,
     return true;
 }
 
+/* derived name: a soldier's node, none without a soldier. Its witness is in line in FUN_00ac2ea0: the
+ * soldier is tested (0xac2edc) behind the time (0xac2ecd to 0xac2ed6), which neither the test written
+ * in place there nor this function `inline` in that unit gives */
+Object016b85e0 *nodeOf(const SimpleSoldierAi2Ext *soldier)
+{
+    return soldier ? soldier->node : 0;
+}
+
 /* derived name: the soldier's node, where it has one, asked to be deleted. In line in FUN_00ac2ea0
  * (0xac2fb9 to 0xac2fd7, 0xac317f to 0xac31a2) */
 void SimpleSoldierAi2Ext::requestDelete() const
