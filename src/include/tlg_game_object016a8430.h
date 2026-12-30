@@ -113,11 +113,19 @@ struct Recorder003c8210 {                 /* derived name */
  * point with its direction, whether the walker's line reaches it and where; kind 1: two points of
  * the path, whether the crossing between them is taken and where it is */
 struct Record003d1e80 { /* derived name */
-    int unknown0;       /* +0x0: the kind */
-    Float4A unknown10;  /* +0x10 */
-    Float4A unknown20;  /* +0x20 */
-    int unknown30;      /* +0x30 */
-    Float4A unknown40;  /* +0x40 */
+
+    Record003d1e80() {}
+
+    Record003d1e80(int kind, const Float4 &from, const Float4 &to, int found, Float4A hit)
+        : unknown0(kind), unknown10(from), unknown20(to), unknown30(found), unknown40(hit)
+    {
+    }
+
+    int unknown0;      /* +0x0: the kind */
+    Float4A unknown10; /* +0x10 */
+    Float4A unknown20; /* +0x20 */
+    int unknown30;     /* +0x30 */
+    Float4A unknown40; /* +0x40 */
 };
 
 /* derived names: a point of the path made for "CondorPathGenCheckMakePath"

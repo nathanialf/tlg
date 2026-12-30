@@ -17,6 +17,17 @@ static inline float signedAreaXZ(const Float4A &a, const Float4A &b, const Float
     return (a.z - c.z) * (b.x - c.x) + (c.z - b.z) * (a.x - c.x);
 }
 
+/* derived names: the point up to `count` points further along a path, short of
+ * `stop` where the path comes to it first: made twice in FUN_003ccba0 (0x3cd009
+ * and 0x3cd3a0) */
+static inline PathPoint0051b980 *stepAhead(PathPoint0051b980 *point, unsigned count,
+                                           const PathPoint0051b980 *stop)
+{
+    for (unsigned i = 0; i < count && point->next0 && point->next0 != stop; ++i)
+        point = static_cast<PathPoint0051b980 *>(point->next0);
+    return point;
+}
+
 /* derived names: whether the path, followed from its current point, comes back
  * to the walker's line or over itself. The points ahead are walked one by one
  * while they head the walker's way; the first that turns back and whose line
@@ -26,7 +37,7 @@ static inline float signedAreaXZ(const Float4A &a, const Float4A &b, const Float
  * signs. The crossing is taken when the way to it is within reach, or when it
  * lies ahead of the walker. With bit 8 of "dispFlags" each step is recorded
  * in the generator. Returns 1 when a line was reached or a crossing taken. */
-// NONMATCHING: a draft; linked (r1131) at 2,194 bytes for 2,165, 41 of 453 in place, frame 0x108.
+// NONMATCHING: a draft; linked (r1134) at 2,194 bytes for 2,165, 41 of 453 in place, frame 0x108.
 int FUN_003ccba0(Holder00301740 *generator, Object016ab1d8 *path) /* derived name */
 {
     if (!path || !generator->unknown450)
@@ -54,8 +65,8 @@ int FUN_003ccba0(Holder00301740 *generator, Object016ab1d8 *path) /* derived nam
             found = FUN_003cc8f0(&position, &direction, point, &hit.unaligned(), travelled, limit,
                                  radius);
             if (recorded) {
-                const Record003d1e80 record = {0, point->point.unaligned(),
-                                               point->direction30.unaligned(), found, hit};
+                const Record003d1e80 record(0, point->point.unaligned(),
+                                            point->direction30.unaligned(), found, hit);
                 generator->array3b80.push(record);
             }
             if (found)
@@ -69,10 +80,7 @@ int FUN_003ccba0(Holder00301740 *generator, Object016ab1d8 *path) /* derived nam
     }
     int crossed = 0;
     while (point) {
-        const unsigned steps = found ? 4 : 1;
-        PathPoint0051b980 *end = point;
-        for (unsigned i = 0; i < steps && end->next0; ++i)
-            end = static_cast<PathPoint0051b980 *>(end->next0);
+        PathPoint0051b980 *end = stepAhead(point, found ? 4 : 1, nullptr);
         crossed = 0;
         if (end == point)
             break;
@@ -80,9 +88,7 @@ int FUN_003ccba0(Holder00301740 *generator, Object016ab1d8 *path) /* derived nam
             float walked = 0.0f;
             PathPoint0051b980 *at = path->head280;
             while (at) {
-                PathPoint0051b980 *to = at;
-                for (int i = 0; i < 4 && to->next0 && to->next0 != point; ++i)
-                    to = static_cast<PathPoint0051b980 *>(to->next0);
+                PathPoint0051b980 *to = stepAhead(at, 4, point);
                 if (to == at)
                     break;
                 const Float4A &a = to->point;
@@ -104,8 +110,8 @@ int FUN_003ccba0(Holder00301740 *generator, Object016ab1d8 *path) /* derived nam
                               0.0f))
                             crossed = 1;
                         if (recorded) {
-                            const Record003d1e80 record = {1, b.unaligned(), a.unaligned(), crossed,
-                                                           cross};
+                            const Record003d1e80 record(1, b.unaligned(), a.unaligned(), crossed,
+                                                        cross);
                             generator->array3b80.push(record);
                         }
                         break;
@@ -118,8 +124,8 @@ int FUN_003ccba0(Holder00301740 *generator, Object016ab1d8 *path) /* derived nam
         found =
             FUN_003cc8f0(&position, &direction, end, &hit.unaligned(), travelled, limit, radius);
         if (recorded) {
-            const Record003d1e80 record = {0, end->point.unaligned(), end->direction30.unaligned(),
-                                           found, hit};
+            const Record003d1e80 record(0, end->point.unaligned(), end->direction30.unaligned(),
+                                        found, hit);
             generator->array3b80.push(record);
         }
         if (crossed)

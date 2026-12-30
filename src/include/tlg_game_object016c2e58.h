@@ -104,6 +104,10 @@ class Object016c2e58 : public Object00c1b7f0, public Object013cd320 /* derived n
     Object016c2e58(const Name &name);
     virtual ~Object016c2e58();
 
+    /* derived name: one of the type made under no name (0x1288059 to 0x1288083;
+     * func_0128dc30.cpp) */
+    static Object016c2e58 *newInstance();
+
     float landOffset() const /* derived name (0x128cf70's read of +0x1d8) */
     {
         return _ray_offs_land;

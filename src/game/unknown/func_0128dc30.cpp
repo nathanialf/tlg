@@ -255,7 +255,7 @@ void Object016c2e58::run(Context016b4560 *context) /* derived name */
 /* an object of Object016c2e58's type under no name (0x1288059 to 0x1288083). The empty name is
  * this function's own: slot 5 has its word in the cell the loop's frame takes later (rbp-0x90:
  * 0x1288067 and 0x1288077, 0x1289fc7 and 0x128a02b) */
-static Object016c2e58 *newInstance() /* derived name */
+Object016c2e58 *Object016c2e58::newInstance() /* derived name */
 {
     return static_cast<Object016c2e58 *>(D_5945a38->object(Name(), D_5ad8298.first));
 }
@@ -263,8 +263,8 @@ static Object016c2e58 *newInstance() /* derived name */
 /* derived names: slot 5, the object of Object016c2e58's type made for the
  * context's component once under this object's name, as Object016c3338's
  * (leaf_012b35b0.cpp), then its step */
-// NONMATCHING: its size is not the base's 8,753 bytes; as of the link before this text: 8,649
-// bytes, 2,050 of 2,129 instructions aligned, the frame 0xa8 as the base's (round 3142F).
+// NONMATCHING: its size is not the base's 8,753 bytes; as of the link before this text: 8,808
+// bytes, 2,026 of 2,129 instructions aligned, the frame 0xa8 as the base's (round 3144F).
 // NOT WRITTEN: the track's slot 0 (0x1288d13 to 0x1288d73).
 // FUN_01282210 and FUN_013ce2d0, which it calls, have no row.
 void Object016c2e90::slot5(Context016b4560 *context)
@@ -276,7 +276,7 @@ void Object016c2e90::slot5(Context016b4560 *context)
     Object016c2e58 *object = static_cast<Object016c2e58 *>(owner->object(name.index));
     if (!object) {
         Entry00f516f0 entry;
-        object = newInstance();
+        object = Object016c2e58::newInstance();
         if (object) {
             entry.object = object;
             entry.name = name;

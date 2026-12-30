@@ -11,6 +11,7 @@
 #include "tlg_game_rotation.h"
 #include "tlg_game_rotationaxis.h"
 #include "tlg_game_rotationfacing.h"
+#include "tlg_game_walkedforward.h"
 #include "tlg_simd.h"
 
 /* FUN_007762c0: slot 6 of the vtable at 0x16ace40 (the word at 0x16ace80). After the base's reset
@@ -60,41 +61,6 @@ void Object016ace40::slot6(const Start00774760 *start)
                         turned.z - place.z + from.z, from.w);
     unknown160 = 0;
     unknown164 = 1;
-}
-
-/* derived name: a point through the matrix, its rows scaled by the point's lanes and the fourth row
- * added. INFERRED to make the whole point: each of its six sites reads the third lane alone, which
- * is all the base makes (0x7770dc to 0x7770ec with 0x7771b5, and 0x7771a0 to 0x7771c6, in
- * FUN_00776bd0; two ends at each of FUN_00791820's two sites) */
-inline Float4A carried(const Float4A &point, const Matrix01343890 &matrix) /* derived name */
-{
-    return Float4A(point.x * matrix.rows[0][0] + point.y * matrix.rows[1][0] +
-                       point.z * matrix.rows[2][0] + matrix.rows[3][0],
-                   point.x * matrix.rows[0][1] + point.y * matrix.rows[1][1] +
-                       point.z * matrix.rows[2][1] + matrix.rows[3][1],
-                   point.x * matrix.rows[0][2] + point.y * matrix.rows[1][2] +
-                       point.z * matrix.rows[2][2] + matrix.rows[3][2],
-                   1.0f);
-}
-
-/* derived name: whether a walk at the signed speed along the edge goes toward the edge's far end,
- * by which end has the greater third lane in the frame, each end carried through the frame turned
- * back; 0 where the speed is 0. The base has this run at three sites: 0x776e5c to 0x777205 in
- * FUN_00776bd0, and FUN_00791820's two, behind the matrices made at 0x791ee3 and 0x79231c, which
- * share the end from 0x792678 to 0x7926bd. The frame is turned back for each end: the size of its
- * determinant is tested twice (0x776fd0, 0x7770d0) and each arm has its own scale (0x777099,
- * 0x777157). The matrix is the caller's: FUN_00791820's two stand in arms of which one runs, and
- * have cells of their own (rbp-0xb0 and rbp-0x70) */
-inline int walkedForward(const Matrix01343890 &frame, const PathPoint00b0bbf0 &edge, float speed)
-{
-    const float start = carried(edge.position, inverted(frame)).z;
-    const float end = carried(edge.end, inverted(frame)).z;
-    int along = 0;
-    if (speed > 0.0f)
-        along = end >= start;
-    else if (speed < 0.0f)
-        along = end <= start;
-    return along;
 }
 
 /* FUN_00776bd0: slot 8 of the vtable at 0x16ace40 (the word at 0x16ace90), as Object016ad930's

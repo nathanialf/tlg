@@ -200,6 +200,21 @@ static FORCEINLINE Matrix01343890 inverted(const Matrix01343890 &matrix) /* deri
     return result;
 }
 
+/* derived name: a point through the matrix, its rows scaled by the point's lanes and the fourth row
+ * added. INFERRED to make the whole point: each of its six sites reads the third lane alone, which
+ * is all the base makes (0x7770dc to 0x7770ec with 0x7771b5, and 0x7771a0 to 0x7771c6, in
+ * FUN_00776bd0; two ends at each of FUN_00791820's two sites) */
+inline Float4A carried(const Float4A &point, const Matrix01343890 &matrix) /* derived name */
+{
+    return Float4A(point.x * matrix.rows[0][0] + point.y * matrix.rows[1][0] +
+                       point.z * matrix.rows[2][0] + matrix.rows[3][0],
+                   point.x * matrix.rows[0][1] + point.y * matrix.rows[1][1] +
+                       point.z * matrix.rows[2][1] + matrix.rows[3][1],
+                   point.x * matrix.rows[0][2] + point.y * matrix.rows[1][2] +
+                       point.z * matrix.rows[2][2] + matrix.rows[3][2],
+                   1.0f);
+}
+
 /* the product a * b: each row of a carried through b. Local to its unit: in
  * line before the unit's vectoriser at 0xc55fec and 0xc593cb (the position
  * read after each is its sums: `vmovss; vextractps` at 0xc562f2, 0xc596b9),
