@@ -13,20 +13,18 @@ static const u32 kTraceObject = 0x80000; /* derived name */
 /* derived name: a player stopped (slot 12 of the players' functions, the word
  * at 0x57ad8c0): off its list, its nodes and its ramps, with the ramps on top
  * of them, given back to the free lists, under the players' lock; returns 0 */
-// NONMATCHING: 589 bytes for 573 (round 2188E, one compile): (1) the lock's loop is rotated, its exchange
-// copied before the loop, as in FUN_00ee7a90; (2) the base reads D_5a8e0a8 at the entry of each loop, after
-// its first test (0xee828d, 0xee82f7): each move reads it and the link's LICM hoists the read, which a
-// variable known to be local to the link allows (docs/DECISIONS-2.md D102)
+// NONMATCHING: unit alone, not linked: 636 bytes against 573, 148 instructions against
+// 138 (nops apart), 83 of them the base's. In the diagnostic, left are (1) the lock's
+// two tries, joined in the base as in FUN_00ee7a90; (2) the two tests at 0xee8395,
+// apart in the base and made one here
 int FUN_00ee81b0(Player00ef0800 *player) /* derived name */
 {
     sndxSpinLock(&D_5a8e0a0);
     linkRemove(&player->link);
-    NodeLink00ef0050 *freeNodes = &D_5a8e0a8->freeNodes;
     while (Node00ef0050 *node = player->nodes.prev->node)
-        linkMove(freeNodes, &node->link);
-    RampLink00ef0280 *freeRamps = &D_5a8e0a8->freeRamps;
+        linkMove(&D_5a8e0a8->freeNodes, &node->link);
     while (Ramp00ef0280 *ramp = player->ramps.prev->ramp)
-        rampFree(freeRamps, ramp);
+        rampFree(&D_5a8e0a8->freeRamps, ramp);
     if ((D_179efa0 & kTraceObject) || D_5a8e0f0 != 0)
         FUN_00eeb160(player, "Trans-Stop");
     sndxSpinUnlock(&D_5a8e0a0);

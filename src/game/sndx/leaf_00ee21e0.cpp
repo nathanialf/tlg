@@ -1688,11 +1688,6 @@ enum MidiCommand00ee5010 {
 
 /* derived name: a control change message of a track: told to the owner where it asks for the
  * controller, then kept in the channel and sent on to its players */
-// NONMATCHING: unit alone, not linked: 1610 bytes against 1588, 361
-// instructions against 353 (nops apart), 340 of them the base's.
-// With the trace function's unit beside it and the link's standard passes run (a diagnostic, not the
-// link) it has the base's 1588 bytes and 353 instructions, 350 of them the base's: the owner's id and
-// context are read ahead of the data there, the base reads them behind it (0xee521b to 0xee522d).
 int FUN_00ee5010(Track00ee5770 *track, const u8 *message) /* derived name */
 {
     u8 status;
@@ -1754,12 +1749,13 @@ int FUN_00ee5010(Track00ee5770 *track, const u8 *message) /* derived name */
         switch (value) {
         case kMidiLoopBegin:
             return pushLoop(track, track->midi.channels[channel].data, 0, 0);
-        case kMidiNotify:
+        case kMidiNotify: {
+            const s32 data = track->midi.channels[channel].data;
             owner = track->player.owner;
             if (owner->notify)
-                owner->notify(owner->id, kNotifyData, track->midi.channels[channel].data, 0, 0,
-                              owner->notifyContext);
+                owner->notify(owner->id, kNotifyData, data, 0, 0, owner->notifyContext);
             break;
+        }
         case kMidiLoopEnd:
             return FUN_00ee0190(track, 0);
         }

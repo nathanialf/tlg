@@ -234,7 +234,11 @@ struct Loop00ee0190 {      /* derived name */
 /* derived names: what a player's first pointer leads to, as FUN_00edd500
  * reads it */
 struct Owner00edd500 { /* derived name */
-    u32 id;            /* +0x0: named in a track's trace (FUN_00ee5650) */
+    /* +0x0: named in a track's trace (FUN_00ee5650). volatile: this record has the layout of
+     * SndxInstance05a8e008 (+0x0, +0x38, +0xd0, +0xd8), whose handle at +0x0 is read as a
+     * volatile (0xed8979); here its read stays behind the data's (0xee521b, 0xee5224,
+     * FUN_00ee5010) */
+    volatile u32 id;
     u8 unknown4[0x34];
     /* +0x38: the object its players' resource holds, one user of it (FUN_00edf320 takes it,
      * FUN_00edf120 gives it back) */
