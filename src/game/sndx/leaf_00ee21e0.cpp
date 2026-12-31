@@ -248,7 +248,7 @@ static inline int pushLoop(Track00ee5770 *track, u32 count, const char *name,
     Loop00ee0190 *loop = &track->loops[++track->loopTop];
     loop->time = track->player.owner->time;
     loop->position = track->position;
-    loop->count = name || count ? count : -1;
+    loop->count = name ? count : count ? count : -1;
     loop->unknown18 = name;
     loop->unknown20 = length;
     return 0;

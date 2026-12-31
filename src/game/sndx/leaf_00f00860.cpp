@@ -175,7 +175,7 @@ void FUN_00f01b30(Object00f00860 *object, u32 ahead, State00f00ae0 *state) /* de
     u32 requestOffset = 0;
     u64 requestSize = 0;
     u64 unknown30 = 0;
-    void *unknown38 = 0;
+    u64 unknown38 = 0;
     const u64 capacity = object->capacity;
     if (capacity > ahead) {
         u32 offset = object->readOffset;

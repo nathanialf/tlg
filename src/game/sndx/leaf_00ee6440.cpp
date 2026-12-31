@@ -34,29 +34,6 @@ struct Ngs2Param00ee6440 { /* derived name */
     u32 unknownc;
 };
 
-/* derived names: what the nodes 7 to 14, 17 to 24 are set with (0xee6b50 to
- * 0xee6cc2, 0xee6dbd to 0xee6e12), and the sixteen values gathered at 0xee6e42 */
-struct Filter00ee6440 { /* derived name */
-    s32 kind;
-    s32 unknown4;
-    f32 unknown8;
-    f32 unknownc;
-    f32 unknown10;
-};
-
-struct Send00ee6440 { /* derived name */
-    s32 target;
-    f32 level;
-};
-
-struct Values00ee6440 { /* derived name */
-    u32 set;
-    u32 changed;
-    f32 values[16];
-};
-
-extern const PlacementWords00ed4be0 D_57adae0[];
-
 /* derived name: node `node` of a part's voice set from `settings` (a jump table over
  * node - 1, 26 of them, at 0xec907b) */
 int FUN_00ec9010(SndxPart00f0b5d0 *part, u32 node, const void *settings); /* derived name */
@@ -143,8 +120,9 @@ int FUN_00ee6440(Submixer00ee6440 *self, bool apply) /* derived name */
                 placement.unknown8 = level * parameters.value(6);
                 placement.unknownc = parameters.value(7);
                 placement.unknown10 = owner->unknownF2 & 2 ? owner->unknown488 : 0;
-                for (i = 0; i < 5; ++i)
-                    placement.unknown18[i] = 0;
+                placement.unknown18 = 0;
+                placement.unknown20 = 0;
+                placement.unknown28 = 0;
                 placement.direction = parameters.value(10) + parameters.value(25);
                 placement.level = parameters.value(11);
                 placement.unknown2c = parameters.value(8);

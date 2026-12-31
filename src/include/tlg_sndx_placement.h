@@ -22,7 +22,11 @@ struct Placement00ef9110 { /* derived name */
     f32 unknown8;
     f32 unknownc;
     const u8 *unknown10;
-    u32 unknown18[5];
+    /* +0x18, +0x20, +0x28: a waveform player's own (its +0x604), its instance's and its count
+     * (0xef7b54 to 0xef7b6d); nothing for a submixer (FUN_00ee6440) */
+    const u8 *unknown18;
+    const u8 *unknown20;
+    u32 unknown28;
     f32 unknown2c;
     f32 unknown30;
     f32 direction; /* +0x34 */
@@ -37,6 +41,29 @@ struct Placement00ef9110 { /* derived name */
     const PlacementWords00ed4be0
         *unknown58; /* +0x58: the instance's own, or a row of D_57adae0 (0xee6953) */
 };
+
+/* derived names: what the nodes 7 to 14, 17 to 24 are set with (0xee6b50 to
+ * 0xee6cc2, 0xee6dbd to 0xee6e12), and the sixteen values gathered at 0xee6e42 */
+struct Filter00ee6440 { /* derived name */
+    s32 kind;
+    s32 unknown4;
+    f32 unknown8;
+    f32 unknownc;
+    f32 unknown10;
+};
+
+struct Send00ee6440 { /* derived name */
+    s32 target;
+    f32 level;
+};
+
+struct Values00ee6440 { /* derived name */
+    u32 set;
+    u32 changed;
+    f32 values[16];
+};
+
+extern const PlacementWords00ed4be0 D_57adae0[];
 
 /* derived name: parameter `id` of the 107, 0 past them */
 static inline f32 parameterOf(const Parameters00edb7d0 *parameters, u32 id) /* derived name */

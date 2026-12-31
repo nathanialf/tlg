@@ -344,7 +344,7 @@ struct PlayerOps00edd500 { /* derived name */
     void (*unknown58)(Player00edd500 *player, bool flag, f32 value);
     u8 unknown60[0x10];
     /* +0x70: asked something by another player (FUN_00ededb0); may be null */
-    int (*ask)(Player00edd500 *player, Player00edd500 *asker, int unknown2, s32 question,
+    int (*ask)(Player00edd500 *player, Player00edd500 *asker, Player00edd500 *child, s32 question,
                void *data);
 };
 

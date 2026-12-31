@@ -4,6 +4,8 @@
 #ifndef TLG_SNDX_RECORD05A8E170_H
 #define TLG_SNDX_RECORD05A8E170_H
 
+#include "tlg_sndx_settings05a8e0e0.h"
+
 #include "tlg_types.h"
 
 #include "tlg_game_memory.h"
@@ -109,8 +111,9 @@ struct Record05a8e170 { /* derived name */
     u8 padding14[0x4];
     Mutex05a8e170 lock18; /* +0x18: "sce_sndx_flush" */
     Mutex05a8e170 lock28; /* +0x28: "sce_sndx_render" */
-    Ring05a8e170 ring38;  /* +0x38 */
-    Ring05a8e170 ring50;  /* +0x50 */
+    /* +0x38, +0x50: derived name: the lists a waveform player is moved between, by its
+     * +0x550 (0xef84cc to 0xef84e1: 0x38 and 0x18 times it) */
+    Link05a8e0e0 waveforms[2];
     /* +0x68: the runtime's random seed, stepped by an exchange loop (FUN_00ede120) */
     s32 seed;
     u32 currentOutput; /* +0x6c: the index into outputMap a pan of no output of its own takes */

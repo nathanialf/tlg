@@ -83,8 +83,12 @@ int FUN_00f05610(SndxArena *arena, void *config) /* derived name */
         linkGenerators(generators, generatorCount);
     }
     if (record) {
-        record->ring38.init();
-        record->ring50.init();
+        record->waveforms[0].next = &record->waveforms[0];
+        record->waveforms[0].prev = &record->waveforms[0];
+        record->waveforms[0].owner = 0;
+        record->waveforms[1].next = &record->waveforms[1];
+        record->waveforms[1].prev = &record->waveforms[1];
+        record->waveforms[1].owner = 0;
     }
     return 0;
 }

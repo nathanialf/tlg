@@ -51,7 +51,9 @@ inline void ringInsert(Link05a8e0e0 *ring, Link05a8e0e0 *link) /* derived name *
 
 struct Settings05a8e0e0 { /* derived name */
     s32 lock; /* +0x0: a spin lock, held while a slot of a pool is given back (FUN_00f004c0) */
-    u8 unknown4[0x50];
+    u8 unknown4[0x4];
+    Link05a8e0e0 poolRing; /* +0x8: the pools of slots, walked from the last (FUN_00ef6640) */
+    u8 unknown20[0x34];
     s32 streamLock; /* +0x54: a spin lock held while the stream ring changes (FUN_00f00600) */
     u8 unknown58[0x18];
     Link05a8e0e0 streamRing; /* +0x70: a stream given back goes after its head (FUN_00f00600) */

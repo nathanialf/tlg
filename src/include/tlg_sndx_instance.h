@@ -75,8 +75,9 @@ struct SndxInstance05a8e008 { /* derived name */
     /* +0xf3: the setting's byte at +0x4; what FUN_00ed8280's filter compares
      * with its +0x14 */
     u8 unknownF3;
-    u8 unknownF4[0x2];
-    u8 unknownF6; /* +0xf6: 1 once a transition starts (0xee7cde) */
+    u8 unknownF4;
+    u8 streamPool; /* +0xf5: the id of the pools its streams take a block from (0xef6788) */
+    u8 unknownF6;  /* +0xf6: 1 once a transition starts (0xee7cde) */
     u8 unknownF7;
     u8 unknownF8;
     u8 unknownF9; /* +0xf9: set by bit 1 of the setting's flags */
@@ -87,7 +88,8 @@ struct SndxInstance05a8e008 { /* derived name */
     /* +0x100: the index of its request in the object (0xed60ba); what FUN_00ed8280's filter
      * compares with its +0x18 */
     u32 unknown100;
-    u8 unknown104[0x8];
+    s32 unknown104; /* +0x104: added to its waveforms' priorities (0xef6e19) */
+    u8 unknown108[0x4];
     s32 lock10c; /* +0x10c: taken by sndxSpinLock around +0x428 */
     /* +0x110: its parameters (FUN_00ed8a80 sets them by FUN_00edb7d0);
      * FUN_00ed88e0 refuses an instance whose byte at their +0x28 has bit 0x40 */
@@ -121,9 +123,10 @@ struct SndxInstance05a8e008 { /* derived name */
     f64 unknown480;
     u8 unknown488[0x10];
     PlacementWords00ed4be0 unknown498; /* +0x498: its own (0xed505b) */
-    u8 unknown4a8[0x20];
-    f32 unknown4c8; /* +0x4c8: what +0x4cc came to (FUN_00ed6610) */
-    f32 unknown4cc; /* +0x4cc: the highest peak of its submixers (0xee704d, 0xee7055) */
+    u8 unknown4a8[0x10];
+    u8 unknown4b8[0x10]; /* +0x4b8: its waveforms' parts' where +0xf2 has bit 8 (0xef7191) */
+    f32 unknown4c8;      /* +0x4c8: what +0x4cc came to (FUN_00ed6610) */
+    f32 unknown4cc;      /* +0x4cc: the highest peak of its submixers (0xee704d, 0xee7055) */
     u8 unknown4d0[0x10];
     /* +0x4e0, +0x4e1: derived names: the MIDI statuses `notify` is told of, both ends in, 0 for
      * none (kind 0x20, FUN_00ee10d0, 0xee1866) */
