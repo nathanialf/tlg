@@ -64,8 +64,8 @@ int FUN_00edc860(Player00edd500 *player);                                 /* der
 void FUN_00ee70b0(Placement00ef9110 *placement, const Parameters00edb7d0 *parameters,
                   u32 id); /* derived name */
 
-/* NONMATCHING: unit alone, not linked: 4791 bytes against 3177, 915 instructions against
- * 608 (nops apart), 407 of them the base's. */
+/* NONMATCHING: unit alone, not linked: 4823 bytes against 3177, 922 instructions against
+ * 608 (nops apart), 425 of them the base's. */
 /* derived name: a submixer's step: its voice started when that is due, its parameters
  * worked out and given to the voice's nodes where their groups say so (`apply`), its
  * peak taken; ended once it is told to and has no children; 0 */
@@ -73,10 +73,10 @@ int FUN_00ee6440(Submixer00ee6440 *self, bool apply) /* derived name */
 {
     Owner00edd500 *owner;
     SndxVoice00f0b5d0 *voice;
-    Ngs2Handle00ecc780 *handle;
     u32 groups;
     u32 changed;
-    u32 events;
+    u8 events;
+    u32 bits;
     u32 type;
     u32 i;
     f32 level;
@@ -102,9 +102,10 @@ int FUN_00ee6440(Submixer00ee6440 *self, bool apply) /* derived name */
             }
             if (!self->waveform) {
                 if (self->player.owner->flags & 8 && self->part.state) {
+                    Ngs2Handle00ecc780 *handle;
                     Ngs2Param00ee6440 parameter;
-                    sceNgs2RackGetVoiceHandle(D_5a8dfa0->submixerRack, self->part.voices[0]->index,
-                                              &handle);
+                    voice = self->part.voices[0];
+                    sceNgs2RackGetVoiceHandle(D_5a8dfa0->submixerRack, voice->index, &handle);
                     parameter.header.size = sizeof(parameter);
                     parameter.header.next = 0;
                     parameter.header.id = 0x20000005;
@@ -113,12 +114,13 @@ int FUN_00ee6440(Submixer00ee6440 *self, bool apply) /* derived name */
                 }
                 if (self->part.state) {
                     Ngs2Handle00ecc780 *mixer;
-                    sceNgs2RackGetVoiceHandle(D_5a8dfa0->submixerRack, self->part.voices[0]->index,
-                                              &mixer);
+                    voice = self->part.voices[0];
+                    sceNgs2RackGetVoiceHandle(D_5a8dfa0->submixerRack, voice->index, &mixer);
                 }
                 if (self->part.state) {
-                    sceNgs2RackGetVoiceHandle(D_5a8dfa0->submixerRack, self->part.voices[0]->index,
-                                              &handle);
+                    Ngs2Handle00ecc780 *handle;
+                    voice = self->part.voices[0];
+                    sceNgs2RackGetVoiceHandle(D_5a8dfa0->submixerRack, voice->index, &handle);
                     sndxVoicePatch(handle, 0, D_5a8dfa0->rack70);
                 }
                 self->player.parameters.dirtyGroups = 0xffffffff;
@@ -165,6 +167,7 @@ int FUN_00ee6440(Submixer00ee6440 *self, bool apply) /* derived name */
                 level = parameters.value(22);
                 scale = parameters.value(23);
                 if (self->part.state) {
+                    Ngs2Handle00ecc780 *handle;
                     voice = self->part.voices[0];
                     sceNgs2RackGetVoiceHandle(D_5a8dfa0->submixerRack, voice->index, &handle);
                     voice->level = level * scale;
@@ -195,24 +198,26 @@ int FUN_00ee6440(Submixer00ee6440 *self, bool apply) /* derived name */
             }
             if (groups & changed & 0x400) {
                 Values00ee6440 values;
+                u64 id;
                 values.set = 0;
                 values.changed = 0;
-                for (i = 0; i < 16; ++i) {
-                    values.values[i] = parameterOf(&parameters, 91 + i);
-                    if (parameters.isSet(91 + i))
-                        values.set |= 1u << i;
-                    if (parameters.changed[(91 + i) >> 5] & 1u << ((91 + i) & 31))
-                        values.changed |= 1u << i;
+                for (id = 91; id < 107; ++id) {
+                    values.values[id - 91] = parameterOf(&parameters, id);
+                    if (parameters.isSet(id))
+                        values.set |= 1ul << (id - 91);
+                    if (parameters.isChanged(id))
+                        values.changed |= 1ul << (id - 91);
                 }
-                if (self->part.state)
-                    sceNgs2RackGetVoiceHandle(D_5a8dfa0->submixerRack, self->part.voices[0]->index,
-                                              &handle);
+                if (self->part.state) {
+                    Ngs2Handle00ecc780 *handle;
+                    voice = self->part.voices[0];
+                    sceNgs2RackGetVoiceHandle(D_5a8dfa0->submixerRack, voice->index, &handle);
+                }
             }
             events = self->player.parameters.unknown28 & ~self->player.parameters.unknown29;
-            for (type = 0; events; ++type) {
-                if (events & 1)
+            for (type = 0, bits = events; bits; ++type, bits >>= 1) {
+                if (bits & 1)
                     FUN_00ec8e90(&self->part, type);
-                events >>= 1;
             }
         }
         if (self->player.owner->flags & 8) {

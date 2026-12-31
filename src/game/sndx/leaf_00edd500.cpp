@@ -128,6 +128,13 @@ void FUN_00edd500(Player00edd500 *player, u32 id, f32 value) /* derived name */
         player->ops->setParameter(player, id, value);
 }
 
+/* derived name: whether a player is in a state (0xee10fc, 0xee111f, 0xee1140, 0xee2192, 0xee21a0),
+ * in line at the link */
+bool isInState(const Player00edd500 *player, u8 state) /* derived name */
+{
+    return player->parameters.unknown28 & state;
+}
+
 /* derived name: sets a state on a player and on its tree, the children
  * after the player (called from FUN_00ede020 and FUN_00ee5950); the third
  * argument is handed down unread. Returns 0. */

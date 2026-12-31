@@ -61,12 +61,9 @@ int FUN_00edf040(Stream00edf040 *self, const Request00edf040 *request) /* derive
 /* derived name: closes the stream: the owner's shared count given back,
  * the resource in use let go, and the file, once idle, freed of its buffer
  * and moved to the worker's free files under the lists' lock; returns 0 */
-// NONMATCHING: single-unit 96/128, size equal (502): everything is the base's up to the list's insert; the base
-// addresses the link's prev through its own register made on both paths (`lea r12, [r12+0x30]` after the
-// unlink, `add r12, 0x30` on the other), the build through the file (`[r12+0x30]`), so the unlink's branch is 7
-// bytes longer in the base (round 1138B)
-// written through ringRemove / ringInsert over Link00edf120 pointers (leaf_00f02010.cpp's) it compiles to the same
-// 96/128 (round 1144B)
+// NONMATCHING: unit alone, not linked: 502 bytes against 502, 120 instructions against
+// 120 (nops apart), 93 of them the base's. The base makes the address of
+// the link's prev on both ways round the unlink (0xedf2ab, 0xedf2b2)
 int FUN_00edf120(Stream00edf040 *self) /* derived name */
 {
     if (Object00efb0a0 *object = self->player.owner->object) {
@@ -78,6 +75,7 @@ int FUN_00edf120(Stream00edf040 *self) /* derived name */
         self->resource = -1;
     }
     if (File00edf120 *file = self->file) {
+        Worker05ace488 *worker;
         while (file->state < 3)
             sceKernelUsleep(1000);
         if (file->buffer) {
@@ -85,19 +83,9 @@ int FUN_00edf120(Stream00edf040 *self) /* derived name */
             file->buffer = 0;
         }
         sndxSpinLock(&D_5ace488->lock);
-        Link00edf120 &link = file->link;
-        Link00edf120 *next = link.next;
-        if (next != &link) {
-            next->prev = link.prev;
-            link.prev->next = next;
-            link.prev = &link;
-            link.next = &link;
-        }
-        Worker05ace488 *worker = D_5ace488;
-        link.next = worker->freeFiles.next;
-        link.prev = &worker->freeFiles;
-        link.next->prev = &link;
-        link.prev->next = &link;
+        linkRemove(&file->link);
+        worker = D_5ace488;
+        linkInsert(&worker->freeFiles, &file->link);
         sndxSpinUnlock(&worker->lock);
         self->file = 0;
     }

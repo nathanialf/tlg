@@ -46,6 +46,12 @@ struct Parameters00edb7d0 { /* derived name */
         return dirty[id >> 5] & (1u << (id & 31));
     }
 
+    /* derived name: 0xee6f20 and 0xef83d0 */
+    bool isChanged(u32 id) const
+    {
+        return changed[id >> 5] & (1u << (id & 31));
+    }
+
     f32 value(u32 id) const; /* derived name */
 };
 
@@ -461,11 +467,9 @@ struct Player00edd500 {     /* derived name */
     f32 unknown2b0[4]; /* +0x2b0 */
     f32 unknown2c0[4]; /* +0x2c0 */
     f32 unknown2d0;    /* +0x2d0: control 21 */
-    /* +0x2d4, +0x2d8: 0 at first. FUN_00edd0c0 stores +0x2d0, +0x2d4,
-     * +0x2d8, +0x3e4, +0x3e0 and +0x3e8 one by one (0xedd2a8 to 0xedd2df),
-     * none merged: an integer between the floats at +0x2d0 and +0x2d8
-     * (two floats at +0x2d0 merge into one store; a float at +0x2d8 keeps
-     * the zeros at +0x3e0 apart) */
+    /* +0x2d4, +0x2d8: 0 at first. +0x2d4 is a float: a submixer's step stores its peak
+     * there (0xee705d). FUN_00edd0c0 stores +0x2d0, +0x2d4, +0x2d8, +0x3e4, +0x3e0 and
+     * +0x3e8 one by one (0xedd2a8 to 0xedd2df), none merged; why is open */
     f32 unknown2d4;
     f32 unknown2d8;
     u8 unknown2dc[0x4];

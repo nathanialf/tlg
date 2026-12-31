@@ -105,6 +105,7 @@ struct Object00f00860 { /* derived name */
 struct State00f00ae0 { /* derived name */
     u8 drained;        /* +0x0: nothing queued, the stream idle and its +0x3a set */
     u8 ended;          /* +0x1: nothing to read, the stream idle and its +0x3a set */
+    u8 unknown2[0x6];  /* +0x2 */
     u8 *data;          /* +0x8: the place read */
     u64 queued;        /* +0x10: what is queued past the place */
     u64 room;          /* +0x18: the bytes readable in one run there */
@@ -124,5 +125,6 @@ void FUN_00f01b30(Object00f00860 *object, u32 ahead, State00f00ae0 *state); /* d
 int FUN_00f00ae0(Object00f00860 *object, u64 *value);                       /* derived name */
 void FUN_00f00cf0(Object00f00860 *object, u64 count);                       /* derived name */
 void FUN_00f00e10(Object00f00860 *object, u8 *destination, u64 count);      /* derived name */
+void peekStream(Object00f00860 *object, u8 *destination, u64 count);        /* derived name */
 
 #endif

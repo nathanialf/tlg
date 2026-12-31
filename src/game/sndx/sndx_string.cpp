@@ -1,5 +1,6 @@
 /* src/game/sndx/sndx_string.cpp: the sound runtime's string compare (game region; docs/TARGETS.md).
  * derived name: the file's name is derived. */
+#include "tlg_sndx_argument.h"
 #include "tlg_sndx_text.h"
 #include "tlg_types.h"
 
@@ -112,4 +113,38 @@ f32 sndxParseValue(const char *text) /* derived name */
         sign = 1.0f;
     }
     return sign * sndxParseDigits(text);
+}
+
+/* derived name: the number an argument's text starts with: blanks, a sign, digits and a fraction. The
+ * link inlines it, as the parses above: FUN_00ee5d20 holds it three times (0xee5d83, 0xee5ef9,
+ * 0xee6066) */
+f32 parseNumber(const char *text) /* derived name */
+{
+    f32 sign = 1.0f;
+    while (*text == ' ' || *text == '\t')
+        ++text;
+    if (*text == '+') {
+        ++text;
+    } else if (*text == '-') {
+        sign = -1.0f;
+        ++text;
+    }
+    f32 value = 0.0f;
+    for (;;) {
+        if (!isDigit(*text)) {
+            if (*text == '.') {
+                ++text;
+                f32 scale = 0.1f;
+                while (isDigit(*text)) {
+                    value += scale * (*text - '0');
+                    scale *= 0.1f;
+                    ++text;
+                }
+            }
+            break;
+        }
+        value = value * 10.0f + (*text - '0');
+        ++text;
+    }
+    return sign * value;
 }

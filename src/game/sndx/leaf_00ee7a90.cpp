@@ -8,8 +8,9 @@ extern s32 D_5a8e0a0;
 extern void *D_5a8e0a8;
 
 /* derived name: clears the guarded pointer under its lock; 0 */
-// NONMATCHING: the lock's loop is rotated (its exchange copied before the loop); the base keeps
-// one exchange, entered by a jump, the count's increment above it (0xee7ac0)
+// NONMATCHING: unit alone, not linked: 218 bytes against 219, 55 instructions against
+// 50 (nops apart), 36 of them the base's. The base enters the lock's loop
+// by a jump (0xee7aba); here its try is copied ahead of the loop
 int FUN_00ee7a90() /* derived name */
 {
     sndxSpinLock(&D_5a8e0a0);

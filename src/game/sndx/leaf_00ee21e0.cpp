@@ -272,9 +272,9 @@ struct Playing00ee5d20 { /* derived name */
 
 /* derived name: what a text of a track calls: whether a player of a key plays what the arguments
  * name */
-// NONMATCHING: unit alone, not linked: 399 bytes against 1279, 103 instructions against 340 (nops
-// apart), 58 of them the base's: the number helpers are calls here, in line only at the link. With
-// them in line one reload is left out (0xee5f88).
+// NONMATCHING: linked in a test module, the number helpers and the parse in line: 1248 bytes
+// against 1280, 349 instructions against 353, 228 of them the base's. Left there: the base makes
+// its -1 in blocks of their own (0xee5dca, 0xee5eda), ours ahead of the first test.
 int FUN_00ee5d20(void *context, u32 id, const char *name, void *arguments, u32 unknown4,
                  void *result) /* derived name */
 {
@@ -284,14 +284,13 @@ int FUN_00ee5d20(void *context, u32 id, const char *name, void *arguments, u32 u
     if (id == kFunctionPlaying) {
         Question00ededb0 question;
         Playing00ee5d20 playing = {0};
-        u32 key;
+        const u32 key = argumentUnsigned(list, 0, 0);
         f32 found;
-        argumentUnsigned(list, 0, 0, &key);
         if (list->count > 1 && list->arguments[list->count - 2].isText())
             playing.name = argumentText(&list->arguments[list->count - 2]);
         else
-            argumentSigned(list, 1, -1, &playing.number);
-        argumentSigned(list, 2, 0, &playing.part);
+            playing.number = argumentSigned(list, 1, -1);
+        playing.part = argumentSigned(list, 2, 0);
         question.asker = &track->player;
         question.question = kQuestionPlaying;
         question.data = &playing;
@@ -1982,7 +1981,7 @@ static inline void channelPressure(Track00ee5770 *track, const u8 *message) /* d
 static inline void programChange(Track00ee5770 *track, const u8 *message) /* derived name */
 {
     const u8 status = message[0];
-    const u32 channel = status & 0xf;
+    const u64 channel = status & 0xf;
     const u8 program = message[1];
     TRACK_TRACE(track, D_15c3109, status, program);
     track->midi.channels[channel].program = program;
@@ -2022,15 +2021,188 @@ static inline s32 midiTempo(const u8 *data) /* derived name */
     return data[0] << 16 | data[1] << 8 | data[2];
 }
 
+/* derived name: the next message of a MIDI sequence played, as FUN_00ee22d0 plays a stream's next
+ * command (0xee182b to 0xee1e82) */
+static int playMessage(Track00ee5770 *track) /* derived name */
+{
+    s32 result;
+    s32 tempo;
+    u32 count;
+    u32 length;
+    u8 status;
+    u8 type;
+    u8 message[3];
+    const u8 *data;
+    const u8 *text;
+    const char *name;
+    Owner00edd500 *owner;
+    if (reinterpret_cast<const u8 *>(track->address)[track->position] & 0x80) {
+        status = readByte(track);
+        track->midi.status = status;
+    } else {
+        status = track->midi.status;
+    }
+    message[0] = status;
+    owner = track->player.owner;
+    if (owner->firstStatus && owner->lastStatus && (owner->firstStatus & 0xf0) <= (status & 0xf0) &&
+        (status & 0xf0) <= (owner->lastStatus & 0xf0) &&
+        (owner->firstStatus & 0xf) <= (status & 0xf) &&
+        (status & 0xf) <= (owner->lastStatus & 0xf) && owner->notify) {
+        data = reinterpret_cast<const u8 *>(track->address) + track->position;
+        owner->notify(owner->id, kNotifyMessage, status << 16 | data[0] << 8 | data[1], 0, 0,
+                      owner->notifyContext);
+    }
+    result = 0;
+    switch (status & 0xf0) {
+    case kMidiNoteOff:
+        message[1] = readByte(track);
+        message[2] = readByte(track);
+        FUN_00ee4c50(track, message, false);
+        break;
+    case kMidiNoteOn:
+        message[1] = readByte(track);
+        message[2] = readByte(track);
+        FUN_00ee4c50(track, message, true);
+        break;
+    case kMidiKeyPressure:
+        message[1] = readByte(track);
+        message[2] = readByte(track);
+        keyPressure(track, message);
+        break;
+    case kMidiControlChange:
+        message[1] = readByte(track);
+        message[2] = readByte(track);
+        result = FUN_00ee5010(track, message);
+        break;
+    case kMidiProgramChange:
+        message[1] = readByte(track);
+        programChange(track, message);
+        break;
+    case kMidiChannelPressure:
+        message[1] = readByte(track);
+        channelPressure(track, message);
+        break;
+    case kMidiPitchBend:
+        message[1] = readByte(track);
+        message[2] = readByte(track);
+        FUN_00ee5650(track, message);
+        break;
+    case kMidiMeta:
+        type = readByte(track);
+        length = readVariable(track);
+        data = reinterpret_cast<const u8 *>(track->address) + track->position;
+        track->position += length;
+        switch (type) {
+        case kMetaMarker:
+            if (length && data[length - 1] == '[') {
+                name = 0;
+                count = 0;
+                if (data[0] == '?') {
+                    name = reinterpret_cast<const char *>(data + 1);
+                    length -= 2;
+                } else {
+                    for (text = data; isDigit(*text); ++text)
+                        count = count * 10 + (*text - '0');
+                    length = 0;
+                }
+                TRACK_TRACE(track, D_15c3165, data);
+                result = pushLoop(track, count, name, length);
+            } else if (data[0] == ']') {
+                TRACK_TRACE(track, D_15c3187, data);
+                result = FUN_00ee0190(track, 0);
+            } else if (track->player.owner->notify) {
+                owner = track->player.owner;
+                owner->notify(owner->id, kNotifyData, 0, 0, reinterpret_cast<const char *>(data),
+                              owner->notifyContext);
+            }
+            break;
+        case kMetaEnd:
+            TRACK_TRACE(track, D_15c31a7);
+            track->ended = 1;
+            break;
+        case kMetaTempo:
+            TRACK_TRACE(track, D_15c31bd, midiTempo(data));
+            tempo = midiTempo(data);
+            track->midi.tick = f32(tempo) / track->midi.division;
+            break;
+        }
+        break;
+    default:
+        ++track->position;
+        result = FUN_00ee0540(-8, 0, 2555, D_15c31d6, status);
+        break;
+    }
+    return result;
+}
+
+/* derived name: the messages sent to a track's owner played, as many as are whole (0xee1228 to
+ * 0xee160d); the track ends where one fails and where its stream is done */
+static void playSentMessages(Track00ee5770 *track) /* derived name */
+{
+    u8 message[3];
+    u32 kind;
+    u64 size;
+    Object00f00860 *messages;
+    messages = track->player.owner->messages;
+    if (!messages)
+        return;
+    FUN_00f00ae0(messages, &size);
+    while (size != 0) {
+        peekStream(messages, message, 1);
+        kind = message[0] & 0xf0;
+        if (kind == kMidiNoteOff) {
+            if (size < 3)
+                break;
+            FUN_00f00e10(messages, message, 3);
+            FUN_00ee4c50(track, message, false);
+        } else if (kind == kMidiNoteOn) {
+            if (size < 3)
+                break;
+            FUN_00f00e10(messages, message, 3);
+            FUN_00ee4c50(track, message, true);
+        } else if (kind == kMidiKeyPressure) {
+            if (size < 3)
+                break;
+            FUN_00f00e10(messages, message, 3);
+            keyPressure(track, message);
+        } else if (kind == kMidiControlChange) {
+            if (size < 3)
+                break;
+            FUN_00f00e10(messages, message, 3);
+            if (FUN_00ee5010(track, message) < 0) {
+                track->ended = 1;
+                return;
+            }
+        } else if (kind == kMidiProgramChange) {
+            if (size < 2)
+                break;
+            FUN_00f00e10(messages, message, 2);
+            programChange(track, message);
+        } else if (kind == kMidiChannelPressure) {
+            if (size < 2)
+                break;
+            FUN_00f00e10(messages, message, 2);
+            channelPressure(track, message);
+        } else if (kind == kMidiPitchBend) {
+            if (size < 3)
+                break;
+            FUN_00f00e10(messages, message, 3);
+            FUN_00ee5650(track, message);
+        } else {
+            FUN_00f00cf0(messages, 1);
+        }
+        FUN_00f00ae0(messages, &size);
+    }
+    if (messages->queued == 0 && messages->markCount == 0 && messages->unknown3a)
+        track->ended = 1;
+}
+
 /* derived name: a track told the rate of its time (its kind's place at +0x50 of the table at
  * 0x57ad7b0, called by FUN_00ede020): the messages sent to its owner, or its sequence's commands
  * up to that time; a track with nothing left to play and no player under it is given back */
 /* derived name: whether a player is in a state (0xee10fc, 0xee111f, 0xee1140, 0xee2192,
  * 0xee21a0) */
-static inline bool isInState(const Player00edd500 *player, u8 state)
-{
-    return player->parameters.unknown28 & state;
-}
+bool isInState(const Player00edd500 *player, u8 state); /* derived name (leaf_00edd500.cpp) */
 
 /* derived name: whether a track has nothing left to play (0xee1118 to 0xee1142, 0xee2184 to
  * 0xee21a2) */
@@ -2040,33 +2212,21 @@ static inline bool isOver(const Track00ee5770 *track)
            (!track->unknown3f2 && isInState(&track->player, kStateReleased));
 }
 
-// NONMATCHING: unit alone, not linked: 4625 bytes against 4362, 1035 instructions against 969 (nops
-// apart), 626 of them the base's. The stream's state shares its place in the frame with the lock's
-// count of tries in the base (0xee1267, 0xee12d5), not here; the byte's count is not known there
-// (0xee12e9); a meta event's kinds are compared in another order (0xee1c63, 0xee1c79, 0xee1d97);
-// bit 8 of the state is tested ahead of +0x3f2 (0xee1136, 0xee2196).
+// NONMATCHING: unit alone, not linked: 4305 bytes against 4362, 993 instructions against 969
+// (nops apart), 444 of them the base's. With the units of the functions it calls that the base
+// has in line and the link's standard passes run (a diagnostic, not the link) it has 4457 bytes
+// and 978 instructions, 884 of them the base's. Left there: the stream leaves its register in
+// the loop of the messages sent, where the value 1 of its lock is held instead (0xee1249 to
+// 0xee15ea); the word told to the owner keeps the byte's shift (0xee18e4); a loop's name and
+// count are chosen in the other order (0xee2047).
 int FUN_00ee10d0(Track00ee5770 *track, f32 rate) /* derived name */
 {
     s32 i;
     s32 elapsed;
-    s32 result;
-    s32 tempo;
     u32 turns;
-    u32 count;
-    u32 length;
-    u64 size;
     f32 seconds;
     bool playing;
-    u32 kind;
-    u8 status;
-    u8 type;
-    u8 message[3];
     const Return00ee5770 *place;
-    const u8 *data;
-    const u8 *text;
-    const char *name;
-    Owner00edd500 *owner;
-    Object00f00860 *messages;
     if (!isInState(&track->player, kStatePaused) || track->stepping) {
         track->stepping = 0;
         if (!isOver(track)) {
@@ -2130,106 +2290,8 @@ int FUN_00ee10d0(Track00ee5770 *track, f32 rate) /* derived name */
                         playing = false;
                         break;
                     }
-                    if (reinterpret_cast<const u8 *>(track->address)[track->position] & 0x80) {
-                        status = readByte(track);
-                        track->midi.status = status;
-                    } else {
-                        status = track->midi.status;
-                    }
-                    message[0] = status;
-                    owner = track->player.owner;
-                    if (owner->firstStatus && owner->lastStatus &&
-                        (owner->firstStatus & 0xf0) <= (status & 0xf0) &&
-                        (status & 0xf0) <= (owner->lastStatus & 0xf0) &&
-                        (owner->firstStatus & 0xf) <= (status & 0xf) &&
-                        (status & 0xf) <= (owner->lastStatus & 0xf) && owner->notify) {
-                        data = reinterpret_cast<const u8 *>(track->address) + track->position;
-                        owner->notify(owner->id, kNotifyMessage,
-                                      status << 16 | data[0] << 8 | data[1], 0, 0,
-                                      owner->notifyContext);
-                    }
-                    result = 0;
-                    switch (status & 0xf0) {
-                    case kMidiNoteOff:
-                        message[1] = readByte(track);
-                        message[2] = readByte(track);
-                        FUN_00ee4c50(track, message, false);
-                        break;
-                    case kMidiNoteOn:
-                        message[1] = readByte(track);
-                        message[2] = readByte(track);
-                        FUN_00ee4c50(track, message, true);
-                        break;
-                    case kMidiKeyPressure:
-                        message[1] = readByte(track);
-                        message[2] = readByte(track);
-                        keyPressure(track, message);
-                        break;
-                    case kMidiControlChange:
-                        message[1] = readByte(track);
-                        message[2] = readByte(track);
-                        result = FUN_00ee5010(track, message);
-                        break;
-                    case kMidiProgramChange:
-                        message[1] = readByte(track);
-                        programChange(track, message);
-                        break;
-                    case kMidiChannelPressure:
-                        message[1] = readByte(track);
-                        channelPressure(track, message);
-                        break;
-                    case kMidiPitchBend:
-                        message[1] = readByte(track);
-                        message[2] = readByte(track);
-                        FUN_00ee5650(track, message);
-                        break;
-                    case kMidiMeta:
-                        type = readByte(track);
-                        length = readVariable(track);
-                        data = reinterpret_cast<const u8 *>(track->address) + track->position;
-                        track->position += length;
-                        switch (type) {
-                        case kMetaMarker:
-                            if (length && data[length - 1] == '[') {
-                                name = 0;
-                                count = 0;
-                                if (data[0] == '?') {
-                                    name = reinterpret_cast<const char *>(data + 1);
-                                    length -= 2;
-                                } else {
-                                    for (text = data; isDigit(*text); ++text)
-                                        count = count * 10 + (*text - '0');
-                                    length = 0;
-                                }
-                                TRACK_TRACE(track, D_15c3165, data);
-                                result = pushLoop(track, count, name, length);
-                            } else if (data[0] == ']') {
-                                TRACK_TRACE(track, D_15c3187, data);
-                                result = FUN_00ee0190(track, 0);
-                            } else if (track->player.owner->notify) {
-                                owner = track->player.owner;
-                                owner->notify(owner->id, kNotifyData, 0, 0,
-                                              reinterpret_cast<const char *>(data),
-                                              owner->notifyContext);
-                            }
-                            break;
-                        case kMetaEnd:
-                            TRACK_TRACE(track, D_15c31a7);
-                            track->ended = 1;
-                            break;
-                        case kMetaTempo:
-                            TRACK_TRACE(track, D_15c31bd, midiTempo(data));
-                            tempo = midiTempo(data);
-                            track->midi.tick = f32(tempo) / track->midi.division;
-                            break;
-                        }
-                        break;
-                    default:
-                        ++track->position;
-                        result = FUN_00ee0540(-8, 0, 2555, D_15c31d6, status);
-                        break;
-                    }
-                    if (result < 0 || track->ended || track->length <= u64(track->position)) {
+                    if (playMessage(track) < 0 || track->ended ||
+                        track->length <= u64(track->position)) {
                         track->ended = 1;
                         playing = false;
                         break;
@@ -2240,66 +2302,7 @@ int FUN_00ee10d0(Track00ee5770 *track, f32 rate) /* derived name */
                     track->wait -= elapsed;
                 break;
             case kKindSent:
-                messages = track->player.owner->messages;
-                if (!messages)
-                    break;
-                FUN_00f00ae0(messages, &size);
-                while (size != 0) {
-                    State00f00ae0 state;
-                    SNDX_SPIN_LOCK(&messages->lock);
-                    FUN_00f01b30(messages, 0, &state);
-                    count = smaller(state.room, 1);
-                    if (count)
-                        FUN_00ed1a40(message, state.data, count);
-                    sndxSpinUnlock(&messages->lock);
-                    kind = message[0] & 0xf0;
-                    if (kind == kMidiNoteOff) {
-                        if (size < 3)
-                            break;
-                        FUN_00f00e10(messages, message, 3);
-                        FUN_00ee4c50(track, message, false);
-                    } else if (kind == kMidiNoteOn) {
-                        if (size < 3)
-                            break;
-                        FUN_00f00e10(messages, message, 3);
-                        FUN_00ee4c50(track, message, true);
-                    } else if (kind == kMidiKeyPressure) {
-                        if (size < 3)
-                            break;
-                        FUN_00f00e10(messages, message, 3);
-                        keyPressure(track, message);
-                    } else if (kind == kMidiControlChange) {
-                        if (size < 3)
-                            break;
-                        FUN_00f00e10(messages, message, 3);
-                        if (FUN_00ee5010(track, message) < 0) {
-                            track->ended = 1;
-                            playing = false;
-                            break;
-                        }
-                    } else if (kind == kMidiProgramChange) {
-                        if (size < 2)
-                            break;
-                        FUN_00f00e10(messages, message, 2);
-                        programChange(track, message);
-                    } else if (kind == kMidiChannelPressure) {
-                        if (size < 2)
-                            break;
-                        FUN_00f00e10(messages, message, 2);
-                        channelPressure(track, message);
-                    } else if (kind == kMidiPitchBend) {
-                        if (size < 3)
-                            break;
-                        FUN_00f00e10(messages, message, 3);
-                        FUN_00ee5650(track, message);
-                    } else {
-                        FUN_00f00cf0(messages, 1);
-                    }
-                    FUN_00f00ae0(messages, &size);
-                }
-                if (playing && messages->queued == 0 && messages->markCount == 0 &&
-                    messages->unknown3a)
-                    track->ended = 1;
+                playSentMessages(track);
                 break;
             }
             track->address = 0;

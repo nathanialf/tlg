@@ -31,24 +31,18 @@ static inline Shorts00f0f040 argumentShorts(const Argument00f0f040 *argument) /*
 
 /* derived names: the argument at `index` from the end as a whole number, `fallback` when the
  * list has no such argument: in line in FUN_00ee5d20 (0xee5d63; 0xee5ee4, 0xee604e) */
-void argumentUnsigned(const ArgumentList00f0f040 *list, u32 index, u32 fallback,
-                      u32 *out) /* derived name */
+u32 argumentUnsigned(const ArgumentList00f0f040 *list, u32 index, u32 fallback) /* derived name */
 {
-    if (index >= list->count) {
-        *out = fallback;
-        return;
-    }
-    *out = (u32)argumentNumber(&list->arguments[list->count - 1 - index]);
+    if (index >= list->count)
+        return fallback;
+    return (u32)argumentNumber(&list->arguments[list->count - 1 - index]);
 }
 
-void argumentSigned(const ArgumentList00f0f040 *list, u32 index, s32 fallback,
-                    s32 *out) /* derived name */
+s32 argumentSigned(const ArgumentList00f0f040 *list, u32 index, s32 fallback) /* derived name */
 {
-    if (index >= list->count) {
-        *out = fallback;
-        return;
-    }
-    *out = (s32)argumentNumber(&list->arguments[list->count - 1 - index]);
+    if (index >= list->count)
+        return fallback;
+    return (s32)argumentNumber(&list->arguments[list->count - 1 - index]);
 }
 
 /* derived name: the argument at `index` from the end as two 16-bit numbers,

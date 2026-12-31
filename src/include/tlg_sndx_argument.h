@@ -54,37 +54,8 @@ static inline bool isDigit(char c) /* derived name */
 }
 
 /* derived name: the number a text starts with: blanks, a sign, digits and a
- * fraction */
-static inline f32 parseNumber(const char *text) /* derived name */
-{
-    f32 sign = 1.0f;
-    while (*text == ' ' || *text == '\t')
-        ++text;
-    if (*text == '+') {
-        ++text;
-    } else if (*text == '-') {
-        sign = -1.0f;
-        ++text;
-    }
-    f32 value = 0.0f;
-    for (;;) {
-        if (!isDigit(*text)) {
-            if (*text == '.') {
-                ++text;
-                f32 scale = 0.1f;
-                while (isDigit(*text)) {
-                    value += scale * (*text - '0');
-                    scale *= 0.1f;
-                    ++text;
-                }
-            }
-            break;
-        }
-        value = value * 10.0f + (*text - '0');
-        ++text;
-    }
-    return sign * value;
-}
+ * fraction (sndx_string.cpp) */
+f32 parseNumber(const char *text); /* derived name */
 
 /* derived name: an argument as a number, a text read as one */
 static inline f32 argumentNumber(const Argument00f0f040 *argument) /* derived name */
@@ -93,8 +64,8 @@ static inline f32 argumentNumber(const Argument00f0f040 *argument) /* derived na
 }
 
 /* derived names: the argument at `index` from the end as a whole number (leaf_00f0f040.cpp) */
-void argumentUnsigned(const ArgumentList00f0f040 *list, u32 index, u32 fallback, u32 *out);
-void argumentSigned(const ArgumentList00f0f040 *list, u32 index, s32 fallback, s32 *out);
+u32 argumentUnsigned(const ArgumentList00f0f040 *list, u32 index, u32 fallback);
+s32 argumentSigned(const ArgumentList00f0f040 *list, u32 index, s32 fallback);
 
 /* derived name: the runtime's snprintf (leaf_00ed2c10.cpp) */
 void FUN_00ed2c10(char *buffer, size_t size, const char *format, ...);

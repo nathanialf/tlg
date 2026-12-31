@@ -326,6 +326,25 @@ void FUN_00f00cf0(Object00f00860 *object, u64 count) /* derived name */
 
 void FUN_00ed1a40(void *buffer, const void *data, u64 size); /* derived name (leaf_00ed1a40.cpp) */
 
+/* derived name: up to `count` bytes of the stream looked at without taking them, under its lock:
+ * FUN_00f00e10's steps up to its copy (0xee1256 to 0xee1301 in FUN_00ee10d0) */
+void peekStream(Object00f00860 *object, u8 *destination, u64 count) /* derived name */
+{
+    if (!object)
+        return;
+    SNDX_SPIN_LOCK(&object->lock);
+    for (u32 done = 0; done < count;) {
+        State00f00ae0 state;
+        FUN_00f01b30(object, done, &state);
+        const u32 step = smaller(state.room, count - done);
+        if (!step)
+            break;
+        FUN_00ed1a40(destination + done, state.data, step);
+        done += step;
+    }
+    sndxSpinUnlock(&object->lock);
+}
+
 /* derived name: up to `count` bytes read out of the stream into
  * `destination` under its lock, a run at a time: the state at the bytes
  * read so far (FUN_00f01b30), its run copied and taken off what is queued
