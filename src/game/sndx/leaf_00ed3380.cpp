@@ -133,6 +133,29 @@ void FUN_00ed3380(Settings00ed3380 *settings, const char *key, const char *fallb
         copyName(name, fallback, 8);
 }
 
+/* derived name: a block cleared by its address's and size's alignment, as tlg_game_memory.h's
+ * clearMemory does it (the base holds it in line at its user: 0xec3e35 in FUN_00ec3d00) */
+void sndxClear(void *memory, u64 size) /* derived name */
+{
+    u64 alignment = reinterpret_cast<u64>(memory) | size;
+    if ((alignment & 3) == 0) {
+        u32 *words = static_cast<u32 *>(memory);
+        for (u64 i = 0; i < size / 4; i++) {
+            words[i] = 0;
+        }
+    } else if (alignment & 1) {
+        u8 *bytes = static_cast<u8 *>(memory);
+        for (u64 i = 0; i < size; i++) {
+            bytes[i] = 0;
+        }
+    } else {
+        u16 *halves = static_cast<u16 *>(memory);
+        for (u64 i = 0; i < size / 2; i++) {
+            halves[i] = 0;
+        }
+    }
+}
+
 /* derived name: `bytes` of the arena, zeroed: null while it only measures */
 void *sndxArenaTake(SndxArena *arena, u64 bytes) /* derived name */
 {

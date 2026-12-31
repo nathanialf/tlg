@@ -247,9 +247,16 @@ struct Owner00edd500 { /* derived name */
      * turns (FUN_00ee0190); may be null */
     void (*notify)(u32 id, u32 kind, s32 value, u32 unknown3, u32 unknown4, void *context);
     void *notifyContext; /* +0x460 */
-    u8 unknown468[0x10];
+    /* +0x468: derived name: the id of the players a MIDI note makes, by the channel's bank;
+     * negative for the track's own (FUN_00ee4c50, 0xee4dc9) */
+    s32 bankIds[4];
     Loop00ee0190 *loop; /* +0x478: the innermost loop */
-    u8 unknown480[0x70];
+    u8 unknown480[0x62];
+    /* +0x4e2, +0x4e3: derived names: the MIDI controllers `notify` is told of, both ends in
+     * (kind 0x21, FUN_00ee5010, 0xee50a4) */
+    u8 firstController;
+    u8 lastController;
+    u8 unknown4e4[0xc];
     Scope00f0ab60
         scope; /* +0x4f0: the scope its crossfaders' variables are read in (FUN_00ede120) */
 };

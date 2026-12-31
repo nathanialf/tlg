@@ -26,6 +26,9 @@ void *sndxArenaTake(SndxArena *arena, u64 bytes); /* derived name */
  * (sndxArenaTake without the zeroing; leaf_00ed3380.cpp) */
 void *takeBytes(SndxArena *arena, u64 bytes, u64 align); /* derived name */
 
+/* derived name: a block of the runtime's memory cleared (leaf_00ed3380.cpp) */
+void sndxClear(void *memory, u64 size); /* derived name */
+
 /* derived name: a setting of the runtime's configuration by name, the
  * default when it is not given (leaf_00ed3380.cpp) */
 void FUN_00ed3190(void *config, const char *key, u32 fallback, u32 *value); /* derived name */

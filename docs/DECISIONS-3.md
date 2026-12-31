@@ -885,3 +885,46 @@ only with `hasOwnPatch()` (its second site 0xebf912 in FUN_00ebf860), which puts
 **Source forms excluded.** The body written out twice in the unit (a measurement only: two texts of one function). `invertRows()` over an identity matrix (round 3016S: a blend at the sign where the base has none).
 
 **Decision.** `FORCEINLINE` stands on `inverted()` under D174 (II): the base's bytes show the body in line at four sites at a cost of about twice the limit, which no placement of the body reaches. No compiler change. The mark is this function's alone; it does not license the mark elsewhere.
+
+## D187. `-mllvm -loop-unswitch-threshold=0` on `src/game/sndx/`: the trigger of the decision ahead of D159 is met by FUN_00ec3d00 (2026-12-31)
+
+**The question.** The decision ahead of D159 measured the released pass's own option (lib/Transforms/Scalar/LoopUnswitch.cpp, default 100) on `src/game/sndx/` and did not take it: 0 rows lost, 7 drafts nearer, none equal. Its trigger to revisit: a sndx draft equal with the option and not without it.
+
+**What raised it again (round 2960E, tree e).** A count over the base: of 1,175 short loops in the sound library (0xec18b0 to 0xf15220) 18 still test a register the loop never writes; of 27,311 in the rest of the game, 23. The count does not show that each tested value was unchanging when the pass ran; it is a lead, not the evidence.
+
+**Measured (mini links on the build host, each with a control side without the option and an arm with it on every unit under src/game/sndx/; tags e2962a/b to e2976a/b).**
+
+| | without the option | with it | base |
+|---|---|---|---|
+| FUN_00ec3d00, round 2962E | 2,243 B, 567 instructions, 388 aligned | 2,080 B, 527, 470 | 2,068 B, 528 |
+| FUN_00ec3d00, round 2976E (the text landed here) | 2,224 B, 566, 401 | 2,068 B, 528 of 528, 26 relocations, 0 errors, 0 differing bytes | |
+| FUN_00edd7f0 | 1,178 B, 319, 73 | 719 B, 208, 205 of 206 | 715 B, 206 |
+| FUN_00ee0d50 | 919 B, 204, 142 | 888 B, 199, 198 of 199 | 885 B, 199 |
+| rows of the mini's list | 205 of 208 equal | the same 205, none lost, none moved | |
+
+The three name loops of FUN_00ec3d00 keep the table's test inside them in the base (0xec3f2e, 0xec4132, 0xec430c); the project's rule of D159 splits each in two. Of 77 sndx drafts in the mini 8 are nearer with the option, 1 further (FUN_00ed2db0, 89 to 81 aligned), 68 the same. The option changes 10 functions at the unit stage; none had a row.
+
+**Witness sought against it (round 2962E).** A rowed sndx function with a loop split on an unchanging branch: two rows keep such a test inside a loop (FUN_00ed4ad0, FUN_00efae90), both through an `&&`, which D159's rule leaves alone: they speak for neither side. None found.
+
+**The decision.** Taken: the option goes onto the `src/game/sndx/` line of config/flags.base.txt with the row FUN_00ec3d00, which needs it. It is the released pass's own option and takes the project's own rule (unswitch-03, D159) off a prefix where the base's bytes refuse it; no compiler patch is added, the game's other prefixes keep the rule (14 rows need it there: the same decision). Why one build would have had two thresholds is not shown: the library's units are C files by the executable's own strings (D185) and may have been built by another line of the build.
+
+**Gate.** Landing 2808: every row of the whole module with the option on the prefix.
+
+**Trigger to revisit.** A sndx function whose base bytes show a loop split on an unchanging branch that the released pass at this threshold refuses.
+
+## D188. The sound runtime's clearing function is defined in the runtime's unit: `sndxClear`, first use FUN_00ec3d00 (2026-12-31)
+
+**The question.** FUN_00ec3d00 clears its two rack counts with one 8-byte store (0xec3e35) and then reads each count again behind the stores of a rack's name (0xec414a, 0xec4324), reads slot 1's count again behind the two clears of its tables (0xec42b9), and loads both as one 8-byte value for the fill (0xec441e, split at 0xec443f). With `memset`, or the header's in-line `clearMemory`, written at the clear, the unit proves the counts untouched: the reads are gone and a frame slot is added (rounds 2940E to 2974E).
+
+**Mechanism, read in the compiler (round 2974E).** The arena's calls carry the `tail` mark in the unit; a `memset` brought in line keeps it (lib/Transforms/Utils/InlineFunction.cpp:1100-1126); a `tail` call is taken not to touch a local (lib/Analysis/BasicAliasAnalysis.cpp:771-779). A clear that is a call of a function defined in another unit hands the counts' address out of the unit before the loops.
+
+**Why it is a writer's form and not a device.** The library's units are C files (D185); a C library of that time has no in-line functions in headers: its helpers are functions defined in its own files and brought in line by the link, as `sndxArenaTake` and `takeBytes` already are (config/inlined.base.txt). The clear emits bytes of its own (0xec3e35).
+
+**Measured (mini e2976a/e2976b, side ov2976c1).** With `sndxClear(void *, u64)` (the body of `clearMemory`) defined in leaf_00ed3380.cpp, declared in tlg_sndx_arena.h and called at 0xec3e35: FUN_00ec3d00 2,068 B, 528 of 528 instructions under D187's option, the four addresses above the base's, the extra frame slot gone; without the option 2,224 B, 566, 401 (389 before). 205 of 208 rows equal on both sides, none moved; of the 48 units that see the header, 46 objects identical, the two others the changed units.
+
+**Source forms excluded by links.** `memset` (rounds to 2972E); the in-line `clearMemory` (e2974: no change); the counts and `racks` in one record (t4: no 8-byte read at the fill); `takeBytes` returning a number (t9: the wide read in the wrong loop); `takeBytes` in line in the header (the row FUN_00ed4be0's unit code changes); a clearing function on the tables, where the base has no bytes of a clear (refused: emits nothing).
+
+**The decision.** `sndxClear` stands, `/* derived name */`, with its line in config/inlined.base.txt, called where the base's bytes have a clear. What the bytes at 0xec3e35 do not show: its name, its home among the runtime's files, and that its body is the three-way one rather than a plain `memset`.
+
+**Owed.** The library's other 28 calls of the header's `clearMemory`: each site's unit measured with `sndxClear` (first 0xed5270 and 0xf0a2dc), every row of the unit as the test; the header's function stays where a row needs it.
+

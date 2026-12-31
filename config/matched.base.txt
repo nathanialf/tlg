@@ -16541,3 +16541,5 @@ FUN_003cbcf0 src/game/unknown/leaf_003cbcf0.cpp _Z12FUN_003cbcf0P9lua_State
 FUN_003c6b30 src/game/unknown/leaf_003c6b30.cpp _Z12FUN_003c6b30P9lua_State
 FUN_00ec09f0 src/game/unknown/leaf_00ebf620.cpp _Z12FUN_00ec09f0jj
 FUN_00ee0620 src/game/sndx/leaf_00ee21e0.cpp _Z12FUN_00ee0620P13Track00ee5770i
+FUN_00ec3d00 src/game/sndx/leaf_00ec3d00.cpp _Z12FUN_00ec3d00P9SndxArenaPK19BussFxSetup00ec3d00j
+FUN_00ee4c50 src/game/sndx/leaf_00ee21e0.cpp _Z12FUN_00ee4c50P13Track00ee5770PKhb

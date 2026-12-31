@@ -142,27 +142,23 @@ static const s32 kLoops = 4;   /* derived name */
  * `mov dword [rax-8], 0; mov byte [rax-4], 0x7f; mov byte [rax-3], 0x7f;
  * mov byte [rax-2], 0; mov word [rax], 0` from 0x538 on, 12 bytes apart) */
 struct Channel00ee5650 { /* derived name */
-
-    /* +0x0: written and read a byte at a time (0xee14c1, 0xee4e37; 0xee519c,
-     * 0xee4da6; 0xee5317, 0xee4dbc; 0xee523f, 0xee521b), cleared as one word
-     * (0xee537e) */
-    union {
-        u8 controls[4];  /* derived name */
-        u32 allControls; /* derived name */
-    };
-
-    u8 unknown4;   /* +0x4 */
-    u8 unknown5;   /* +0x5 */
-    s8 unknown6;   /* +0x6: read with its sign (0xee53fc) */
+    u8 program;   /* +0x0: derived name: set by a program change (0xee14c1), the sound (0xee4e37) */
+    u8 bank;      /* +0x1: derived name: which of the owner's ids (0xee519c, 0xee4da6) */
+    u8 soundBank; /* +0x2: derived name: the first word of the sound's key (0xee5317, 0xee4dbc) */
+    u8 data;      /* +0x3: derived name: set, raised and lowered (0xee523f, 0xee51bb, 0xee521b) */
+    u8 volume;    /* +0x4: derived name: controller 7 (0xee5262), of 128 */
+    u8 expression; /* +0x5: derived name: controller 11 (0xee52c2), of 128 */
+    s8 pan;        /* +0x6: derived name: controller 10 less 64 (0xee5291), signed (0xee53fc) */
     s16 pitchBend; /* +0x8: -0x4000 to 0x3ffe */
+    u8 unknowna[0x2];
 };
 
 static const u32 kChannels = 16; /* derived name */
 
 /* derived names: two masks of the MIDI channels, cleared as one (0xee0dcb, 0xee0f09) */
 struct ChannelMasks00ee0d50 { /* derived name */
-    u16 unknown0;             /* +0x0: a bit per channel */
-    u16 unknown2;             /* +0x2: a bit per channel */
+    u16 held; /* +0x0: derived name: a bit per channel, controller 64 (0xee5176, 0xee552d) */
+    u16 mono; /* +0x2: derived name: a bit per channel, controllers 126 and 127 (0xee54e9) */
 };
 
 /* derived names: what a track keeps of a MIDI sequence */
@@ -1362,6 +1358,293 @@ int FUN_00ee22d0(Track00ee5770 *track, float elapsed) /* derived name */
     }
 }
 
+extern const char D_15c3253[]; /* "$%x,$%p,$%p:MIDI_NOTE $%02x,$%02x,$%02x\n" */
+
+static const s32 kControlVolume = 4; /* derived name */
+static const s32 kControlPan = 10;   /* derived name */
+static const u32 kBanks = 4;         /* derived name */
+static const u32 kNotePlayers =
+    32; /* derived name: the most a note makes (rbp-0x130 to rbp-0x30) */
+
+/* derived names: the setup of a player that plays a sound by its key, 0x30 bytes in
+ * FUN_00ee4c50's frame (rbp-0x170 to rbp-0x140) */
+struct NoteSetup00ee4c50 : PlayerSetupHead00edbff0 { /* derived name */
+    SoundKey00ee5950 key;                            /* +0x28 */
+};
+
+static const u32 kChannelPlayers = 0x20000000; /* derived name: the players of a channel */
+
+/* derived names: a channel's settings as the controls they are sent as: the volume by the
+ * expression (0xee4eb7, 0xee5251, 0xee52b6, 0xee53b7), the pan (0xee4ef2, 0xee5299, 0xee53fc) and
+ * the bend (0xee4f08, 0xee544a) */
+static inline float channelVolume(const Channel00ee5650 *state)
+{
+    return float(state->volume) / 128.0f * (float(state->expression) / 128.0f);
+}
+
+static inline float channelPan(const Channel00ee5650 *state)
+{
+    return float(state->pan << 4) / 4096.0f;
+}
+
+static inline float channelBend(const Channel00ee5650 *state)
+{
+    return float(state->pitchBend) / 16384.0f;
+}
+
+/* derived name: a state set on a channel's players (0xee4d8e, 0xee5132, 0xee549a, 0xee550a) */
+static inline void setChannelState(Track00ee5770 *track, u32 channel, int state)
+{
+    SndxStateChange00ede020 change;
+    change.state = state;
+    FUN_00edd7f0(&track->player, channel, FUN_00edd740, &change, kChannelPlayers);
+}
+
+/* derived name: a control set on a channel's players (0xee52ef, 0xee53cd, 0xee5418, 0xee5466) */
+static inline void setChannelControl(Track00ee5770 *track, u32 channel, s32 parameter, float value)
+{
+    Control00ee5c10 control = {parameter, 0.0f, value, 0.0f};
+    FUN_00edd7f0(&track->player, channel, FUN_00eddac0, &control, kChannelPlayers);
+}
+
+/* derived name: a channel made as a MIDI reset leaves it (0xee5324; each turn of FUN_00ee0d50's
+ * two loops) */
+static inline void resetChannel(Track00ee5770 *track, u32 channel)
+{
+    const u16 mask = ~(1 << channel);
+    track->midi.masks.mono &= mask;
+    track->midi.masks.held &= mask;
+    track->midi.channels[channel].program = 0;
+    track->midi.channels[channel].bank = 0;
+    track->midi.channels[channel].soundBank = 0;
+    track->midi.channels[channel].data = 0;
+    track->midi.channels[channel].volume = 0x7f;
+    track->midi.channels[channel].expression = 0x7f;
+    track->midi.channels[channel].pan = 0;
+    track->midi.channels[channel].pitchBend = 0;
+}
+
+/* derived name: a control of a player set at once (0xee4f0d, 0xee4f68, 0xee4fa3) */
+static inline void setControl(Player00edd500 *player, s32 parameter, float value)
+{
+    Control00ee5c10 control = {parameter, 0.0f, value, 0.0f};
+    FUN_00eddac0(player, &control, 0);
+}
+
+/* derived name: a note message of a track, on or off (a velocity of 0 is off too): the key's
+ * players released, unless the channel holds them, or the sound of the channel's bank and program
+ * played with the channel's volume, pan and bend; a channel that sounds one note stops its players
+ * first */
+void FUN_00ee4c50(Track00ee5770 *track, const u8 *message, bool on) /* derived name */
+{
+    u8 status;
+    u8 note;
+    u8 velocity;
+    u32 channel;
+    bool silent;
+    u32 bit;
+    bool off;
+    u32 held;
+    u32 key;
+    status = message[0];
+    note = message[1];
+    velocity = message[2];
+    channel = status & 0xf;
+    TRACK_TRACE(track, D_15c3253, status, note, velocity);
+    silent = !velocity;
+    bit = 1 << channel;
+    off = !on || silent;
+    held = track->midi.masks.held & bit;
+    if (off && held)
+        return;
+    key = channel << 24 | note;
+    if (off) {
+        setPlayersState(track, key, kStateRelease, 0);
+    } else {
+        Player00edd500 *players[kNotePlayers];
+        NoteSetup00ee4c50 setup;
+        const Channel00ee5650 *state;
+        u32 bank;
+        u16 soundBank;
+        u16 level;
+        s32 id;
+        s32 count;
+        s32 i;
+        if (track->midi.masks.mono & bit)
+            setChannelState(track, channel, kStateStop);
+        state = &track->midi.channels[channel];
+        bank = state->bank;
+        if (bank >= kBanks)
+            return;
+        soundBank = state->soundBank;
+        level = velocity << 7;
+        id = track->player.owner->bankIds[bank];
+        if (id < 0)
+            id = track->player.id;
+        setup.size = sizeof(setup);
+        setup.id = id;
+        setup.unknown10 = key;
+        setup.unknown14 = channel;
+        setup.kind = kPlaySound;
+        setup.flags = 0;
+        setup.unknown18 = 0;
+        setup.range = 0;
+        setup.fade = track->fade;
+        setup.key.unknown0 = soundBank;
+        setup.key.first = state->program;
+        setup.key.note = note;
+        setup.key.velocity = level;
+        count = FUN_00edbff0(&track->player, track->player.owner, &setup, players);
+        for (i = 0; i < count; ++i) {
+            Player00edd500 *player;
+            float volume;
+            float pan;
+            float bend;
+            player = players[i];
+            volume = channelVolume(state);
+            pan = channelPan(state);
+            bend = channelBend(state);
+            setControl(player, kControlVolume, volume);
+            setControl(player, kControlPan, pan);
+            setControl(player, kControlPitchBend, bend);
+        }
+    }
+}
+
+extern const char D_15c3220[]; /* "$%x,$%p,$%p:MIDI_CONTROL_CHANGE $%02x,$%02x,$%02x\n" */
+
+static const u32 kStatusControlChange =
+    0xb0;                                  /* derived name: the message's first byte (0xee1328) */
+static const u32 kNotifyController = 0x21; /* derived name */
+static const u32 kNotifyData = 0x23;       /* derived name */
+
+/* derived names: the controllers a track takes, by their numbers in the MIDI standard */
+enum MidiController00ee5010 {
+    kControllerBank = 0,        /* derived name */
+    kControllerData = 6,        /* derived name */
+    kControllerVolume = 7,      /* derived name */
+    kControllerPan = 10,        /* derived name */
+    kControllerExpression = 11, /* derived name */
+    kControllerSoundBank = 32,  /* derived name */
+    kControllerHold = 64,       /* derived name */
+    kControllerDataUp = 96,     /* derived name */
+    kControllerDataDown = 97,   /* derived name */
+    kControllerCommand = 99,    /* derived name */
+    kControllerSoundOff = 120,  /* derived name */
+    kControllerReset = 121,     /* derived name */
+    kControllerNotesOff = 123,  /* derived name */
+    kControllerMono = 126,      /* derived name */
+    kControllerPoly = 127       /* derived name */
+};
+
+/* derived names: what controller 99 asks a track for */
+enum MidiCommand00ee5010 {
+    kMidiLoopBegin = 20, /* derived name: the data its turns (0xee5570) */
+    kMidiNotify = 22,    /* derived name: the data told to the owner (0xee51f9) */
+    kMidiLoopEnd = 30    /* derived name (0xee553a) */
+};
+
+/* derived name: a control change message of a track: told to the owner where it asks for the
+ * controller, then kept in the channel and sent on to its players */
+// NONMATCHING: unit alone, not linked: 1517 bytes against 1588, 336
+// instructions against 353 (nops apart), 196 of them the base's.
+// The last bound is compared with the controller widened again in the base (0xee50b7) and the owner's
+// function is held in another register (0xee50bf), which moves the status and the value.
+// The channel that is reset is a second value there (0xee5324), its volume read back (0xee53b7).
+int FUN_00ee5010(Track00ee5770 *track, const u8 *message) /* derived name */
+{
+    u8 status;
+    u8 controller;
+    u8 value;
+    u32 channel;
+    const Owner00edd500 *owner;
+    status = message[0];
+    controller = message[1];
+    value = message[2];
+    TRACK_TRACE(track, D_15c3220, status, controller, value);
+    channel = status & 0xf;
+    owner = track->player.owner;
+    if (owner->firstController <= controller && controller <= owner->lastController &&
+        owner->notify)
+        owner->notify(owner->id, kNotifyController,
+                      controller << 8 | (kStatusControlChange | channel) << 16 | value, 0, 0,
+                      owner->notifyContext);
+    switch (controller) {
+    case kControllerBank:
+        track->midi.channels[channel].bank = value;
+        break;
+    case kControllerData:
+        track->midi.channels[channel].data = value;
+        break;
+    case kControllerVolume:
+        track->midi.channels[channel].volume = value;
+        setChannelControl(track, channel, kControlVolume,
+                          channelVolume(&track->midi.channels[channel]));
+        break;
+    case kControllerPan:
+        track->midi.channels[channel].pan = value - 64;
+        setChannelControl(track, channel, kControlPan, channelPan(&track->midi.channels[channel]));
+        break;
+    case kControllerExpression:
+        track->midi.channels[channel].expression = value;
+        setChannelControl(track, channel, kControlVolume,
+                          channelVolume(&track->midi.channels[channel]));
+        break;
+    case kControllerSoundBank:
+        track->midi.channels[channel].soundBank = value;
+        break;
+    case kControllerHold:
+        if (value >= 64) {
+            track->midi.masks.held |= 1 << channel;
+        } else {
+            setChannelState(track, channel, kStateRelease);
+            track->midi.masks.held &= ~(1 << channel);
+        }
+        break;
+    case kControllerDataUp:
+        ++track->midi.channels[channel].data;
+        break;
+    case kControllerDataDown:
+        --track->midi.channels[channel].data;
+        break;
+    case kControllerCommand:
+        switch (value) {
+        case kMidiLoopBegin:
+            return pushLoop(track, track->midi.channels[channel].data);
+        case kMidiNotify:
+            owner = track->player.owner;
+            if (owner->notify)
+                owner->notify(owner->id, kNotifyData, track->midi.channels[channel].data, 0, 0,
+                              owner->notifyContext);
+            break;
+        case kMidiLoopEnd:
+            return FUN_00ee0190(track, 0);
+        }
+        break;
+    case kControllerSoundOff:
+        setChannelState(track, channel, kStateStop);
+        break;
+    case kControllerReset:
+        resetChannel(track, channel);
+        setChannelControl(track, channel, kControlVolume,
+                          channelVolume(&track->midi.channels[channel]));
+        setChannelControl(track, channel, kControlPan, channelPan(&track->midi.channels[channel]));
+        setChannelControl(track, channel, kControlPitchBend,
+                          channelBend(&track->midi.channels[channel]));
+        break;
+    case kControllerNotesOff:
+        setChannelState(track, channel, kStateRelease);
+        break;
+    case kControllerMono:
+        track->midi.masks.mono |= 1 << channel;
+        break;
+    case kControllerPoly:
+        track->midi.masks.mono &= ~(1 << channel);
+        break;
+    }
+    return 0;
+}
+
 extern const char D_15c386e[]; /* the report of a marker out of range */
 extern const char D_15c3890[]; /* the report of a range out of the sequence */
 
@@ -1383,16 +1666,8 @@ static const u32 kBlockMarkers = 4; /* derived name */
 /* derived name: the track's channels made as a MIDI reset leaves them */
 static inline void resetChannels(Track00ee5770 *track)
 {
-    for (u32 i = 0; i < kChannels; ++i) {
-        const u16 mask = ~(1 << i);
-        track->midi.masks.unknown2 &= mask;
-        track->midi.masks.unknown0 &= mask;
-        track->midi.channels[i].allControls = 0;
-        track->midi.channels[i].unknown4 = 0x7f;
-        track->midi.channels[i].unknown5 = 0x7f;
-        track->midi.channels[i].unknown6 = 0;
-        track->midi.channels[i].pitchBend = 0;
-    }
+    for (u32 i = 0; i < kChannels; ++i)
+        resetChannel(track, i);
 }
 
 /* derived name: a track made ready for what it is started with: nothing of
