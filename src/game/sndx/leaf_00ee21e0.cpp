@@ -142,31 +142,43 @@ static const s32 kLoops = 4;   /* derived name */
  * `mov dword [rax-8], 0; mov byte [rax-4], 0x7f; mov byte [rax-3], 0x7f;
  * mov byte [rax-2], 0; mov word [rax], 0` from 0x538 on, 12 bytes apart) */
 struct Channel00ee5650 { /* derived name */
-    u32 unknown0;        /* +0x0 */
-    u8 unknown4;         /* +0x4 */
-    u8 unknown5;         /* +0x5 */
-    u8 unknown6;         /* +0x6 */
-    s16 pitchBend;       /* +0x8: -0x4000 to 0x3ffe */
+
+    /* +0x0: written and read a byte at a time (0xee14c1, 0xee4e37; 0xee519c,
+     * 0xee4da6; 0xee5317, 0xee4dbc; 0xee523f, 0xee521b), cleared as one word
+     * (0xee537e) */
+    union {
+        u8 controls[4];  /* derived name */
+        u32 allControls; /* derived name */
+    };
+
+    u8 unknown4;   /* +0x4 */
+    u8 unknown5;   /* +0x5 */
+    s8 unknown6;   /* +0x6: read with its sign (0xee53fc) */
+    s16 pitchBend; /* +0x8: -0x4000 to 0x3ffe */
 };
 
 static const u32 kChannels = 16; /* derived name */
+
+/* derived names: two masks of the MIDI channels, cleared as one (0xee0dcb, 0xee0f09) */
+struct ChannelMasks00ee0d50 { /* derived name */
+    u16 unknown0;             /* +0x0: a bit per channel */
+    u16 unknown2;             /* +0x2: a bit per channel */
+};
 
 /* derived names: what a track keeps of a MIDI sequence */
 struct Midi00ee0d50 {                    /* derived name */
     u8 unknown0;                         /* +0x0 */
     u16 division;                        /* +0x2: the sequence's ticks per beat */
     float tick;                          /* +0x4: 500000 over the division */
-    u16 unknown8;                        /* +0x8: a bit per channel */
-    u16 unknowna;                        /* +0xa: a bit per channel */
+    ChannelMasks00ee0d50 masks;          /* +0x8 */
     Channel00ee5650 channels[kChannels]; /* +0xc */
 };
 
-/* derived names: what a track keeps of a stream; only what FUN_00ee0d50
- * clears is traced */
+/* derived names: what a track keeps of a stream */
 struct Stream00ee0d50 { /* derived name */
     float levels[4];    /* set by SFX_LET (0xee4c3b) */
-    u8 unknown10[0x20];
-    u32 unknown30; /* +0x30 */
+    u32 values[8];      /* +0x10 (0xee0afc, 0xee0b22, 0xee0b64, 0xee0b8b) */
+    u32 valuesSet;      /* +0x30: a bit for each of `values` written (0xee0b32, 0xee0b9b) */
 };
 
 /* derived names: a track playing a sequence: a player (its owner named in
@@ -1191,9 +1203,9 @@ static inline void resetChannels(Track00ee5770 *track)
 {
     for (u32 i = 0; i < kChannels; ++i) {
         const u16 mask = ~(1 << i);
-        track->midi.unknowna &= mask;
-        track->midi.unknown8 &= mask;
-        track->midi.channels[i].unknown0 = 0;
+        track->midi.masks.unknown2 &= mask;
+        track->midi.masks.unknown0 &= mask;
+        track->midi.channels[i].allControls = 0;
         track->midi.channels[i].unknown4 = 0x7f;
         track->midi.channels[i].unknown5 = 0x7f;
         track->midi.channels[i].unknown6 = 0;
@@ -1206,14 +1218,12 @@ static inline void resetChannels(Track00ee5770 *track)
  * object: a MIDI sequence's division and tick, a stream's markers (lines
  * 260 and 265 report a marker out of range and a range out of the
  * sequence); line 216 reports a missing sequence */
-// NONMATCHING: 15/203, 903 bytes against 885 (four compiles); the blocks and tests are in the base's order. In the
-// base's order: (1) kind 1: the base stores the division (word), the tick (dword) and the two masks (one dword)
-// apart (0xee0db8); here the division, the tick and the first mask are one qword store; (2) the channel loop's mask
-// is in ebx in the base (rbx saved for it), here in a scratch register; (3) the stream's word at +0x30 is stored
-// through the cleared block's address in the base (`mov dword [rax+0x30], 0`, 0xee0fb4), here from the track;
-// (4) the base tests `range` inside the block loop on every pass (0xee0fe4); here the loop is copied on it
-// (LoopUnswitch: the unit's budget, cookbook 830; the functions of the file between 0xee0540 and here are not
-// written).
+// NONMATCHING: 919 bytes against 885, 204 instructions against 199, 142 of them the base's; the
+// blocks and tests are in the base's order. (1) The channel loops' mask is in ebx in the base (rbx
+// saved for it), here in a scratch register; (2) the stream's word at +0x30 is stored through the
+// cleared block's address in the base (`mov dword [rax+0x30], 0`, 0xee0fb4), here from the track;
+// (3) the base tests `range` inside the block loop on every pass (0xee0fe4), here the loop is
+// copied on it; (4) the base reads the block's count (0xee0fe9) ahead of the range's ends.
 int FUN_00ee0d50(Track00ee5770 *track, const PlayerSetup00edd0c0 *start) /* derived name */
 {
     const Range00ee0d50 *range = start->range;
@@ -1244,7 +1254,7 @@ int FUN_00ee0d50(Track00ee5770 *track, const PlayerSetup00edd0c0 *start) /* deri
         case 0:
             track->kind = 0;
             clearMemory(track->stream.levels, sizeof track->stream.levels);
-            track->stream.unknown30 = 0;
+            track->stream.valuesSet = 0;
             if (sequence->flags & 1) {
                 const Block00ee2250 *block = &sequence->chain;
                 while (block) {
@@ -1257,9 +1267,10 @@ int FUN_00ee0d50(Track00ee5770 *track, const PlayerSetup00edd0c0 *start) /* deri
                                       table->markers + reinterpret_cast<s64>(&table->markers))
                                 : 0;
                         if (range) {
+                            const s32 count = table->count;
                             const s32 first = range->first;
                             const s32 last = range->last;
-                            if (table->count <= first || table->count <= last)
+                            if (count <= first || count <= last)
                                 return FUN_00ee0540(-7, 0, 260, D_15c386e, first, last);
                             position = first >= 0 ? markers[first].position : 0;
                             if (last >= 0)
@@ -1280,8 +1291,7 @@ int FUN_00ee0d50(Track00ee5770 *track, const PlayerSetup00edd0c0 *start) /* deri
             const u16 division = sequence->unknown6;
             track->midi.division = division;
             track->midi.tick = 500000.0f / float(division);
-            track->midi.unknown8 = 0;
-            track->midi.unknowna = 0;
+            track->midi.masks = ChannelMasks00ee0d50();
             resetChannels(track);
             break;
         }
@@ -1304,8 +1314,7 @@ int FUN_00ee0d50(Track00ee5770 *track, const PlayerSetup00edd0c0 *start) /* deri
         track->midi.unknown0 = 0;
         track->midi.division = 0;
         track->midi.tick = 0.0f;
-        track->midi.unknown8 = 0;
-        track->midi.unknowna = 0;
+        track->midi.masks = ChannelMasks00ee0d50();
         resetChannels(track);
         track->start = 0;
         track->length = 0;
