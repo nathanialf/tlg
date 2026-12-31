@@ -95,8 +95,9 @@ static inline int sndxResourceSetUserDataLocked(u32 handle, void *userData) /* d
         return -3;
     int done = FUN_00eff2a0(handle, false, D_15c3e6a, &entry);
     if (done >= 0) {
-        entry->userData = (u64)userData;
-        sndxResourceRelease(entry);
+        Entry05a8e0d8 *const found = entry;
+        found->userData = userData;
+        sndxResourceRelease(found);
         done = 0;
     }
     if (sndxLeave(current, next) != 0)

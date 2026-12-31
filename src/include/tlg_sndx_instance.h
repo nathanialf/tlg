@@ -72,7 +72,7 @@ struct SndxInstance05a8e008 { /* derived name */
      * with its +0x14 */
     u8 unknownF3;
     u8 unknownF4[0x2];
-    u8 unknownF6;
+    u8 unknownF6; /* +0xf6: 1 once a transition starts (0xee7cde) */
     u8 unknownF7;
     u8 unknownF8;
     u8 unknownF9; /* +0xf9: set by bit 1 of the setting's flags */

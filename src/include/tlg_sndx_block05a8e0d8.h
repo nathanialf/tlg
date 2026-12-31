@@ -93,7 +93,10 @@ struct Object00efb0a0 { /* derived name */
     u8 unknown5c[0x14];
     s32 *sequences;    /* +0x70: each sequence's place, an offset from its own slot (0: none) */
     u32 sequenceCount; /* +0x78 */
-    u8 unknown7c[0x34];
+    u8 unknown7c[0x4];
+    s32 *transitions;    /* +0x80: each transition's place, an offset from its own slot (0: none) */
+    u32 transitionCount; /* +0x88 */
+    u8 unknown8c[0x24];
     Section00efb8e0 *section; /* +0xb0: named entries FUN_00efb8e0 finds by name */
     /* its items in two groups: each group's names (FUN_00eff460 finds an
      * item's place by name) and its items in the order of their keys */
@@ -154,7 +157,7 @@ struct Entry05a8e0d8 { /* derived name */
     u8 unknown84[0x4];
     /* +0x88: sceSndxResourceSetUserData's; a number: its store leaves the entry's own
      * pointer known (0xedf5fc is the one read of it, 0xedf60d and 0xedf614 use it) */
-    u64 userData;
+    void *userData;
     u8 unknown90[0x10];
     Object00efb0a0 *object; /* +0xa0: what the resource holds once it is registered */
     Object00efb0a0 own;     /* +0xa8: its own object (the one at +0xa0 may be another's) */

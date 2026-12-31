@@ -14,10 +14,9 @@ static const u32 kTraceObject = 0x80000; /* derived name */
 /* derived name: a player stopped (slot 12 of the players' functions, the word
  * at 0x57ad8c0): off its list, its nodes and its ramps, with the ramps on top
  * of them, given back to the free lists, under the players' lock; returns 0 */
-// NONMATCHING: in the diagnostic, not linked, D_5a8e0a8 made local: 589 bytes against 573, 139
-// instructions against 138, 134 of them the base's. Left are the lock's lines alone (0xee81c7 to
-// 0xee8245): its two tries, joined in the base as in FUN_00ee7a90. The unit alone, not linked:
-// 636 bytes, 148 instructions, 84 aligned
+// NONMATCHING: linked: 557 bytes against 573, 143 instructions against 146, 127 aligned; the
+// lock's lines are the base's. Left are the two list loops: the base tests again at the bottom of
+// each (0xee82d3, 0xee8385) and reads D_5a8e0a8 ahead of the first (0xee828d), ours reads it inside
 int FUN_00ee81b0(Player00ef0800 *player) /* derived name */
 {
     sndxSpinLock(&D_5a8e0a0);

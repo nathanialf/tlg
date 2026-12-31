@@ -73,7 +73,8 @@ struct Evaluator00eeaed0 {  /* derived name */
     /* +0x38: not traced; not an array (FUN_00ee0620's result, whose address
      * it passes, is the nearer of the two to the stack guard: an evaluator
      * holding an array would be put there, 0xee0691) */
-    void *unknown38;
+    u32 frameCount; /* the dword FUN_00ee7b70 writes (0xee7da8) */
+    u32 unknown3c;
     void *context; /* +0x40 */
 };
 
@@ -150,9 +151,14 @@ struct Object00ef01f0 {   /* derived name */
 
 /* derived names: a track of the player, 0x130 bytes, its values at +0x1c */
 struct Track00ef0050 { /* derived name */
-    u8 unknown0[0x1c];
+    char name[0x10];   /* +0x0: "Track%d" */
+    u8 unknown10;
+    u8 unknown11[0x3];
+    s32 unknown14;
+    u8 unknown18[0x4];
     Object00ef01f0 values; /* +0x1c */
-    u8 unknown30[0x130 - 0x30];
+    u8 unknown30[0x12c - 0x30];
+    s32 unknown12c;
 };
 
 struct Node00ef0050;
@@ -175,7 +181,8 @@ struct Node00ef0050 {      /* derived name */
     u8 unknown3c[0x42 - 0x3c];
     u16 id; /* +0x42 */
     u8 unknown44[0x100 - 0x44];
-    Object00ef01f0 values; /* +0x100 */
+    Object00ef01f0 values;        /* +0x100 */
+    u8 unknown118[0x210 - 0x118]; /* a node is 0x210 bytes (0xee77aa, 0xee799d) */
 };
 
 struct Ramp00ef0280;
@@ -204,12 +211,26 @@ struct Ramp00ef0280 {          /* derived name */
     float to;        /* +0x48 */
 };
 
+struct Player00ef0800;
+
+/* derived names: a link of a list of these players (0xee8247) */
+struct PlayerLink00ef0800 {   /* derived name */
+    PlayerLink00ef0800 *next; /* +0x0 */
+    PlayerLink00ef0800 *prev; /* +0x8 */
+    Player00ef0800 *player;   /* +0x10 */
+};
+
 /* derived names: the object at 0x5a8e0a8: the nodes not in use at +0x0
  * (0xee82be), the ramps not in use at +0x18, 32 levels at +0x5c */
 struct Bus05a8e0a8 {            /* derived name */
     NodeLink00ef0050 freeNodes; /* +0x0 */
     RampLink00ef0280 freeRamps; /* +0x18 */
-    u8 unknown30[0x5c - 0x30];
+    PlayerLink00ef0800 players; /* +0x30: the players started (0xee8118) */
+    u8 unknown48[0x4];
+    u32 playerCount;  /* +0x4c: how many players (0xee788c) */
+    u32 trackCount;   /* +0x50: how many tracks a player has (0xee7e6d, 0xee7ef1) */
+    u32 nodeCount;    /* +0x54: how many nodes (0xee789a) */
+    u32 rampCount;    /* +0x58: how many ramps (0xee78a1) */
     float levels[32]; /* +0x5c */
 };
 
@@ -224,13 +245,36 @@ static inline void rampFree(RampLink00ef0280 *free, Ramp00ef0280 *ramp) /* deriv
     linkMove(free, &ramp->link);
 }
 
-struct Player00ef0800;
+/* derived names: an action of a transition and a transition, as a resource holds them */
+struct Action00ee7b70 { /* derived name */
+    u32 flags;          /* +0x0: 2: its slot starts silent (0xee80e7) */
+    u32 slot;           /* +0x4 */
+};
 
-/* derived names: a link of a list of these players (0xee8247) */
-struct PlayerLink00ef0800 {   /* derived name */
-    PlayerLink00ef0800 *next; /* +0x0 */
-    PlayerLink00ef0800 *prev; /* +0x8 */
-    Player00ef0800 *player;   /* +0x10 */
+struct Transition00ee7b70 { /* derived name */
+    u32 flags;              /* +0x0: 2: its player stops at state 3 (0xee7c4d) */
+    u8 unknown4[0x18];
+    u32 actionCount; /* +0x1c */
+    s32 actions[];   /* +0x20: each action's place, an offset from its own slot (0: none) */
+};
+
+/* derived name: a player's tempo; four of them, the first in use (0xee7f09) */
+struct Tempo00ee7b70 { /* derived name */
+    bool active;       /* +0x0 */
+    f32 tempo;         /* +0x4: 120 */
+    u32 beats;         /* +0x8: 4 */
+    u32 unit;          /* +0xc: 4 */
+    s64 beatTime;      /* +0x10: a beat at 120 in microseconds */
+    u64 unknown18;
+    u64 unknown20;
+    u32 position[3]; /* +0x28: cleared as one block (0xee7f52) */
+    u8 unknown34[0x4];
+};
+
+/* derived name: four of a player's, one each 0x58 bytes, only the first byte written (0xee8065) */
+struct Unknown00ee7b70 { /* derived name */
+    bool active;
+    u8 unknown1[0x57];
 };
 
 /* derived names: the player whose parameters FUN_00ef0050 sets and
@@ -241,23 +285,36 @@ struct Player00ef0800 {          /* derived name */
     SndxInstance05a8e008 *owner; /* +0x0 */
     u8 unknown8[0xa0 - 0x8];
     Object00efb0a0 *object; /* +0xa0 */
-    u8 unknownA8[0x3f0 - 0xa8];
-    PlayerLink00ef0800 link; /* +0x3f0: taken off its list as it stops (FUN_00ee81b0) */
-    u8 unknown408[0x8];
+    u8 unknownA8[0x4];
+    u32 sound; /* +0xac: the kind and index of what it plays */
+    u8 unknownB0[0x8];
+    u32 flags; /* +0xb8: bit 1: state 3 stops at it */
+    u8 unknownBC[0x3f0 - 0xbc];
+    PlayerLink00ef0800 link;     /* +0x3f0: taken off its list as it stops (FUN_00ee81b0) */
+    s64 place;                   /* +0x408: its transition's place in the resource's data */
     Evaluator00eeaed0 evaluator; /* +0x410 */
     float levels[8];             /* +0x458 */
     Frame00eeaed0 frames[4];     /* +0x478 */
-    u8 unknown4b8[0x4];
+    u8 unknown4b8;
+    bool stops;    /* +0x4b9: its transition's flag 2 */
+    u8 trackCount; /* +0x4ba */
+    u8 unknown4bb;
     u8 frame; /* +0x4bc: the frame in use */
-    u8 unknown4bd[0x4c8 - 0x4bd];
-    NodeLink00ef0050 nodes; /* +0x4c8 */
-    RampLink00ef0280 ramps; /* +0x4e0: the ramps in progress */
-    Track00ef0050 *tracks;  /* +0x4f8 */
-    u8 unknown500[0x740 - 0x500];
-    Group00ef0800 groups[4]; /* +0x740 */
-    u8 unknown860[0x968 - 0x860];
-    u32 silent[8];     /* +0x968: a bit for each index whose value is 0 */
-    u32 slotGroups[1]; /* +0x988, a nibble per slot */
+    u8 unknown4bd;
+    u16 unknown4be;
+    s32 unknown4c0;
+    s32 unknown4c4;
+    NodeLink00ef0050 nodes;        /* +0x4c8 */
+    RampLink00ef0280 ramps;        /* +0x4e0: the ramps in progress */
+    Track00ef0050 *tracks;         /* +0x4f8 */
+    Tempo00ee7b70 tempos[4];       /* +0x500 */
+    Unknown00ee7b70 unknown5e0[4]; /* +0x5e0 */
+    Group00ef0800 groups[4];       /* +0x740 */
+    u64 unknown860;
+    f32 unknown868[32];
+    f32 unknown8e8[32];
+    u32 silent[8];      /* +0x968: a bit for each index whose value is 0 */
+    u32 slotGroups[32]; /* +0x988, a nibble per slot */
 
     /* derived names: what a text evaluates to in the frame in use. Six
      * sites of the base have this sequence (the result set to the fallback
