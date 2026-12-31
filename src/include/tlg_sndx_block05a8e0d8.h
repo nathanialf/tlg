@@ -76,7 +76,9 @@ struct Object00efb0a0 { /* derived name */
     const Entry05a8e0d8 *handle;
     u8 hasRequests; /* +0x10: FUN_00efbf40 asks it for a request only when set */
     u8 unknown11[0x3];
-    s32 users;   /* +0x14: sndxObjectAcquire's */
+    /* +0x14: sndxObjectAcquire's. volatile: other threads change it, and FUN_00edf320 loads it
+     * before it compares it (0xedf553), as it does its file's state */
+    volatile s32 users;
     s32 readers; /* +0x18: sndxReadLock's */
     u8 unknown1c[0x4];
     const u8 *base; /* +0x20: its data, what a place in the resource is counted from */

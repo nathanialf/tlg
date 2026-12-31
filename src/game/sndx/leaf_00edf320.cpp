@@ -22,7 +22,7 @@ int sceSndxResourceSetUserData(u32 handle, void *userData);
  * Returns 0 */
 // NONMATCHING: in the module of src/game/sndx/ 265 of 268 instructions, 107 in place, 202 aligned, 1059 of 1074 bytes
 // (round 2816E). Left: the base keeps the resource's entry (0xedf5e8, rbp-0x40) apart from the setup (0xedf6c0,
-// rbp-0x78), the build lays one over the other; the base loads the object's users before it compares them (0xedf553);
+// rbp-0x78), the build lays one over the other;
 // the base sets the resource call's -3 once ahead of both loops (0xedf5a2), the build inside each
 int FUN_00edf320(Stream00edf040 *self) /* derived name */
 {

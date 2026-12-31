@@ -1,5 +1,6 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_libc.h"
+#include "tlg_sndx_argument.h"
 #include "tlg_sndx_block05a8e0d8.h"
 #include "tlg_sndx_instance.h"
 #include "tlg_sndx_lock.h"
@@ -160,61 +161,41 @@ static inline void writeUnlock(s32 *readers) /* derived name */
     while (sndxCompareAndSwap(readers, -1, 0) != -1) {}
 }
 
-/* derived name: whether a character is a decimal digit */
-static inline bool isDigit(char c) /* derived name */
+/* derived name: a variable taken from the block's free ones, 0 when none is left */
+static inline Variable05aa21e0 *takeVariable() /* derived name */
 {
-    return c >= '0' && c <= '9';
+    Variable05aa21e0 *variable;
+    sndxSpinLock(&D_5aa21e0->lock);
+    variable = D_5aa21e0->free;
+    if (variable) {
+        ++D_5aa21e0->used;
+        D_5aa21e0->free = variable->next;
+        variable->next = 0;
+    }
+    sndxSpinUnlock(&D_5aa21e0->lock);
+    return variable;
 }
 
 /* derived name: whether a text is a number: a sign, digits and a fraction */
 static inline bool isNumber(const char *text) /* derived name */
 {
+    char c;
     if (!*text)
         return false;
     if (*text == '-' || *text == '+')
         ++text;
-    while (*text) {
-        if (*text == '.') {
-            for (++text; *text; ++text) {
-                if (!isDigit(*text))
+    while ((c = *text++) != 0) {
+        if (c == '.') {
+            while ((c = *text++) != 0) {
+                if (c < '0' || c > '9')
                     return false;
             }
             return true;
         }
-        if (!isDigit(*text))
+        if (c < '0' || c > '9')
             return false;
-        ++text;
     }
     return true;
-}
-
-/* derived name: the number the text starts with (blanks skipped, a sign,
- * digits and a fraction; leaf_00ec3630.cpp's) */
-static inline f32 parseNumber(const char *text) /* derived name */
-{
-    int c;
-    do
-        c = *text++;
-    while (c == ' ' || c == '\t');
-    f32 sign = 1.0f;
-    if (c != '+') {
-        if (c == '-')
-            sign = -1.0f;
-        else
-            --text;
-    }
-    f32 value = 0.0f;
-    for (; isDigit(*text); ++text)
-        value = value * 10.0f + (*text - '0');
-    if (*text == '.') {
-        ++text;
-        f32 scale = 0.1f;
-        for (; isDigit(*text); ++text) {
-            value += scale * (*text - '0');
-            scale *= 0.1f;
-        }
-    }
-    return sign * value;
 }
 
 /* derived name: a variable written in a scope (in the block's own without
@@ -223,16 +204,11 @@ static inline f32 parseNumber(const char *text) /* derived name */
  * number the text is, kept between the item's least and greatest, or the
  * item's value the text names (-7 for an item with none, line 252; -11 for
  * a name it does not have, line 248) */
-// NONMATCHING: 107/381 in its mini, 329 of 376 by an aligned diff (round 2086S, 3 compiles), 1367
-// bytes for 1335; the locks, the lookup, the fill, the clamps, the number's test and parse and the
-// named values are the base's blocks in order. Left: (1) the frame: the base spills `value` at -0x54
-// and the scope at -0x50 with -0x38 unused (here -0x4c and -0x58); (2) the free list's tail: the base
-// gives the block's spin lock back once and then tests the variable (`test rcx, rcx; je` at
-// 0xf0ad3b); here the unlock is copied into the no-free-variable path (0x270 of the build); (3) the
-// fraction's digit test in the number's check (`cmp esi, 9; jbe` at 0xf0ae33, here `cmp esi, 0xa;
-// jb`: the branch's sense, the base's `c - '0' > 9` unnegated) and the named values' walk from the
-// list's +8 (the base adds 8 once, `add r10, 8`); (4) the clamp's loads (the base reads the least and
-// the greatest before `value`'s reload).
+// NONMATCHING: in the diagnostic, not linked: 1381 bytes for 1335, 346 of 356 the base's.
+// Left: the next variable's read (0xf0ad15: behind the block's address in the base), the index's
+// zero ahead of the count's test (0xf0ae57, none in the base), the names' list (0xf0ae60: the base
+// takes its address once ahead of the walk) and the text's second test for empty (ahead of
+// 0xf0af02, none in the base)
 int FUN_00f0ab60(Scope00f0ab60 *scope, u32 handle, Item00efac60 *item, const char *text,
                  float value) /* derived name */
 {
@@ -246,14 +222,7 @@ int FUN_00f0ab60(Scope00f0ab60 *scope, u32 handle, Item00efac60 *item, const cha
     while (variable && variable->key != key)
         variable = variable->next;
     if (!variable) {
-        sndxSpinLock(&D_5aa21e0->lock);
-        variable = D_5aa21e0->free;
-        if (variable) {
-            ++D_5aa21e0->used;
-            D_5aa21e0->free = variable->next;
-            variable->next = 0;
-        }
-        sndxSpinUnlock(&D_5aa21e0->lock);
+        variable = takeVariable();
         if (!variable) {
             writeUnlock(&scope->readers);
             return FUN_00f0b0a0(-4, 0, 215, D_15c4824, key);
@@ -268,7 +237,7 @@ int FUN_00f0ab60(Scope00f0ab60 *scope, u32 handle, Item00efac60 *item, const cha
     if (!text) {
         variable->value = clampValue(value, item->unknown18, item->unknown1c);
     } else if (isNumber(text)) {
-        variable->value = clampValue(parseNumber(text), item->unknown18, item->unknown1c);
+        variable->value = clampValue(sndxParseValue(text), item->unknown18, item->unknown1c);
     } else {
         ItemValues00efac60 *values =
             item->valuesOffset
@@ -292,7 +261,7 @@ int FUN_00f0ab60(Scope00f0ab60 *scope, u32 handle, Item00efac60 *item, const cha
                 break;
             }
         }
-        if (i >= values->count) {
+        if (values->count <= i) {
             writeUnlock(&scope->readers);
             return FUN_00f0b0a0(-11, 0, 248, D_15c483f, text);
         }

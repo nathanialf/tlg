@@ -6,17 +6,18 @@
 
 extern s32 D_5a8e0a0; /* the players' lock */
 extern u32 D_179efa0; /* the log mask */
-extern s32 D_5a8e0f0; /* derived name: every player is traced */
+/* volatile: no code of the executable stores to it, eight tests read it (0xee839e) */
+extern volatile s32 D_5a8e0f0; /* derived name: every player is traced */
 
 static const u32 kTraceObject = 0x80000; /* derived name */
 
 /* derived name: a player stopped (slot 12 of the players' functions, the word
  * at 0x57ad8c0): off its list, its nodes and its ramps, with the ramps on top
  * of them, given back to the free lists, under the players' lock; returns 0 */
-// NONMATCHING: unit alone, not linked: 636 bytes against 573, 148 instructions against
-// 138 (nops apart), 83 of them the base's. In the diagnostic, left are (1) the lock's
-// two tries, joined in the base as in FUN_00ee7a90; (2) the two tests at 0xee8395,
-// apart in the base and made one here
+// NONMATCHING: in the diagnostic, not linked, D_5a8e0a8 made local: 589 bytes against 573, 139
+// instructions against 138, 134 of them the base's. Left are the lock's lines alone (0xee81c7 to
+// 0xee8245): its two tries, joined in the base as in FUN_00ee7a90. The unit alone, not linked:
+// 636 bytes, 148 instructions, 84 aligned
 int FUN_00ee81b0(Player00ef0800 *player) /* derived name */
 {
     sndxSpinLock(&D_5a8e0a0);

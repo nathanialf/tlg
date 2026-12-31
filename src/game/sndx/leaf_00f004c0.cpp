@@ -9,7 +9,8 @@
  * bit cleared, one less in use, and the holder emptied; nothing when the
  * holder has no pool, its index is past the pool's capacity or the slot is
  * not in use */
-// NONMATCHING: 311 bytes for 311, every block's code equal; the lock's loop: the base holds ONE
+// NONMATCHING: in the diagnostic, not linked: 311 bytes for 311, 74 of 78 instructions the base's
+// (the unit alone: 329 bytes, 54). Left is the lock's loop: the base holds ONE
 // `lock cmpxchg dword ptr [rbx], r12d` (0xf00525: the entry jumps to it, `inc [tries]` falls into
 // it) with `mov r12d, 1` before the tries' store; the build holds the rotated loop's two identical
 // ones (D96's tailmerge-01 keeps them apart) and stores the tries first. Classified, a D96 question
@@ -19,9 +20,11 @@ void FUN_00f004c0(Slot00f004c0 *slot) /* derived name */
     if (!slot || !slot->pool || slot->pool->capacity <= slot->index)
         return;
     sndxSpinLock(&D_5a8e0e0->lock);
+    const u32 word = slot->index / 32;
+    const u32 bit = 1u << (slot->index % 32);
     SlotPool00f004c0 *pool = slot->pool;
-    if (pool->bits.test(slot->index)) {
-        pool->bits.set(slot->index, false);
+    if (pool->bits.words[word] & bit) {
+        pool->bits.words[word] &= ~bit;
         --pool->used;
         slot->pool = 0;
         slot->index = 0;
