@@ -44,10 +44,12 @@ struct Variable00ec3c00 { /* derived name */
 /* derived names: a buss FX slot of the record, 0xb0 bytes: two names of 64
  * characters, each emptied by its first and its last byte (FUN_00ebff80's
  * stores at +0x0, +0x3f, +0x70, +0xaf) */
-struct BussFxSlot00ebff80 {  /* derived name */
-    char name0[0x40];        /* derived name */
-    char **rackNames;        /* +0x40: the names of the scope's buss FX (FUN_00ec0170) */
-    u32 unknown48;           /* +0x48 */
+struct BussFxSlot00ebff80 { /* derived name */
+    char name0[0x40];       /* derived name */
+    char **rackNames;       /* +0x40: the names of the scope's buss FX (FUN_00ec0170) */
+    /* +0x48: how many racks a patch may have for the scope (0xec1902), given by the setup
+     * (0xec4422) */
+    u32 rackNameCapacity;    /* derived name */
     u32 rackNameCount;       /* +0x4c */
     Xfader00f0d330 *xfaders; /* +0x50: the scope's variables (FUN_00ec09f0 lets each go) */
     u32 xfaderCount;         /* +0x58: set when the scope's variables are kept (FUN_00ec0170) */
@@ -82,7 +84,7 @@ struct BussFxSlot00ebff80 {  /* derived name */
 
 /* derived names: one half of the record at 0x5a8df90, 0x1a8 bytes (FUN_00ebf860
  * indexes the halves by `imul 0x1a8`): an id that starts at -1, a list of
- * racks, two buss FX slots, a flag that selects the hook FUN_00ec3870, the
+ * racks, two buss FX slots, the room for a patch's variables, the
  * time it was last chosen, and a block the release hook at 0x57ad998 frees */
 struct RecordHalf05a8df90 { /* derived name */
     int id;                 /* +0x0 */
@@ -90,15 +92,18 @@ struct RecordHalf05a8df90 { /* derived name */
     Racks00ebf6b0 *racks; /* +0x8 */
     char **nodeNames;     /* +0x10: by node, 32 bytes each or 0 (0xec341c) */
     u32 unknown18;        /* +0x18: the highest node of a patch (0xec19e2) */
-    u32 unknown1c;        /* +0x1c */
-    u32 nodeCount;        /* +0x20: the patch's (0xec3480) */
+    /* +0x1c: how many nodes a patch may have (0xec18ed), given by the setup (0xec43f1) */
+    u32 nodeCapacity; /* derived name */
+    u32 nodeCount;    /* +0x20: the patch's (0xec3480) */
     u8 unknown24[0x4];
     BussFxSlot00ebff80 slots[2]; /* +0x28 */
-    int hooked;                  /* +0x188 */
-    u32 variableCapacity;        /* +0x18c: of a slot (FUN_00ec15d0) */
-    u64 chosen;                  /* +0x190: sceKernelReadTsc when chosen */
-    void *block;                 /* +0x198: the "%p" of "already setup" (0xec4364) */
-    u64 blockSize;               /* +0x1a0: its "%d": two sizes added (0xec44eb) */
+    /* +0x188: how many variables a patch may have (0xec190c), given by the setup (0xec44c7); a
+     * half with room for any asks for the hook FUN_00ec3870 (0xebfa61, 0xec0bfd) */
+    u32 xfaderCapacity;   /* derived name */
+    u32 variableCapacity; /* +0x18c: of a slot (FUN_00ec15d0) */
+    u64 chosen;           /* +0x190: sceKernelReadTsc when chosen */
+    void *block;          /* +0x198: the "%p" of "already setup" (0xec4364) */
+    u64 blockSize;        /* +0x1a0: its "%d": two sizes added (0xec44eb) */
 
     /* derived name: the half emptied (FUN_00ebf860), its block and time kept
      * until then; the slots' second names are kept */
@@ -107,18 +112,18 @@ struct RecordHalf05a8df90 { /* derived name */
         id = -1;
         racks = 0;
         unknown18 = 0;
-        unknown1c = 1;
+        nodeCapacity = 1;
         for (u32 i = 0; i < 2; ++i) {
             BussFxSlot00ebff80 &slot = slots[i];
             slot.clearName0();
             slot.rackNames = 0;
-            slot.unknown48 = 0;
+            slot.rackNameCapacity = 0;
             slot.rackNameCount = 0;
             slot.xfaderCount = 0;
             slot.variableCount = 0;
             slot.changed = 0;
         }
-        hooked = 0;
+        xfaderCapacity = 0;
         variableCapacity = 0;
         block = 0;
         blockSize = 0;
@@ -192,7 +197,7 @@ struct Patch00efba20 { /* derived name */
     u8 unknown38[0x8];
     const char *settings; /* +0x40: "name=value" pairs, 0 or empty for none */
     u32 firstVariable;    /* +0x48: the first variable's key, the others behind it (0xec32a1) */
-    u32 variableCount;    /* +0x4c: against the half's +0x188 (0xec1914) */
+    u32 variableCount;    /* +0x4c: against the half's xfaderCapacity (0xec1914) */
     u32 unknown50;        /* +0x50: in thousandths (0xec29f8) */
     u32 unknown54;        /* +0x54: the same (0xec2a1e) */
 };
@@ -224,7 +229,7 @@ static inline void sndxChooseHalf() /* derived name */
             record->halves[i].chosen = sceKernelReadTsc();
             /* read again behind the time's call (0xebfa5e, 0xec0bfa) */
             const bool empty = record->halves[i].racks == 0;
-            void (*hook)() = record->halves[i].hooked ? FUN_00ec3870 : 0;
+            void (*hook)() = record->halves[i].xfaderCapacity ? FUN_00ec3870 : 0;
             /* read ahead of the jump over the hook (0xebfa7d, 0xec0c12) */
             SndxRuntime05a8dfa0 *runtime = D_5a8dfa0;
             runtime->hook4ce8 = empty ? 0 : hook;

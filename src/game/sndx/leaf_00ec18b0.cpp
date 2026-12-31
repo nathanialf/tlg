@@ -37,8 +37,9 @@ int FUN_00ec18b0(u32 half, const Patch00efba20 *patch, u32 handle) /* derived na
     u32 i;
 
     place = &D_5a8df90->halves[half];
-    if (scope > 1 || place->unknown1c < patch->nodeCount ||
-        place->slots[scope].unknown48 < patch->rackCount || place->hooked < patch->variableCount)
+    if (scope > 1 || place->nodeCapacity < patch->nodeCount ||
+        place->slots[scope].rackNameCapacity < patch->rackCount ||
+        place->xfaderCapacity < patch->variableCount)
         return FUN_00ec1170(-8, 0, 907, D_15c1bb2, patch);
     FUN_00ec09f0(half, scope);
     used = static_cast<char *>(alloca(static_cast<size_t>(place->unknown18) + 1));
