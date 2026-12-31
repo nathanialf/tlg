@@ -60,9 +60,16 @@ struct BussFxSlot00ebff80 {  /* derived name */
     /* derived name: both names emptied */
     void clear()
     {
+        clearName0();
+        clearName70();
+    }
+
+    /* derived name: the first name emptied (0xebf9b4 in FUN_00ebf860's reset; 0xec4407 and 0xec446b
+     * in FUN_00ec3d00, which sets the slot up) */
+    void clearName0()
+    {
         name0[sizeof(name0) - 1] = 0;
         name0[0] = 0;
-        clearName70();
     }
 
     /* derived name: the second name emptied */
@@ -70,20 +77,6 @@ struct BussFxSlot00ebff80 {  /* derived name */
     {
         name70[sizeof(name70) - 1] = 0;
         name70[0] = 0;
-    }
-
-    /* derived name: the first name and the slot's state cleared, the second
-     * name kept (FUN_00ebf860) */
-    void reset()
-    {
-        name0[sizeof(name0) - 1] = 0;
-        name0[0] = 0;
-        rackNames = 0;
-        unknown48 = 0;
-        rackNameCount = 0;
-        xfaderCount = 0;
-        variableCount = 0;
-        changed = 0;
     }
 };
 
@@ -108,15 +101,23 @@ struct RecordHalf05a8df90 { /* derived name */
     u64 blockSize;               /* +0x1a0: its "%d": two sizes added (0xec44eb) */
 
     /* derived name: the half emptied (FUN_00ebf860), its block and time kept
-     * until then */
+     * until then; the slots' second names are kept */
     void reset()
     {
         id = -1;
         racks = 0;
         unknown18 = 0;
         unknown1c = 1;
-        slots[0].reset();
-        slots[1].reset();
+        for (u32 i = 0; i < 2; ++i) {
+            BussFxSlot00ebff80 &slot = slots[i];
+            slot.clearName0();
+            slot.rackNames = 0;
+            slot.unknown48 = 0;
+            slot.rackNameCount = 0;
+            slot.xfaderCount = 0;
+            slot.variableCount = 0;
+            slot.changed = 0;
+        }
         hooked = 0;
         variableCapacity = 0;
         block = 0;

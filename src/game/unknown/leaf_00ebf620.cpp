@@ -194,10 +194,10 @@ static inline int sndxBussFxCleanupLocked(void **block) /* derived name */
     return done;
 }
 
-// NONMATCHING: 1,107 bytes for 1,107, 234 instructions for 233.
-// The second half's reset (0xebf9b4 to 0xebfa10) differs: the base has a byte at +0x2bf,
-// a qword at +0x330, and slot 1's 16 bytes at +0x2c0 between two qwords at +0x340 and +0x348 (here
-// two dwords at +0x330, slot 1's 17 bytes at +0x2bf and one 16-byte store at +0x340).
+// NONMATCHING: 1,091 bytes for 1,107, 233 instructions for 233.
+// The second half's reset (0xebf9b4 to 0xebfa10) differs: the base has a byte at +0x2bf and
+// slot 1's 16 bytes at +0x2c0 between two qwords at +0x340 and +0x348 (here slot 1's 17 bytes at
+// +0x2bf and one 16-byte store at +0x340, its address taken ahead of 0xebf94c).
 /* sceSndxBussFxCleanup (the name it traces): the second half of the record
  * emptied and its racks destroyed, its block handed back in `block` (to be
  * freed by the caller), and the patches of the slots applied again */
