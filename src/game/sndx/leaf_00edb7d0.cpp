@@ -2,6 +2,13 @@
 #include "tlg_sndx_player.h"
 #include "tlg_types.h"
 
+/* derived name: the parameters' table, one entry an id (0 to 106): its kind, its
+ * group, its field's offset in the parameters, its initial value and its range
+ * (read by FUN_00edb8c0 and, folded, by FUN_00ecc9a0 and FUN_00ee6440 as well) */
+const ParameterInfo00edb7d0 D_1520fb0[107] = {
+#include "gen/D_1520fb0.inc"
+};
+
 /* derived name: sets one parameter (ids above 106 ignored) as its table
  * entry says and marks it and its group */
 void FUN_00edb7d0(Parameters00edb7d0 *self, u32 id, f32 value) /* derived name */

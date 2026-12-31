@@ -17,11 +17,24 @@ float FUN_00ed3480(float x); /* derived name: the arc tangent (leaf_00ed3480.cpp
  * frame object of theirs): its direction in turns, its level and its
  * elevation in turns */
 struct Placement00ef9110 { /* derived name */
-    u8 unknown0[0x34];
+    s32 unknown0;
+    f32 unknown4;
+    f32 unknown8;
+    f32 unknownc;
+    const u8 *unknown10;
+    u32 unknown18[5];
+    f32 unknown2c;
+    f32 unknown30;
     f32 direction; /* +0x34 */
     f32 level;     /* +0x38 */
-    u8 unknown3c[0x8];
+    f32 unknown3c;
+    f32 unknown40;
     f32 elevation; /* +0x44 */
+    f32 unknown48;
+    f32 unknown4c;
+    f32 unknown50;
+    u8 unknown54[0x4];
+    const u8 *unknown58; /* 16 bytes, one for each channel */
 };
 
 /* derived name: parameter `id` of the 107, 0 past them */

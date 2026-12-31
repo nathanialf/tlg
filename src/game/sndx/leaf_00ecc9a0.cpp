@@ -27,7 +27,7 @@ enum { kPcm = 1, kPriority = 2, kPosition = 3, kSpread = 4, kGain = 5 };
 int FUN_00ecc9a0(Request00ecd8d0 *request) /* derived name */
 {
     const SndxPart00f0b5d0 *part = static_cast<const SndxPart00f0b5d0 *>(request->unknown8);
-    Sound00edca40 *sound = part->unknown130;
+    Player00edd500 *sound = part->unknown130;
     if (!sound)
         return 0;
     const SndxVoice00f0b5d0 *voice = part->others[0];

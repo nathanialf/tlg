@@ -52,11 +52,11 @@ struct Parameters00edb7d0 { /* derived name */
 static_assert(offsetof(Parameters00edb7d0, unknown78) == 0x78, "parameter 20");
 static_assert(offsetof(Parameters00edb7d0, places) == 0x124, "parameters 75 to 82");
 
-struct Sound00edca40; /* derived name */
+struct Player00edd500;
 
 void FUN_00edb7d0(Parameters00edb7d0 *self, u32 id, f32 value); /* derived name */
 /* derived name: a sound's parameters as they stand */
-void FUN_00edca40(Sound00edca40 *sound, Parameters00edb7d0 *parameters); /* derived name */
+void FUN_00edca40(Player00edd500 *player, Parameters00edb7d0 *parameters); /* derived name */
 
 /* derived names: how one of the 107 parameters is stored (the table at
  * 0x1520fb0, 16 bytes each): its kind (0 a byte, 1 to 3 a float kept in
@@ -240,7 +240,9 @@ struct Owner00edd500 { /* derived name */
     u32 flags;
     u8 unknownd4[0x4];
     PlayerLink00edc860 players; /* +0xd8: its players that have no parent (FUN_00edd0c0) */
-    u8 unknownf0[0x438 - 0xf0];
+    u8 unknownf0[0x2];
+    u8 unknownf2; /* 1: unknown498 is set, 2: unknown488 is (0xee67a1, 0xee6929) */
+    u8 unknownf3[0x438 - 0xf3];
     void *userData; /* +0x438: handed to the resource it registers (FUN_00edf320) */
     u8 unknown440[0x18];
     /* +0x458: told a track's markers (kind 16, FUN_00ee22d0) and its loops'
@@ -254,7 +256,10 @@ struct Owner00edd500 { /* derived name */
      * loop's turn (FUN_00ee0190), one never (FUN_00ee10d0, 0xee2169) */
     f64 time;
     f64 unknown480;
-    u8 unknown488[0x58];
+    u8 unknown488[0x10];
+    u8 unknown498[0x34];
+    f32 unknown4cc; /* the highest peak of its submixers (0xee7055) */
+    u8 unknown4d0[0x10];
     /* +0x4e0, +0x4e1: derived names: the MIDI statuses `notify` is told of, both ends in, 0 for
      * none (kind 0x20, FUN_00ee10d0, 0xee1866) */
     u8 firstStatus;
@@ -461,7 +466,7 @@ struct Player00edd500 {     /* derived name */
      * none merged: an integer between the floats at +0x2d0 and +0x2d8
      * (two floats at +0x2d0 merge into one store; a float at +0x2d8 keeps
      * the zeros at +0x3e0 apart) */
-    u32 unknown2d4;
+    f32 unknown2d4;
     f32 unknown2d8;
     u8 unknown2dc[0x4];
     Xfader00f0d330 xfaders[8]; /* +0x2e0 */

@@ -4,16 +4,10 @@
 #ifndef TLG_SNDX_PART_H
 #define TLG_SNDX_PART_H
 
+#include "tlg_sndx_player.h"
 #include "tlg_types.h"
 
 struct SndxVoice00f0b5d0; /* derived name */
-struct Sound00edca40;     /* derived name: what the part plays (FUN_00edca40 reads its settings) */
-
-/* derived names: what the part was started for (FUN_00ec8cf0 stores the
- * start's), its id in the reports of FUN_00ecc880 and FUN_00ecc640 */
-struct Source00ecc880 { /* derived name */
-    u32 id;             /* +0x0: the report's "instanceHandle" */
-};
 
 /* derived names: its voices, two arrays of 16 at +0x0 and +0x80, and their
  * counts at +0x100 and +0x101 (0 for stopped; 0xef6570 stops it when
@@ -30,10 +24,12 @@ struct SndxPart00f0b5d0 { /* derived name */
     u8 order[16];  /* +0x114: the others an event is sent to, by index (FUN_00ec6590) */
     u8 orderCount; /* +0x124: how many of them */
     u8 unknown125[0x3];
-    Source00ecc880 *source;    /* +0x128: named in the report, -7 when there is none */
-    Sound00edca40 *unknown130; /* +0x130: the trace's "$%p" */
-    u64 stopped;               /* +0x138: the runtime's +0x17c0 when stopped with mode 1 */
-    u8 held[8];                /* +0x140: set while the place holds a node */
+    /* +0x128: the owner of the player it was started for (FUN_00ec8cf0 stores the start's):
+     * its id is the report's "instanceHandle", -7 when there is none */
+    Owner00edd500 *source;
+    Player00edd500 *unknown130; /* +0x130: the player it plays; the trace's "$%p" */
+    u64 stopped;                /* +0x138: the runtime's +0x17c0 when stopped with mode 1 */
+    u8 held[8];                 /* +0x140: set while the place holds a node */
 };
 
 void FUN_00f0b5d0(SndxPart00f0b5d0 *part, int mode); /* derived name */

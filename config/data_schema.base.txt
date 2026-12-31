@@ -343,3 +343,4 @@ D_15574b0 u32 4 src/include/tlg_types.h
 D_15574c0 u32 4 src/include/tlg_types.h
 D_1522a70 float 257 src/include/tlg_types.h
 D_151f484 int 3 src/include/tlg_types.h
+D_1520fb0 ParameterInfo00edb7d0 107 src/include/tlg_sndx_player.h

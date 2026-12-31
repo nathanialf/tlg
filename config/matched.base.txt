@@ -12190,7 +12190,7 @@ FUN_014741f0 src/game/unknown/func_011e4930.cpp _ZN14Object016d673012FUN_014741f
 FUN_007d8be0 src/game/unknown/leaf_007d8be0.cpp _Z12FUN_007d8be0P9lua_State
 FUN_00ed19c0 src/game/sndx/leaf_00ed1a20.cpp _Z12FUN_00ed19c0P14Object00ed1a20
 FUN_00ecc640 src/game/sndx/leaf_00eccf50.cpp _Z12FUN_00ecc640P17SndxVoice00f0b5d0i
-FUN_00ec8e90 src/game/sndx/leaf_00eccf50.cpp _Z12FUN_00ec8e90P16Submixer00ec8e90j
+FUN_00ec8e90 src/game/sndx/leaf_00eccf50.cpp _Z12FUN_00ec8e90P16SndxPart00f0b5d0j
 FUN_00ee5c10 src/game/sndx/leaf_00ee21e0.cpp _Z12FUN_00ee5c10P13Track00ee5770jjijj
 FUN_00ee5770 src/game/sndx/leaf_00ee21e0.cpp _Z12FUN_00ee5770P13Track00ee5770jil
 FUN_00f0a840 src/game/sndx/leaf_00f0a310.cpp _Z12FUN_00f0a840jPf

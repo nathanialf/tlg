@@ -181,13 +181,6 @@ void FUN_00ecc640(SndxVoice00f0b5d0 *voice, int mode) /* derived name */
 
 extern const char D_15c21c2[]; /* "Unknown submixer event type (%d)\n" */
 
-/* derived names: what drives a submixer's voice */
-struct Submixer00ec8e90 {     /* derived name */
-    SndxVoice00f0b5d0 *mixer; /* +0x0 */
-    u8 unknown8[0xf8];
-    u8 active; /* +0x100 */
-};
-
 struct Ngs2ValueParam00ec8e90 { /* derived name */
     Ngs2ParamHead00ecc780 header;
     u32 value;
@@ -209,11 +202,11 @@ static inline void sndxVoiceValue(Ngs2Handle00ecc780 *voice, u32 value) /* deriv
 
 /* derived name: an event sent to an active submixer's voice (line 3834
  * reports a type that is not one); -1 when the submixer is not active */
-int FUN_00ec8e90(Submixer00ec8e90 *submixer, u32 type) /* derived name */
+int FUN_00ec8e90(SndxPart00f0b5d0 *submixer, u32 type) /* derived name */
 {
     int result = -1;
-    if (submixer->active) {
-        SndxVoice00f0b5d0 *mixer = submixer->mixer;
+    if (submixer->state) {
+        SndxVoice00f0b5d0 *mixer = submixer->voices[0];
         Ngs2Handle00ecc780 *handle;
         sceNgs2RackGetVoiceHandle(D_5a8dfa0->submixerRack, mixer->index, &handle);
         result = 0;
