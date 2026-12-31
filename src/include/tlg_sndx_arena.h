@@ -22,23 +22,9 @@ struct SndxArena { /* derived name */
 /* derived name: `bytes` of the arena, zeroed: null while it only measures */
 void *sndxArenaTake(SndxArena *arena, u64 bytes); /* derived name */
 
-/* derived name: `bytes` of the arena at `align` as they are: null while it
- * only measures (sndxArenaTake without the zeroing) */
-inline void *takeBytes(SndxArena *arena, u64 bytes, u64 align) /* derived name */
-{
-    u64 at = 0;
-    if (arena) {
-        const u64 size = (arena->size + align - 1) & ~(align - 1);
-        if (arena->cursor) {
-            at = (arena->cursor + align - 1) & ~(align - 1);
-            arena->cursor = at + bytes;
-        }
-        arena->size = size + bytes;
-        if (arena->alignment < align)
-            arena->alignment = align;
-    }
-    return reinterpret_cast<void *>(at);
-}
+/* derived name: `bytes` of the arena at `align`, left as they are: null while it only measures
+ * (sndxArenaTake without the zeroing; leaf_00ed3380.cpp) */
+void *takeBytes(SndxArena *arena, u64 bytes, u64 align); /* derived name */
 
 /* derived name: a setting of the runtime's configuration by name, the
  * default when it is not given (leaf_00ed3380.cpp) */

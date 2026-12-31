@@ -21,21 +21,42 @@ int FUN_00ec9630(SndxArena *arena, const BussFxSetup00ec3d00 *setup,
 
 static_assert(sizeof(Xfader00f0d330) == 0x20, "0xec3fcb's shift");
 
+/* derived names: the tables of the record's second half in the arena, one for each slot but the
+ * nodes' names; null while the arena only measures */
+struct Tables00ec3d00 { /* derived name */
+    char **nodeNames;
+    char **rackNames[2];
+    Xfader00f0d330 *xfaders[2];
+    Variable00ec3c00 *variables[2];
+};
+
 /* derived name: a resource's buss and effect setup: its data checked, the tables of the record's
  * second half laid out in the arena, and the half filled when the arena has memory (FUN_00ec0830
  * calls it once to measure and once to build) */
-// NONMATCHING: a first draft; FUN_00ec9630 has no unit yet.
+// The locals stand at the top of their blocks in the order of first use (docs/DECISIONS-3.md D185).
+// NONMATCHING: as of the run before this text: 2,243 B of 2,068, 567 instructions of 528, 386
+// aligned; FUN_00ec9630 has no unit yet.
 int FUN_00ec3d00(SndxArena *arena, const BussFxSetup00ec3d00 *setup, u32 handle) /* derived name */
 {
     Record05a8df90 *record = D_5a8df90;
+    u32 highest;
+    u32 i;
+    u32 rackCounts[2];
+    Tables00ec3d00 tables;
+    u32 slot;
+    int result;
+    RecordHalf05a8df90 *half;
+
     if (!record)
         return -3;
     if (!setup || !setup->nodeCount || !setup->nodes || (setup->rackCount > 1 && !setup->racks))
         return FUN_00ec1170(-7, 0, 290, D_15c1c3c, setup);
 
-    u32 highest = 0;
-    for (u32 i = 0; i < setup->nodeCount; ++i) {
-        for (u32 j = 0; j < i; ++j) {
+    highest = 0;
+    for (i = 0; i < setup->nodeCount; ++i) {
+        u32 j;
+
+        for (j = 0; j < i; ++j) {
             if (setup->nodes[j] == setup->nodes[i])
                 return FUN_00ec1170(-7, 0, 301, D_15c1c3c, setup);
         }
@@ -45,38 +66,35 @@ int FUN_00ec3d00(SndxArena *arena, const BussFxSetup00ec3d00 *setup, u32 handle)
     if (highest >= 0x80)
         return FUN_00ec1170(-7, 0, 310, D_15c1c5c, highest);
 
-    u32 rackCounts[2] = {0, 0};
-    for (u32 i = 0; i < setup->rackCount; ++i) {
+    memset(rackCounts, 0, sizeof(rackCounts));
+    for (i = 0; i < setup->rackCount; ++i) {
         const u32 stage = setup->racks[i].stage;
         if (stage >= 2)
             return FUN_00ec1170(-8, 0, 321, D_15c1bf3, stage);
         ++rackCounts[stage];
     }
 
-    char **nodeNames = static_cast<char **>(sndxArenaTake(arena, (highest + 1) * sizeof(char *)));
-    for (u32 i = 0; i < setup->nodeCount; ++i) {
+    tables.nodeNames = static_cast<char **>(sndxArenaTake(arena, (highest + 1) * sizeof(char *)));
+    for (i = 0; i < setup->nodeCount; ++i) {
         char *name = static_cast<char *>(takeBytes(arena, 0x20, 8));
-        if (nodeNames) {
+        if (tables.nodeNames) {
             copyName(name, "", 0x20);
-            nodeNames[setup->nodes[i]] = name;
+            tables.nodeNames[setup->nodes[i]] = name;
         }
     }
 
-    char **rackNames[2];
-    Xfader00f0d330 *xfaders[2];
-    Variable00ec3c00 *variables[2];
-    for (u32 slot = 0; slot < 2; ++slot) {
-        rackNames[slot] =
+    for (slot = 0; slot < 2; ++slot) {
+        tables.rackNames[slot] =
             static_cast<char **>(takeBytes(arena, setup->rackCount * sizeof(char *), 8));
-        xfaders[slot] = static_cast<Xfader00f0d330 *>(
+        tables.xfaders[slot] = static_cast<Xfader00f0d330 *>(
             sndxArenaTake(arena, setup->xfaderCapacity * sizeof(Xfader00f0d330)));
-        variables[slot] = static_cast<Variable00ec3c00 *>(
+        tables.variables[slot] = static_cast<Variable00ec3c00 *>(
             sndxArenaTake(arena, setup->variableCapacity * sizeof(Variable00ec3c00)));
-        for (u32 i = 0; i < rackCounts[slot]; ++i) {
+        for (i = 0; i < rackCounts[slot]; ++i) {
             char *name = static_cast<char *>(takeBytes(arena, 0x20, 8));
-            if (rackNames[slot]) {
+            if (tables.rackNames[slot]) {
                 copyName(name, "", 0x20);
-                rackNames[slot][i] = name;
+                tables.rackNames[slot][i] = name;
             }
         }
     }
@@ -84,37 +102,37 @@ int FUN_00ec3d00(SndxArena *arena, const BussFxSetup00ec3d00 *setup, u32 handle)
     if (!arena || !arena->memory)
         return FUN_00ec9630(arena, setup, 0);
 
-    int result;
     D_5a8e170->lock28.lock();
-    RecordHalf05a8df90 &half = record->halves[1];
-    if (half.racks) {
-        result = FUN_00ec1170(-6, 0, 381, D_15c1c73, half.block, half.blockSize);
+    half = &record->halves[1];
+    if (half->racks) {
+        result = FUN_00ec1170(-6, 0, 381, D_15c1c73, half->block, half->blockSize);
     } else {
         Racks00ebf6b0 *racks;
         result = FUN_00ec9630(arena, setup, &racks);
         if (result >= 0) {
-            half.id = handle;
-            half.racks = racks;
-            half.nodeNames = nodeNames;
-            half.unknown18 = highest;
-            half.nodeCapacity = setup->nodeCount;
-            half.nodeCount = 0;
-            for (u32 i = 0; i < 2; ++i) {
-                BussFxSlot00ebff80 &slot = half.slots[i];
-                slot.clearName0();
-                slot.rackNames = rackNames[i];
-                slot.rackNameCapacity = rackCounts[i];
-                slot.rackNameCount = 0;
-                slot.xfaders = xfaders[i];
-                slot.xfaderCount = 0;
-                slot.variables = variables[i];
-                slot.variableCount = 0;
-                slot.changed = 0;
+            half->id = handle;
+            half->racks = racks;
+            half->nodeNames = tables.nodeNames;
+            half->unknown18 = highest;
+            half->nodeCapacity = setup->nodeCount;
+            half->nodeCount = 0;
+            for (i = 0; i < 2; ++i) {
+                BussFxSlot00ebff80 &to = half->slots[i];
+
+                to.clearName0();
+                to.rackNames = tables.rackNames[i];
+                to.rackNameCapacity = rackCounts[i];
+                to.rackNameCount = 0;
+                to.xfaders = tables.xfaders[i];
+                to.xfaderCount = 0;
+                to.variables = tables.variables[i];
+                to.variableCount = 0;
+                to.changed = 0;
             }
-            half.xfaderCapacity = setup->xfaderCapacity;
-            half.variableCapacity = setup->variableCapacity;
-            half.block = reinterpret_cast<void *>(arena->memory);
-            half.blockSize = arena->size + arena->alignment;
+            half->xfaderCapacity = setup->xfaderCapacity;
+            half->variableCapacity = setup->variableCapacity;
+            half->block = reinterpret_cast<void *>(arena->memory);
+            half->blockSize = arena->size + arena->alignment;
         }
     }
     D_5a8e170->lock28.unlock();

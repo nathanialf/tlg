@@ -152,3 +152,22 @@ void *sndxArenaTake(SndxArena *arena, u64 bytes) /* derived name */
     }
     return block;
 }
+
+/* derived name: a block of the arena at `align`, its bytes left as they are (the base holds it in
+ * line at its users: 0xec3ee4 and 0xec40e8 in FUN_00ec3d00) */
+void *takeBytes(SndxArena *arena, u64 bytes, u64 align) /* derived name */
+{
+    void *block = 0;
+    if (arena) {
+        const u64 size = (arena->size + align - 1) & ~(align - 1);
+        if (arena->cursor) {
+            const u64 at = (arena->cursor + align - 1) & ~(align - 1);
+            arena->cursor = at + bytes;
+            block = reinterpret_cast<void *>(at);
+        }
+        arena->size = size + bytes;
+        if (arena->alignment < align)
+            arena->alignment = align;
+    }
+    return block;
+}
