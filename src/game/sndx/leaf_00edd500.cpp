@@ -6,6 +6,7 @@
 #include "tlg_sndx_player.h"
 #include "tlg_sndx_record05a8e170.h"
 #include "tlg_types.h"
+#include "tlg_sndx_arena.h"
 
 extern u32 D_179efa0; /* the log mask */
 /* volatile: no code of the executable stores to it (leaf_00eeac70.cpp) */
@@ -764,10 +765,10 @@ int FUN_00edd0c0(Object00efb0a0 *object, Player00edd500 *parent, Owner00edd500 *
             player->unknownb3 = (owner && (owner->flags & 0x80)) || (flags & 0x80);
             player->unknownb4 = 0;
             player->flags = 0;
-            clearMemory(player->parameters.dirty, sizeof(player->parameters.dirty));
+            sndxClear(player->parameters.dirty, sizeof(player->parameters.dirty));
             player->parameters.changedGroups = 0;
             player->parameters.unknown28 = 0;
-            clearMemory(player->parameters.changed, sizeof(player->parameters.changed));
+            sndxClear(player->parameters.changed, sizeof(player->parameters.changed));
             player->parameters.dirtyGroups = 0;
             player->parameters.unknown29 = 0;
             player->slotsSet = 0;

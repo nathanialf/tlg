@@ -1,5 +1,5 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
-#include "tlg_game_memory.h"
+#include "tlg_sndx_arena.h"
 #include "tlg_sndx_lock.h"
 #include "tlg_sndx_settings05a8e0e0.h"
 #include "tlg_types.h"
@@ -35,7 +35,7 @@ int FUN_00f00fd0()
     D_5a8e0e0->worker.stop();
     SceKernelEventFlag *flag = &D_5a8e0e0->requestsQueued;
     sceKernelDeleteEventFlag(*flag);
-    clearMemory(flag, sizeof(*flag));
+    sndxClear(flag, sizeof(*flag));
     sndxCompareAndSwap(&D_5a8e0e0->readers94, -3, -1);
     return 0;
 }

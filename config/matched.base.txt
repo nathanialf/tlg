@@ -16546,3 +16546,4 @@ FUN_00ee4c50 src/game/sndx/leaf_00ee21e0.cpp _Z12FUN_00ee4c50P13Track00ee5770PKh
 FUN_00ee0190 src/game/sndx/leaf_00ee21e0.cpp _Z12FUN_00ee0190P13Track00ee5770m
 FUN_00ede5c0 src/game/sndx/leaf_00edd500.cpp _Z12FUN_00ede5c0PK13Event00ede5c0P15Context00ede5c0f
 FUN_00ef9960 src/game/sndx/leaf_00ef9960.cpp _Z12FUN_00ef9960jjiPKciS0_P13__va_list_tag
+FUN_00ed8520 src/game/sndx/leaf_00ed8520.cpp _Z12FUN_00ed8520P20SndxInstance05a8e008b

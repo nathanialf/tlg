@@ -13,11 +13,6 @@ static const u32 kLevelOverride = 0x10000; /* derived name */
  * else its two factors, the block's volume and each of its categories' level
  * (the override in the level's low 16 bits, or the category's volume, fade
  * and level), then its last factor */
-// NONMATCHING: 539 bytes = base, one compile, every block the base's. Left: the base converts the
-// block's volume and the category's volume from a register (`mov ecx, [rax+0x54]`, `mov ebx,
-// [rax+4*rdi+0x58]`; the peephole does not fold a load into cvtsi2ss, so in its IR each load sat in
-// an earlier block than its conversion), here folded; the categories' flags load after the volume
-// and the loop's `shr` sets the flags for its branch (here a separate `test`)
 void FUN_00ed8520(SndxInstance05a8e008 *instance, bool locked) /* derived name */
 {
     if (locked)
@@ -34,18 +29,14 @@ void FUN_00ed8520(SndxInstance05a8e008 *instance, bool locked) /* derived name *
         if (block->unknown158 == 0xffffffffu || block->unknown158 == instance->handle) {
             gain = instance->unknown42c * instance->unknown430 * (block->volume / 16384.0f);
             u32 i = 0;
-            for (u32 flags = instance->categoryFlags; flags; flags >>= 1, ++i) {
+            for (u32 flags = instance->categoryFlags; flags; ++i, flags >>= 1) {
                 if (!(flags & 1))
                     continue;
-                s32 level;
-                if (block->categoryLevels[i] & kLevelOverride) {
-                    level = block->categoryLevels[i] & 0xffff;
-                } else {
+                if (block->categoryLevels[i] & kLevelOverride)
+                    gain = gain * ((block->categoryLevels[i] & 0xffff) / 16384.0f);
+                else
                     gain = gain * (block->categoryVolumes[i] / 16384.0f) *
-                           block->categoryFades[i].current;
-                    level = block->categoryLevels[i];
-                }
-                gain = gain * (level / 16384.0f);
+                           block->categoryFades[i].current * (block->categoryLevels[i] / 16384.0f);
             }
             gain = gain * instance->unknown444;
         }

@@ -1,6 +1,6 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_types.h"
-#include "tlg_game_memory.h"
+#include "tlg_sndx_arena.h"
 #include "tlg_sndx_node00ede520.h"
 
 /* derived names: a node of the sound runtime reset with every node under
@@ -11,7 +11,7 @@
  * resets its nodes so). The structures are not traced further. */
 void FUN_00edcf70(Node00ede520 *node) /* derived name */
 {
-    clearMemory(node->unknownCC, sizeof(node->unknownCC));
+    sndxClear(node->unknownCC, sizeof(node->unknownCC));
     node->unknownDC = 0;
     node->unknownE5 = node->unknownE4;
     for (Node00ede520 *child = node->children->first; child; child = child->link->next)

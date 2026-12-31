@@ -3,8 +3,10 @@
 #include "tlg_libc.h"
 #include "tlg_sndx_argument.h"
 #include "tlg_sndx_block05a8e0d8.h"
+#include "tlg_sndx_lock.h"
 #include "tlg_sndx_player.h"
 #include "tlg_sndx_player00ef0800.h"
+#include "tlg_sndx_stream00f00860.h"
 #include "tlg_types.h"
 
 /* derived names: functions of the player's sequences (sndx_player_sequence.c,
@@ -164,7 +166,7 @@ struct ChannelMasks00ee0d50 { /* derived name */
 
 /* derived names: what a track keeps of a MIDI sequence */
 struct Midi00ee0d50 {                    /* derived name */
-    u8 unknown0;                         /* +0x0 */
+    u8 status;                           /* +0x0: derived name: the running status (0xee185b) */
     u16 division;                        /* +0x2: the sequence's ticks per beat */
     float tick;                          /* +0x4: 500000 over the division */
     ChannelMasks00ee0d50 masks;          /* +0x8 */
@@ -186,7 +188,7 @@ struct Track00ee5770 {     /* derived name */
     u8 kind;               /* +0x3f0: what it plays: 1 MIDI, 0 a stream, 0x80 nothing yet */
     u8 ended;              /* +0x3f1: set by the jump to -1 */
     u8 unknown3f2;         /* +0x3f2: set for a sequence whose flags have bit 1 */
-    u8 unknown3f3;         /* +0x3f3 */
+    u8 stepping;           /* +0x3f3: derived name: one call goes on while it is held (0xee1100) */
     u8 restarted;          /* +0x3f4: set by the jump to -2 */
     u8 unknown3f5[0x3];
     s64 start;                  /* +0x3f8: the sequence's start from the data's base, 0 for none */
@@ -194,7 +196,7 @@ struct Track00ee5770 {     /* derived name */
     s64 position;               /* +0x408 */
     s64 address;                /* +0x410: the sequence's start as an address, 0 for none */
     float fade;                 /* +0x418 */
-    u32 unknown41c;             /* +0x41c */
+    s32 wait;                   /* +0x41c: derived name: microseconds to the next command */
     Loop00ee0190 loops[kLoops]; /* +0x420 */
     s32 loopTop;                /* +0x4c0: the last loop in use */
     Return00ee5770 returns[kReturns]; /* +0x4c8 */
@@ -226,7 +228,7 @@ static inline const Sequence00ee21e0 *findSequence(const Object00efb0a0 *object,
  * (0xee459f, 0xee480b and the jump to -2, 0xee57a0) */
 static inline void restartTrack(Track00ee5770 *track, s64 at) /* derived name */
 {
-    track->unknown41c = 0;
+    track->wait = 0;
     track->restarted = 1;
     track->position = at;
     track->fade = 0.0f;
@@ -237,16 +239,17 @@ extern const char D_15c305f[]; /* "Over flow loop stack\n" */
 /* derived name: a loop of a track begun, `count` turns of it (0 for no end); line 358 reports a
  * full stack. One function of the file, in line at its four callers: each reports the same line
  * (FUN_00ee0190 0xee0257, FUN_00ee10d0 0xee202c, FUN_00ee22d0 0xee40f2, FUN_00ee5010 0xee559f) */
-static inline int pushLoop(Track00ee5770 *track, u32 count) /* derived name */
+static inline int pushLoop(Track00ee5770 *track, u32 count, const char *name,
+                           u32 length) /* derived name */
 {
     if (track->loopTop >= kLoops - 1)
         return FUN_00ee0540(-8, 0, 358, D_15c305f);
     Loop00ee0190 *loop = &track->loops[++track->loopTop];
-    loop->previous = track->player.owner->loop;
+    loop->time = track->player.owner->time;
     loop->position = track->position;
-    loop->count = count ? count : -1;
-    loop->unknown18 = 0;
-    loop->unknown20 = 0;
+    loop->count = name || count ? count : -1;
+    loop->unknown18 = name;
+    loop->unknown20 = length;
     return 0;
 }
 
@@ -267,34 +270,11 @@ struct Playing00ee5d20 { /* derived name */
     u32 found;           /* +0x10: the answer */
 };
 
-/* derived names: the argument at `index` from the end as a whole number, as FUN_00f0f040 gives
- * one as two (0xee5d63; 0xee5ee4, 0xee604e) */
-static inline void argumentUnsigned(const ArgumentList00f0f040 *list, u32 index, u32 fallback,
-                                    u32 *out)
-{
-    if (index >= list->count) {
-        *out = fallback;
-        return;
-    }
-    *out = (u32)argumentNumber(&list->arguments[list->count - 1 - index]);
-}
-
-static inline void argumentSigned(const ArgumentList00f0f040 *list, u32 index, s32 fallback,
-                                  s32 *out) /* derived name */
-{
-    if (index >= list->count) {
-        *out = fallback;
-        return;
-    }
-    *out = (s32)argumentNumber(&list->arguments[list->count - 1 - index]);
-}
-
 /* derived name: what a text of a track calls: whether a player of a key plays what the arguments
  * name */
-// NONMATCHING: unit alone, not linked: 953 bytes against 1279, 259
-// instructions against 340 (nops apart), 209 of them the base's. Where the second argument is no
-// text the base reads its kind again and parses it (0xee5ee4 to 0xee6038); that parse is left out
-// here.
+// NONMATCHING: unit alone, not linked: 399 bytes against 1279, 103 instructions against 340 (nops
+// apart), 58 of them the base's: the number helpers are calls here, in line only at the link. With
+// them in line one reload is left out (0xee5f88).
 int FUN_00ee5d20(void *context, u32 id, const char *name, void *arguments, u32 unknown4,
                  void *result) /* derived name */
 {
@@ -302,19 +282,24 @@ int FUN_00ee5d20(void *context, u32 id, const char *name, void *arguments, u32 u
     const ArgumentList00f0f040 *list = static_cast<const ArgumentList00f0f040 *>(arguments);
     Argument00f0f040 *answer = static_cast<Argument00f0f040 *>(result);
     if (id == kFunctionPlaying) {
+        Question00ededb0 question;
         Playing00ee5d20 playing = {0};
         u32 key;
+        f32 found;
         argumentUnsigned(list, 0, 0, &key);
         if (list->count > 1 && list->arguments[list->count - 2].isText())
             playing.name = argumentText(&list->arguments[list->count - 2]);
         else
             argumentSigned(list, 1, -1, &playing.number);
         argumentSigned(list, 2, 0, &playing.part);
-        Question00ededb0 question = {&track->player, kQuestionPlaying, &playing};
+        question.asker = &track->player;
+        question.question = kQuestionPlaying;
+        question.data = &playing;
         FUN_00edd7f0(&track->player, key, FUN_00ededb0, &question, kKeyPlayers);
+        found = playing.found ? 1.0f : 0.0f;
         answer->unknown0 = 0;
         answer->kind = 0;
-        answer->pair.low = answer->pair.high = playing.found ? 1.0f : 0.0f;
+        answer->pair.low = answer->pair.high = found;
     }
     return 0;
 }
@@ -709,7 +694,7 @@ int FUN_00ee0190(Track00ee5770 *track, u64 at) /* derived name */
             head = reinterpret_cast<const u8 *>(track->address)[track->position++];
             switch (head) {
             case kTrackLoopBegin:
-                result = pushLoop(track, FUN_00ee0620(track, 0));
+                result = pushLoop(track, FUN_00ee0620(track, 0), 0, 0);
                 if (result < 0)
                     return result;
                 break;
@@ -761,7 +746,7 @@ int FUN_00ee0190(Track00ee5770 *track, u64 at) /* derived name */
     }
     if (loop->count < 0) {
         if (loop->unknown10) {
-            track->unknown41c = 0;
+            track->wait = 0;
             track->restarted = 1;
         } else {
             loop->unknown10 = 1;
@@ -769,7 +754,7 @@ int FUN_00ee0190(Track00ee5770 *track, u64 at) /* derived name */
     }
     track->position = loop->position;
     if (!track->player.parent)
-        track->player.owner->loop = loop->previous;
+        track->player.owner->time = loop->time;
     return 0;
 }
 
@@ -1105,7 +1090,7 @@ int FUN_00ee22d0(Track00ee5770 *track, float elapsed) /* derived name */
     case kSfxWait: {
         const s32 seconds = FUN_00ee0620(track, 0);
         TRACK_TRACE(track, D_15c3292, seconds);
-        track->unknown41c += seconds * 1000;
+        track->wait += seconds * 1000;
         return 0;
     }
     case kSfxReturn: {
@@ -1130,7 +1115,7 @@ int FUN_00ee22d0(Track00ee5770 *track, float elapsed) /* derived name */
     case kSfxLoopBegin: {
         const u32 count = FUN_00ee0620(track, 0);
         TRACK_TRACE(track, D_15c32c6, count);
-        return pushLoop(track, count);
+        return pushLoop(track, count, 0, 0);
     }
     case kSfxLoopEnd:
         TRACK_TRACE(track, D_15c32e5);
@@ -1769,7 +1754,7 @@ int FUN_00ee5010(Track00ee5770 *track, const u8 *message) /* derived name */
     case kControllerCommand:
         switch (value) {
         case kMidiLoopBegin:
-            return pushLoop(track, track->midi.channels[channel].data);
+            return pushLoop(track, track->midi.channels[channel].data, 0, 0);
         case kMidiNotify:
             owner = track->player.owner;
             if (owner->notify)
@@ -1844,8 +1829,8 @@ int FUN_00ee0d50(Track00ee5770 *track, const PlayerSetup00edd0c0 *start) /* deri
     const Range00ee0d50 *range = start->range;
     track->ended = 0;
     track->unknown3f2 = 0;
-    track->unknown3f3 = 1;
-    track->unknown41c = 0;
+    track->stepping = 1;
+    track->wait = 0;
     track->loopTop = -1;
     track->returnTop = -1;
     track->fade = start->fade;
@@ -1902,7 +1887,7 @@ int FUN_00ee0d50(Track00ee5770 *track, const PlayerSetup00edd0c0 *start) /* deri
             break;
         case 1: {
             track->kind = 1;
-            track->midi.unknown0 = 0;
+            track->midi.status = 0;
             const u16 division = sequence->unknown6;
             track->midi.division = division;
             track->midi.tick = 500000.0f / float(division);
@@ -1926,7 +1911,7 @@ int FUN_00ee0d50(Track00ee5770 *track, const PlayerSetup00edd0c0 *start) /* deri
     }
     case 1:
         track->kind = 0x80;
-        track->midi.unknown0 = 0;
+        track->midi.status = 0;
         track->midi.division = 0;
         track->midi.tick = 0.0f;
         track->midi.masks = ChannelMasks00ee0d50();
@@ -1937,5 +1922,394 @@ int FUN_00ee0d50(Track00ee5770 *track, const PlayerSetup00edd0c0 *start) /* deri
         track->address = 0;
         break;
     }
+    return 0;
+}
+
+extern const char D_15c30a8[]; /* "Infinity loop !!\n" */
+extern const char D_15c30ba[]; /* "$%x,$%p,$%p:MIDI_DELTA %d,%d\n" */
+extern const char D_15c30d8[]; /* "$%x,$%p,$%p:MIDI_KEY_PRESSURE $%02x,$%02x,$%02x\n" */
+extern const char D_15c3109[]; /* "$%x,$%p,$%p:MIDI_PROGRAM_CHANGE $%02x,$%02x\n" */
+extern const char D_15c3136[]; /* "$%x,$%p,$%p:MIDI_CHANNEL_PRESSURE $%02x,$%02x\n" */
+extern const char D_15c3165[]; /* "$%x,$%p,$%p:MIDI_LOOP_BEGIN \"%s\"\n" */
+extern const char D_15c3187[]; /* "$%x,$%p,$%p:MIDI_LOOP_END \"%s\"\n" */
+extern const char D_15c31a7[]; /* "$%x,$%p,$%p:MIDI_END\n" */
+extern const char D_15c31bd[]; /* "$%x,$%p,$%p:MIDI_BPM %d\n" */
+extern const char D_15c31d6[]; /* "Unknown MIDI message %02X\n" */
+
+void FUN_00ed1a40(void *buffer, const void *data, u64 size); /* derived name (leaf_00ed1a40.cpp) */
+int FUN_00edc860(Player00edd500 *player);                    /* derived name (leaf_00edd500.cpp) */
+
+/* derived names: the messages of a MIDI sequence, the high half of the status */
+enum MidiMessage00ee10d0 {
+    kMidiNoteOff = 0x80,         /* derived name */
+    kMidiNoteOn = 0x90,          /* derived name */
+    kMidiKeyPressure = 0xa0,     /* named by its trace (0xee1571) */
+    kMidiControlChange = 0xb0,   /* derived name */
+    kMidiProgramChange = 0xc0,   /* named by its trace (0xee149e) */
+    kMidiChannelPressure = 0xd0, /* named by its trace (0xee1400) */
+    kMidiPitchBend = 0xe0,       /* named by its trace (FUN_00ee5650) */
+    kMidiMeta = 0xf0             /* derived name: a kind and a length follow */
+};
+
+/* derived names: the kinds of a meta event a track knows */
+enum MidiMeta00ee10d0 {
+    kMetaMarker = 0x06, /* derived name: "[" at its end begins a loop, "]" at its start ends one */
+    kMetaEnd = 0x2f,    /* named by its trace (0xee1cb7) */
+    kMetaTempo = 0x51   /* named by its trace (0xee1d44) */
+};
+
+static const u8 kStatePaused = 0x2;     /* derived name: a player's state (0xee10fc) */
+static const u8 kStateReleased = 0x8;   /* derived name: a player's state (0xee1140) */
+static const u8 kStateStopped = 0x40;   /* derived name: a player's state (0xee111f) */
+static const u32 kNotifyMessage = 0x20; /* derived name (0xee18da) */
+static const u32 kTurns = 0x4001;       /* derived name: the commands one call goes through */
+static const u8 kKindSent = 0x80;       /* derived name: a track of messages sent to its owner */
+
+/* derived name: a key pressure message of a track: its trace (0xee1521, 0xee19fc) */
+static inline void keyPressure(Track00ee5770 *track, const u8 *message) /* derived name */
+{
+    TRACK_TRACE(track, D_15c30d8, message[0], message[1], message[2]);
+}
+
+/* derived name: a channel pressure message of a track: its trace (0xee13cb, 0xee1b34) */
+static inline void channelPressure(Track00ee5770 *track, const u8 *message) /* derived name */
+{
+    TRACK_TRACE(track, D_15c3136, message[0], message[1]);
+}
+
+/* derived name: a program change message of a track: the channel's sound kept (0xee1455,
+ * 0xee1967) */
+static inline void programChange(Track00ee5770 *track, const u8 *message) /* derived name */
+{
+    const u8 status = message[0];
+    const u32 channel = status & 0xf;
+    const u8 program = message[1];
+    TRACK_TRACE(track, D_15c3109, status, program);
+    track->midi.channels[channel].program = program;
+}
+
+/* derived name: the next byte of a track's sequence */
+static inline u8 readByte(Track00ee5770 *track) /* derived name */
+{
+    return reinterpret_cast<const u8 *>(track->address)[track->position++];
+}
+
+/* derived name: a number of a MIDI sequence, seven bits a byte, the top bit set on all but the
+ * last (0xee1760, 0xee1c30, 0xee1ec0) */
+static inline u32 readVariable(Track00ee5770 *track) /* derived name */
+{
+    u32 value = 0;
+    u8 byte;
+    do {
+        byte = readByte(track);
+        value = value << 7 | (byte & 0x7f);
+    } while (byte & 0x80);
+    return value;
+}
+
+/* derived name: the wait to a MIDI sequence's next message (0xee1754, 0xee1e9b) */
+static inline void readDelta(Track00ee5770 *track) /* derived name */
+{
+    const u32 ticks = readVariable(track);
+    const s32 wait = ticks * track->midi.tick;
+    track->wait += wait;
+    TRACK_TRACE(track, D_15c30ba, ticks, wait);
+}
+
+/* derived name: a tempo's three bytes: microseconds a beat (0xee1d36, 0xee1e4f) */
+static inline s32 midiTempo(const u8 *data) /* derived name */
+{
+    return data[0] << 16 | data[1] << 8 | data[2];
+}
+
+/* derived name: a track told the rate of its time (its kind's place at +0x50 of the table at
+ * 0x57ad7b0, called by FUN_00ede020): the messages sent to its owner, or its sequence's commands
+ * up to that time; a track with nothing left to play and no player under it is given back */
+/* derived name: whether a player is in a state (0xee10fc, 0xee111f, 0xee1140, 0xee2192,
+ * 0xee21a0) */
+static inline bool isInState(const Player00edd500 *player, u8 state)
+{
+    return player->parameters.unknown28 & state;
+}
+
+/* derived name: whether a track has nothing left to play (0xee1118 to 0xee1142, 0xee2184 to
+ * 0xee21a2) */
+static inline bool isOver(const Track00ee5770 *track)
+{
+    return track->ended || isInState(&track->player, kStateStopped) ||
+           (!track->unknown3f2 && isInState(&track->player, kStateReleased));
+}
+
+// NONMATCHING: unit alone, not linked: 4625 bytes against 4362, 1035 instructions against 969 (nops
+// apart), 626 of them the base's. The stream's state shares its place in the frame with the lock's
+// count of tries in the base (0xee1267, 0xee12d5), not here; the byte's count is not known there
+// (0xee12e9); a meta event's kinds are compared in another order (0xee1c63, 0xee1c79, 0xee1d97);
+// bit 8 of the state is tested ahead of +0x3f2 (0xee1136, 0xee2196).
+int FUN_00ee10d0(Track00ee5770 *track, f32 rate) /* derived name */
+{
+    s32 i;
+    s32 elapsed;
+    s32 result;
+    s32 tempo;
+    u32 turns;
+    u32 count;
+    u32 length;
+    u64 size;
+    f32 seconds;
+    bool playing;
+    u32 kind;
+    u8 status;
+    u8 type;
+    u8 message[3];
+    const Return00ee5770 *place;
+    const u8 *data;
+    const u8 *text;
+    const char *name;
+    Owner00edd500 *owner;
+    Object00f00860 *messages;
+    if (!isInState(&track->player, kStatePaused) || track->stepping) {
+        track->stepping = 0;
+        if (!isOver(track)) {
+            for (i = 0; i <= track->loopTop; ++i)
+                track->loops[i].unknown10 = 0;
+            seconds =
+                (track->player.parameters.isSet(21) ? track->player.parameters.unknown7c : 1.0f) *
+                rate * track->player.unknown2d0;
+            track->address =
+                track->start ? track->start + reinterpret_cast<s64>(track->player.object->base) : 0;
+            elapsed = seconds * 1000000.0f;
+            playing = true;
+            switch (track->kind) {
+            case 0:
+                track->restarted = 0;
+                for (turns = 0; track->wait <= 0 && !track->restarted; ++turns) {
+                    if (turns >= kTurns) {
+                        track->ended = 1;
+                        FUN_00ee0540(-8, 0, 1947, D_15c30a8);
+                        playing = false;
+                        break;
+                    }
+                    if (FUN_00ee22d0(track, rate) < 0 || track->ended ||
+                        (track->length <= u64(track->position) && track->returnTop < 0)) {
+                        track->ended = 1;
+                        playing = false;
+                        break;
+                    }
+                    if (track->length <= u64(track->position)) {
+                        place = &track->returns[track->returnTop];
+                        track->start = place->start;
+                        track->position = place->position;
+                        track->length = place->length;
+                        track->address =
+                            track->start
+                                ? track->start + reinterpret_cast<s64>(track->player.object->base)
+                                : 0;
+                        --track->returnTop;
+                    }
+                    if (track->wait > 0 && track->fade > 0.0f) {
+                        seconds = track->wait * 0.000001f;
+                        if (track->fade > seconds) {
+                            track->fade -= seconds;
+                            track->wait = 0;
+                        } else {
+                            track->fade = 0.0f;
+                        }
+                    }
+                }
+                if (playing)
+                    track->wait -= elapsed;
+                break;
+            case 1:
+                if (track->position == 0)
+                    readDelta(track);
+                track->restarted = 0;
+                for (turns = 0; track->wait <= 0 && !track->restarted; ++turns) {
+                    if (turns >= kTurns) {
+                        track->ended = 1;
+                        FUN_00ee0540(-8, 0, 2584, D_15c30a8);
+                        playing = false;
+                        break;
+                    }
+                    if (reinterpret_cast<const u8 *>(track->address)[track->position] & 0x80) {
+                        status = readByte(track);
+                        track->midi.status = status;
+                    } else {
+                        status = track->midi.status;
+                    }
+                    message[0] = status;
+                    owner = track->player.owner;
+                    if (owner->firstStatus && owner->lastStatus &&
+                        (owner->firstStatus & 0xf0) <= (status & 0xf0) &&
+                        (status & 0xf0) <= (owner->lastStatus & 0xf0) &&
+                        (owner->firstStatus & 0xf) <= (status & 0xf) &&
+                        (status & 0xf) <= (owner->lastStatus & 0xf) && owner->notify) {
+                        data = reinterpret_cast<const u8 *>(track->address) + track->position;
+                        owner->notify(owner->id, kNotifyMessage,
+                                      status << 16 | data[0] << 8 | data[1], 0, 0,
+                                      owner->notifyContext);
+                    }
+                    result = 0;
+                    switch (status & 0xf0) {
+                    case kMidiNoteOff:
+                        message[1] = readByte(track);
+                        message[2] = readByte(track);
+                        FUN_00ee4c50(track, message, false);
+                        break;
+                    case kMidiNoteOn:
+                        message[1] = readByte(track);
+                        message[2] = readByte(track);
+                        FUN_00ee4c50(track, message, true);
+                        break;
+                    case kMidiKeyPressure:
+                        message[1] = readByte(track);
+                        message[2] = readByte(track);
+                        keyPressure(track, message);
+                        break;
+                    case kMidiControlChange:
+                        message[1] = readByte(track);
+                        message[2] = readByte(track);
+                        result = FUN_00ee5010(track, message);
+                        break;
+                    case kMidiProgramChange:
+                        message[1] = readByte(track);
+                        programChange(track, message);
+                        break;
+                    case kMidiChannelPressure:
+                        message[1] = readByte(track);
+                        channelPressure(track, message);
+                        break;
+                    case kMidiPitchBend:
+                        message[1] = readByte(track);
+                        message[2] = readByte(track);
+                        FUN_00ee5650(track, message);
+                        break;
+                    case kMidiMeta:
+                        type = readByte(track);
+                        length = readVariable(track);
+                        data = reinterpret_cast<const u8 *>(track->address) + track->position;
+                        track->position += length;
+                        switch (type) {
+                        case kMetaMarker:
+                            if (length && data[length - 1] == '[') {
+                                name = 0;
+                                count = 0;
+                                if (data[0] == '?') {
+                                    name = reinterpret_cast<const char *>(data + 1);
+                                    length -= 2;
+                                } else {
+                                    for (text = data; isDigit(*text); ++text)
+                                        count = count * 10 + (*text - '0');
+                                    length = 0;
+                                }
+                                TRACK_TRACE(track, D_15c3165, data);
+                                result = pushLoop(track, count, name, length);
+                            } else if (data[0] == ']') {
+                                TRACK_TRACE(track, D_15c3187, data);
+                                result = FUN_00ee0190(track, 0);
+                            } else if (track->player.owner->notify) {
+                                owner = track->player.owner;
+                                owner->notify(owner->id, kNotifyData, 0, 0,
+                                              reinterpret_cast<const char *>(data),
+                                              owner->notifyContext);
+                            }
+                            break;
+                        case kMetaEnd:
+                            TRACK_TRACE(track, D_15c31a7);
+                            track->ended = 1;
+                            break;
+                        case kMetaTempo:
+                            TRACK_TRACE(track, D_15c31bd, midiTempo(data));
+                            tempo = midiTempo(data);
+                            track->midi.tick = f32(tempo) / track->midi.division;
+                            break;
+                        }
+                        break;
+                    default:
+                        ++track->position;
+                        result = FUN_00ee0540(-8, 0, 2555, D_15c31d6, status);
+                        break;
+                    }
+                    if (result < 0 || track->ended || track->length <= u64(track->position)) {
+                        track->ended = 1;
+                        playing = false;
+                        break;
+                    }
+                    readDelta(track);
+                }
+                if (playing)
+                    track->wait -= elapsed;
+                break;
+            case kKindSent:
+                messages = track->player.owner->messages;
+                if (!messages)
+                    break;
+                FUN_00f00ae0(messages, &size);
+                while (size != 0) {
+                    State00f00ae0 state;
+                    SNDX_SPIN_LOCK(&messages->lock);
+                    FUN_00f01b30(messages, 0, &state);
+                    count = smaller(state.room, 1);
+                    if (count)
+                        FUN_00ed1a40(message, state.data, count);
+                    sndxSpinUnlock(&messages->lock);
+                    kind = message[0] & 0xf0;
+                    if (kind == kMidiNoteOff) {
+                        if (size < 3)
+                            break;
+                        FUN_00f00e10(messages, message, 3);
+                        FUN_00ee4c50(track, message, false);
+                    } else if (kind == kMidiNoteOn) {
+                        if (size < 3)
+                            break;
+                        FUN_00f00e10(messages, message, 3);
+                        FUN_00ee4c50(track, message, true);
+                    } else if (kind == kMidiKeyPressure) {
+                        if (size < 3)
+                            break;
+                        FUN_00f00e10(messages, message, 3);
+                        keyPressure(track, message);
+                    } else if (kind == kMidiControlChange) {
+                        if (size < 3)
+                            break;
+                        FUN_00f00e10(messages, message, 3);
+                        if (FUN_00ee5010(track, message) < 0) {
+                            track->ended = 1;
+                            playing = false;
+                            break;
+                        }
+                    } else if (kind == kMidiProgramChange) {
+                        if (size < 2)
+                            break;
+                        FUN_00f00e10(messages, message, 2);
+                        programChange(track, message);
+                    } else if (kind == kMidiChannelPressure) {
+                        if (size < 2)
+                            break;
+                        FUN_00f00e10(messages, message, 2);
+                        channelPressure(track, message);
+                    } else if (kind == kMidiPitchBend) {
+                        if (size < 3)
+                            break;
+                        FUN_00f00e10(messages, message, 3);
+                        FUN_00ee5650(track, message);
+                    } else {
+                        FUN_00f00cf0(messages, 1);
+                    }
+                    FUN_00f00ae0(messages, &size);
+                }
+                if (playing && messages->queued == 0 && messages->markCount == 0 &&
+                    messages->unknown3a)
+                    track->ended = 1;
+                break;
+            }
+            track->address = 0;
+        }
+        if (!track->player.parent) {
+            track->player.owner->time += rate;
+            track->player.owner->unknown480 += rate;
+        }
+    }
+    if (isOver(track) && !track->player.children.prev->player)
+        FUN_00edc860(&track->player);
     return 0;
 }

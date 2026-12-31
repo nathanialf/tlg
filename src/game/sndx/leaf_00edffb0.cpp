@@ -1,7 +1,7 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_libc.h"
 #include "tlg_types.h"
-#include "tlg_game_memory.h"
+#include "tlg_sndx_arena.h"
 
 /* derived names: two functions of the sound middleware's player morphing,
  * whose source file is named by the string D_15c2ffc
@@ -133,7 +133,7 @@ int FUN_00edf960(Voice00edf960 *voice, const Request00edf960 *request) /* derive
     if (morph) {
         voice->unknown3f0 = 0;
         voice->morphOffset = reinterpret_cast<const char *>(morph) - player->data20;
-        clearMemory(voice->unknown3f4, sizeof(voice->unknown3f4));
+        sndxClear(voice->unknown3f4, sizeof(voice->unknown3f4));
         return 0;
     }
     return FUN_00ee00b0(-7, 0, 83, D_15c3038, index);

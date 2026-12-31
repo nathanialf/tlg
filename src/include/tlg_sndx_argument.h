@@ -92,6 +92,10 @@ static inline f32 argumentNumber(const Argument00f0f040 *argument) /* derived na
     return argument->isText() ? parseNumber(argument->text) : argument->number;
 }
 
+/* derived names: the argument at `index` from the end as a whole number (leaf_00f0f040.cpp) */
+void argumentUnsigned(const ArgumentList00f0f040 *list, u32 index, u32 fallback, u32 *out);
+void argumentSigned(const ArgumentList00f0f040 *list, u32 index, s32 fallback, s32 *out);
+
 /* derived name: the runtime's snprintf (leaf_00ed2c10.cpp) */
 void FUN_00ed2c10(char *buffer, size_t size, const char *format, ...);
 

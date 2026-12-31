@@ -1,7 +1,7 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_types.h"
 
-#include "tlg_game_memory.h"
+#include "tlg_sndx_arena.h"
 #include "tlg_sce_kernel.h"
 #include "tlg_sndx_thread.h"
 
@@ -11,7 +11,7 @@ struct EventFlag00f16450 {
     void destroy()
     {
         sceKernelDeleteEventFlag(handle);
-        clearMemory(this, sizeof(*this));
+        sndxClear(this, sizeof(*this));
     }
 
     SceKernelEventFlag handle;
@@ -37,7 +37,7 @@ int FUN_00f16450() /* derived name */
         sceKernelSetEventFlag(D_5ace488->wake.handle, 1);
         D_5ace488->thread.stop();
         D_5ace488->wake.destroy();
-        clearMemory(D_5ace488, sizeof(Worker05ace488));
+        sndxClear(D_5ace488, sizeof(Worker05ace488));
         D_5ace488 = 0;
     }
     return 0;

@@ -1,5 +1,5 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
-#include "tlg_game_memory.h"
+#include "tlg_sndx_arena.h"
 #include "tlg_game_parameter00f0e220.h"
 #include "tlg_libc.h"
 #include "tlg_sndx_block05a8e0d8.h"
@@ -125,7 +125,7 @@ int FUN_00efa740(Arena00efa740 *arena, void *config, Ids00efa740 *ids) /* derive
 int FUN_00efa990() /* derived name */
 {
     if (D_5a8e0d8 != 0) {
-        clearMemory(D_5a8e0d8, sizeof(Block05a8e0d8));
+        sndxClear(D_5a8e0d8, sizeof(Block05a8e0d8));
         D_5a8e0d8 = 0;
     }
     return 0;
@@ -743,7 +743,7 @@ void FUN_00efc440(int id, ResourceInfo00efc440 *info) /* derived name */
 {
     Entry05a8e0d8 *entry;
     if (info)
-        clearMemory(info, sizeof(ResourceInfo00efc440));
+        sndxClear(info, sizeof(ResourceInfo00efc440));
     /* volatile: the API lock's slots (tlg_sndx_lock.h) */
     volatile s32 current;
     /* volatile: the API lock's slots (tlg_sndx_lock.h) */
@@ -932,7 +932,7 @@ int FUN_00efce70(int handle, u32 kind, int first, Parameter00f0e220 *parameters,
                  u32 count) /* derived name */
 {
     if (parameters)
-        clearMemory(parameters, count * sizeof(Parameter00f0e220));
+        sndxClear(parameters, count * sizeof(Parameter00f0e220));
     /* volatile: the API lock's slots (tlg_sndx_lock.h) */
     volatile s32 current;
     /* volatile: the API lock's slots (tlg_sndx_lock.h) */

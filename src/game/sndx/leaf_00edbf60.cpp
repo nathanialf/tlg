@@ -1,5 +1,5 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
-#include "tlg_game_memory.h"
+#include "tlg_sndx_arena.h"
 #include "tlg_sndx_player.h"
 #include "tlg_types.h"
 
@@ -15,7 +15,7 @@ int FUN_00edbf60() /* derived name */
             if (pool.ops->finalize)
                 pool.ops->finalize(pool.players, pool.stride, pool.count);
         }
-        clearMemory(D_5a8e010, sizeof(RampPool00eddac0));
+        sndxClear(D_5a8e010, sizeof(RampPool00eddac0));
         D_5a8e010 = 0;
     }
     return 0;

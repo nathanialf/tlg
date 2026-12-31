@@ -175,8 +175,9 @@ struct Block05a8e008 { /* derived name */
     /* +0x54: every instance's, 1.0 as 16384 (FUN_00ed8520). volatile: the block's pointer is
      * loaded again behind its store (0xed4d60, 0xed4d7e) */
     volatile s32 volume;
-    /* +0x58: the categories' volumes, 1.0 as 16384 (FUN_00ebdeb0 exchanges one) */
-    s32 categoryVolumes[32]; /* derived name */
+    /* +0x58: the categories' volumes, 1.0 as 16384. volatile: FUN_00ebdeb0 exchanges one
+     * (`lock cmpxchg` at 0xebdfc6) while other threads read it (0xed8694) */
+    volatile s32 categoryVolumes[32]; /* derived name */
     /* +0xd8: the categories' levels, 1.0 as 16384; bit 16 set: the low 16
      * bits replace the volume and the fade. volatile: FUN_00ed8520 reads the
      * word again for its value after testing the bit (0xed8687, 0xed86b1) */

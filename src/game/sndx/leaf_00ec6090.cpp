@@ -1,5 +1,5 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
-#include "tlg_game_memory.h"
+#include "tlg_sndx_arena.h"
 #include "tlg_sce_kernel.h"
 #include "tlg_sndx_record05a8e170.h"
 #include "tlg_sndx_runtime.h"
@@ -57,7 +57,7 @@ int FUN_00ec6090() /* derived name */
     }
     FUN_00ecc4a0(D_15c1e89);
     D_5a8dfa0->mutex.destroy();
-    clearMemory(D_5a8dfa0, sizeof(*D_5a8dfa0));
+    sndxClear(D_5a8dfa0, sizeof(*D_5a8dfa0));
     D_5a8dfa0 = 0;
     if (D_5a8df99) {
         sceSysmoduleUnloadModule(0xb);

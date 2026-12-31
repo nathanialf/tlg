@@ -12,6 +12,7 @@
 #include "tlg_types.h"
 
 struct Object00efb0a0;
+struct Object00f00860;
 
 /* derived names: the parameters' marks: one bit per parameter in two sets
  * (+0x0 and +0x10) and one per group in two words (+0x20, +0x24); the
@@ -214,15 +215,14 @@ struct Ramp00eddac0 {       /* derived name */
 };
 
 /* derived names: a loop of a track's sequence (FUN_00ee22d0 begins one,
- * FUN_00ee0190 ends its turns); the owner's innermost one leads to the one
- * around it */
-struct Loop00ee0190 {       /* derived name */
-    Loop00ee0190 *previous; /* +0x0 */
-    s64 position;           /* +0x8: where a turn begins in the sequence */
-    u8 unknown10;           /* +0x10: tested by FUN_00ee0190 (0xee04c4) */
-    s32 count;              /* +0x14: the turns left, -1 for a loop without an end */
-    const char *unknown18;  /* +0x18: the name its turns are told by, `unknown20` characters */
-    u32 unknown20;          /* +0x20 */
+ * FUN_00ee0190 ends its turns and sets the owner's time back) */
+struct Loop00ee0190 {      /* derived name */
+    f64 time;              /* +0x0: the owner's when it began (0xee2055) */
+    s64 position;          /* +0x8: where a turn begins in the sequence */
+    u8 unknown10;          /* +0x10: tested by FUN_00ee0190 (0xee04c4) */
+    s32 count;             /* +0x14: the turns left, -1 for a loop without an end */
+    const char *unknown18; /* +0x18: the name its turns are told by, `unknown20` characters */
+    u32 unknown20;         /* +0x20 */
 };
 
 /* derived names: what a player's first pointer leads to, as FUN_00edd500
@@ -250,13 +250,21 @@ struct Owner00edd500 { /* derived name */
     /* +0x468: derived name: the id of the players a MIDI note makes, by the channel's bank;
      * negative for the track's own (FUN_00ee4c50, 0xee4dc9) */
     s32 bankIds[4];
-    Loop00ee0190 *loop; /* +0x478: the innermost loop */
-    u8 unknown480[0x62];
+    /* +0x478, +0x480: derived names: the rates its tracks are told, summed: one set back at a
+     * loop's turn (FUN_00ee0190), one never (FUN_00ee10d0, 0xee2169) */
+    f64 time;
+    f64 unknown480;
+    u8 unknown488[0x58];
+    /* +0x4e0, +0x4e1: derived names: the MIDI statuses `notify` is told of, both ends in, 0 for
+     * none (kind 0x20, FUN_00ee10d0, 0xee1866) */
+    u8 firstStatus;
+    u8 lastStatus;
     /* +0x4e2, +0x4e3: derived names: the MIDI controllers `notify` is told of, both ends in
      * (kind 0x21, FUN_00ee5010, 0xee50a4) */
     u8 firstController;
     u8 lastController;
-    u8 unknown4e4[0xc];
+    u8 unknown4e4[0x4];
+    Object00f00860 *messages; /* +0x4e8: derived name: the MIDI messages sent to it (0xee1228) */
     Scope00f0ab60
         scope; /* +0x4f0: the scope its crossfaders' variables are read in (FUN_00ede120) */
 };
@@ -353,7 +361,7 @@ struct PlayerOps00edd500 { /* derived name */
     void (*unknown38)(Player00edd500 *player, u32 first, u32 second);
     u8 unknown40[0x10];
     /* +0x50: told the rate handed down the tree (FUN_00ede020); may be null */
-    void (*rateSet)(Player00edd500 *player, f32 rate);
+    int (*rateSet)(Player00edd500 *player, f32 rate);
     u8 unknown58[0x18];
     /* +0x70: asked something by another player (FUN_00ededb0); may be null */
     int (*ask)(Player00edd500 *player, Player00edd500 *asker, int unknown2, s32 question,
