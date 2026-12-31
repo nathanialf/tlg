@@ -49,7 +49,7 @@ void FUN_00ed6740() /* derived name */
             instance->unknownF0 |= 0x200;
             sndxInstanceUnlock(instance);
         }
-        const bool held = !(instance->unknown2c4 & 0x40) && (instance->flags & 1);
+        const bool held = !(instance->playing.unknown28 & 0x40) && (instance->flags & 1);
         if (!held && !instance->players.prev->player && !(instance->users & 0x7fffffff)) {
             FUN_00eda100(instance->handle);
             continue;
@@ -58,8 +58,8 @@ void FUN_00ed6740() /* derived name */
              node = node->link.prev->player)
             FUN_00edcf70(node);
         instance->unknown532 = 0;
-        clearMemory(instance->unknown2ac, sizeof(instance->unknown2ac));
-        instance->unknown2bc = 0;
-        instance->unknown2c5 = instance->unknown2c4;
+        clearMemory(instance->playing.changed, sizeof(instance->playing.changed));
+        instance->playing.dirtyGroups = 0;
+        instance->playing.unknown29 = instance->playing.unknown28;
     }
 }

@@ -43,8 +43,8 @@ static inline const Transition00ee7b70 *transitionAt(const Object00efb0a0 *objec
  * silent actions name marked, the player put on the bus's list, all under the
  * players' lock; -7 for an index the resource does not have (line 363), -8 for
  * a transition without actions (line 367) */
-// NONMATCHING: in the diagnostic, not linked, with leaf_00eeac70.cpp beside it: 1620 bytes for
-// 1591, 248 of 326 the base's. Left: the silent bits' address (0xee7e13: kept at
+// NONMATCHING: linked, 328 instructions for 333, 251 of them the base's. Left, as read in a
+// diagnostic before the link: the silent bits' address (0xee7e13: kept at
 // rbp-0x48 over the tracks' names and read back at 0xee7f7a in the base), the tempos' (0xee7efe:
 // the second to the fourth are written from the first one's address) and the two registers of the
 // tracks' walk (0xee7e77 to 0xee7ef1)

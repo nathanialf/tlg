@@ -324,6 +324,28 @@ int FUN_00f0d490(Xfader00f0d330 *xfader, Scope00f0ab60 *scope, float seconds) /*
     return result;
 }
 
+extern u32 D_179ef94; /* derived name: the crossfaders of an instance */
+
+/* derived name: the crossfaders whose bit is set in `set` moved on by `seconds`; 1 when
+ * one of them tells that it moved (0xed64f7 to 0xed656b; FUN_00ede120 walks a player's
+ * eight the same way) */
+int sndxXfadersStep(Xfader00f0d330 *xfaders, u64 set, Scope00f0ab60 *scope,
+                    f32 seconds) /* derived name */
+{
+    int result = 0;
+    u32 i;
+    if (set) {
+        const u32 count = D_179ef94;
+        for (i = 0; i < count; ++i) {
+            if (set & (1ull << i)) {
+                if (FUN_00f0d490(&xfaders[i], scope, seconds) == 1)
+                    result = 1;
+            }
+        }
+    }
+    return result;
+}
+
 extern const char D_15251ec[1]; /* "" */
 
 /* derived name: which parameter of the crossfade has the name `name`, -11 when none has. In line at the

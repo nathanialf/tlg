@@ -168,6 +168,15 @@ int FUN_00edd740(Player00edd500 *player, void *data, u32 flags)
     return 0;
 }
 
+/* derived name: a player and those under it put in a state (0xed6088, 0xed64b2, and
+ * FUN_00ede020's own) */
+void sndxPlayerSetState(Player00edd500 *player, int state) /* derived name */
+{
+    SndxStateChange00ede020 change;
+    change.state = state;
+    FUN_00edd740(player, &change.state, 0);
+}
+
 /* derived name: a rate handed down a player's tree: a player whose resource
  * is being unregistered takes state 6 first; the player's kind is told when
  * it has a place for it (the rate is still in its register at the call: that
@@ -177,11 +186,8 @@ int FUN_00edd740(Player00edd500 *player, void *data, u32 flags)
 void FUN_00ede020(Player00edd500 *player, float rate) /* derived name */
 {
     const Object00efb0a0 *object = player->object;
-    if (object && (entryUnregistering(object->handle) || entryUnregistering(object->unknown0))) {
-        SndxStateChange00ede020 change;
-        change.state = 6;
-        FUN_00edd740(player, &change.state, 0);
-    }
+    if (object && (entryUnregistering(object->handle) || entryUnregistering(object->unknown0)))
+        sndxPlayerSetState(player, 6);
     if (player->ops->rateSet)
         player->ops->rateSet(player, rate);
     Player00edd500 *child = player->children.prev->player;

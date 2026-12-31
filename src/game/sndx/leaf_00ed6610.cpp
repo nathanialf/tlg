@@ -23,7 +23,7 @@ void FUN_00ed6610(float value) /* derived name */
             Player00edd500 *node = instance->players.prev->player;
             while (node != 0) {
                 Player00edd500 *next = node->link.prev->player;
-                const bool counted = instance->unknown2bc != 0;
+                const bool counted = instance->playing.dirtyGroups != 0;
                 FUN_00ede520(node, instance->unknown532 | counted, value);
                 node = next;
             }

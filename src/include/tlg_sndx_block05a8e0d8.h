@@ -246,6 +246,18 @@ inline void sndxObjectRelease(Object00efb0a0 *object) /* derived name */
         sndxReadUnlock(&object->users);
 }
 
+/* derived name: the object's request at `index`, null when it has none
+ * there */
+static inline const u8 *requestAt(Object00efb0a0 *object, u32 index) /* derived name */
+{
+    if (!object || index >= object->requestCount)
+        return 0;
+    const s32 *slot = &object->requests[index];
+    if (!*slot)
+        return 0;
+    return reinterpret_cast<const u8 *>(*slot + reinterpret_cast<s64>(slot));
+}
+
 /* derived name: what FUN_00eff690 tells of a resource's data */
 struct Info00eff690 {     /* derived name */
     const void *unknown0; /* +0x0: the data past its first 0x20 bytes */

@@ -52,7 +52,11 @@ struct SndxInstance05a8e008 { /* derived name */
      * (FUN_00ed8a80); +0x48 the same for a record of kind 9 */
     s64 unknown40;
     s64 unknown48;
-    u8 unknown50[0x80];
+    u8 unknown50[0x10];
+    /* +0x60: derived name: what its player is made from: FUN_00ed5f20 sets the kind and the
+     * request and hands it to FUN_00edbff0 (0xed61ca, 0xed61da, 0xed635c) */
+    RequestSetup00edf320 setup;
+    u8 unknown90[0x40];
     /* +0xd0: flags; 0x20: its players' crossfaders are left alone; 0x80: its
      * players' +0xb3 is set (FUN_00edd0c0: `test byte ptr [rdx+0xd0], 0x80`,
      * a bit test of a word wider than a byte); bit 15 tested by FUN_00ed8280's
@@ -80,19 +84,18 @@ struct SndxInstance05a8e008 { /* derived name */
     u8 unknownFB;
     u8 unknownFC; /* +0xfc: set by bit 4 */
     u8 unknownFD[0x3];
-    s32 unknown100; /* +0x100: what FUN_00ed8280's filter compares with its +0x18 */
+    /* +0x100: the index of its request in the object (0xed60ba); what FUN_00ed8280's filter
+     * compares with its +0x18 */
+    u32 unknown100;
     u8 unknown104[0x8];
     s32 lock10c; /* +0x10c: taken by sndxSpinLock around +0x428 */
     /* +0x110: its parameters (FUN_00ed8a80 sets them by FUN_00edb7d0);
      * FUN_00ed88e0 refuses an instance whose byte at their +0x28 has bit 0x40 */
     Parameters00edb7d0 parameters;
-    u8 unknown29c[0x10];
-    u8 unknown2ac[0x10]; /* +0x2ac: cleared by the instance's reset (FUN_00ed6740) */
-    s32 unknown2bc;
-    u8 unknown2c0[0x4];
-    u8 unknown2c4; /* +0x2c4: bit 6 tested by FUN_00ed6740, which copies it to +0x2c5 */
-    u8 unknown2c5;
-    u8 unknown2c6[0x428 - 0x2c6];
+    /* +0x29c: derived name: the parameters its players play with: parameter 21 their rate
+     * (0xed64d1, 0xed64db). The instance's reset (FUN_00ed6740) clears their `changed`
+     * (+0x2ac), tests bit 6 of their +0x28 (+0x2c4) and copies it to their +0x29 */
+    Parameters00edb7d0 playing;
     u32 categoryFlags; /* +0x428: what GetCategoryFlags gives */
     f32 unknown42c;    /* +0x42c: the setting's u16 at +0x6, 1.0 as 16384 */
     f32 unknown430;    /* +0x430: a factor of its gain (FUN_00ed8520) */
@@ -150,16 +153,15 @@ struct SndxInstance05a8e008 { /* derived name */
 
 static_assert(offsetof(SndxInstance05a8e008, parameters) == 0x110, "parameters");
 static_assert(offsetof(SndxInstance05a8e008, xfaderMask) == 0x530, "after the scope");
-static_assert(offsetof(SndxInstance05a8e008, unknown2bc) == 0x2bc, "after the parameters");
+static_assert(offsetof(SndxInstance05a8e008, playing) == 0x29c, "after the parameters");
 static_assert(sizeof(SndxInstance05a8e008) == 0x568, "imul 0x568");
 static_assert(offsetof(SndxInstance05a8e008, link) == 0x10, "its place in the chain");
 static_assert(offsetof(SndxInstance05a8e008, unknown40) == 0x40, "the name");
+static_assert(offsetof(SndxInstance05a8e008, setup) == 0x60, "its player's setup");
 static_assert(offsetof(SndxInstance05a8e008, flags) == 0xd0, "the filter's bit 15");
 static_assert(offsetof(SndxInstance05a8e008, unknownF3) == 0xf3, "the filter's +0x14");
 static_assert(offsetof(SndxInstance05a8e008, unknown100) == 0x100, "the filter's +0x18");
 static_assert(offsetof(SndxInstance05a8e008, lock10c) == 0x10c, "the spin lock");
-static_assert(offsetof(SndxInstance05a8e008, unknown2ac) == 0x2ac, "the reset's block");
-static_assert(offsetof(SndxInstance05a8e008, unknown2c4) == 0x2c4, "the reset's byte");
 static_assert(offsetof(SndxInstance05a8e008, categoryFlags) == 0x428, "the category flags");
 static_assert(offsetof(SndxInstance05a8e008, unknown550) == 0x550, "the kept count");
 
@@ -181,6 +183,56 @@ struct SndxFade05a8e008 { /* derived name */
     f32 current; /* +0x8 */
     f32 unknownc;
     s32 unknown10;
+};
+
+/* derived names: a setting an instance takes (FUN_00ed8a80): flags, a byte, a
+ * 16-bit volume (1.0 as 16384), a self-relative offset into the resource at
+ * +0xc, then from +0x10 a chain of records, each its kind, a count, the
+ * self-relative offset of the next (0 ends the chain) and its values */
+struct Send00ed8a80 { /* derived name: a record of kind 2's entry, 8 bytes */
+    u8 unknown0;
+    u8 unknown1;
+    u16 unknown2;
+    u16 unknown4; /* 1.0 as 16384 */
+    u16 unknown6; /* 1.0 as 4096 */
+};
+
+struct Place00ed8a80 { /* derived name: a record of kind 3's entry, 4 bytes */
+    u8 index;
+    u8 unknown1;
+    u16 unknown2; /* 1.0 as 16384 */
+};
+
+struct Record00ed8a80 { /* derived name */
+    u8 kind;
+    u8 count;
+    s16 next2; /* +0x2: from this field to the next record, 0 for none */
+
+    union {
+        Send00ed8a80 sends[1];   /* kind 2 */
+        Place00ed8a80 places[1]; /* kind 3 */
+        u8 byteValue;            /* kind 7 */
+        f32 floatValue;          /* kinds 0x41 and 0x42 */
+        u32 wordValue;           /* kind 0x43 */
+        s32 offset;              /* kind 9: self-relative, 0 for none */
+    };
+
+    const Record00ed8a80 *next() const
+    {
+        return next2 != 0
+                   ? reinterpret_cast<const Record00ed8a80 *>(next2 + reinterpret_cast<s64>(&next2))
+                   : 0;
+    }
+};
+
+struct Setting00ed8a80 { /* derived name */
+    u32 flags;
+    u8 unknown4;
+    u8 unknown5;
+    u16 volume; /* +0x6: 1.0 as 16384 */
+    u8 unknown8[0x4];
+    s32 offsetC;          /* +0xc: self-relative, 0 for none */
+    Record00ed8a80 first; /* +0x10 */
 };
 
 /* derived names: which of a count of buffers are taken, a bit each (0xed51df) */

@@ -1814,12 +1814,9 @@ static inline void resetChannels(Track00ee5770 *track)
  * object: a MIDI sequence's division and tick, a stream's markers (lines
  * 260 and 265 report a marker out of range and a range out of the
  * sequence); line 216 reports a missing sequence */
-// NONMATCHING: 919 bytes against 885, 204 instructions against 199, 142 of them the base's; the
-// blocks and tests are in the base's order. (1) The channel loops' mask is in ebx in the base (rbx
-// saved for it), here in a scratch register; (2) the stream's word at +0x30 is stored through the
-// cleared block's address in the base (`mov dword [rax+0x30], 0`, 0xee0fb4), here from the track;
-// (3) the base tests `range` inside the block loop on every pass (0xee0fe4), here the loop is
-// copied on it; (4) the base reads the block's count (0xee0fe9) ahead of the range's ends.
+// NONMATCHING: linked, 888 bytes against 885, 198 of 199 instructions the base's: the stream's word
+// at +0x30 is stored through the cleared block's address in the base (`mov dword [rax+0x30], 0`,
+// 0xee0fb4), here from the track.
 int FUN_00ee0d50(Track00ee5770 *track, const PlayerSetup00edd0c0 *start) /* derived name */
 {
     const Range00ee0d50 *range = start->range;
@@ -2026,6 +2023,7 @@ static int playMessage(Track00ee5770 *track) /* derived name */
     s32 tempo;
     u32 count;
     u32 length;
+    u32 packed;
     u8 status;
     u8 type;
     u8 message[3];
@@ -2046,8 +2044,8 @@ static int playMessage(Track00ee5770 *track) /* derived name */
         (owner->firstStatus & 0xf) <= (status & 0xf) &&
         (status & 0xf) <= (owner->lastStatus & 0xf) && owner->notify) {
         data = reinterpret_cast<const u8 *>(track->address) + track->position;
-        owner->notify(owner->handle, kNotifyMessage, status << 16 | data[0] << 8 | data[1], 0, 0,
-                      owner->notifyContext);
+        packed = status << 16 | data[0] << 8 | data[1];
+        owner->notify(owner->handle, kNotifyMessage, packed, 0, 0, owner->notifyContext);
     }
     result = 0;
     switch (status & 0xf0) {

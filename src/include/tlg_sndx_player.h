@@ -152,6 +152,10 @@ void FUN_00f0d330(Xfader00f0d330 *xfader); /* derived name */
 int FUN_00f0d120(Xfader00f0d330 *xfader, u32 id, u32 group, u32 key,
                  const char *name); /* derived name */
 
+/* derived name: the crossfaders whose bit is set in `set` moved on (leaf_00f0d0f0.cpp) */
+int sndxXfadersStep(Xfader00f0d330 *xfaders, u64 set, Scope00f0ab60 *scope,
+                    f32 seconds); /* derived name */
+
 /* The player itself (sndx_player.c), its links, ramps, slots and pool. */
 struct Player00edd500;
 struct Ramp00eddac0;
@@ -463,6 +467,8 @@ struct SndxStateChange00ede020 { /* derived name */
 typedef int (*PlayerApply00edd7f0)(Player00edd500 *player, void *data, u32 flags);
 
 int FUN_00edd740(Player00edd500 *player, void *data, u32 flags); /* derived name */
+/* derived name: a player and those under it put in a state (leaf_00edd500.cpp) */
+void sndxPlayerSetState(Player00edd500 *player, int state);      /* derived name */
 int FUN_00eddfb0(Player00edd500 *player, void *data, u32 flags); /* derived name */
 int FUN_00eddfe0(Player00edd500 *player, void *data, u32 flags); /* derived name */
 int FUN_00ededb0(Player00edd500 *player, void *data, u32 flags); /* derived name */

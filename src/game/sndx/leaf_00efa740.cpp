@@ -499,18 +499,6 @@ static inline External00efbf40 *externalAt(Object00efb0a0 *object, u32 index) /*
     return &object->externals[index];
 }
 
-/* derived name: the object's request at `index`, null when it has none
- * there */
-static inline const u8 *requestAt(Object00efb0a0 *object, u32 index) /* derived name */
-{
-    if (!object || index >= object->requestCount)
-        return 0;
-    const s32 *slot = &object->requests[index];
-    if (!*slot)
-        return 0;
-    return reinterpret_cast<const u8 *>(*slot + reinterpret_cast<s64>(slot));
-}
-
 static const u8 kRequestExported = 0x20; /* derived name */
 
 /* derived name: the resource that answers the object's external request at
