@@ -16553,3 +16553,4 @@ FUN_00edf320 src/game/sndx/leaf_00edf320.cpp _Z12FUN_00edf320P14Stream00edf040
 FUN_00ee7a90 src/game/sndx/leaf_00ee7a90.cpp _Z12FUN_00ee7a90v
 FUN_00ee74d0 src/game/sndx/leaf_00ee74d0.cpp _Z12FUN_00ee74d0P9SndxArenaPvPP14Player00ef0800PmPj
 FUN_00f004c0 src/game/sndx/leaf_00f004c0.cpp _Z12FUN_00f004c0P12Slot00f004c0
+FUN_00ee81b0 src/game/sndx/leaf_00ee81b0.cpp _Z12FUN_00ee81b0P14Player00ef0800

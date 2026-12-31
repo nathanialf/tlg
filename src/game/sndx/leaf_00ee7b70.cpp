@@ -43,8 +43,8 @@ static inline const Transition00ee7b70 *transitionAt(const Object00efb0a0 *objec
  * silent actions name marked, the player put on the bus's list, all under the
  * players' lock; -7 for an index the resource does not have (line 363), -8 for
  * a transition without actions (line 367) */
-// NONMATCHING: linked (round 3002E): 248 of 333 instructions aligned.
-// Left: the silent bits' address (0xee7e13: kept at
+// NONMATCHING: in the diagnostic, not linked, with leaf_00eeac70.cpp beside it: 1620 bytes for
+// 1591, 248 of 326 the base's. Left: the silent bits' address (0xee7e13: kept at
 // rbp-0x48 over the tracks' names and read back at 0xee7f7a in the base), the tempos' (0xee7efe:
 // the second to the fourth are written from the first one's address) and the two registers of the
 // tracks' walk (0xee7e77 to 0xee7ef1)
@@ -57,7 +57,7 @@ int FUN_00ee7b70(Player00ef0800 *player, const RequestSetup00edf320 *setup) /* d
     if (!transition) {
         result = FUN_00eeadf0(-7, 0, 363, D_15c3922, setup->request);
     } else if (!transition->actionCount) {
-        result = FUN_00eeadf0(-8, 0, 367, D_15c3b01, setup->request);
+        result = FUN_00eeadf0(-8, 0, 367, D_15c3b01);
     } else {
         Bus05a8e0a8 *bus;
         bool stops = false;
