@@ -60,9 +60,11 @@ struct Frame00eeaed0 { /* derived name */
 struct Evaluator00eeaed0 {  /* derived name */
     Object00efb0a0 *object; /* +0x0 */
     Scope00f0ab60 *scope;   /* +0x8 */
-    /* +0x10: the context, the call's id, its name, its arguments and its
-     * result (the last two not traced) */
-    int (*function)(void *context, u32 id, const char *name, void *arguments, void *result);
+    /* +0x10: the context, the call's id, its name, its arguments (a count, then
+     * their address at +0x8: 0xf1046f, 0xee5d63), the count again (0xf10447; that
+     * it is handed on is not shown) and its result, the sixth (0xf1045c, 0xee5d38) */
+    int (*function)(void *context, u32 id, const char *name, void *arguments, u32 unknown4,
+                    void *result);
     f32 *globals;         /* +0x18 */
     f32 *locals;          /* +0x20 */
     Frame00eeaed0 *frame; /* +0x28 */

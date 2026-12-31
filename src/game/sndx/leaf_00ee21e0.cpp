@@ -253,6 +253,191 @@ static inline int pushLoop(Track00ee5770 *track, u32 count) /* derived name */
     return 0;
 }
 
+extern float D_5a8e020[32];    /* derived name: the runtime's levels */
+extern const char D_15c38ba[]; /* "Unknown SFX data type (%X)\n" */
+
+/* derived name (leaf_00f03000.cpp): one of `count` chosen for a key and a part by a mode */
+u32 FUN_00f03000(u32 key, u32 part, u32 mode, u32 count);
+/* derived name: what a text of a track calls */
+int FUN_00ee5d20(void *context, u32 id, const char *name, void *arguments, u32 unknown4,
+                 void *result);
+s32 FUN_00ee0620(Track00ee5770 *track, s32 missing);
+
+/* derived names: the kinds of a command's operand, the high half of its first byte */
+enum Operand00ee0620 {
+    kOperandNumber = 0x00,       /* derived name */
+    kOperandNegative = 0x10,     /* derived name */
+    kOperandRange = 0x20,        /* derived name */
+    kOperandRangeByMode = 0x30,  /* derived name */
+    kOperandChoice = 0x50,       /* derived name */
+    kOperandChoiceByMode = 0x60, /* derived name */
+    kOperandText = 0x70,         /* derived name */
+    kOperandEnd = 0xa0           /* derived name: from here on a command */
+};
+
+/* derived names: the flags of a range or a choice: one of the stream's values, kept or used again.
+ * The two bits are tested in 64 bits (`mov r14, rax; test ah, 2`, 0xee09b7; `mov rdx, r14; test dh,
+ * 1`, 0xee0b74), the index is a word of 32 (0xee09b3) */
+static const u32 kChoiceIndex = 7;     /* derived name */
+static const u64 kChoiceKeep = 0x100;  /* derived name */
+static const u64 kChoiceAgain = 0x200; /* derived name */
+
+/* derived name: a number of a track's sequence, two decimal digits a byte (0xee06f0, 0xee07c1); the
+ * bytes are counted in 64 bits (`dec r8`, 0xee070f) */
+static inline u32 readNumber(Track00ee5770 *track, u64 size)
+{
+    u32 number = 0;
+    u64 i;
+    u32 digits;
+    for (i = 0; i < size; ++i) {
+        digits = reinterpret_cast<const u8 *>(track->address)[track->position++];
+        number = number * 100 + (digits >> 4) * 10 + (digits & 0xf);
+    }
+    return number;
+}
+
+/* derived name: how FUN_00f03000 chooses, 0 for a mode that is not known (0xee06b2, 0xee0834) */
+static inline u32 readMode(Track00ee5770 *track)
+{
+    s32 mode;
+    mode = FUN_00ee0620(track, 0);
+    return mode >= 1 && mode <= 3 ? mode : 0;
+}
+
+/* derived name: one of `count` chosen for a track's place, or the one kept at the flags' index
+ * (0xee0a77, 0xee09b0) */
+static inline u32 choose(Track00ee5770 *track, u32 mode, u32 count, u32 flags)
+{
+    u32 index;
+    u32 choice;
+    index = flags & kChoiceIndex;
+    if (flags & kChoiceAgain)
+        choice =
+            track->stream.valuesSet & (1ull << index) ? track->stream.values[index] % count : 0;
+    else
+        choice = FUN_00f03000(track->player.id, track->start + track->position, mode, count);
+    if (flags & kChoiceKeep) {
+        track->stream.values[index] = choice;
+        track->stream.valuesSet |= 1ull << index;
+    }
+    return choice;
+}
+
+/* derived name: the next operand of a track's command: a number, a value of a range, one of a list
+ * by their weights, or what a text evaluates to; `missing` where the sequence ends or the next
+ * command begins. Line 776 reports a kind that is not known */
+s32 FUN_00ee0620(Track00ee5770 *track, s32 missing) /* derived name */
+{
+    u32 head;
+    u32 kind;
+    u32 size;
+    s32 value;
+    if (track->length <= u64(track->position))
+        return missing;
+    head = reinterpret_cast<const u8 *>(track->address)[track->position];
+    kind = head & 0xf0;
+    if (kind >= kOperandEnd)
+        return missing;
+    size = head & 0xf;
+    ++track->position;
+    value = 0;
+    switch (kind) {
+    case kOperandNumber:
+    case kOperandNegative:
+        value = readNumber(track, size);
+        if (kind == kOperandNegative)
+            value = -value;
+        break;
+    case kOperandRange:
+    case kOperandRangeByMode: {
+        u32 mode;
+        s32 first;
+        s32 second;
+        s32 step;
+        u32 flags;
+        s32 high;
+        s32 low;
+        mode = kind == kOperandRangeByMode ? readMode(track) : 0;
+        first = FUN_00ee0620(track, 0);
+        second = FUN_00ee0620(track, 0);
+        step = FUN_00ee0620(track, 0);
+        flags = size == 1 ? FUN_00ee0620(track, 0) : 0;
+        high = second < first ? first : second;
+        low = second < first ? second : first;
+        if (step <= 0)
+            step = 1;
+        value = low + choose(track, mode, (high - low + step) / step, flags) * step;
+        break;
+    }
+    case kOperandChoice:
+    case kOperandChoiceByMode: {
+        u32 count;
+        s32 *values;
+        u32 *weights;
+        u32 mode;
+        u32 total;
+        u32 i;
+        s32 weight;
+        u32 flags;
+        u32 choice;
+        u32 begin;
+        u32 end;
+        count = readNumber(track, 1);
+        if (count == 0)
+            return missing;
+        values = static_cast<s32 *>(alloca(count * sizeof(s32)));
+        weights = static_cast<u32 *>(alloca(count * sizeof(u32)));
+        mode = kind == kOperandChoiceByMode ? readMode(track) : 0;
+        total = 0;
+        for (i = 0; i < count; ++i) {
+            values[i] = FUN_00ee0620(track, 0);
+            weight = FUN_00ee0620(track, 0);
+            weights[i] = weight < 0 ? -weight : weight;
+            total += weights[i];
+        }
+        flags = size == 2 ? FUN_00ee0620(track, 0) : 0;
+        if (total == 0) {
+            for (i = 0; i < count; ++i)
+                weights[i] = 1;
+            total = count;
+        }
+        choice = choose(track, mode, total, flags);
+        begin = 0;
+        for (i = 0; i < count; ++i) {
+            if (weights[i] == 0)
+                continue;
+            end = begin + weights[i];
+            if (begin <= choice && choice < end) {
+                value = values[i];
+                break;
+            }
+            begin = end;
+        }
+        break;
+    }
+    case kOperandText: {
+        Evaluator00eeaed0 evaluator;
+        u64 length;
+        evaluator.object = track->player.object;
+        evaluator.scope = &track->player.owner->scope;
+        evaluator.function = FUN_00ee5d20;
+        evaluator.globals = D_5a8e020;
+        evaluator.locals = track->stream.levels;
+        evaluator.globalCount = 32;
+        evaluator.localCount = 4;
+        evaluator.context = track;
+        FUN_00f0f370(&evaluator, reinterpret_cast<const char *>(track->address) + track->position,
+                     0, &value, &length);
+        track->position += u32(length);
+        break;
+    }
+    default:
+        FUN_00ee0540(-8, 0, 776, D_15c38ba, head);
+        break;
+    }
+    return value;
+}
+
 /* derived name: a track's jump (kind 0), call (1), jump to another sequence
  * (2) or call of one (3); the targets -3 (nothing), -2 (restart at `at`) and
  * -1 (end) are the same for every kind. Lines 817, 880 and 887 report a full
@@ -432,7 +617,6 @@ extern const char D_15c3805[]; /* "$%x,$%p,$%p:SFX_UNKNOWN\n" */
 extern const char D_15c381e[]; /* "Unknown SFX command (%X)\n" */
 extern const char D_15c3838[]; /* "%X(%d)\n" */
 
-s32 FUN_00ee0620(Track00ee5770 *track, s32 missing); /* derived name: the next operand */
 /* derived name: a turn of a track's innermost loop ended */
 int FUN_00ee0190(Track00ee5770 *track, s64 at);
 
@@ -610,8 +794,6 @@ static inline u32 envelopeValue(s32 attackMode, u32 attackRate, u32 level, u32 t
 
 void FUN_00f0f8d0(void *owner, const char *text, u32 *out, u64 *length);    /* derived name */
 int FUN_00ee5950(Player00edd500 *player, s32 first, s32 second, int state); /* derived name */
-
-extern float D_5a8e020[32]; /* derived name: the runtime's levels */
 
 /* derived name: the control types of SFX_SET_MY_PARAM, the last sixteen not reached (0xee25ad) */
 static const ControlType00ee5c10 D_1521780[48] = {
