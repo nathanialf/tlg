@@ -1,7 +1,6 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_types.h"
 
-#include "tlg_game_memory.h"
 #include "tlg_sndx_arena.h"
 #include "tlg_sndx_variable.h"
 
@@ -52,7 +51,7 @@ int FUN_00f0a130(SndxArena *arena, void *config) /* derived name */
 int FUN_00f0a2d0() /* derived name */
 {
     if (D_5aa21e0 != 0) {
-        clearMemory(D_5aa21e0, sizeof(Block05aa21e0));
+        sndxClear(D_5aa21e0, sizeof(Block05aa21e0));
         D_5aa21e0 = 0;
     }
     return 0;

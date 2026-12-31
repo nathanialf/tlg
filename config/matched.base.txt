@@ -8314,7 +8314,7 @@ FUN_00ea1240 src/game/unknown/leaf_00ea1240.cpp _Z12FUN_00ea1240P14Object00ea124
 FUN_00ea12f0 src/game/unknown/leaf_00ea12f0.cpp _Z12FUN_00ea12f0P14Object00ea12f0P16Argument00ea12f0
 FUN_00eb2930 src/game/unknown/leaf_00eb2930.cpp _Z12FUN_00eb2930PK14Object00eb2930i
 FUN_00eb4550 src/game/unknown/leaf_00eb4550.cpp _Z12FUN_00eb4550PvS_S_S_S_S_
-FUN_00ededb0 src/game/sndx/leaf_00ededb0.cpp _Z12FUN_00ededb0P14Object00ededb0PK16Argument00ededb0
+FUN_00ededb0 src/game/sndx/leaf_00ededb0.cpp _Z12FUN_00ededb0P14Player00edd500Pvj
 FUN_00edffb0 src/game/sndx/leaf_00edffb0.cpp _Z12FUN_00edffb0PK14Player00edffb0jP14Result00edffb0
 FUN_00f509e0 src/game/unknown/func_00f509e0.cpp _GLOBAL__sub_I_func_00f509e0.cpp
 FUN_00f6d1a0 src/game/unknown/func_00f6d1a0.cpp _GLOBAL__sub_I_func_00f6d1a0.cpp
@@ -16544,3 +16544,5 @@ FUN_00ee0620 src/game/sndx/leaf_00ee21e0.cpp _Z12FUN_00ee0620P13Track00ee5770i
 FUN_00ec3d00 src/game/sndx/leaf_00ec3d00.cpp _Z12FUN_00ec3d00P9SndxArenaPK19BussFxSetup00ec3d00j
 FUN_00ee4c50 src/game/sndx/leaf_00ee21e0.cpp _Z12FUN_00ee4c50P13Track00ee5770PKhb
 FUN_00ee0190 src/game/sndx/leaf_00ee21e0.cpp _Z12FUN_00ee0190P13Track00ee5770m
+FUN_00ede5c0 src/game/sndx/leaf_00edd500.cpp _Z12FUN_00ede5c0PK13Event00ede5c0P15Context00ede5c0f
+FUN_00ef9960 src/game/sndx/leaf_00ef9960.cpp _Z12FUN_00ef9960jjiPKciS0_P13__va_list_tag

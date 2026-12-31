@@ -1,85 +1,8 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_libc.h"
+#include "tlg_sndx_argument.h"
 #include "tlg_sndx_text.h"
 #include "tlg_types.h"
-
-/* derived names: one argument of a parsed command, 40 bytes: its kind at
- * +0x4 (2 and 3 are text, read as a number where one is wanted), its value
- * at +0x8 (a number, or a pair of them when the kind is 1) and its text at
- * +0x10 */
-struct Pair00f0f040 { /* derived name */
-    f32 low;
-    f32 high;
-};
-
-/* derived name: two 16-bit numbers, passed and stored as one word */
-struct Shorts00f0f040 { /* derived name */
-    s16 low;
-    s16 high;
-};
-
-struct Argument00f0f040 { /* derived name */
-    u32 unknown0;
-    u32 kind; /* +0x4 */
-
-    union {
-        f32 number;
-        Pair00f0f040 pair;
-    }; /* +0x8 */
-
-    const char *text; /* +0x10 */
-    char buffer[16];  /* +0x18: its text when it is a number asked for as one */
-
-    bool isText() const
-    {
-        return kind == 2 || kind == 3;
-    }
-};
-
-/* derived names: a list of arguments, the last one first */
-struct ArgumentList00f0f040 { /* derived name */
-    u32 count;
-    Argument00f0f040 *arguments; /* +0x8 */
-};
-
-/* derived name: whether a character is a decimal digit */
-static inline bool isDigit(char c) /* derived name */
-{
-    return c >= '0' && c <= '9';
-}
-
-/* derived name: the number a text starts with: blanks, a sign, digits and a
- * fraction */
-static inline f32 parseNumber(const char *text) /* derived name */
-{
-    f32 sign = 1.0f;
-    while (*text == ' ' || *text == '\t')
-        ++text;
-    if (*text == '+') {
-        ++text;
-    } else if (*text == '-') {
-        sign = -1.0f;
-        ++text;
-    }
-    f32 value = 0.0f;
-    for (;;) {
-        if (!isDigit(*text)) {
-            if (*text == '.') {
-                ++text;
-                f32 scale = 0.1f;
-                while (isDigit(*text)) {
-                    value += scale * (*text - '0');
-                    scale *= 0.1f;
-                    ++text;
-                }
-            }
-            break;
-        }
-        value = value * 10.0f + (*text - '0');
-        ++text;
-    }
-    return sign * value;
-}
 
 /* derived name: an argument as a pair of numbers; a text gives its number,
  * cut to 16 bits, twice */
@@ -141,12 +64,6 @@ struct ParsedArguments00f0fe30 { /* derived name */
  * fails (0xf0fe30, not traced) */
 int FUN_00f0fe30(void *owner, const char *text, int unknown2, ParsedArguments00f0fe30 *parsed,
                  u64 *length);
-
-/* derived name: an argument as a number, a text read as one */
-static inline f32 argumentNumber(const Argument00f0f040 *argument) /* derived name */
-{
-    return argument->isText() ? parseNumber(argument->text) : argument->number;
-}
 
 /* derived name: the number `text` evaluates to for `owner`, `fallback` when
  * it gives none; without a text the fallback, and nothing through
@@ -252,27 +169,6 @@ void FUN_00f0f8d0(void *owner, const char *text, u32 *out, u64 *length) /* deriv
             *length = 0;
         if (out)
             *out = 0;
-    }
-}
-
-/* derived name: the runtime's snprintf (leaf_00ed2c10.cpp) */
-void FUN_00ed2c10(char *buffer, size_t size, const char *format, ...);
-
-/* derived name: an argument as a text: its own, or its number (or pair of
- * numbers) printed into its buffer */
-static inline const char *argumentText(Argument00f0f040 *argument) /* derived name */
-{
-    switch (argument->kind) {
-    case 2:
-    case 3:
-        return argument->text;
-    case 1:
-        FUN_00ed2c10(argument->buffer, sizeof(argument->buffer), "%d~%d", (u32)argument->pair.low,
-                     (u32)argument->pair.high);
-        return argument->buffer;
-    default:
-        FUN_00ed2c10(argument->buffer, sizeof(argument->buffer), "%d", (u32)argument->number);
-        return argument->buffer;
     }
 }
 

@@ -13,13 +13,13 @@ extern const char D_14b35d1[3];  /* "%s" */
 size_t FUN_00ed2060(char *buffer, size_t size, const char *format, va_list args); /* derived name */
 void FUN_00ed2cc0(char *buffer, size_t, const char *format, ...);                 /* derived name */
 
+#define kLogMarkStars 1ul /* derived name: mask bit 0, the line marked "*** " */
+#define kLogMarkBangs 2ul /* derived name: mask bit 1, the line marked "!!! " */
+
 /* derived name: the runtime's logger: a line of at most 255 characters, the
  * source file's name (without its directory) and line with the code first
  * when a file is given, then the formatted arguments; printed when the
  * channel's log mask holds one of `mask`'s bits */
-// NONMATCHING: one instruction: the base copies the mask into eax before the bit 0 test (`mov eax,
-// r12d`, then `test al, 2` in the select's block) where the build tests r12b twice; the rest equal in
-// a mini with leaf_00ed2cc0.cpp (its unread second argument dropped there). Not a byte level (folds back)
 void FUN_00ef9960(u32 channel, u32 mask, int code, const char *file, int line, const char *format,
                   va_list args) /* derived name */
 {
@@ -29,9 +29,9 @@ void FUN_00ef9960(u32 channel, u32 mask, int code, const char *file, int line, c
     text[0] = 0;
     if (file) {
         const char *prefix;
-        if (mask & 1)
+        if (mask & kLogMarkStars)
             prefix = D_15c3d45;
-        else if (mask & 2)
+        else if (mask & kLogMarkBangs)
             prefix = D_15c3d33;
         else
             prefix = D_15c3d25;

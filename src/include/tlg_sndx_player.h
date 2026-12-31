@@ -354,6 +354,10 @@ struct PlayerOps00edd500 { /* derived name */
     u8 unknown40[0x10];
     /* +0x50: told the rate handed down the tree (FUN_00ede020); may be null */
     void (*rateSet)(Player00edd500 *player, f32 rate);
+    u8 unknown58[0x18];
+    /* +0x70: asked something by another player (FUN_00ededb0); may be null */
+    int (*ask)(Player00edd500 *player, Player00edd500 *asker, int unknown2, s32 question,
+               void *data);
 };
 
 /* derived names: one of a player's four slots set by the parameters 0x1000
@@ -479,6 +483,14 @@ typedef int (*PlayerApply00edd7f0)(Player00edd500 *player, void *data, u32 flags
 int FUN_00edd740(Player00edd500 *player, void *data, u32 flags); /* derived name */
 int FUN_00eddfb0(Player00edd500 *player, void *data, u32 flags); /* derived name */
 int FUN_00eddfe0(Player00edd500 *player, void *data, u32 flags); /* derived name */
+int FUN_00ededb0(Player00edd500 *player, void *data, u32 flags); /* derived name */
+
+/* derived names: what FUN_00ededb0 asks a player's kind, for the player that asks (0xee618b) */
+struct Question00ededb0 { /* derived name */
+    Player00edd500 *asker;
+    s32 question;
+    void *data;
+};
 
 /* derived names: the words FUN_00eddfb0 hands to a player's kind */
 struct Words00eddfb0 { /* derived name */

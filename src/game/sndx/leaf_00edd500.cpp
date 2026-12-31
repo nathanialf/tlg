@@ -492,9 +492,6 @@ extern const s16 D_1521660[160]; /* derived name: each control's parameter, -1 f
  * parameter wants; control 20 moves parameter 17 by a step the other
  * parameters give; the four values at +0x2b0 and at +0x2c0 and the one at
  * +0x2d0 go to the player; -15 for a control with no parameter */
-// NONMATCHING: 145/147 single-unit, 583 bytes as the base (round 1463S, 3 compiles): one swap in the
-// entry: the base forms the id's compare (`movzx ecx, si`) before the current value's 0
-// (`vxorps xmm1`), this build the other way round (the range test inside value() gives the same)
 int FUN_00ede5c0(const Event00ede5c0 *event, Context00ede5c0 *context, f32 value) /* derived name */
 {
     const u32 control = event->control;
@@ -504,9 +501,7 @@ int FUN_00ede5c0(const Event00ede5c0 *event, Context00ede5c0 *context, f32 value
     if (static_cast<s32>(id) < 0)
         return -15;
     Parameters00edb7d0 *parameters = context->parameters;
-    f32 current = 0.0f;
-    if (id <= 106)
-        current = parameters->value(id);
+    const f32 current = id > 106 ? 0.0f : parameters->value(id);
     switch (id) {
     case 3:
     case 4:

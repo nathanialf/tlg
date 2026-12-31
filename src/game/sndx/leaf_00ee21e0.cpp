@@ -1,6 +1,7 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_game_memory.h"
 #include "tlg_libc.h"
+#include "tlg_sndx_argument.h"
 #include "tlg_sndx_block05a8e0d8.h"
 #include "tlg_sndx_player.h"
 #include "tlg_sndx_player00ef0800.h"
@@ -254,9 +255,70 @@ extern const char D_15c38ba[]; /* "Unknown SFX data type (%X)\n" */
 
 /* derived name (leaf_00f03000.cpp): one of `count` chosen for a key and a part by a mode */
 u32 FUN_00f03000(u32 key, u32 part, u32 mode, u32 count);
-/* derived name: what a text of a track calls */
+static const u32 kFunctionPlaying = 0x40;  /* derived name: the one name known (0xee5d46) */
+static const u32 kKeyPlayers = 0x10000000; /* derived name: the players of a key (0xee6182) */
+static const s32 kQuestionPlaying = 1;     /* derived name (0xee618f) */
+
+/* derived name: what a text asks the players of a key: by a name, else by a number */
+struct Playing00ee5d20 { /* derived name */
+    const char *name;    /* +0x0 */
+    s32 number;          /* +0x8 */
+    s32 part;            /* +0xc */
+    u32 found;           /* +0x10: the answer */
+};
+
+/* derived names: the argument at `index` from the end as a whole number, as FUN_00f0f040 gives
+ * one as two (0xee5d63; 0xee5ee4, 0xee604e) */
+static inline void argumentUnsigned(const ArgumentList00f0f040 *list, u32 index, u32 fallback,
+                                    u32 *out)
+{
+    if (index >= list->count) {
+        *out = fallback;
+        return;
+    }
+    *out = (u32)argumentNumber(&list->arguments[list->count - 1 - index]);
+}
+
+static inline void argumentSigned(const ArgumentList00f0f040 *list, u32 index, s32 fallback,
+                                  s32 *out) /* derived name */
+{
+    if (index >= list->count) {
+        *out = fallback;
+        return;
+    }
+    *out = (s32)argumentNumber(&list->arguments[list->count - 1 - index]);
+}
+
+/* derived name: what a text of a track calls: whether a player of a key plays what the arguments
+ * name */
+// NONMATCHING: unit alone, not linked: 953 bytes against 1279, 259
+// instructions against 340 (nops apart), 209 of them the base's. Where the second argument is no
+// text the base reads its kind again and parses it (0xee5ee4 to 0xee6038); that parse is left out
+// here.
 int FUN_00ee5d20(void *context, u32 id, const char *name, void *arguments, u32 unknown4,
-                 void *result);
+                 void *result) /* derived name */
+{
+    Track00ee5770 *track = static_cast<Track00ee5770 *>(context);
+    const ArgumentList00f0f040 *list = static_cast<const ArgumentList00f0f040 *>(arguments);
+    Argument00f0f040 *answer = static_cast<Argument00f0f040 *>(result);
+    if (id == kFunctionPlaying) {
+        Playing00ee5d20 playing = {0};
+        u32 key;
+        argumentUnsigned(list, 0, 0, &key);
+        if (list->count > 1 && list->arguments[list->count - 2].isText())
+            playing.name = argumentText(&list->arguments[list->count - 2]);
+        else
+            argumentSigned(list, 1, -1, &playing.number);
+        argumentSigned(list, 2, 0, &playing.part);
+        Question00ededb0 question = {&track->player, kQuestionPlaying, &playing};
+        FUN_00edd7f0(&track->player, key, FUN_00ededb0, &question, kKeyPlayers);
+        answer->unknown0 = 0;
+        answer->kind = 0;
+        answer->pair.low = answer->pair.high = playing.found ? 1.0f : 0.0f;
+    }
+    return 0;
+}
+
 s32 FUN_00ee0620(Track00ee5770 *track, s32 missing);
 
 /* derived names: the kinds of a command's operand, the high half of its first byte */
@@ -1502,10 +1564,11 @@ static inline void setChannelControl(Track00ee5770 *track, u32 channel, s32 para
     FUN_00edd7f0(&track->player, channel, FUN_00eddac0, &control, kChannelPlayers);
 }
 
-/* derived name: a channel made as a MIDI reset leaves it (0xee5324; each turn of FUN_00ee0d50's
- * two loops) */
-static inline void resetChannel(Track00ee5770 *track, u64 channel)
+/* derived name: a channel made as a MIDI reset leaves it, by the low four bits of a message's
+ * first byte (0xee5324; each turn of FUN_00ee0d50's two loops) */
+static inline void resetChannel(Track00ee5770 *track, u8 status)
 {
+    const u64 channel = status & 0xf;
     const u16 mask = ~(1 << channel);
     track->midi.masks.mono &= mask;
     track->midi.masks.held &= mask;
@@ -1722,7 +1785,7 @@ int FUN_00ee5010(Track00ee5770 *track, const u8 *message) /* derived name */
         break;
     case kControllerReset:
         state = &track->midi.channels[channel];
-        resetChannel(track, status & 0xf);
+        resetChannel(track, status);
         setChannelControl(track, channel, kControlVolume, channelVolume(state));
         setChannelControl(track, channel, kControlPan, channelPan(state));
         setChannelControl(track, channel, kControlPitchBend, channelBend(state));
