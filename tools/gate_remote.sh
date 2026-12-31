@@ -134,12 +134,16 @@ if ! cmp -s "$TMP/local.txt" "$TMP/local2.txt"; then
     exit $UNUSABLE
 fi
 
-# The progress files come from the gate's build, which is there.
-if printf 'cd "$1" || exit 1\nTLG_JOBS=${TLG_GATE_JOBS:-20} TLG_LOAD=${TLG_GATE_LOAD:-40} timeout -k 5 ${TLG_PROGRESS_BOUND:-240} tools/build.sh progress-all >/dev/null 2>&1 || exit 1\ntar -cf - README.md docs/*/PROGRESS.md docs/*/progress.json\n' |
+# The progress files come from the gate's build, which is there. The unit IR is unpacked again
+# where its folder is empty: the host's distro stops when no session has held it for about a
+# minute, the tmpfs goes with it, and the hashing above can take longer than that. Without the
+# IR the gate's answer is not reused and the whole module is rebuilt, past the bound below
+# (2026-12-30, landings 2792 and 2794).
+if printf 'cd "$1" || exit 1\n%s\nTLG_JOBS=${TLG_GATE_JOBS:-20} TLG_LOAD=${TLG_GATE_LOAD:-40} timeout -k 5 ${TLG_PROGRESS_BOUND:-240} tools/build.sh progress-all > build/progress_refresh.log 2>&1 || exit 1\ntar -cf - README.md docs/*/PROGRESS.md docs/*/progress.json\n' "$IRMEM" |
     remote bash -s "$ROOT" > "$TMP/progress.tar" 2>/dev/null && [ -s "$TMP/progress.tar" ]; then
     tar -xf "$TMP/progress.tar" -C "$ROOT" && say "progress files fetched from $HOST"
 else
-    say "progress refresh on $HOST failed (non-fatal)"
+    say "progress refresh on $HOST failed (non-fatal): its output is build/progress_refresh.log there"
 fi
 say "gate passed on $HOST"
 exit 0

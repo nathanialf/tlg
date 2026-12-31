@@ -57,4 +57,15 @@ static_assert(sizeof(SndxRuntime05a8dfa0) == 0x4d00, "FUN_00ec6090's clear");
 
 extern SndxRuntime05a8dfa0 *D_5a8dfa0;
 
+/* derived name: node `node` of the runtime without levels and without children, every level 1
+ * (0xec0b36 in FUN_00ec09f0, 0xec1ec1 in FUN_00ec18b0) */
+static inline void sndxClearLevels(u32 node) /* derived name */
+{
+    D_5a8dfa0->nodes[node].levelCount = 0;
+    for (int i = 0; i < 8; ++i) {
+        D_5a8dfa0->nodes[node].levels[i] = 1.0f;
+        D_5a8dfa0->nodes[node].children[i] = 0;
+    }
+}
+
 #endif

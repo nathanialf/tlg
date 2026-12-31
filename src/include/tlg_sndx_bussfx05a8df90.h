@@ -221,11 +221,12 @@ static inline void sndxChooseHalf() /* derived name */
     for (u32 i = 0; i < 2; ++i) {
         if (record->halves[i].racks) {
             record->halves[i].chosen = sceKernelReadTsc();
-            const Racks00ebf6b0 *racks = record->halves[i].racks;
+            /* read again behind the time's call (0xebfa5e, 0xec0bfa) */
+            const bool empty = record->halves[i].racks == 0;
             void (*hook)() = record->halves[i].hooked ? FUN_00ec3870 : 0;
-            /* read ahead of the racks' test (0xebfa7d, 0xec0c12) */
+            /* read ahead of the jump over the hook (0xebfa7d, 0xec0c12) */
             SndxRuntime05a8dfa0 *runtime = D_5a8dfa0;
-            runtime->hook4ce8 = racks == 0 ? 0 : hook;
+            runtime->hook4ce8 = empty ? 0 : hook;
             return;
         }
     }

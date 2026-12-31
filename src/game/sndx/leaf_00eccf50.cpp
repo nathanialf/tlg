@@ -599,7 +599,7 @@ int sndxApplyPatch(Racks00ebf6b0 *racks, const Patch00efba20 *patch) /* derived 
     } else if (patch->scope == 0) {
         for (i = 0; i < kNodes; ++i) {
             D_5a8dfa0->nodes[i].reset();
-            D_5a8dfa0->nodes[i].clearLevels();
+            sndxClearLevels(i);
         }
     }
     if (!racks->entryCounts[1]) {

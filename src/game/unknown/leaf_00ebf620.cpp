@@ -97,31 +97,30 @@ extern const char D_15c1bf3[];   /* "Invalid Buss/FX stage (%d)\n" */
  * of that kind (for the first slot after every node of the runtime is
  * emptied and before the runtime's racks are forgotten), then a half chosen
  * again; an error report for a slot other than 0 and 1, -3 without a record */
-// NONMATCHING: every block in the base's order. Left: (1) the nodes' loop: the stores of the children
-// and the levels (0xec0b47 to 0xec0b74). (2) sndxChooseHalf's registers (FUN_00ebf860's (b))
 int FUN_00ec09f0(u32 half, u32 slot) /* derived name */
 {
     Record05a8df90 *record = D_5a8df90;
     if (!record)
         return -3;
+    RecordHalf05a8df90 &bus = record->halves[half];
     if (slot >= kSlots)
         return FUN_00ec1170(kBadStage, 0, 1104, D_15c1bf3, slot);
     D_5a8e170->lock28.lock();
-    BussFxSlot00ebff80 &fx = record->halves[half].slots[slot];
+    BussFxSlot00ebff80 &fx = bus.slots[slot];
     const u32 count = fx.xfaderCount;
     Xfader00f0d330 *xfaders = fx.xfaders;
     for (u32 i = 0; i < count; ++i)
         FUN_00f0d330(&xfaders[i]);
     fx.xfaderCount = 0;
     fx.variableCount = 0;
-    if (Racks00ebf6b0 *racks = record->halves[half].racks) {
+    if (Racks00ebf6b0 *racks = bus.racks) {
         if (slot != 0) {
             FUN_00ed1140();
             FUN_00ed1740(racks, slot);
         } else {
             for (u32 i = 0; i < kNodes; ++i) {
                 D_5a8dfa0->nodes[i].reset();
-                D_5a8dfa0->nodes[i].clearLevels();
+                sndxClearLevels(i);
             }
             FUN_00ed1140();
             FUN_00ed1740(racks, 0);
@@ -195,11 +194,10 @@ static inline int sndxBussFxCleanupLocked(void **block) /* derived name */
     return done;
 }
 
-// NONMATCHING: 1,107 bytes for 1,107, 234 instructions for 233, 211 aligned in the mini.
-// (a) The second half's reset (0xebf9b4 to 0xebfa10) differs: the base has a byte at +0x2bf,
+// NONMATCHING: 1,107 bytes for 1,107, 234 instructions for 233.
+// The second half's reset (0xebf9b4 to 0xebfa10) differs: the base has a byte at +0x2bf,
 // a qword at +0x330, and slot 1's 16 bytes at +0x2c0 between two qwords at +0x340 and +0x348 (here
 // two dwords at +0x330, slot 1's 17 bytes at +0x2bf and one 16-byte store at +0x340).
-// (b) sndxChooseHalf's registers (0xebfa4f to 0xebfa8e).
 /* sceSndxBussFxCleanup (the name it traces): the second half of the record
  * emptied and its racks destroyed, its block handed back in `block` (to be
  * freed by the caller), and the patches of the slots applied again */

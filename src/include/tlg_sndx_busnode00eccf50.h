@@ -48,17 +48,6 @@ struct Node00eccf50 { /* derived name */
         rack = 0;
         __atomic_store_n(&references, 0, __ATOMIC_RELEASE);
     }
-
-    /* derived name: no levels and no children, every level 1; the runtime is read again ahead of
-     * it (0xec0b2f in FUN_00ec09f0, 0xec1eba in FUN_00ec18b0) */
-    void clearLevels()
-    {
-        levelCount = 0;
-        for (int i = 0; i < 8; ++i) {
-            children[i] = 0;
-            levels[i] = 1.0f;
-        }
-    }
 };
 
 static_assert(sizeof(Node00eccf50) == 0x98, "FUN_00ec09f0's stride");
