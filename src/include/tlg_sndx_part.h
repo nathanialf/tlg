@@ -25,8 +25,8 @@ struct SndxPart00f0b5d0 { /* derived name */
     u8 orderCount; /* +0x124: how many of them */
     u8 unknown125[0x3];
     /* +0x128: the owner of the player it was started for (FUN_00ec8cf0 stores the start's):
-     * its id is the report's "instanceHandle", -7 when there is none */
-    Owner00edd500 *source;
+     * its handle is the report's "instanceHandle", -7 when there is none */
+    SndxInstance05a8e008 *source;
     Player00edd500 *unknown130; /* +0x130: the player it plays; the trace's "$%p" */
     u64 stopped;                /* +0x138: the runtime's +0x17c0 when stopped with mode 1 */
     u8 held[8];                 /* +0x140: set while the place holds a node */

@@ -9372,7 +9372,7 @@ FUN_00f4ee40 src/game/unknown/leaf_00f4ee40.cpp _Z12FUN_00f4ee40P14Object00f4ee4
 FUN_00f84460 src/game/unknown/leaf_00f84460.cpp _Z12FUN_00f84460P14Object00f84460
 FUN_00ea11c0 src/game/unknown/leaf_00ea11c0.cpp _Z12FUN_00ea11c0P14Object00ea11c0P16Argument00ea11c0
 FUN_00ea2dd0 src/game/unknown/leaf_00ea2dd0.cpp _Z12FUN_00ea2dd0PKc
-FUN_00edcf70 src/game/sndx/leaf_00edcf70.cpp _Z12FUN_00edcf70P12Node00ede520
+FUN_00edcf70 src/game/sndx/leaf_00edcf70.cpp _Z12FUN_00edcf70P14Player00edd500
 FUN_00edbf60 src/game/sndx/leaf_00edbf60.cpp _Z12FUN_00edbf60v
 FUN_00ecc780 src/game/sndx/leaf_00ecc780.cpp _Z12FUN_00ecc780PK17SndxVoice00f0b5d0i
 FUN_00858390 src/game/unknown/leaf_00858390.cpp _Z12FUN_00858390PvPK14Object00858390
@@ -9471,7 +9471,7 @@ FUN_00e9a860 src/game/unknown/leaf_00e9a860.cpp _Z12FUN_00e9a860P14Object016be49
 FUN_0114d2b0 src/game/unknown/leaf_0114d2b0.cpp _Z12FUN_0114d2b0P13Point0114d2b0PKS_fff
 FUN_012eb8e0 src/game/unknown/leaf_012eb8e0.cpp _Z12FUN_012eb8e0P13Point012eb8e0PKS_fff
 FUN_00eead50 src/game/sndx/leaf_00eead50.cpp _Z12FUN_00eead50P14Player00eead50iPK11Key00eead50iPK18Parameters00eead50
-FUN_00ede520 src/game/sndx/leaf_00ede520.cpp _Z12FUN_00ede520P12Node00ede520bf
+FUN_00ede520 src/game/sndx/leaf_00ede520.cpp _Z12FUN_00ede520P14Player00edd500bf
 FUN_00e5bf20 src/game/unknown/leaf_00e5b7e0.cpp _ZN14Object00e5b7e06slot19EPKcS1_
 FUN_00e5c8b0 src/game/unknown/leaf_00e5b7e0.cpp _ZN13Array05943280I13Entry00e5c8b0E4pushERKS0_
 FUN_00fbb590 src/game/unknown/func_00fba4b0.cpp _ZN13Array05943280I13Plane00fbb4b0E4pushERKS0_
@@ -16549,3 +16549,5 @@ FUN_00ef9960 src/game/sndx/leaf_00ef9960.cpp _Z12FUN_00ef9960jjiPKciS0_P13__va_l
 FUN_00ed8520 src/game/sndx/leaf_00ed8520.cpp _Z12FUN_00ed8520P20SndxInstance05a8e008b
 FUN_00ee5010 src/game/sndx/leaf_00ee21e0.cpp _Z12FUN_00ee5010P13Track00ee5770PKh
 FUN_00eeaed0 src/game/sndx/leaf_00eeaed0.cpp _Z12FUN_00eeaed0P14Player00ef0800jf
+FUN_00edf320 src/game/sndx/leaf_00edf320.cpp _Z12FUN_00edf320P14Stream00edf040
+FUN_00ee7a90 src/game/sndx/leaf_00ee7a90.cpp _Z12FUN_00ee7a90v

@@ -13,6 +13,7 @@
 
 struct Object00efb0a0;
 struct Object00f00860;
+struct SndxInstance05a8e008; /* tlg_sndx_instance.h */
 
 /* derived names: the parameters' marks: one bit per parameter in two sets
  * (+0x0 and +0x10) and one per group in two words (+0x20, +0x24); the
@@ -231,57 +232,14 @@ struct Loop00ee0190 {      /* derived name */
     u32 unknown20;         /* +0x20 */
 };
 
-/* derived names: what a player's first pointer leads to, as FUN_00edd500
- * reads it */
-struct Owner00edd500 { /* derived name */
-    /* +0x0: named in a track's trace (FUN_00ee5650). volatile: this record has the layout of
-     * SndxInstance05a8e008 (+0x0, +0x38, +0xd0, +0xd8), whose handle at +0x0 is read as a
-     * volatile (0xed8979); here its read stays behind the data's (0xee521b, 0xee5224,
-     * FUN_00ee5010) */
-    volatile u32 id;
-    u8 unknown4[0x34];
-    /* +0x38: the object its players' resource holds, one user of it (FUN_00edf320 takes it,
-     * FUN_00edf120 gives it back) */
-    Object00efb0a0 *object;
-    u8 unknown40[0x90];
-    /* +0xd0: 0x20: its players' crossfaders are left alone; 0x80: its
-     * players' +0xb3 is set (FUN_00edd0c0: `test byte ptr [rdx+0xd0], 0x80`,
-     * a bit test of a word wider than a byte) */
-    u32 flags;
-    u8 unknownd4[0x4];
-    PlayerLink00edc860 players; /* +0xd8: its players that have no parent (FUN_00edd0c0) */
-    u8 unknownf0[0x2];
-    u8 unknownf2; /* 1: unknown498 is set, 2: unknown488 is (0xee67a1, 0xee6929) */
-    u8 unknownf3[0x438 - 0xf3];
-    void *userData; /* +0x438: handed to the resource it registers (FUN_00edf320) */
-    u8 unknown440[0x18];
-    /* +0x458: told a track's markers (kind 16, FUN_00ee22d0) and its loops'
-     * turns (FUN_00ee0190); may be null */
-    int (*notify)(u32 id, u32 kind, s32 value, u32 unknown3, const char *name, void *context);
-    void *notifyContext; /* +0x460 */
-    /* +0x468: derived name: the id of the players a MIDI note makes, by the channel's bank;
-     * negative for the track's own (FUN_00ee4c50, 0xee4dc9) */
-    s32 bankIds[4];
-    /* +0x478, +0x480: derived names: the rates its tracks are told, summed: one set back at a
-     * loop's turn (FUN_00ee0190), one never (FUN_00ee10d0, 0xee2169) */
-    f64 time;
-    f64 unknown480;
-    u8 unknown488[0x10];
-    u8 unknown498[0x34];
-    f32 unknown4cc; /* the highest peak of its submixers (0xee7055) */
-    u8 unknown4d0[0x10];
-    /* +0x4e0, +0x4e1: derived names: the MIDI statuses `notify` is told of, both ends in, 0 for
-     * none (kind 0x20, FUN_00ee10d0, 0xee1866) */
-    u8 firstStatus;
-    u8 lastStatus;
-    /* +0x4e2, +0x4e3: derived names: the MIDI controllers `notify` is told of, both ends in
-     * (kind 0x21, FUN_00ee5010, 0xee50a4) */
-    u8 firstController;
-    u8 lastController;
-    u8 unknown4e4[0x4];
-    Object00f00860 *messages; /* +0x4e8: derived name: the MIDI messages sent to it (0xee1228) */
-    Scope00f0ab60
-        scope; /* +0x4f0: the scope its crossfaders' variables are read in (FUN_00ede120) */
+/* derived names: sixteen bytes, a pointer first: an instance's own at its
+ * +0x498 (the pointer stored at 0xed505b) and a row of the table at 0x57adae0
+ * (0xee6943: 16 bytes each); a placement is handed the address of one of them
+ * (0xee6953, 0xef7d1c) */
+struct PlacementWords00ed4be0 { /* derived name */
+    u64 *words;
+    u32 count; /* +0x8: 0: the record is not used (0xef7cfb) */
+    u32 unknownc;
 };
 
 /* derived names: the markers a track plays between (negative for the
@@ -334,8 +292,9 @@ struct PlayerSetupHead00edbff0 { /* derived name */
 };
 
 /* derived name: the setup of a player that plays a request by its index */
-struct RequestSetup00edf320 : PlayerSetupHead00edbff0 { /* derived name */
-    u32 request;                                        /* +0x28 */
+struct RequestSetup00edf320 { /* derived name */
+    PlayerSetupHead00edbff0 head;
+    u32 request; /* +0x28 */
 };
 
 /* derived name: what a player is made from (FUN_00edd0c0); FUN_00edbff0
@@ -377,7 +336,9 @@ struct PlayerOps00edd500 { /* derived name */
     u8 unknown40[0x10];
     /* +0x50: told the rate handed down the tree (FUN_00ede020); may be null */
     int (*rateSet)(Player00edd500 *player, f32 rate);
-    u8 unknown58[0x18];
+    /* +0x58: handed the flag and the value FUN_00ede520 takes down the tree; may be null */
+    void (*unknown58)(Player00edd500 *player, bool flag, f32 value);
+    u8 unknown60[0x10];
     /* +0x70: asked something by another player (FUN_00ededb0); may be null */
     int (*ask)(Player00edd500 *player, Player00edd500 *asker, int unknown2, s32 question,
                void *data);
@@ -428,11 +389,11 @@ struct RampPool00eddac0 { /* derived name */
 extern RampPool00eddac0 *D_5a8e010; /* derived name */
 
 /* derived names: a player (sndx_player.c, named by the file's report
- * FUN_00edcfe0); leaf_00edcf70.cpp, leaf_00eddfb0.cpp and
- * tlg_sndx_node00ede520.h hold other views of it, and Track00ee5770
+ * FUN_00edcfe0); leaf_00eddfb0.cpp holds
+ * another view of it, and Track00ee5770
  * (leaf_00ee21e0.cpp) begins with one */
-struct Player00edd500 {     /* derived name */
-    Owner00edd500 *owner;   /* +0x0 */
+struct Player00edd500 {          /* derived name */
+    SndxInstance05a8e008 *owner; /* +0x0 */
     Player00edd500 *parent; /* +0x8: the player whose id names its resource, when there is one */
     /* +0x10: on its parent's list of children (FUN_00ede120 and FUN_00edd740
      * step from a child by it); on its pool's list of free players once

@@ -34,7 +34,8 @@ struct Placement00ef9110 { /* derived name */
     f32 unknown4c;
     f32 unknown50;
     u8 unknown54[0x4];
-    const u8 *unknown58; /* 16 bytes, one for each channel */
+    const PlacementWords00ed4be0
+        *unknown58; /* +0x58: the instance's own, or a row of D_57adae0 (0xee6953) */
 };
 
 /* derived name: parameter `id` of the 107, 0 past them */

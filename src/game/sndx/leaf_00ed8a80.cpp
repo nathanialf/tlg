@@ -73,7 +73,7 @@ void FUN_00ed8a80(SndxInstance05a8e008 *instance, const Setting00ed8a80 *setting
     if (flags & 4)
         instance->unknownFA = 1;
     if (flags & 8)
-        instance->unknownD0 |= 0x1000;
+        instance->flags |= 0x1000;
     if (flags & 0x10)
         instance->unknownFC = 1;
     instance->unknownF3 = setting->unknown4;

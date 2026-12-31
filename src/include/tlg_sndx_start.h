@@ -5,7 +5,7 @@
 
 #include "tlg_types.h"
 
-struct Owner00edd500;
+struct SndxInstance05a8e008;
 struct SndxPart00f0b5d0;
 
 /* derived names: four words of a start, cleared as one before three of them are set
@@ -29,8 +29,8 @@ struct Start00ec8cf0 { /* derived name */
     u32 count;         /* +0x10 */
     u32 channels;      /* +0x14 */
     s32 unknown18;
-    StartLevels00ec8cf0 levels; /* +0x1c */
-    Owner00edd500 *source;      /* +0x30: the part's */
+    StartLevels00ec8cf0 levels;   /* +0x1c */
+    SndxInstance05a8e008 *source; /* +0x30: the part's */
 };
 
 int FUN_00ec8cf0(SndxPart00f0b5d0 *part, const Start00ec8cf0 *start); /* derived name */

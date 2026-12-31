@@ -27,6 +27,19 @@ in 3.7.1), JumpThreading's own rule (jumpthread-01) and SimplifyCFG. No
 other patch of the list touches these two files; it applies to the 3.7.1
 tarball's and after the others in any order.
 
+Narrowed (docs/DECISIONS-3.md D189, round 3004Q's census, study x96): the
+atomic does not end the tail where the block's conditional branch stands
+straight behind it. The base joins the two tries of a spin lock whose
+operands are the same (`xor eax, eax; lock cmpxchg dword ptr [m], r; jcc`:
+0xee7ac5, 0xf00525, 0xee1275, 0xee81e5 and eleven more sites of the sound
+library, each loop entered by a jump behind its count's step), which this
+rule as first written kept apart: its own "Refuted by" clause below, met.
+The census of the game region holds no pair kept apart with three or more
+instructions in common whose conditional branch stands straight behind the
+atomic; the tails this rule was written for ({atomic; test; jcc}, {atomic;
+store; jmp}, {cmpxchg; pushfq; pop}, an atomic falling through) all have
+another instruction, or none, behind the atomic and stay apart.
+
 Question (rounds 372B, 569D, 576D, 579D): the base keeps two identical
 atomic read-modify-writes apart before one successor where 3.7.1 merges
 them: 0x857df0's two reader-count drops (`lock dec dword ptr [r15]`, one
@@ -114,7 +127,7 @@ one successor.
 
 --- a/lib/CodeGen/BranchFolding.cpp
 +++ b/lib/CodeGen/BranchFolding.cpp
-@@ -313,6 +313,21 @@
+@@ -313,6 +313,33 @@
    return HashMachineInstr(I);
  }
  
@@ -133,17 +146,29 @@ one successor.
 +  return false;
 +}
 +
++/// Local rule (tailmerge-01), narrowed (D189): the atomic does not end the
++/// tail where the block's conditional branch stands straight behind it (a
++/// compare-exchange whose flags the branch reads: the try of a spin lock).
++static bool isBranchedOn(const MachineInstr *MI,
++                         const MachineBasicBlock *MBB) {
++  MachineBasicBlock::const_iterator N = MI;
++  ++N;
++  while (N != MBB->end() && N->isDebugValue())
++    ++N;
++  return N != MBB->end() && N->isConditionalBranch();
++}
++
  /// ComputeCommonTailLength - Given two machine basic blocks, compute the number
  /// of instructions they actually have in common together at their end.  Return
  /// iterators for the first shared instruction in each block.
-@@ -357,7 +372,9 @@
+@@ -357,7 +384,9 @@
          // relative order. This is untenable because normal compiler
          // optimizations (like this one) may reorder and/or merge these
          // directives.
 -        I1->isInlineAsm()) {
 +        I1->isInlineAsm() ||
 +        // Local rule (tailmerge-01).
-+        isNarrowAtomicRMW(I1)) {
++        (isNarrowAtomicRMW(I1) && !isBranchedOn(I1, MBB1))) {
        ++I1; ++I2;
        break;
      }

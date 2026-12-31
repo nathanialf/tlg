@@ -1,4 +1,5 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
+#include "tlg_sndx_instance.h"
 #include "tlg_types.h"
 
 #include "tlg_sce_kernel.h"
@@ -49,7 +50,7 @@ int FUN_00edf040(Stream00edf040 *self, const Request00edf040 *request) /* derive
         result = FUN_00f16b10(request->source, -1, 0, none, flag, &self->file);
         kind = 2;
     } else {
-        result = FUN_00f16b10(0, 0, self->player.owner->id, request->words, flag, &self->file);
+        result = FUN_00f16b10(0, 0, self->player.owner->handle, request->words, flag, &self->file);
         kind = 1;
     }
     if (result < 0)

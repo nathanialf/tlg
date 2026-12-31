@@ -742,7 +742,7 @@ int FUN_00edd7f0(Player00edd500 *player, u32 key, PlayerApply00edd7f0 apply, voi
 // the entry on, the stack guard's address is in r8 and `out` in r9 in the base (exchanged here),
 // and the base addresses the link's two words through the link's own address after the create call
 // (`mov [rsi], rcx; mov [rax], r12`, 0xedd37c) where this build uses [r15+0x10] / [r15+0x18].
-int FUN_00edd0c0(Object00efb0a0 *object, Player00edd500 *parent, Owner00edd500 *owner,
+int FUN_00edd0c0(Object00efb0a0 *object, Player00edd500 *parent, SndxInstance05a8e008 *owner,
                  const PlayerSetup00edd0c0 *setup, Player00edd500 **out) /* derived name */
 {
     int result;

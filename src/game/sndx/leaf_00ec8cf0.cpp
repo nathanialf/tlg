@@ -1,5 +1,6 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_sce_audio3d.h"
+#include "tlg_sndx_instance.h"
 #include "tlg_sndx_ngs2.h"
 #include "tlg_sndx_part.h"
 #include "tlg_sndx_runtime.h"
@@ -174,7 +175,7 @@ int FUN_00ec62a0(SndxPart00f0b5d0 *part, const Start00ec8cf0 *start) /* derived 
                 return result;
             if ((D_179efa0 & kTraceVoice) || D_5a8e0ec != 0)
                 FUN_00ef9ab0(0, kTraceVoice, 0, 0, 0, D_15c1ef2,
-                             part->source ? part->source->id : -7, part->unknown130,
+                             part->source ? part->source->handle : -7, part->unknown130,
                              part->voices[i]->index, i, start->channels);
         }
         /* fall through */
@@ -207,7 +208,7 @@ int FUN_00ec62a0(SndxPart00f0b5d0 *part, const Start00ec8cf0 *start) /* derived 
                 return result;
             if ((D_179efa0 & kTraceVoice) || D_5a8e0ec != 0)
                 FUN_00ef9ab0(0, kTraceVoice, 0, 0, 0, D_15c1f14,
-                             part->source ? part->source->id : -7, part->unknown130,
+                             part->source ? part->source->handle : -7, part->unknown130,
                              part->others[i]->index, i, start->channels);
         }
         break;
@@ -223,7 +224,7 @@ int FUN_00ec62a0(SndxPart00f0b5d0 *part, const Start00ec8cf0 *start) /* derived 
         if (start->unknown0 == 1 && voice->object == static_cast<u32>(-1)) {
             /* the library's absence first: its report is line 2436, the reserve's 2440 */
             if (!D_5a8df98) {
-                FUN_00ecc3c0(part->source ? part->source->id : -7, 0, 2436, D_15c1f5a);
+                FUN_00ecc3c0(part->source ? part->source->handle : -7, 0, 2436, D_15c1f5a);
             } else {
                 result = sceAudio3dObjectReserve(D_179ef90, &voice->object);
                 if (result < 0)

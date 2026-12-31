@@ -3,18 +3,17 @@
 #include "tlg_sndx_arena.h"
 #include "tlg_sndx_node00ede520.h"
 
-/* derived names: a node of the sound runtime reset with every node under
- * it: its 16 bytes at +0xcc and the int at +0xdc cleared, the byte at +0xe4
- * copied to +0xe5, each child (the first through the list at +0x48, the
- * next through the child's own link at +0x18, each one's +0x10) reset in
- * turn, then the byte at +0x2ad cleared (the instance's reset, FUN_00ed6740,
- * resets its nodes so). The structures are not traced further. */
-void FUN_00edcf70(Node00ede520 *node) /* derived name */
+/* derived names: a player reset with every player under it: its parameters'
+ * marks of change (+0xcc) and the groups' (+0xdc) cleared, their byte at
+ * +0xe4 copied to +0xe5, each child reset in turn, then the byte at +0x2ad
+ * cleared (the instance's reset, FUN_00ed6740, resets its players so) */
+void FUN_00edcf70(Player00edd500 *player) /* derived name */
 {
-    sndxClear(node->unknownCC, sizeof(node->unknownCC));
-    node->unknownDC = 0;
-    node->unknownE5 = node->unknownE4;
-    for (Node00ede520 *child = node->children->first; child; child = child->link->next)
+    sndxClear(player->parameters.changed, sizeof(player->parameters.changed));
+    player->parameters.dirtyGroups = 0;
+    player->parameters.unknown29 = player->parameters.unknown28;
+    for (Player00edd500 *child = player->children.prev->player; child;
+         child = child->link.prev->player)
         FUN_00edcf70(child);
-    node->unknown2AD = 0;
+    player->unknown2ad = 0;
 }

@@ -86,16 +86,16 @@ extern const char D_15c3e91[]; /* "H P" */
  * is not running, or stopped while it ran) */
 static inline int sndxResourceSetUserDataLocked(u32 handle, void *userData) /* derived name */
 {
+    Entry05a8e0d8 *entry;
     /* volatile: the API lock's slots (tlg_sndx_lock.h) */
     volatile s32 current;
     /* volatile: the API lock's slots (tlg_sndx_lock.h) */
     volatile s32 next;
     if (sndxEnter(current, next) != 0)
         return -3;
-    Entry05a8e0d8 *entry;
     int done = FUN_00eff2a0(handle, false, D_15c3e6a, &entry);
     if (done >= 0) {
-        entry->userData = userData;
+        entry->userData = (u64)userData;
         sndxResourceRelease(entry);
         done = 0;
     }

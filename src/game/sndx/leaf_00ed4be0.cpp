@@ -98,13 +98,13 @@ int FUN_00ed4be0(SndxArena *arena, void *config, Handles00ed4be0 *handles) /* de
             instance->index = i;
             instance->users = static_cast<s32>(0x80000000);
             instance->lock10c = 0;
-            linkInit(&instance->nodes);
-            instance->nodes.first = 0;
+            linkInit(&instance->players);
+            instance->players.player = 0;
             instance->link.next = &instance->link; /* in no list: linkRemove()'s test */
             instance->link.instance = instance;
             block = D_5a8e008; /* loaded again for each instance (0xed502b) */
             linkInsert(&block->free, &instance->link);
-            instance->unknown498 = &words[i * kInstanceWords];
+            instance->unknown498.words = &words[i * kInstanceWords];
             instance->xfaders = &xfaders[i * xfaderCount];
         }
         block->instances = instances;

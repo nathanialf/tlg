@@ -152,7 +152,9 @@ struct Entry05a8e0d8 { /* derived name */
     u8 unknown70[0x10];
     s32 unknown80; /* +0x80 */
     u8 unknown84[0x4];
-    void *userData; /* +0x88: sceSndxResourceSetUserData's */
+    /* +0x88: sceSndxResourceSetUserData's; a number: its store leaves the entry's own
+     * pointer known (0xedf5fc is the one read of it, 0xedf60d and 0xedf614 use it) */
+    u64 userData;
     u8 unknown90[0x10];
     Object00efb0a0 *object; /* +0xa0: what the resource holds once it is registered */
     Object00efb0a0 own;     /* +0xa8: its own object (the one at +0xa0 may be another's) */

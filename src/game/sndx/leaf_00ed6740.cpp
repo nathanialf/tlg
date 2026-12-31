@@ -30,7 +30,7 @@ void FUN_00ed6740() /* derived name */
         if (instance->state != 3)
             continue;
         u16 flags = instance->unknownF0;
-        if (!(flags & 0x100) && !instance->nodes.prev->first) {
+        if (!(flags & 0x100) && !instance->players.prev->player) {
             const bool kept = instance->unknown550 > 0 || instance->unknown550 == -1;
             sndxInstanceLock(instance);
             if (kept) {
@@ -49,12 +49,13 @@ void FUN_00ed6740() /* derived name */
             instance->unknownF0 |= 0x200;
             sndxInstanceUnlock(instance);
         }
-        const bool held = !(instance->unknown2c4 & 0x40) && (instance->unknownD0 & 1);
-        if (!held && !instance->nodes.prev->first && !(instance->users & 0x7fffffff)) {
+        const bool held = !(instance->unknown2c4 & 0x40) && (instance->flags & 1);
+        if (!held && !instance->players.prev->player && !(instance->users & 0x7fffffff)) {
             FUN_00eda100(instance->handle);
             continue;
         }
-        for (Node00ede520 *node = instance->nodes.prev->first; node; node = node->link->next)
+        for (Player00edd500 *node = instance->players.prev->player; node;
+             node = node->link.prev->player)
             FUN_00edcf70(node);
         instance->unknown532 = 0;
         clearMemory(instance->unknown2ac, sizeof(instance->unknown2ac));

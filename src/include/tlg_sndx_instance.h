@@ -26,7 +26,9 @@ struct InstanceLink05a8e008 { /* derived name */
 struct SndxInstance05a8e008 { /* derived name */
     /* +0x0: the handle it is found by. volatile: the lookup walks the table
      * while the runtime's other threads take and free its places (0xed8979:
-     * `mov eax, [r8]; cmp eax, r9d`, never folded into the compare) */
+     * `mov eax, [r8]; cmp eax, r9d`, never folded into the compare), and
+     * FUN_00ee5010 reads it in order, 0xee5224 kept behind the read at
+     * 0xee521b. A track's trace names it (FUN_00ee5650) */
     volatile u32 handle;
     s32 unknown4;
     u32 index; /* +0x8: its place in the block's instances (0xed4feb) */
@@ -51,16 +53,21 @@ struct SndxInstance05a8e008 { /* derived name */
     s64 unknown40;
     s64 unknown48;
     u8 unknown50[0x80];
-    /* +0xd0: flags; bit 15 tested by FUN_00ed8280's filter (narrowed to
-     * `test byte ptr [r15+0xd1], 0x80`: a byte's bit 7 would be a sign test);
+    /* +0xd0: flags; 0x20: its players' crossfaders are left alone; 0x80: its
+     * players' +0xb3 is set (FUN_00edd0c0: `test byte ptr [rdx+0xd0], 0x80`,
+     * a bit test of a word wider than a byte); bit 15 tested by FUN_00ed8280's
+     * filter (narrowed to `test byte ptr [r15+0xd1], 0x80`: a byte's bit 7
+     * would be a sign test);
      * bit 12 set from bit 3 of the setting's flags (FUN_00ed8a80) */
-    u32 unknownD0;
+    u32 flags;
     u8 unknownD4[0x4];
-    List00ede520 nodes; /* +0xd8: the nodes FUN_00ed6610 hands its value down */
+    /* +0xd8: its players that have no parent (FUN_00edd0c0); FUN_00ed6610
+     * hands its value down them */
+    PlayerLink00edc860 players;
     /* +0xf0: bit 8 set and bit 2 cleared, bit 9 set, under the lock at
      * +0x10c (FUN_00ed6740) */
     u16 unknownF0;
-    u8 unknownF2;
+    u8 unknownF2; /* 1: unknown498 is set, 2: unknown488 is (0xee67a1, 0xee6929) */
     /* +0xf3: the setting's byte at +0x4; what FUN_00ed8280's filter compares
      * with its +0x14 */
     u8 unknownF3;
@@ -89,23 +96,46 @@ struct SndxInstance05a8e008 { /* derived name */
     u32 categoryFlags; /* +0x428: what GetCategoryFlags gives */
     f32 unknown42c;    /* +0x42c: the setting's u16 at +0x6, 1.0 as 16384 */
     f32 unknown430;    /* +0x430: a factor of its gain (FUN_00ed8520) */
-    u8 unknown434[0xc];
-    u8 unknown440; /* +0x440: not zero refused by FUN_00ed88e0 */
+    u8 unknown434[0x4];
+    void *userData; /* +0x438: handed to the resource it registers (FUN_00edf320) */
+    u8 unknown440;  /* +0x440: not zero refused by FUN_00ed88e0 */
     u8 unknown441[0x3];
     f32 unknown444; /* +0x444: the gain's last factor (FUN_00ed8520) */
     u8 unknown448[0x8];
     f32 unknown450;
     f32 unknown454;
-    u8 unknown458[0x10];
-    u32 resources[4]; /* +0x468: resources whose objects FUN_00ed7b50 tries in turn */
-    u8 unknown478[0x20];
-    u64 *unknown498; /* +0x498: sixteen of its own (0xed5057) */
-    u8 unknown4a0[0x28];
-    s32 unknown4c8;
-    s32 unknown4cc;
-    u8 unknown4d0[0x20];
-    Scope00f0ab60 scope; /* +0x4f0: the scope its variables are written in (FUN_00ed7b50) */
-    u8 xfaderMask;       /* +0x530: one bit per crossfader in use (FUN_00ed7e60) */
+    /* +0x458: told a track's markers (kind 16, FUN_00ee22d0) and its loops'
+     * turns (FUN_00ee0190); may be null */
+    int (*notify)(u32 id, u32 kind, s32 value, u32 unknown3, const char *name, void *context);
+    void *notifyContext; /* +0x460 */
+    /* +0x468: resources whose objects FUN_00ed7b50 tries in turn; by a channel's
+     * bank, the one of the players a MIDI note makes, negative for the track's
+     * own (FUN_00ee4c50, 0xee4dc9 to 0xee4dd2: signed) */
+    s32 resources[4];
+    /* +0x478, +0x480: derived names: the rates its tracks are told, summed: one set back at a
+     * loop's turn (FUN_00ee0190), one never (FUN_00ee10d0, 0xee2169) */
+    f64 time;
+    f64 unknown480;
+    u8 unknown488[0x10];
+    PlacementWords00ed4be0 unknown498; /* +0x498: its own (0xed505b) */
+    u8 unknown4a8[0x20];
+    f32 unknown4c8; /* +0x4c8: what +0x4cc came to (FUN_00ed6610) */
+    f32 unknown4cc; /* +0x4cc: the highest peak of its submixers (0xee704d, 0xee7055) */
+    u8 unknown4d0[0x10];
+    /* +0x4e0, +0x4e1: derived names: the MIDI statuses `notify` is told of, both ends in, 0 for
+     * none (kind 0x20, FUN_00ee10d0, 0xee1866) */
+    u8 firstStatus;
+    u8 lastStatus;
+    /* +0x4e2, +0x4e3: derived names: the MIDI controllers `notify` is told of, both ends in
+     * (kind 0x21, FUN_00ee5010, 0xee50a4) */
+    u8 firstController;
+    u8 lastController;
+    u8 unknown4e4[0x4];
+    Object00f00860 *messages; /* +0x4e8: derived name: the MIDI messages sent to it (0xee1228) */
+    /* +0x4f0: the scope its variables are written in (FUN_00ed7b50), its
+     * crossfaders' read in (FUN_00ede120) */
+    Scope00f0ab60 scope;
+    u8 xfaderMask; /* +0x530: one bit per crossfader in use (FUN_00ed7e60) */
     u8 unknown531;
     u8 unknown532;
     u8 unknown533[0x5];
@@ -124,7 +154,7 @@ static_assert(offsetof(SndxInstance05a8e008, unknown2bc) == 0x2bc, "after the pa
 static_assert(sizeof(SndxInstance05a8e008) == 0x568, "imul 0x568");
 static_assert(offsetof(SndxInstance05a8e008, link) == 0x10, "its place in the chain");
 static_assert(offsetof(SndxInstance05a8e008, unknown40) == 0x40, "the name");
-static_assert(offsetof(SndxInstance05a8e008, unknownD0) == 0xd0, "the filter's bit 15");
+static_assert(offsetof(SndxInstance05a8e008, flags) == 0xd0, "the filter's bit 15");
 static_assert(offsetof(SndxInstance05a8e008, unknownF3) == 0xf3, "the filter's +0x14");
 static_assert(offsetof(SndxInstance05a8e008, unknown100) == 0x100, "the filter's +0x18");
 static_assert(offsetof(SndxInstance05a8e008, lock10c) == 0x10c, "the spin lock");

@@ -50,7 +50,7 @@ llvm-3.7.1-selsink-01-select-operand-sunk-into-branch.patch	port	D81,D98	three c
 llvm-3.7.1-sspnop-01-stack-chk-fail-nop.patch	local	D26,D54,D78,D81,D99	-	UNMEASURED	b4588eb2cebde00efa53a75ec076d01716f3aa4b8dc9cdbc95389f61fae309fe
 llvm-3.7.1-structor-01-weak-structor-emitted.patch	port	D45,D78,D81,D96,D97,D98	clang 3.3 rule	UNMEASURED	ccf2bdcf2b6a066df4749bda0236858f8103d9647e7133f532cc23cfb09e6909
 llvm-3.7.1-subxor-02-low-mask-minus-value-kept-as-shift-amount.patch	local	D154	-	UNMEASURED	24714c33d2a8c94ab469c3351d40cc45d1b9a28f1554fff06937860c99f69663
-llvm-3.7.1-tailmerge-01-narrow-atomic-ends-tail.patch	local	D96	-	UNMEASURED	593159c34a2402bab32c7f84725ecaa99d2a515fa602aed5a5ce793a303bcb1d
+llvm-3.7.1-tailmerge-01-narrow-atomic-ends-tail.patch	local	D96,D189	-	UNMEASURED	f018da653b08cc8c2cff14db885674fa3c6b12afd5371fb835255f0a899e1e35
 llvm-3.7.1-tlsprot-01-local-tls-general-dynamic.patch	local	D51,D78,D81,D96	-	UNMEASURED	a41ea1ad6269a5cbfd7b8bbbdff7fa2f5610db6c10d488c3aa3fa739b593c935
 llvm-3.7.1-trap-01-ud2-after-noreturn-call.patch	port	D81	r264224	UNMEASURED	6c52d99001b2f5dd3fb74bd8baafe3bcc4fe2b21e38a636c0330af885162d59b
 llvm-3.7.1-unrollcost-01-atomic-loop-size.patch	local	D103,D159	-	UNMEASURED	b8daa6a7c0efea030946276ee8c6cadd52b067c2490cc406176732f549ae363c

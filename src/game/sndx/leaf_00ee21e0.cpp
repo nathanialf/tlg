@@ -3,6 +3,7 @@
 #include "tlg_libc.h"
 #include "tlg_sndx_argument.h"
 #include "tlg_sndx_block05a8e0d8.h"
+#include "tlg_sndx_instance.h"
 #include "tlg_sndx_lock.h"
 #include "tlg_sndx_player.h"
 #include "tlg_sndx_player00ef0800.h"
@@ -596,7 +597,7 @@ void FUN_00ee5650(Track00ee5770 *track, const u8 *message) /* derived name */
     const u16 high = message[2];
     if ((D_179efa0 & kTraceMidi) || D_5a8e0e8 != 0) {
         FUN_00ef9ab0(0, kTraceMidi, 0, 0, 0, D_15c31f1,
-                     track->player.owner ? track->player.owner->id : -7, track->player.parent,
+                     track->player.owner ? track->player.owner->handle : -7, track->player.parent,
                      track, status, low, high);
     }
     const s16 bend = midiPitchBend(low, high);
@@ -611,7 +612,7 @@ void FUN_00ee5650(Track00ee5770 *track, const u8 *message) /* derived name */
     do {                                                                                           \
         if ((D_179efa0 & kTraceMidi) || D_5a8e0e8 != 0) {                                          \
             FUN_00ef9ab0(0, kTraceMidi, 0, 0, 0, format,                                           \
-                         (track)->player.owner ? (track)->player.owner->id : -7,                   \
+                         (track)->player.owner ? (track)->player.owner->handle : -7,               \
                          (track)->player.parent, track, ##__VA_ARGS__);                            \
         }                                                                                          \
     } while (0)
@@ -683,7 +684,7 @@ int FUN_00ee0190(Track00ee5770 *track, u64 at) /* derived name */
     u64 room;
     char *name;
     char *to;
-    const Owner00edd500 *owner;
+    const SndxInstance05a8e008 *owner;
     s32 count;
     bool last;
     if (track->loopTop < 0 && track->kind == 0) {
@@ -735,7 +736,7 @@ int FUN_00ee0190(Track00ee5770 *track, u64 at) /* derived name */
         owner = track->player.owner;
         count = loop->count++;
         last = owner->notify &&
-               owner->notify(owner->id, kNotifyLoop, count, 0, name, owner->notifyContext);
+               owner->notify(owner->handle, kNotifyLoop, count, 0, name, owner->notifyContext);
     } else {
         last = loop->count >= 0 && loop->count-- <= 0;
     }
@@ -759,8 +760,8 @@ int FUN_00ee0190(Track00ee5770 *track, u64 at) /* derived name */
 
 /* derived name: a request played under a parent; the players it made stored through the last
  * argument when that is not null */
-int FUN_00edbff0(Player00edd500 *parent, Owner00edd500 *owner, const PlayerSetupHead00edbff0 *setup,
-                 Player00edd500 **out);
+int FUN_00edbff0(Player00edd500 *parent, SndxInstance05a8e008 *owner,
+                 const PlayerSetupHead00edbff0 *setup, Player00edd500 **out);
 
 /* derived names: what a play command names (a setup's kind) */
 enum PlayKind00edbff0 {
@@ -1143,9 +1144,9 @@ int FUN_00ee22d0(Track00ee5770 *track, float elapsed) /* derived name */
     case kSfxMarker: {
         const s32 value = FUN_00ee0620(track, 0);
         TRACK_TRACE(track, D_15c336f, value);
-        const Owner00edd500 *owner = track->player.owner;
+        const SndxInstance05a8e008 *owner = track->player.owner;
         if (owner->notify)
-            owner->notify(owner->id, kNotifyMarker, value, 0, 0, owner->notifyContext);
+            owner->notify(owner->handle, kNotifyMarker, value, 0, 0, owner->notifyContext);
         return 0;
     }
     case kSfxStopTone: {
@@ -1620,7 +1621,7 @@ void FUN_00ee4c50(Track00ee5770 *track, const u8 *message, bool on) /* derived n
             return;
         soundBank = state->soundBank;
         level = velocity << 7;
-        id = track->player.owner->bankIds[bank];
+        id = track->player.owner->resources[bank];
         if (id < 0)
             id = track->player.id;
         setup.size = sizeof(setup);
@@ -1694,7 +1695,7 @@ int FUN_00ee5010(Track00ee5770 *track, const u8 *message) /* derived name */
     u8 controller;
     u8 value;
     u32 channel;
-    const Owner00edd500 *owner;
+    const SndxInstance05a8e008 *owner;
     const Channel00ee5650 *state;
     status = message[0];
     controller = message[1];
@@ -1704,7 +1705,7 @@ int FUN_00ee5010(Track00ee5770 *track, const u8 *message) /* derived name */
     owner = track->player.owner;
     if (((owner->firstController <= controller) & (controller <= owner->lastController)) &&
         owner->notify)
-        owner->notify(owner->id, kNotifyController,
+        owner->notify(owner->handle, kNotifyController,
                       controller << 8 | (kStatusControlChange | channel) << 16 | value, 0, 0,
                       owner->notifyContext);
     switch (controller) {
@@ -1753,7 +1754,7 @@ int FUN_00ee5010(Track00ee5770 *track, const u8 *message) /* derived name */
             const s32 data = track->midi.channels[channel].data;
             owner = track->player.owner;
             if (owner->notify)
-                owner->notify(owner->id, kNotifyData, data, 0, 0, owner->notifyContext);
+                owner->notify(owner->handle, kNotifyData, data, 0, 0, owner->notifyContext);
             break;
         }
         case kMidiLoopEnd:
@@ -2031,7 +2032,7 @@ static int playMessage(Track00ee5770 *track) /* derived name */
     const u8 *data;
     const u8 *text;
     const char *name;
-    Owner00edd500 *owner;
+    SndxInstance05a8e008 *owner;
     if (reinterpret_cast<const u8 *>(track->address)[track->position] & 0x80) {
         status = readByte(track);
         track->midi.status = status;
@@ -2045,7 +2046,7 @@ static int playMessage(Track00ee5770 *track) /* derived name */
         (owner->firstStatus & 0xf) <= (status & 0xf) &&
         (status & 0xf) <= (owner->lastStatus & 0xf) && owner->notify) {
         data = reinterpret_cast<const u8 *>(track->address) + track->position;
-        owner->notify(owner->id, kNotifyMessage, status << 16 | data[0] << 8 | data[1], 0, 0,
+        owner->notify(owner->handle, kNotifyMessage, status << 16 | data[0] << 8 | data[1], 0, 0,
                       owner->notifyContext);
     }
     result = 0;
@@ -2108,8 +2109,8 @@ static int playMessage(Track00ee5770 *track) /* derived name */
                 result = FUN_00ee0190(track, 0);
             } else if (track->player.owner->notify) {
                 owner = track->player.owner;
-                owner->notify(owner->id, kNotifyData, 0, 0, reinterpret_cast<const char *>(data),
-                              owner->notifyContext);
+                owner->notify(owner->handle, kNotifyData, 0, 0,
+                              reinterpret_cast<const char *>(data), owner->notifyContext);
             }
             break;
         case kMetaEnd:

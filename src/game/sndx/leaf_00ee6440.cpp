@@ -1,5 +1,6 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_libc.h"
+#include "tlg_sndx_instance.h"
 #include "tlg_sndx_ngs2.h"
 #include "tlg_sndx_part.h"
 #include "tlg_sndx_placement.h"
@@ -54,7 +55,7 @@ struct Values00ee6440 { /* derived name */
     f32 values[16];
 };
 
-extern const u8 D_57adae0[][16];
+extern const PlacementWords00ed4be0 D_57adae0[];
 
 /* derived name: node `node` of a part's voice set from `settings` (a jump table over
  * node - 1, 26 of them, at 0xec907b) */
@@ -71,7 +72,7 @@ void FUN_00ee70b0(Placement00ef9110 *placement, const Parameters00edb7d0 *parame
  * peak taken; ended once it is told to and has no children; 0 */
 int FUN_00ee6440(Submixer00ee6440 *self, bool apply) /* derived name */
 {
-    Owner00edd500 *owner;
+    SndxInstance05a8e008 *owner;
     SndxVoice00f0b5d0 *voice;
     u32 groups;
     u32 changed;
@@ -141,7 +142,7 @@ int FUN_00ee6440(Submixer00ee6440 *self, bool apply) /* derived name */
                 placement.unknown4 = level * parameters.value(5);
                 placement.unknown8 = level * parameters.value(6);
                 placement.unknownc = parameters.value(7);
-                placement.unknown10 = owner->unknownf2 & 2 ? owner->unknown488 : 0;
+                placement.unknown10 = owner->unknownF2 & 2 ? owner->unknown488 : 0;
                 for (i = 0; i < 5; ++i)
                     placement.unknown18[i] = 0;
                 placement.direction = parameters.value(10) + parameters.value(25);
@@ -159,7 +160,7 @@ int FUN_00ee6440(Submixer00ee6440 *self, bool apply) /* derived name */
                 if (groups & 0x200)
                     FUN_00ee70b0(&placement, &parameters, 31);
                 placement.unknown58 =
-                    owner->unknownf2 & 1 ? owner->unknown498 : D_57adae0[self->channels];
+                    owner->unknownF2 & 1 ? &owner->unknown498 : &D_57adae0[self->channels];
                 FUN_00ec9010(&self->part, 1, &placement);
             }
             if (groups & 0x10) {

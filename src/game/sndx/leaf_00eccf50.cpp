@@ -1,6 +1,7 @@
 /* src/game/sndx/: functions inside the sndx sound runtime (0xec18b0 to 0xf15220; its assert strings name sndx_buss_fx.c, sndx_player_sequence.c and sndx_audioout_orbis.c), built without -ffast-math (config/flags.base.txt); matched before their translation unit is known. */
 #include "tlg_libc.h"
 #include "tlg_sce_audio3d.h"
+#include "tlg_sndx_instance.h"
 #include "tlg_sndx_lock.h"
 #include "tlg_sndx_busnode00eccf50.h"
 #include "tlg_sndx_ngs2.h"
@@ -98,7 +99,7 @@ void FUN_00ecc880(SndxPart00f0b5d0 *owner, u32 place, u32 index) /* derived name
         sndxReadUnlock(const_cast<s32 *>(&D_5a8dfa0->nodes[index].users));
         if (D_5a8dfa0->nodes[index].users < 0) {
             FUN_00ecc3c0(-1, 0, 883, D_15c263d, D_5a8dfa0->nodes[index].users,
-                         owner->source ? owner->source->id : -7, index);
+                         owner->source ? owner->source->handle : -7, index);
             D_5a8dfa0->nodes[index].users = 0;
         }
         FUN_00ed1880(&D_5a8dfa0->nodes[index], 0);
@@ -174,8 +175,8 @@ void FUN_00ecc640(SndxVoice00f0b5d0 *voice, int mode) /* derived name */
     }
     if ((D_179efa0 & kTraceVoice) || D_5a8e0ec != 0) {
         FUN_00ef9ab0(0, kTraceVoice, 0, 0, 0, D_15c26c5,
-                     voice->owner->source ? voice->owner->source->id : -7, voice->owner->unknown130,
-                     voice->index, mode);
+                     voice->owner->source ? voice->owner->source->handle : -7,
+                     voice->owner->unknown130, voice->index, mode);
     }
 }
 
@@ -247,8 +248,8 @@ void FUN_00ecc5d0(SndxVoice00f0b5d0 *voice, int decoder) /* derived name */
 {
     if ((D_179efa0 & kTraceVoice) || D_5a8e0ec != 0) {
         FUN_00ef9ab0(0, kTraceVoice, 0, 0, 0, D_15c26e7,
-                     voice->owner->source ? voice->owner->source->id : -7, voice->owner->unknown130,
-                     voice->index, decoder);
+                     voice->owner->source ? voice->owner->source->handle : -7,
+                     voice->owner->unknown130, voice->index, decoder);
     }
 }
 

@@ -237,8 +237,8 @@ struct PlayerLink00ef0800 {   /* derived name */
  * FUN_00ef0280 ramps, and whose groups FUN_00eeaed0 steps. Its owner (the
  * scope at +0x4f0) and its object at +0xa0 are where Player00edd500
  * (tlg_sndx_player.h) has them; that it begins with one is not traced. */
-struct Player00ef0800 {   /* derived name */
-    Owner00edd500 *owner; /* +0x0 */
+struct Player00ef0800 {          /* derived name */
+    SndxInstance05a8e008 *owner; /* +0x0 */
     u8 unknown8[0xa0 - 0x8];
     Object00efb0a0 *object; /* +0xa0 */
     u8 unknownA8[0x3f0 - 0xa8];

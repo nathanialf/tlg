@@ -28,7 +28,7 @@ static inline bool passes(SndxInstance05a8e008 *instance, const Filter00ed8280 *
         return false;
     if ((flags & 8) && !(instance->categoryFlags & filter->categories))
         return false;
-    if ((flags & 0x80000000) && !(instance->unknownD0 & 0x8000))
+    if ((flags & 0x80000000) && !(instance->flags & 0x8000))
         return false;
     if ((flags & 0x10) &&
         (instance->unknown34 != filter->unknown4 || instance->unknownF3 != filter->unknown14 ||
