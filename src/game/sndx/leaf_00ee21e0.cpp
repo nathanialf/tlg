@@ -613,8 +613,103 @@ extern const char D_15c3805[]; /* "$%x,$%p,$%p:SFX_UNKNOWN\n" */
 extern const char D_15c381e[]; /* "Unknown SFX command (%X)\n" */
 extern const char D_15c3838[]; /* "%X(%d)\n" */
 
-/* derived name: a turn of a track's innermost loop ended */
-int FUN_00ee0190(Track00ee5770 *track, s64 at);
+static const u32 kNotifyLoop = 0x24;     /* derived name */
+static const u8 kStateLeaveLoop = 0x10;  /* derived name: a player's state (0xee0362) */
+static const u32 kTrackLoopBegin = 0xf3; /* derived name (0xee0230) */
+static const u32 kTrackLoopEnd = 0xf4;   /* derived name (0xee020f) */
+static const u32 kTrackFirstTime =
+    0xa0;                      /* derived name: the bytes below it are passed over (0xee0318) */
+extern const char D_15c3075[]; /* "Loop stack underflow\n" */
+
+/* derived name: a turn of a track's innermost loop ended: the reading place set back to the loop's
+ * start, or the loop left where a state asks for it, its turns are used up or the owner's answer to
+ * its name says so. Where no loop is open the sequence is read from its start up to `at` to find
+ * those open there; line 412 reports that there is none */
+int FUN_00ee0190(Track00ee5770 *track, u64 at) /* derived name */
+{
+    s64 position;
+    u32 head;
+    int result;
+    const u8 *data;
+    Loop00ee0190 *loop;
+    const char *from;
+    u32 size;
+    u64 room;
+    char *name;
+    char *to;
+    const Owner00edd500 *owner;
+    s32 count;
+    bool last;
+    if (track->loopTop < 0 && track->kind == 0) {
+        position = track->position;
+        track->position = 0;
+        while (u64(track->position) < at) {
+            head = reinterpret_cast<const u8 *>(track->address)[track->position++];
+            switch (head) {
+            case kTrackLoopBegin:
+                result = pushLoop(track, FUN_00ee0620(track, 0));
+                if (result < 0)
+                    return result;
+                break;
+            case kTrackLoopEnd:
+                if (track->loopTop < 0) {
+                    result = FUN_00ee0540(-8, 0, 412, D_15c3075);
+                    if (result < 0)
+                        return result;
+                } else {
+                    --track->loopTop;
+                }
+                break;
+            }
+            data = reinterpret_cast<const u8 *>(track->address);
+            while ((u64(track->position) < at) & (data[track->position] < kTrackFirstTime))
+                ++track->position;
+        }
+        track->position = position;
+    }
+    if (track->loopTop < 0)
+        return FUN_00ee0540(-8, 0, 412, D_15c3075);
+    loop = &track->loops[track->loopTop];
+    if (track->player.parameters.unknown28 & kStateLeaveLoop) {
+        last = true;
+    } else if (loop->unknown18) {
+        from = loop->unknown18;
+        size = loop->unknown20 + 1;
+        name = static_cast<char *>(alloca(size));
+        room = u64(size) - 1;
+        if (size)
+            name[room] = '\0';
+        to = name;
+        while ((room != 0) & (*from != '\0')) {
+            *to++ = *from++;
+            --room;
+        }
+        if (room)
+            *to = '\0';
+        owner = track->player.owner;
+        count = loop->count++;
+        last = owner->notify &&
+               owner->notify(owner->id, kNotifyLoop, count, 0, name, owner->notifyContext);
+    } else {
+        last = loop->count >= 0 && loop->count-- <= 0;
+    }
+    if (last) {
+        --track->loopTop;
+        return 0;
+    }
+    if (loop->count < 0) {
+        if (loop->unknown10) {
+            track->unknown41c = 0;
+            track->restarted = 1;
+        } else {
+            loop->unknown10 = 1;
+        }
+    }
+    track->position = loop->position;
+    if (!track->player.parent)
+        track->player.owner->loop = loop->previous;
+    return 0;
+}
 
 /* derived name: a request played under a parent; the players it made stored through the last
  * argument when that is not null */
@@ -1409,7 +1504,7 @@ static inline void setChannelControl(Track00ee5770 *track, u32 channel, s32 para
 
 /* derived name: a channel made as a MIDI reset leaves it (0xee5324; each turn of FUN_00ee0d50's
  * two loops) */
-static inline void resetChannel(Track00ee5770 *track, u32 channel)
+static inline void resetChannel(Track00ee5770 *track, u64 channel)
 {
     const u16 mask = ~(1 << channel);
     track->midi.masks.mono &= mask;
@@ -1546,11 +1641,11 @@ enum MidiCommand00ee5010 {
 
 /* derived name: a control change message of a track: told to the owner where it asks for the
  * controller, then kept in the channel and sent on to its players */
-// NONMATCHING: unit alone, not linked: 1517 bytes against 1588, 336
-// instructions against 353 (nops apart), 196 of them the base's.
-// The last bound is compared with the controller widened again in the base (0xee50b7) and the owner's
-// function is held in another register (0xee50bf), which moves the status and the value.
-// The channel that is reset is a second value there (0xee5324), its volume read back (0xee53b7).
+// NONMATCHING: unit alone, not linked: 1610 bytes against 1588, 361
+// instructions against 353 (nops apart), 340 of them the base's.
+// With the trace function's unit beside it and the link's standard passes run (a diagnostic, not the
+// link) it has the base's 1588 bytes and 353 instructions, 350 of them the base's: the owner's id and
+// context are read ahead of the data there, the base reads them behind it (0xee521b to 0xee522d).
 int FUN_00ee5010(Track00ee5770 *track, const u8 *message) /* derived name */
 {
     u8 status;
@@ -1558,13 +1653,14 @@ int FUN_00ee5010(Track00ee5770 *track, const u8 *message) /* derived name */
     u8 value;
     u32 channel;
     const Owner00edd500 *owner;
+    const Channel00ee5650 *state;
     status = message[0];
     controller = message[1];
     value = message[2];
     TRACK_TRACE(track, D_15c3220, status, controller, value);
     channel = status & 0xf;
     owner = track->player.owner;
-    if (owner->firstController <= controller && controller <= owner->lastController &&
+    if (((owner->firstController <= controller) & (controller <= owner->lastController)) &&
         owner->notify)
         owner->notify(owner->id, kNotifyController,
                       controller << 8 | (kStatusControlChange | channel) << 16 | value, 0, 0,
@@ -1572,6 +1668,9 @@ int FUN_00ee5010(Track00ee5770 *track, const u8 *message) /* derived name */
     switch (controller) {
     case kControllerBank:
         track->midi.channels[channel].bank = value;
+        break;
+    case kControllerSoundBank:
+        track->midi.channels[channel].soundBank = value;
         break;
     case kControllerData:
         track->midi.channels[channel].data = value;
@@ -1589,9 +1688,6 @@ int FUN_00ee5010(Track00ee5770 *track, const u8 *message) /* derived name */
         track->midi.channels[channel].expression = value;
         setChannelControl(track, channel, kControlVolume,
                           channelVolume(&track->midi.channels[channel]));
-        break;
-    case kControllerSoundBank:
-        track->midi.channels[channel].soundBank = value;
         break;
     case kControllerHold:
         if (value >= 64) {
@@ -1625,12 +1721,11 @@ int FUN_00ee5010(Track00ee5770 *track, const u8 *message) /* derived name */
         setChannelState(track, channel, kStateStop);
         break;
     case kControllerReset:
-        resetChannel(track, channel);
-        setChannelControl(track, channel, kControlVolume,
-                          channelVolume(&track->midi.channels[channel]));
-        setChannelControl(track, channel, kControlPan, channelPan(&track->midi.channels[channel]));
-        setChannelControl(track, channel, kControlPitchBend,
-                          channelBend(&track->midi.channels[channel]));
+        state = &track->midi.channels[channel];
+        resetChannel(track, status & 0xf);
+        setChannelControl(track, channel, kControlVolume, channelVolume(state));
+        setChannelControl(track, channel, kControlPan, channelPan(state));
+        setChannelControl(track, channel, kControlPitchBend, channelBend(state));
         break;
     case kControllerNotesOff:
         setChannelState(track, channel, kStateRelease);

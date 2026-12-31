@@ -221,7 +221,7 @@ struct Loop00ee0190 {       /* derived name */
     s64 position;           /* +0x8: where a turn begins in the sequence */
     u8 unknown10;           /* +0x10: tested by FUN_00ee0190 (0xee04c4) */
     s32 count;              /* +0x14: the turns left, -1 for a loop without an end */
-    u64 unknown18;          /* +0x18 */
+    const char *unknown18;  /* +0x18: the name its turns are told by, `unknown20` characters */
     u32 unknown20;          /* +0x20 */
 };
 
@@ -245,7 +245,7 @@ struct Owner00edd500 { /* derived name */
     u8 unknown440[0x18];
     /* +0x458: told a track's markers (kind 16, FUN_00ee22d0) and its loops'
      * turns (FUN_00ee0190); may be null */
-    void (*notify)(u32 id, u32 kind, s32 value, u32 unknown3, u32 unknown4, void *context);
+    int (*notify)(u32 id, u32 kind, s32 value, u32 unknown3, const char *name, void *context);
     void *notifyContext; /* +0x460 */
     /* +0x468: derived name: the id of the players a MIDI note makes, by the channel's bank;
      * negative for the track's own (FUN_00ee4c50, 0xee4dc9) */
